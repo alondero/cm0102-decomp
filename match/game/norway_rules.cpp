@@ -7,7 +7,7 @@ struct Words2 {
 };
 struct D8 { s16 day, year; s32 leap; };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::give_norway_awards_on_date(Date *date)
@@ -26,7 +26,7 @@ void NationAwards::give_norway_awards_on_date(Date *date)
         award_season_best(date, (Club *)*(s32 *)(this->awards + 16), -1, -1, -1, NORWAY, -1, 64, 17);
     }
     s16 day_2 = (*date).day;
-    if (day_2 == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day_2 == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
         ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year((s16)(date->year + 1));
         ((MonthAward *)*(s32 *)(this->awards + 28))->start_new_year((s16)(date->year + 1));
         ((MonthAward *)*(s32 *)(this->awards + 36))->start_new_year((s16)(date->year + 1));
@@ -66,13 +66,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_007944f0 : fn_008e84a0_008e8540 { fn_007944f0(u32, u32, u32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_00794610(); virtual void fn_00794740(); virtual void fn_00794760(); virtual void fn_0040a610(); virtual void fn_008e8bd0(); virtual void fn_007947d0(); virtual void fn_007948e0(); };
+struct NorwegianTransferRulesObject : TransferRulesObject {  // fn_007944f0
+    NorwegianTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void check_signing_eligibility();  // fn_00794610
+    virtual void fill_default_limits();  // fn_00794740
+    virtual void check_loan_deadline_norway_rules();  // fn_00794760
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void send_deadline_news();  // fn_007947d0
+    virtual void write_deadline_news();  // fn_007948e0
+};
 #pragma pack(pop)
 
-fn_007944f0::fn_007944f0(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+NorwegianTransferRulesObject::NorwegianTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     *(u8 *)(self + 8u) = 1;
@@ -82,7 +100,7 @@ fn_007944f0::fn_007944f0(u32 a, u32 b, u32 c, u32 d, u32 e)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_00a69870, 0, 0, file_name, file_type);
+            split_path(norway_rules_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x51u);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
@@ -120,7 +138,7 @@ s8 BrazilRules::check_signing_eligibility(Person *person, MatchFixture *offer)
     Date *joined_date;
     Competition *competition;
     competition = offer->competition;
-    if (competition != 0 && competition->id != RESERVE && friendly_manager->is_friendly_club_valid(competition) == 0) {
+    if (competition != 0 && competition->id != RESERVE && friendly_manager->is_any_friendly_competition(competition) == 0) {
         Date deadline = ((ArgentinaRules *)(this->field_4 + 6))->get_date_in_year(offer->season_year);
         joined_date = &person->joined_club;
         if (date_earlier((u32)&deadline, (s32)joined_date) != 0) {

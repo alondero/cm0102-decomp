@@ -85,11 +85,11 @@ extern "C" u8 insert_cd_message[];
 extern "C" u8 insert_cd_title[];
 extern "C" u8 cd_executable_path_format[];
 extern "C" u8 line_break[];
-extern "C" u8 g_009b5084[];
+extern "C" u8 credits_special_thanks_text_27[];  // g_009b5084
 extern "C" s8 use_real_players;
-extern "C" u8 g_00a782d0[];
-extern "C" u8 g_00a782f4[];
-extern "C" u8 g_00a78300[];
+extern "C" u8 init_player_stats_text_3[];  // g_00a782d0
+extern "C" u8 init_player_stats_text_2[];  // g_00a782f4
+extern "C" u8 init_player_stats_text_1[];  // g_00a78300
 extern "C" u8 player_stats_source[];
 extern "C" u8 stats_history_file_name[];
 extern "C" s32 club_records;
@@ -113,7 +113,7 @@ s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
 void close_file_search(s32);  // fn_004c0c10
 void free_city_table();  // fn_00527ee0
 void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 s16 get_player_position_mask(s32);  // fn_005b7d20
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -124,13 +124,13 @@ extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" void fn_00945333(s32, s32, s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00945a60(s32, s32);
-extern "C" s64 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" s32 find_substring(s32, s32);  // fn_00945a60
+extern "C" s64 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 extern "C" s32 *memset(s32 *, s32, u32);
-struct fn_0058e280 { u8 body[0x8]; fn_0058e280(s32, s32); };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 extern "C" s8 *strcat(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 void compare_language_records();  // fn_007c6d40
@@ -274,7 +274,7 @@ s32 T::init_player_stats(s32 save_path)
                             close_file_search((u32)locals.text_6e8);
                         } else {
                             again:;
-                            new_history_file = (u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)stats_history_file_name), 43);
+                            new_history_file = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)stats_history_file_name), 43);
                             *(s32 *)self = new_history_file;
                             if (new_history_file == 0) {
                                 {
@@ -286,7 +286,7 @@ s32 T::init_player_stats(s32 save_path)
                                     *(s32 *)left_button_down = 0;
                                 }
                                 shut_down_game();
-                                do_nothing_finland_awards();
+                                do_nothing_at_all();
                                 exit_program(-1);
                             }
                             if (save_path == 0 || ((T *)self)->load_player_stats(save_path) == 0) {
@@ -305,7 +305,7 @@ s32 T::init_player_stats(s32 save_path)
                                         *(s32 *)left_button_down = 0;
                                     }
                                     shut_down_game();
-                                    do_nothing_finland_awards();
+                                    do_nothing_at_all();
                                     exit_program(-1);
                                 }
                                 player_total = player_count;
@@ -322,7 +322,7 @@ s32 T::init_player_stats(s32 save_path)
                                         *(s32 *)left_button_down = 0;
                                     }
                                     shut_down_game();
-                                    do_nothing_finland_awards();
+                                    do_nothing_at_all();
                                     exit_program(-1);
                                 }
                                 count = *(s32 *)(self + 52);
@@ -398,7 +398,7 @@ s32 T::init_player_stats(s32 save_path)
                                                             *(s8 *)(locals.text_0 + 4) = language_2;
                                                             language_record_count = *(s32 *)(self + 68);
                                                             *(s32 *)locals.text_0 = key_person_id;
-                                                            found_language_record = fn_00946464((u32)locals.text_0, language_records, language_record_count, 6, (u32)compare_language_records);
+                                                            found_language_record = search_sorted_array((u32)locals.text_0, language_records, language_record_count, 6, (u32)compare_language_records);
                                                             if (found_language_record != 0) {
                                                                 raised_record_level = *(s8 *)(found_language_record + 5) += level_2;
                                                                 if (raised_record_level > 10) {
@@ -419,8 +419,8 @@ s32 T::init_player_stats(s32 save_path)
                                     } while (person_count_done < count);
                                     drive = 0;
                                 }
-                                fn_00945333(*(s32 *)(self + 60), *(s32 *)(self + 68), 6, (u32)compare_language_records);
-                                if (fn_00945a60((u32)command_line_options, (u32)g_00a78300) == 0 && is_player_config_loaded == 0 && use_real_players != 0) {
+                                sort_array(*(s32 *)(self + 60), *(s32 *)(self + 68), 6, (u32)compare_language_records);
+                                if (find_substring((u32)command_line_options, (u32)init_player_stats_text_1) == 0 && is_player_config_loaded == 0 && use_real_players != 0) {
                                     if (staff_histories == drive) {
                                         {
                                             u8 file_name_5[256];
@@ -431,8 +431,8 @@ s32 T::init_player_stats(s32 save_path)
                                             *(s32 *)left_button_down = drive;
                                         }
                                     } else {
-                                        format_text((u32)locals.text_31c, (u32)g_009b5084);
-                                        fn_00945333(staff_histories, staff_history_count, 17, (u32)compare_history_entries_player_stats);
+                                        format_text((u32)locals.text_31c, (u32)credits_special_thanks_text_27);
+                                        sort_array(staff_histories, staff_history_count, 17, (u32)compare_history_entries_player_stats);
                                         person_2 = 0;
                                         club = 0;
                                         if (staff_history_count - 1 >= 0) {
@@ -460,12 +460,12 @@ s32 T::init_player_stats(s32 save_path)
                                                             goals = 0;
                                                             club = totals_club;
                                                         }
-                                                        if (fn_00945a60((u32)command_line_options, (u32)g_00a782f4) != 0) {
+                                                        if (find_substring((u32)command_line_options, (u32)init_player_stats_text_2) != 0) {
                                                             reported_person = totals_history->person_id;
                                                             if (reported_person != 0) {
                                                                 player = *(s32 *)(reported_person + 97);
                                                                 if (player != 0 && get_player_position_mask(player) == 1 && *(u8 *)((s32)totals_history + 16) >= 6) {
-                                                                    print_to_text((u32)text_buffer, (u32)g_00a782d0);
+                                                                    print_to_text((u32)text_buffer, (u32)init_player_stats_text_3);
                                                                     format_person_name(totals_history->person_id, (u32)text_buffer + strlen((s8 *)text_buffer), 2000, 1);
                                                                     strcat((s8 *)text_buffer, (s8 *)line_break);
                                                                     {
@@ -491,7 +491,7 @@ s32 T::init_player_stats(s32 save_path)
                                                 ((T *)club_records)->record_player_totals(person_2, club, appearances, goals);
                                             }
                                         }
-                                        fn_00945333(staff_histories, staff_history_count, 17, (u32)compare_season_records);
+                                        sort_array(staff_histories, staff_history_count, 17, (u32)compare_season_records);
                                         count_3 = 1;
                                         if (staff_history_count - 2 > 1) {
                                             do {
@@ -602,7 +602,7 @@ s32 T::init_player_stats(s32 save_path)
                                                                                 known_language_count = *(s32 *)(self + 68);
                                                                                 *(s32 *)locals.text_0 = *(s32 *)person;
                                                                                 *(s8 *)(locals.text_0 + 4) = language;
-                                                                                known_language_record = fn_00946464((u32)locals.text_0, known_languages, known_language_count, 6, (u32)compare_language_records);
+                                                                                known_language_record = search_sorted_array((u32)locals.text_0, known_languages, known_language_count, 6, (u32)compare_language_records);
                                                                                 if ((s32)known_language_record != 0) {
                                                                                     summed_level = *(s8 *)((s32)known_language_record + 5) += level;
                                                                                     if (summed_level > 10) {
@@ -665,7 +665,7 @@ s32 T::init_player_stats(s32 save_path)
                                                             }
                                                             last_season_year = *(s32 *)(frame + 0);
                                                             if (list == 0) {
-                                                                list = (u32)new fn_0068d020();
+                                                                list = (u32)new ListObject();
                                                                 season_flags = *(s8 *)(frame + 42);
                                                                 value = list;
                                                             }
@@ -739,7 +739,7 @@ s32 T::init_player_stats(s32 save_path)
 
 // fn_007c0d00 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 char *PlayerStats::free_player_stats()
@@ -755,20 +755,20 @@ char *PlayerStats::free_player_stats()
     }
     eax = (char *)self[1];
     if (eax) {
-        here::fn_009452ca((u32)eax);
+        here::free_memory((u32)eax);
         self[1] = 0;
         self[2] = 0;
         self[3] = 0;
     }
     eax = (char *)self[12];
     if (eax) {
-        here::fn_009452ca((u32)eax);
+        here::free_memory((u32)eax);
         self[12] = 0;
         self[13] = 0;
     }
     eax = (char *)self[15];
     if (eax) {
-        eax = (char *)here::fn_009452ca((u32)eax);
+        eax = (char *)here::free_memory((u32)eax);
         self[15] = 0;
         self[16] = 0;
     }
@@ -855,8 +855,8 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
             } else {
                 team_club = fixture->away_club;
             }
-            if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0) {
-                stats_type = is_human_club(fixture->home_club) != 0 ? 5 : 1;
+            if (friendly_manager->is_any_friendly_competition(fixture->competition) != 0) {
+                stats_type = is_national_team(fixture->home_club) != 0 ? 5 : 1;
             } else {
                 fixture_competition = fixture->competition->id;
                 if (fixture_competition != RESERVE && fixture_competition != UNDER_21_INTERNATIONAL && fixture_competition != _B_INTERNATIONAL && (team_club != fixture->home_club || fixture->field_40 != 0) && (team_club != fixture->away_club || fixture->field_41 != 0)) {
@@ -1019,7 +1019,7 @@ u32 PlayerStats2::record_match_stats(MatchFixture *fixture, char *match_sheet)
 
 // fn_007c1350 exact
 namespace here {
-    s8 fn_00669360(s32);
+    s8 get_club_nation_slot(s32);  // fn_00669360
 }
 
 u32 PlayerStats::archive_club_stats(Block151 *club_block)
@@ -1034,10 +1034,10 @@ u32 PlayerStats::archive_club_stats(Block151 *club_block)
     }
     for (s32 i = 0; i < club_count; i++) {
         club = &clubs[i];
-        if (is_human_club(club) != 0) {
+        if (is_national_team(club) != 0) {
             break;
         }
-        if ((s32)&nation_season_table[here::fn_00669360((s32)club)] == (s32)club_block) {
+        if ((s32)&nation_season_table[here::get_club_nation_slot((s32)club)] == (s32)club_block) {
             for (s32 j = 0; j < 50; j++) {
                 person = club->squad[j];
                 if (person != 0 && person->player != 0 && person->id < person_count && (contract_manager_2->find_second_contract(person) == 0 || person->club == club)) {
@@ -1467,7 +1467,7 @@ float T::get_weighted_stat(s32 player, s8 area, s8 column, float default_value)
 }
 
 // fn_007c2150 exact
-extern "C" const float g_0096d61c;
+extern "C" const float twenty_appearance_average_scale;  // g_0096d61c
 
 float PlayerStats2::get_stat_value(StatTotals *stats, s8 column, float padding_value)
 {
@@ -1529,7 +1529,7 @@ float PlayerStats2::get_stat_value(StatTotals *stats, s8 column, float padding_v
         return 0.0f;
     case 18:
         if (stats->appearance_count < 20) {
-            return ((float)(-stats->appearance_count + 20) * padding_value + (float)stats->rating_total) * g_0096d61c;
+            return ((float)(-stats->appearance_count + 20) * padding_value + (float)stats->rating_total) * twenty_appearance_average_scale;
         }
         return (float)stats->rating_total / (float)stats->appearance_count;
     case 20:
@@ -1537,7 +1537,7 @@ float PlayerStats2::get_stat_value(StatTotals *stats, s8 column, float padding_v
             return 1.5f;
         }
         if (stats->appearance_count < 20) {
-            return (float)((float)(stats->win_count * 2 + stats->appearance_count - stats->loss_count) + (float)(-stats->appearance_count + 20) * 1.5) * g_0096d61c;
+            return (float)((float)(stats->win_count * 2 + stats->appearance_count - stats->loss_count) + (float)(-stats->appearance_count + 20) * 1.5) * twenty_appearance_average_scale;
         }
         return (float)(stats->win_count * 2 + stats->appearance_count - stats->loss_count) / (float)stats->appearance_count;
     case 21:
@@ -2221,7 +2221,7 @@ s16 PlayerStats::count_club_appearances(Person *person, Club *club)
 }
 
 // fn_007c3bb0 exact
-s16 PlayerStats::count_club_appearances_2(Person *person, Club *club)
+s16 PlayerStats::count_club_goals(Person *person, Club *club)
 {
     s32 value;
     char unused[256];
@@ -2442,7 +2442,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                                     if (gap_entry_count + gap_area - 1 >= entry_capacity) {
                                         gap_buffer_bytes += 0x53fc;
                                         entry_capacity += 500;
-                                        history = fn_00945667(history, gap_buffer_bytes);
+                                        history = resize_memory_block(history, gap_buffer_bytes);
                                         if (history == 0) {
                                             REPORT_ERROR(player_stats_source, 3072);
                                             return 0;
@@ -2473,7 +2473,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                             if (current_count + record_area - 1 >= entry_capacity) {
                                 buffer_bytes += 0x53fc;
                                 entry_capacity += 500;
-                                history = fn_00945667(history, buffer_bytes);
+                                history = resize_memory_block(history, buffer_bytes);
                                 if (history == 0) {
                                     REPORT_ERROR(player_stats_source, 3110);
                                     return 0;
@@ -2490,7 +2490,7 @@ s32 PlayerStats2::build_stats_history(Person *person, s32 out_count)
                     }
                     if ((record_flags >> 3) + *(s32 *)out_count - 1 >= entry_capacity) {
                         entry_capacity += 500;
-                        history = fn_00945667(history, entry_capacity * 43);
+                        history = resize_memory_block(history, entry_capacity * 43);
                         if (history == 0) {
                             REPORT_ERROR(player_stats_source, 3137);
                             return 0;
@@ -2676,27 +2676,27 @@ extern "C" u8 data_folder[];
 extern "C" u8 player_stats_source[];
 extern "C" u8 stats_history_file_name[];
 extern "C" u8 new_history_file_name[];
-extern "C" u8 g_00a784e8[];
+extern "C" u8 load_player_stats_text_1[];  // g_00a784e8
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
 extern "C" s32 save_version;
 extern "C" s32 abs(s32);
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 build_file_path(s32, s32);  // fn_0090bde0
 void copy_file_contents(s32, s32);  // fn_0090cc50
 s32 version_text();  // fn_0090d130
 s32 open_zip_entry(s32, s32, s32, s32, s32);  // fn_009326e0
-void flush_buffered(s32);  // fn_00932b00
+void close_buffered_file(s32);  // fn_00932b00
 s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" void fn_0094643a(s32);
-struct fn_0058e280 { u8 body[0x8]; fn_0058e280(s32, s32); };
+extern "C" void delete_file_at_path(s32);  // fn_0094643a
+struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct T {
     void destroy_file_list();  // fn_0058e330
     void append_file_records(s32, s32, s32);  // fn_0058e9b0
@@ -2728,7 +2728,7 @@ u32 T::load_player_stats(s32 save_path)
         result = 0;
         return result;
     }
-    *(s32 *)file_and_index_slots = open_zip_entry(save_path, (u32)g_00a784e8, 0, 22, 4);
+    *(s32 *)file_and_index_slots = open_zip_entry(save_path, (u32)load_player_stats_text_1, 0, 22, 4);
     if (*(s32 *)file_and_index_slots == 0) {
         {
             u8 file_name_1[256];
@@ -2752,7 +2752,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     s32 used_area_count_field = player_stats_2 + 12;
@@ -2766,7 +2766,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     s32 stats = allocate(*(s32 *)area_count_field * 32);
@@ -2781,7 +2781,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (abs(save_version) < 0x3e015) {
@@ -2799,7 +2799,7 @@ u32 T::load_player_stats(s32 save_path)
                         *(s32 *)left_button_down = 0;
                     }
                     shut_down_game();
-                    do_nothing_finland_awards();
+                    do_nothing_at_all();
                     exit_program(-1);
                 }
                 i++;
@@ -2825,7 +2825,7 @@ u32 T::load_player_stats(s32 save_path)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
     }
@@ -2840,7 +2840,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     s32 records = allocate(*(s32 *)record_count_field * 39);
@@ -2855,7 +2855,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     s32 records_read = read_buffered(records, 39, *(s32 *)record_count_field, *(s32 *)file_and_index_slots);
@@ -2869,7 +2869,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_buffered(player_stats_2 + 16, 8, 1, *(s32 *)file_and_index_slots) != 1) {
@@ -2882,7 +2882,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_buffered(player_stats_2 + 24, 8, 1, *(s32 *)file_and_index_slots) != 1) {
@@ -2895,7 +2895,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_buffered(player_stats_2 + 32, 8, 1, *(s32 *)file_and_index_slots) != 1) {
@@ -2908,7 +2908,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_buffered(player_stats_2 + 40, 8, 1, *(s32 *)file_and_index_slots) != 1) {
@@ -2921,7 +2921,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_buffered(player_stats_2 + 56, 4, 1, *(s32 *)file_and_index_slots) != 1) {
@@ -2934,7 +2934,7 @@ u32 T::load_player_stats(s32 save_path)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     s32 language_count_field = player_stats_2 + 64;
@@ -2947,7 +2947,7 @@ u32 T::load_player_stats(s32 save_path)
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
-        flush_buffered((u32)file_and_index_slots);
+        close_buffered_file((u32)file_and_index_slots);
         result = 0;
         return result;
     }
@@ -2960,7 +2960,7 @@ u32 T::load_player_stats(s32 save_path)
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
-        flush_buffered((u32)file_and_index_slots);
+        close_buffered_file((u32)file_and_index_slots);
     } else {
         s32 memory = allocate(*(s32 *)language_count_field * 6);
         s32 count = *(s32 *)language_count_field;
@@ -2975,7 +2975,7 @@ u32 T::load_player_stats(s32 save_path)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         s32 languages_read = read_buffered(memory, 6, count, *(s32 *)file_and_index_slots);
@@ -2988,9 +2988,9 @@ u32 T::load_player_stats(s32 save_path)
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
-            flush_buffered((u32)file_and_index_slots);
+            close_buffered_file((u32)file_and_index_slots);
         } else {
-            flush_buffered((u32)file_and_index_slots);
+            close_buffered_file((u32)file_and_index_slots);
             if (abs(save_version) < 0x3e015) {
                 List converted_entries;
                 s32 old_history_file = *(s32 *)player_stats_2;
@@ -2998,9 +2998,9 @@ u32 T::load_player_stats(s32 save_path)
                     ((T *)old_history_file)->destroy_file_list();
                     delete_object(old_history_file);
                 }
-                s32 legacy_history_file = (u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)stats_history_file_name), 27);
+                s32 legacy_history_file = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)stats_history_file_name), 27);
                 *(s32 *)player_stats_2 = legacy_history_file;
-                s32 converted_history_file = (u32)new fn_0058e280((u32)new_history_file_name, 43);
+                s32 converted_history_file = (u32)new FileListObject((u32)new_history_file_name, 43);
                 s32 record_total = *(s32 *)(player_stats_2 + 52);
                 *(s32 *)(file_and_index_slots + 4) = 0;
                 if (record_total > 0) {
@@ -3059,10 +3059,10 @@ u32 T::load_player_stats(s32 save_path)
                     ((T *)converted_history_file)->destroy_file_list();
                     delete_object(converted_history_file);
                 }
-                fn_0094643a(build_file_path((u32)data_folder, (u32)stats_history_file_name));
+                delete_file_at_path(build_file_path((u32)data_folder, (u32)stats_history_file_name));
                 copy_file_contents((u32)new_history_file_name, build_file_path((u32)data_folder, (u32)stats_history_file_name));
-                fn_0094643a((u32)new_history_file_name);
-                s32 reopened_history_file = (u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)stats_history_file_name), 43);
+                delete_file_at_path((u32)new_history_file_name);
+                s32 reopened_history_file = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)stats_history_file_name), 43);
                 *(s32 *)player_stats_2 = reopened_history_file;
             }
             result = 1;
@@ -3075,9 +3075,9 @@ u32 T::load_player_stats(s32 save_path)
 }
 
 // fn_007c55a0 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932e10(s32, s32, s32, s32);
+    s32 write_buffered(s32, s32, s32, s32);  // fn_00932e10
 }
 
 u32 PlayerStats::save_player_stats(char *save_path)
@@ -3110,10 +3110,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10((s32)(self + 2), 4, 1, (s32)file) != 1) {
+    if (here::write_buffered((s32)(self + 2), 4, 1, (s32)file) != 1) {
         {
             char file_name_3[256];
             {
@@ -3125,11 +3125,11 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 value_2 = (s32)(self + 3);
-    if (here::fn_00932e10(value_2, 4, 1, (s32)value) != 1) {
+    if (here::write_buffered(value_2, 4, 1, (s32)value) != 1) {
         {
             char file_name_4[256];
             {
@@ -3141,10 +3141,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10(self[1], 32, *(s32 *)value_2, (s32)value) != *(s32 *)value_2) {
+    if (here::write_buffered(self[1], 32, *(s32 *)value_2, (s32)value) != *(s32 *)value_2) {
         {
             char file_name_5[256];
             {
@@ -3156,11 +3156,11 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 value_3 = (s32)(self + 13);
-    if (here::fn_00932e10(value_3, 4, 1, (s32)value) != 1) {
+    if (here::write_buffered(value_3, 4, 1, (s32)value) != 1) {
         {
             char file_name_6[256];
             {
@@ -3172,10 +3172,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10(self[12], 39, *(s32 *)value_3, (s32)value) != *(s32 *)value_3) {
+    if (here::write_buffered(self[12], 39, *(s32 *)value_3, (s32)value) != *(s32 *)value_3) {
         {
             char file_name_7[256];
             {
@@ -3187,10 +3187,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10((s32)(self + 4), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 4), 8, 1, (s32)value) != 1) {
         {
             char file_name_8[256];
             {
@@ -3202,10 +3202,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10((s32)(self + 6), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 6), 8, 1, (s32)value) != 1) {
         {
             char file_name_9[256];
             {
@@ -3217,10 +3217,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10((s32)(self + 8), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 8), 8, 1, (s32)value) != 1) {
         {
             char file_name_10[256];
             {
@@ -3232,10 +3232,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10((s32)(self + 10), 8, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 10), 8, 1, (s32)value) != 1) {
         {
             char file_name_11[256];
             {
@@ -3247,10 +3247,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    if (here::fn_00932e10((s32)(self + 14), 4, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 14), 4, 1, (s32)value) != 1) {
         {
             char file_name_12[256];
             {
@@ -3262,11 +3262,11 @@ u32 PlayerStats::save_player_stats(char *save_path)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 value_4 = (s32)(self + 16);
-    if (here::fn_00932e10(value_4, 4, 1, (s32)value) != 1) {
+    if (here::write_buffered(value_4, 4, 1, (s32)value) != 1) {
         {
             char file_name_13[256];
             {
@@ -3277,10 +3277,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&value);
+        close_buffered_file((u32)&value);
         return 0;
     }
-    if (here::fn_00932e10((s32)(self + 17), 4, 1, (s32)value) != 1) {
+    if (here::write_buffered((s32)(self + 17), 4, 1, (s32)value) != 1) {
         {
             char file_name_14[256];
             {
@@ -3291,10 +3291,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&value);
+        close_buffered_file((u32)&value);
         return 0;
     }
-    if (here::fn_00932e10(self[15], 6, *(s32 *)value_4, (s32)value) != *(s32 *)value_4) {
+    if (here::write_buffered(self[15], 6, *(s32 *)value_4, (s32)value) != *(s32 *)value_4) {
         {
             char file_name_15[256];
             {
@@ -3305,10 +3305,10 @@ u32 PlayerStats::save_player_stats(char *save_path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&value);
+        close_buffered_file((u32)&value);
         return 0;
     }
-    flush_buffered((u32)&value);
+    close_buffered_file((u32)&value);
     return 1;
 }
 
@@ -3386,7 +3386,7 @@ SeasonAreaStats *PlayerStats2::create_area_stats(Player *player, s8 area)
         if (this->area_stats_count >= stats_capacity) {
             s32 new_capacity = stats_capacity + 100;
             this->field_8 = new_capacity;
-            s32 area_stats = fn_00945667(this->area_stats, new_capacity * 32);
+            s32 area_stats = resize_memory_block(this->area_stats, new_capacity * 32);
             this->area_stats = area_stats;
             if (area_stats == 0) {
                 {
@@ -3642,10 +3642,10 @@ u32 PlayerStats::archive_season_stats(Person *person, s32 competition_id, s8 is_
 
 // fn_007c6650 exact
 struct T {
-    s32 fn_0058f110(s32, s32);
+    s32 reset_file_record_index(s32, s32);  // fn_0058f110
     u32 clear_player_stats(s32);  // fn_007c6650
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::clear_player_stats(s32 person)
 {
@@ -3661,8 +3661,8 @@ u32 T::clear_player_stats(s32 person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     Player *player_data = ((Person *)person)->player;
     if (player_data == 0) {
@@ -3677,8 +3677,8 @@ u32 T::clear_player_stats(s32 person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 record = player_data->id * 39 + (s32)((PlayerStats *)this)->season_records;
     s32 value = *(s32 *)record;
@@ -3722,7 +3722,7 @@ u32 T::clear_player_stats(s32 person)
     *(s8 *)(record + 38) = 0;
     *(s8 *)(record + 37) = 0;
     *(s8 *)(record + 36) = 0;
-    return ((T *)((PlayerStats *)this)->season_history_file)->fn_0058f110(record + 24, record + 28);
+    return ((T *)((PlayerStats *)this)->season_history_file)->reset_file_record_index(record + 24, record + 28);
 }
 
 // fn_007c6830 exact
@@ -3733,7 +3733,7 @@ struct Bits0_4 {
     u8 field : 4;
 };
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 u8 T::get_language_level(Person *person, Club *club, s8 language, s32 use_contract)
@@ -3782,7 +3782,7 @@ u8 T::get_language_level(Person *person, Club *club, s8 language, s32 use_contra
             }
             *(s32 *)text = person->id;
             *(s8 *)&text[4] = language;
-            s32 found = here::fn_00946464((u32)text, (s32)list, ((PlayerStats *)this)->language_count, 6, (u32)compare_language_records);
+            s32 found = here::search_sorted_array((u32)text, (s32)list, ((PlayerStats *)this)->language_count, 6, (u32)compare_language_records);
             if (found != 0) {
                 return *(s8 *)(found + 5);
             }
@@ -3867,9 +3867,9 @@ u16 PlayerStats::get_native_language_score(Person *person, s8 language)
 struct T {
     void add_language_record(s32, s8, s8, s32);  // fn_007c6a30
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void T::add_language_record(s32 person, s8 language, s8 level, s32 resort)
@@ -3889,14 +3889,14 @@ void T::add_language_record(s32 person, s8 language, s8 level, s32 resort)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         ((PlayerStats *)this)->field_40 = 100;
     }
     s32 capacity = ((PlayerStats *)this)->field_40;
     if (capacity == ((PlayerStats *)this)->language_count) {
-        s32 grown = fn_00945667((s32)((PlayerStats *)this)->language_records, capacity * 6 + 600);
+        s32 grown = resize_memory_block((s32)((PlayerStats *)this)->language_records, capacity * 6 + 600);
         ((PlayerStats *)this)->language_records = (char *)grown;
         if (grown == 0) {
             {
@@ -3910,8 +3910,8 @@ void T::add_language_record(s32 person, s8 language, s8 level, s32 resort)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         ((PlayerStats *)this)->field_40 += 100;
     }
@@ -3923,7 +3923,7 @@ void T::add_language_record(s32 person, s8 language, s8 level, s32 resort)
     *(s8 *)((s32)((PlayerStats *)this)->language_records + ((PlayerStats *)this)->language_count * 6 + 5) = level;
     s32 value = ((PlayerStats *)this)->language_count += 1;
     if (resort != 0) {
-        here::fn_00945333((s32)((PlayerStats *)this)->language_records, value, 6, (u32)compare_language_records);
+        here::sort_array((s32)((PlayerStats *)this)->language_records, value, 6, (u32)compare_language_records);
     }
 }
 
@@ -3932,7 +3932,7 @@ void T::add_language_record(s32 person, s8 language, s8 level, s32 resort)
 struct E { s32 a; s16 b; };
 #pragma pack(pop)
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 void PlayerStats::remove_language_record(Person *person, s8 language)
@@ -3943,7 +3943,7 @@ void PlayerStats::remove_language_record(Person *person, s8 language)
     if (records != 0) {
         *(s32 *)text = person->id;
         *(s8 *)&text[4] = language;
-        s32 found = here::fn_00946464((u32)text, (s32)records, this->language_count, 6, (u32)compare_language_records);
+        s32 found = here::search_sorted_array((u32)text, (s32)records, this->language_count, 6, (u32)compare_language_records);
         if (found != 0) {
             s32 index = (u32)(found - (s32)this->language_records) / 6;
             if (index < this->language_count - 1) {
@@ -3963,7 +3963,7 @@ struct T {
     s32 add_language_record(s32, u8, s8, s32);  // fn_007c6a30
 };
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 s32 PlayerStats::improve_language(Person *person, s8 language, s8 amount, s32 resort)
@@ -3976,7 +3976,7 @@ s32 PlayerStats::improve_language(Person *person, s8 language, s8 amount, s32 re
     }
     *(s32 *)text = person->id;
     *(s8 *)&text[4] = language;
-    s32 found = here::fn_00946464((u32)text, (s32)records, this->language_count, 6, (u32)compare_language_records);
+    s32 found = here::search_sorted_array((u32)text, (s32)records, this->language_count, 6, (u32)compare_language_records);
     if (found != 0) {
         s8 level = *(s8 *)(found + 5) += amount;
         if (level > 10) {
@@ -4072,7 +4072,7 @@ u32 compare_season_records(u32 left, u32 right)
 // fn_007c6e30 plays
 #pragma pack(1)
 namespace here {
-    s32 fn_009452ca(s32) throw();
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
 u32 PlayerStats::get_years_since_club(Person *person, Club *club)
@@ -4141,7 +4141,7 @@ u32 PlayerStats::get_years_since_club(Person *person, Club *club)
                 }
             }
         }
-        person = (Person *)here::fn_009452ca(history);
+        person = (Person *)here::free_memory(history);
         if (latest_year != 1971) {
             return (u16)game_year - latest_year;
         }

@@ -17,13 +17,23 @@ u32 SpainAwards::build_entry_schedule()
 }
 
 // fn_00858ea0 exact
-struct fn_00768290_007682b0 { virtual void fn_00858f30(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_00858f30
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00858ea0 : fn_00768290_007682b0 { fn_00858ea0(s32); virtual void fn_008592c0(); virtual void fn_005a96b0(); virtual void fn_005a53c0(); virtual void fn_008593e0(); };
+struct SpainAwardsObject : NationAwardsObject {  // fn_00858ea0
+    SpainAwardsObject(s32);
+    virtual void run_awards_day();  // fn_008592c0
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void award_team_if_listed_spain_rules();  // fn_008593e0
+};
 #pragma pack(pop)
 
-fn_00858ea0::fn_00858ea0(s32 file)
-    : fn_00768290_007682b0()
+SpainAwardsObject::SpainAwardsObject(s32 file)
+    : NationAwardsObject()
 {
     s32 self = (s32)this;
     char frame[12];
@@ -36,8 +46,8 @@ fn_00858ea0::fn_00858ea0(s32 file)
 }
 
 // fn_00858f30 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 MonthAward *SpainAwards::create_awards(char *file)
 {
@@ -58,14 +68,14 @@ MonthAward *SpainAwards::create_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        this->competition[0] = (s32)new fn_0092fe80(nation, count++, SPANISH_MANAGER_OF_THE_YEAR, 0x1770, 2500, -1, 1, 0, 0, (s32)file, 0);
-        this->competition[1] = (s32)new fn_0092fe80(nation, count++, SPANISH_PLAYER_OF_THE_YEAR, 0x1f40, 0x1194, -1, 1, 0, 0, (s32)file, 1);
-        this->competition[2] = (s32)new fn_008af520(nation, count++, SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, SPANISH_FIRST_DIVISION, 1, 0, (s32)file, 1);
-        this->competition[3] = (s32)new fn_0092fe80(nation, count++, SPANISH_FIRST_DIVISION_TOP_GOALSCORER, 0x1f40, 0x157c, SPANISH_FIRST_DIVISION, 1, 0, 1, (s32)file, 1);
-        this->competition[4] = (s32)new fn_0092fe80(nation, count++, SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR, 0x1770, 3000, SPANISH_FIRST_DIVISION, 1, 0, 0, (s32)file, 1);
-        this->competition[5] = (s32)new fn_008af520(nation, count++, SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, SPANISH_SECOND_DIVISION, 1, 0, (s32)file, 1);
-        this->competition[6] = (s32)new fn_0092fe80(nation, count++, SPANISH_SECOND_DIVISION_TOP_GOALSCORER, 4000, 2700, SPANISH_SECOND_DIVISION, 1, 0, 1, (s32)file, 1);
-        result = (MonthAward *)new fn_0092fe80(nation, count, SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR, 3000, 1500, SPANISH_SECOND_DIVISION, 1, 0, 0, (s32)file, 1);
+        this->competition[0] = (s32)new YearlyAwardObject(nation, count++, SPANISH_MANAGER_OF_THE_YEAR, 0x1770, 2500, -1, 1, 0, 0, (s32)file, 0);
+        this->competition[1] = (s32)new YearlyAwardObject(nation, count++, SPANISH_PLAYER_OF_THE_YEAR, 0x1f40, 0x1194, -1, 1, 0, 0, (s32)file, 1);
+        this->competition[2] = (s32)new TeamSelectionAwardObject(nation, count++, SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, SPANISH_FIRST_DIVISION, 1, 0, (s32)file, 1);
+        this->competition[3] = (s32)new YearlyAwardObject(nation, count++, SPANISH_FIRST_DIVISION_TOP_GOALSCORER, 0x1f40, 0x157c, SPANISH_FIRST_DIVISION, 1, 0, 1, (s32)file, 1);
+        this->competition[4] = (s32)new YearlyAwardObject(nation, count++, SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR, 0x1770, 3000, SPANISH_FIRST_DIVISION, 1, 0, 0, (s32)file, 1);
+        this->competition[5] = (s32)new TeamSelectionAwardObject(nation, count++, SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, SPANISH_SECOND_DIVISION, 1, 0, (s32)file, 1);
+        this->competition[6] = (s32)new YearlyAwardObject(nation, count++, SPANISH_SECOND_DIVISION_TOP_GOALSCORER, 4000, 2700, SPANISH_SECOND_DIVISION, 1, 0, 1, (s32)file, 1);
+        result = (MonthAward *)new YearlyAwardObject(nation, count, SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR, 3000, 1500, SPANISH_SECOND_DIVISION, 1, 0, 0, (s32)file, 1);
         this->competition[7] = (s32)result;
     }
     return result;

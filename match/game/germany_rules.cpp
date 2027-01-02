@@ -9,7 +9,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::give_awards_on_date_germany_rules(Date *date)
@@ -30,7 +30,7 @@ void NationAwards::give_awards_on_date_germany_rules(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 48), GERMAN_SECOND_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
         ((MonthAward *)*(s32 *)(this->awards + 28))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 44))->start_new_year(date->year);
     }
@@ -58,13 +58,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_005dff70 : fn_008e84a0_008e8540 { fn_005dff70(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_00424eb0(); virtual void fn_005e00e0(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_005e02d0(); virtual void fn_0040a600(); virtual void fn_005e0210(); virtual void fn_0090f1a0(); virtual void fn_005e0310(); virtual void fn_005e0420(); };
+struct GermanyTransferRulesObject : TransferRulesObject {  // fn_005dff70
+    GermanyTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void check_deal_allowed();  // fn_00424eb0
+    virtual void check_transfer_allowed_germany_rules();  // fn_005e00e0
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void set_squad_limits();  // fn_005e02d0
+    virtual void get_slot8_value();  // fn_0040a600
+    virtual void describe_loan_restriction();  // fn_005e0210
+    virtual void get_release_date();  // fn_0090f1a0
+    virtual void post_window_news();  // fn_005e0310
+    virtual void describe_transfer_rule_news();  // fn_005e0420
+};
 #pragma pack(pop)
 
-fn_005dff70::fn_005dff70(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+GermanyTransferRulesObject::GermanyTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     GermanyRules *self = (GermanyRules *)this;
     self->set_transfer_windows();

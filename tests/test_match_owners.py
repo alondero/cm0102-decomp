@@ -14,7 +14,7 @@ struct T {
 s32 f(Display *display, s32 n)
 {
 """
-LINE = "    s16 draw_text(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0\n"
+LINE = "    s16 create_area(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0055fba0\n"
 OTHER = "    s32 fn_00401000(s32);\n"
 
 
@@ -25,28 +25,28 @@ def emitted(declared, body, off=()):
 
 
 def test_the_object_has_its_class_and_the_stand_in_goes():
-    text, _ = emitted(LINE, "    char rows[4];\n    ((T *)display)->draw_text(0, 0, n, 9, 1, (u32)&rows[1], 1, 0, 1, 0, -1);\n")
-    assert "struct T" not in text and "    display->draw_text(0, 0, n, 9, 1, (char *)&rows[1], 1, 0, 1, 0, -1);\n" in text
+    text, _ = emitted(LINE, "    char rows[4];\n    ((T *)display)->create_area(0, 0, n, 9, 1, (u32)&rows[1], 1, 0, 1, 0, -1);\n")
+    assert "struct T" not in text and "    display->create_area(0, 0, n, 9, 1, (char *)&rows[1], 1, 0, 1, 0, -1);\n" in text
 
 
 def test_an_object_of_another_type_gets_a_cast():
-    text, _ = emitted(LINE, "    return ((T *)page_displays[n].display)->draw_text(0, 0, 1, 9, 1, n + 4, 1, 0, 1, 0, -1) + ((T *)(n + 4))->draw_text(0, 0, 1, 9, 1, n, 1, 0, 1, 0, -1);\n")
-    assert "return ((Display *)page_displays[n].display)->draw_text(0, 0, 1, 9, 1, (char *)(n + 4), 1," in text
-    assert " + ((Display *)(n + 4))->draw_text(0, 0, 1, 9, 1, (char *)n, 1," in text
+    text, _ = emitted(LINE, "    return ((T *)page_displays[n].display)->create_area(0, 0, 1, 9, 1, n + 4, 1, 0, 1, 0, -1) + ((T *)(n + 4))->create_area(0, 0, 1, 9, 1, n, 1, 0, 1, 0, -1);\n")
+    assert "return ((Display *)page_displays[n].display)->create_area(0, 0, 1, 9, 1, (char *)(n + 4), 1," in text
+    assert " + ((Display *)(n + 4))->create_area(0, 0, 1, 9, 1, (char *)n, 1," in text
 
 
 def test_a_call_inside_an_argument_changes_too():
-    text, _ = emitted(LINE, "    ((T *)display)->draw_text(0, 0, 1, ((T *)display)->draw_text(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1), 1, 0, 1, 0, 1, 0, -1);\n")
-    assert "display->draw_text(0, 0, 1, display->draw_text(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1), 1, 0, 1, 0, 1, 0, -1);" in text
+    text, _ = emitted(LINE, "    ((T *)display)->create_area(0, 0, 1, ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1), 1, 0, 1, 0, 1, 0, -1);\n")
+    assert "display->create_area(0, 0, 1, display->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1), 1, 0, 1, 0, 1, 0, -1);" in text
 
 
 def test_what_no_header_knows_keeps_the_stand_in():
-    text, _ = emitted(LINE + OTHER, "    ((T *)display)->fn_00401000(1);\n    ((T *)display)->draw_text(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1);\n")
+    text, _ = emitted(LINE + OTHER, "    ((T *)display)->fn_00401000(1);\n    ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1);\n")
     assert "struct T {\n" + OTHER + "};" in text and "((T *)display)->fn_00401000(1);" in text
 
 
 def test_a_call_that_is_switched_off_stays():
-    body = "    ((T *)display)->draw_text(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1);\n"
+    body = "    ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1);\n"
     text, sites = emitted(LINE, body)
     assert emitted(LINE, body, sites)[0] == HEAD % LINE + body + "}\n"
 

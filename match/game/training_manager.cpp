@@ -3,7 +3,7 @@
 
 // fn_008b0e70 exact
 struct T {
-    u32 fn_005fcb60(u32, u32, u8);
+    u32 remember_recent_file(u32, u32, u8);  // fn_005fcb60
 };
 
 u32 TrainingManager::save_current_schedule(char *arg)
@@ -16,21 +16,21 @@ u32 TrainingManager::save_current_schedule(char *arg)
         return 0;
     }
     receiver = human_managers;
-    ((T *)receiver)->fn_005fcb60((u32)arg, 0, 3);
+    ((T *)receiver)->remember_recent_file((u32)arg, 0, 3);
     return 1;
 }
 
 // fn_008b0ec0 plays
-struct fn_008b4e10_005a53c0 { u8 body[0x9b]; fn_008b4e10_005a53c0(); ~fn_008b4e10_005a53c0() {} };
+struct TrainingScheduleObject { u8 body[0x9b]; TrainingScheduleObject(); ~TrainingScheduleObject() {} };  // fn_008b4e10_005a53c0
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
 #pragma pack(push, 1)
-struct fn_008b0ec0 { fn_008b4e10_005a53c0 m_0[167]; fn_008b0ec0(s32); };
+struct TrainingManagerObject { TrainingScheduleObject m_0[167]; TrainingManagerObject(s32); };  // fn_008b0ec0
 #pragma pack(pop)
 void before() {}
 #pragma pack(1)
 
-fn_008b0ec0::fn_008b0ec0(s32 file)
+TrainingManagerObject::TrainingManagerObject(s32 file)
 {
     struct Frame {
         u8 unused_0[4];
@@ -94,7 +94,7 @@ fn_008b0ec0::fn_008b0ec0(s32 file)
 }
 
 // fn_008b1070 exact
-extern "C" u32 __stdcall fn_009462bb(u32, u32, u32, u32);
+extern "C" u32 __stdcall destroy_object_array(u32, u32, u32, u32);  // fn_009462bb
 void do_nothing();  // fn_005a53c0
 
 u32 TrainingManager::free_training_data()
@@ -111,7 +111,7 @@ u32 TrainingManager::free_training_data()
         free_memory((s32)schedule_block);
         self->learning_records = 0;
     }
-    return fn_009462bb((u32)self, 0x9bu, 0xa7u, (u32)do_nothing);
+    return destroy_object_array((u32)self, 0x9bu, 0xa7u, (u32)do_nothing);
 }
 
 // fn_008b10d0 exact
@@ -261,7 +261,7 @@ u32 TrainingManager::load_training(char *path)
         left_button_down = 0;
         return 0;
     }
-    flush_buffered((u32)&archive);
+    close_buffered_file((u32)&archive);
     return 1;
 }
 
@@ -378,7 +378,7 @@ u32 TrainingManager::save_training(char *path)
         left_button_down = 0;
         return 0;
     }
-    flush_buffered((u32)&buffered_file);
+    close_buffered_file((u32)&buffered_file);
     return 1;
 }
 
@@ -411,7 +411,7 @@ struct T {
 extern "C" s32 abs(s32);
 #pragma pack(1)
 namespace here {
-    s32 fn_00945333(s32, s32, s32, s32) throw();
+    s32 sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s32 T::update_player_training(Person *person, s16 force)
@@ -803,7 +803,7 @@ s32 T::update_player_training(Person *person, s16 force)
             }
             remaining_record_count = (PersonContract *)self->learning_record_count;
             if (old_record_count != remaining_record_count) {
-                return here::fn_00945333((s32)self->learning_records, (s32)remaining_record_count, 8, (u32)compare_person_ids);
+                return here::sort_array((s32)self->learning_records, (s32)remaining_record_count, 8, (u32)compare_person_ids);
             }
             return (s32)remaining_record_count;
         }
@@ -827,7 +827,7 @@ void TrainingManager::refresh_schedule_names()
 
 // fn_008b2250 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 struct T {
 
@@ -865,7 +865,7 @@ void TrainingManager::set_person_schedule(Person *person, s8 schedule)
             }
             s32 new_count = this->learning_record_count;
             if (old_count != new_count) {
-                here::fn_00945333((s32)this->learning_records, new_count, 8, (u32)compare_person_ids);
+                here::sort_array((s32)this->learning_records, new_count, 8, (u32)compare_person_ids);
             }
             return;
         }
@@ -926,7 +926,7 @@ struct Rec {
     u8 pad00[21];
     s8 kind;
     u8 pad16[133];
-    s32 fn_008b4f60();  // get_total_workload
+    s32 get_total_workload();  // fn_008b4f60
 };
 void get_combined_squad(s32, Person **, s32);  // fn_00541f90
 struct T {
@@ -1003,7 +1003,7 @@ void T::assign_squad_schedules(s32 *club, s32 first, s32 second)
                 slots[s->id].type = one;
                 else
                 slots[s->id].type = 1;
-                ((T *)*(s32 *)injury_manager)->set_injury_record_level(p, rec(club, slots[p->staff->id].type)->fn_008b4f60());
+                ((T *)*(s32 *)injury_manager)->set_injury_record_level(p, rec(club, slots[p->staff->id].type)->get_total_workload());
             }
         }
         update_coach_assignments(second, club);
@@ -1015,7 +1015,7 @@ void T::assign_squad_schedules(s32 *club, s32 first, s32 second)
 #pragma optimize("p", on)
 #pragma pack(1)
 namespace here {
-    s8 fn_00544410(s32, s32);
+    s8 scale_staff_attribute(s32, s32);  // fn_00544410
 }
 
 u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
@@ -1047,7 +1047,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
             return managed_by_human;
         }
     }
-    s32 human_club = is_human_club(club);
+    s32 human_club = is_national_team(club);
     if (human_club == 0) {
         if (manager == 0) {
             manager = club->manager;
@@ -1165,20 +1165,20 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                         if (*duty_cursor != 0) {
                             switch ((s32)duty_index) {
                             case 2:
-                                average_ability = (here::fn_00544410((s32)abilities, abilities->coaching) + abilities->coaching_technique + abilities->attacking) / 3;
+                                average_ability = (here::scale_staff_attribute((s32)abilities, abilities->coaching) + abilities->coaching_technique + abilities->attacking) / 3;
                                 break;
                             case 1:
-                                tactics_rating = here::fn_00544410((s32)abilities, abilities->tactics);
-                                average_ability = (tactics_rating + here::fn_00544410((s32)abilities, abilities->coaching) + abilities->coaching_technique) / 3;
+                                tactics_rating = here::scale_staff_attribute((s32)abilities, abilities->tactics);
+                                average_ability = (tactics_rating + here::scale_staff_attribute((s32)abilities, abilities->coaching) + abilities->coaching_technique) / 3;
                                 break;
                             case 3:
-                                average_ability = (here::fn_00544410((s32)abilities, abilities->coaching) + abilities->coaching_technique) / 2;
+                                average_ability = (here::scale_staff_attribute((s32)abilities, abilities->coaching) + abilities->coaching_technique) / 2;
                                 break;
                             case 0:
-                                average_ability = (here::fn_00544410((s32)abilities, abilities->coaching) - abilities->coaching_technique + 21) / 2;
+                                average_ability = (here::scale_staff_attribute((s32)abilities, abilities->coaching) - abilities->coaching_technique + 21) / 2;
                                 break;
                             case 4:
-                                average_ability = here::fn_00544410((s32)abilities, abilities->coaching_goalkeepers);
+                                average_ability = here::scale_staff_attribute((s32)abilities, abilities->coaching_goalkeepers);
                                 break;
                             }
                             *(s32 *)frame.text = average_ability;
@@ -1702,21 +1702,21 @@ u32 TrainingManager::undo_or_redo_training(Person *person, s32 redo)
         if (player != 0) {
             state = (s8 *)((s32)this->player_schedules + player->id * 6);
             if (redo != 0) {
-                s8 value_2 = g_00de1f40;
-                changes[0] = g_00de1f3f;
-                s8 value_3 = g_00de1f3d;
+                s8 value_2 = training_redo_second_change;
+                changes[0] = training_redo_first_change;
+                s8 value_3 = training_redo_third_change;
                 changes[1] = value_2;
-                s8 value_4 = g_00de1f3c;
+                s8 value_4 = training_redo_fourth_change;
                 changes[2] = value_3;
-                value = g_00de1f3e;
+                value = training_redo_fifth_change;
                 changes[3] = value_4;
                 changes[4] = value;
             } else {
-                g_00de1f3f = (s8)(state[3] * 16) >> 4;
-                g_00de1f40 = state[3] >> 4;
-                g_00de1f3d = (s8)(state[4] * 16) >> 4;
-                g_00de1f3c = state[4] >> 4;
-                g_00de1f3e = (s8)(state[5] * 16) >> 4;
+                training_redo_first_change = (s8)(state[3] * 16) >> 4;
+                training_redo_second_change = state[3] >> 4;
+                training_redo_third_change = (s8)(state[4] * 16) >> 4;
+                training_redo_fourth_change = state[4] >> 4;
+                training_redo_fifth_change = (s8)(state[5] * 16) >> 4;
                 changes[0] = -((s8)(state[3] * 16) >> 4);
                 changes[1] = -(state[3] >> 4);
                 changes[2] = -((s8)(state[4] * 16) >> 4);
@@ -1909,10 +1909,10 @@ struct T {
 
 };
 namespace here {
-    void fn_005e8290(s32, s32, s32);
-    s32 fn_0090d130();
-    void fn_00944c9f(s32, s32, ...) throw();
-    void fn_00944cff(s32, s32, s32, s32, s32) throw();
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 version_text();  // fn_0090d130
+    void print_to_text(s32, s32, ...) throw();  // fn_00944c9f
+    void split_path(s32, s32, s32, s32, s32) throw();  // fn_00944cff
 }
 __forceinline T *at(T *self, s32 record, s32 column)
 {
@@ -1920,9 +1920,9 @@ __forceinline T *at(T *self, s32 record, s32 column)
     if (row < 0 || row >= 16) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)((((((u8 *)&training_manager_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::fn_0090d130(), file_name, file_type, 1679);
-        here::fn_005e8290((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)((((((u8 *)&training_manager_source))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 1679);
+        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
         *(s32 *)&left_button_down = 0;
         return 0;
     }
@@ -2253,7 +2253,7 @@ void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving
 // fn_008b4770 plays alone
 #include "game.h"
 namespace here {
-    s8 fn_00544380(s32, s32);
+    s8 scale_attribute_by_ability(s32, s32);  // fn_00544380
 }
 
 u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
@@ -2272,13 +2272,13 @@ u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
             u32 position_index = position - 1;
             switch ((s32)position_index) {
             case 0:
-                positioning_skill = here::fn_00544380((s32)player, player->positioning);
-                return (player->one_on_ones + positioning_skill + here::fn_00544380((s32)player, player->handling) + person->adaptability) / 4;
+                positioning_skill = here::scale_attribute_by_ability((s32)player, player->positioning);
+                return (player->one_on_ones + positioning_skill + here::scale_attribute_by_ability((s32)player, player->handling) + person->adaptability) / 4;
             case 1:
             case 3:
-                tackling_skill = here::fn_00544380((s32)player, player->tackling);
-                skill_total = tackling_skill + here::fn_00544380((s32)player, player->positioning);
-                return (person->adaptability + skill_total + here::fn_00544380((s32)player, player->marking)) / 4;
+                tackling_skill = here::scale_attribute_by_ability((s32)player, player->tackling);
+                skill_total = tackling_skill + here::scale_attribute_by_ability((s32)player, player->positioning);
+                return (person->adaptability + skill_total + here::scale_attribute_by_ability((s32)player, player->marking)) / 4;
             case 7:
             case 15:
                 break;
@@ -2287,15 +2287,15 @@ u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
                 return 0;
             }
         }
-        s8 passing_skill = here::fn_00544380((s32)player, player->passing);
-        aptitude_total = passing_skill + here::fn_00544380((s32)player, player->marking) + person->adaptability + player->technique + player->teamwork;
+        s8 passing_skill = here::scale_attribute_by_ability((s32)player, player->passing);
+        aptitude_total = passing_skill + here::scale_attribute_by_ability((s32)player, player->marking) + person->adaptability + player->technique + player->teamwork;
     } else if (position <= 512) {
         switch (position) {
         case 128:
             return (person->adaptability + player->left_foot) / 2;
         case 64:
-            movement_skill = here::fn_00544380((s32)player, player->movement);
-            aptitude_total = movement_skill + here::fn_00544380((s32)player, player->finishing) + person->adaptability + player->technique + player->pace;
+            movement_skill = here::scale_attribute_by_ability((s32)player, player->movement);
+            aptitude_total = movement_skill + here::scale_attribute_by_ability((s32)player, player->finishing) + person->adaptability + player->technique + player->pace;
             break;
         case 512:
             return (u8)person->adaptability;
@@ -2316,8 +2316,8 @@ u32 TrainingManager::get_position_aptitude(Person *person, s16 position)
 // fn_008b49b0 exact
 struct Pair { s32 a, b; };
 namespace here {
-    s32 fn_005b7d20(s32);
-    void fn_00945333(s32, s32, s32, s32) throw();
+    s32 get_player_position_mask(s32);  // fn_005b7d20
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s32 TrainingManager::add_learning_record(s32 record)
@@ -2327,7 +2327,7 @@ s32 TrainingManager::add_learning_record(s32 record)
     s32 result;
     char *allocate_2;
     char *records;
-    s32 positions = here::fn_005b7d20((s32)persons[*(s32 *)record].player);
+    s32 positions = here::get_player_position_mask((s32)persons[*(s32 *)record].player);
     if ((s16)(*(s16 *)(record + 4) & positions) == 0) {
         s32 capacity = this->learning_capacity;
         if (capacity == this->learning_record_count) {
@@ -2337,7 +2337,7 @@ s32 TrainingManager::add_learning_record(s32 record)
             if (records == 0) {
                 allocate_2 = (char *)allocate(new_capacity * 8);
             } else {
-                allocate_2 = (char *)fn_00945667((s32)records, new_capacity * 8);
+                allocate_2 = (char *)resize_memory_block((s32)records, new_capacity * 8);
             }
             this->learning_records = allocate_2;
             if (allocate_2 == 0) {
@@ -2353,7 +2353,7 @@ s32 TrainingManager::add_learning_record(s32 record)
             }
         }
         *(Pair *)((s32)this->learning_records + this->learning_record_count++ * 8) = *(Pair *)record;
-        here::fn_00945333((s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
+        here::sort_array((s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
         s32 schedule_flag_address = (s32)this->player_schedules + persons[*(s32 *)record].player->id * 6 + 5;
         *(s8 *)schedule_flag_address = *(s8 *)schedule_flag_address | 16;
         return schedule_flag_address;
@@ -2363,7 +2363,7 @@ s32 TrainingManager::add_learning_record(s32 record)
 
 // fn_008b4b20 exact
 namespace here {
-    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    u32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 u32 TrainingManager::find_learning_records(Person *person, s32 out_first)
@@ -2392,7 +2392,7 @@ u32 TrainingManager::find_learning_records(Person *person, s32 out_first)
         return 0;
     }
     values[0] = person->id;
-    match = (s32 *)here::fn_00946464((u32)values, (s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
+    match = (s32 *)here::search_sorted_array((u32)values, (s32)this->learning_records, this->learning_record_count, 8, (u32)compare_person_ids);
     if (match == 0) {
         return 0;
     }
@@ -2576,7 +2576,7 @@ s32 TrainingManager::get_total_workload()
 
 // fn_008b5000 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u8 TrainingManager::list_players_on_schedule(LinkedList *out_list, TrainingEditSession *players_2, s32 compare)
@@ -2587,7 +2587,7 @@ u8 TrainingManager::list_players_on_schedule(LinkedList *out_list, TrainingEditS
     s8 type;
     count = 0;
     if (compare != 0) {
-        here::fn_00945333((s32)players_2, 50, 5, compare);
+        here::sort_array((s32)players_2, 50, 5, compare);
     }
     if (out_list != 0) {
         out_list->clear_list();
@@ -2686,7 +2686,7 @@ void TrainingManager::set_standard_schedule_name()
         name[1] = 0;
         name[2] = 0;
         {
-            fn_009466d0((char *)name, out, 11);
+            copy_text_padded((char *)name, out, 11);
         }
     }
 }

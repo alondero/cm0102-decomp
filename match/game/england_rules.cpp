@@ -6,7 +6,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::update_awards_for_date(Date *date)
@@ -36,7 +36,7 @@ void NationAwards::update_awards_for_date(Date *date)
         }
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
         ((MonthAward *)*(s32 *)(this->awards + 12))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 36))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 60))->start_new_year(date->year);
@@ -113,13 +113,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_0057a020(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void reset_loan_counts();  // fn_0057a020
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_00579b30 : fn_008e84a0_008e8540 { fn_00579b30(u32, u32, u32, u32, u32); virtual void fn_00583470(); virtual void fn_00579fd0(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_0057a090(); virtual void fn_00579c50(); virtual void fn_00579d60(); virtual void fn_0040a610(); virtual void fn_00579c70(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct EnglishTransferRulesObject : TransferRulesObject {  // fn_00579b30
+    EnglishTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value();  // fn_00583470
+    virtual void count_club_loan();  // fn_00579fd0
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_transfer_blocked();  // fn_0057a090
+    virtual void set_default_dates();  // fn_00579c50
+    virtual void can_loan_player();  // fn_00579d60
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_contract_window();  // fn_00579c70
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_00579b30::fn_00579b30(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+EnglishTransferRulesObject::EnglishTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     char work__104[256];
@@ -129,7 +147,7 @@ fn_00579b30::fn_00579b30(u32 a, u32 b, u32 c, u32 d, u32 e)
     allocation = (u8 *)allocate(12);
     *(u32 *)(self + 4u) = (u32)allocation;
     if (allocation == 0) {
-        split_path(g_009c4498, 0, 0, (char *)&work__104, (char *)&work__4);
+        split_path(england_rules_source_path, 0, 0, (char *)&work__104, (char *)&work__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__104, (u8 *)&work__4, 0x4fu);
         show_message(error_title, message_text, 0);
         left_button_down = 0;

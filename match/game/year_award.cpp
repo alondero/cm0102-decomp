@@ -11,18 +11,24 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_00417440 { u8 body[0x40]; fn_00417440(u32, s32); };
+struct AwardShortlistObject { u8 body[0x40]; AwardShortlistObject(u32, s32); };  // fn_00417440
 struct T {
-    u32 fn_0092fff0(s32, s32);  // load_from_disk
+    u32 load_from_disk(s32, s32);  // fn_0092fff0
 };
 
-struct fn_00412e40_00412ef0 { virtual ~fn_00412e40_00412ef0(); fn_00412e40_00412ef0(u32, u32, s32, u16, u16, s32, u32, u32); };
+struct TeamAwardObject { virtual ~TeamAwardObject(); TeamAwardObject(u32, u32, s32, u16, u16, s32, u32, u32); };  // fn_00412e40_00412ef0
 #pragma pack(push, 1)
-struct fn_0092fe80_0092ff80 : fn_00412e40_00412ef0 { fn_0092fe80_0092ff80(u32, u32, u32, u32, u32, u32, s16, u32, u32, u32, u32); virtual ~fn_0092fe80_0092ff80(); virtual void fn_009301f0(); virtual void fn_005a53c0(); virtual void fn_00930880(); };
+struct YearlyAwardObject : TeamAwardObject {  // fn_0092fe80_0092ff80
+    YearlyAwardObject(u32, u32, u32, u32, u32, u32, s16, u32, u32, u32, u32);
+    virtual ~YearlyAwardObject();
+    virtual void save_to_disk();  // fn_009301f0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void format_award_news();  // fn_00930880
+};
 #pragma pack(pop)
 
-fn_0092fe80_0092ff80::fn_0092fe80_0092ff80(u32 first_value, u32 second_value, u32 name_index, u32 value_a, u32 value_b, u32 competition_id, s16 year_span, u32 database, u32 award_kind, u32 load_file, u32 value)
-    : fn_00412e40_00412ef0(first_value, second_value, (s32)name_index, (u16)value_a, (u16)value_b, (s32)competition_id, load_file, value)
+YearlyAwardObject::YearlyAwardObject(u32 first_value, u32 second_value, u32 name_index, u32 value_a, u32 value_b, u32 competition_id, s16 year_span, u32 database, u32 award_kind, u32 load_file, u32 value)
+    : TeamAwardObject(first_value, second_value, (s32)name_index, (u16)value_a, (u16)value_b, (s32)competition_id, load_file, value)
 {
     u32 *self = (u32 *)this;
     u32 saved_arg8 = *&database;
@@ -32,11 +38,11 @@ fn_0092fe80_0092ff80::fn_0092fe80_0092ff80(u32 first_value, u32 second_value, u3
     *(u32 *)((u8 *)self + 0x23) = 0xffffffffu;
     *(u32 *)((u8 *)self + 0x27) = 0xffffffffu;
     *((u8 *)self + 4) = 1u;
-    if (load_file != 0u && ((T *)self)->fn_0092fff0((s32)saved_arg8, (s32)load_file) != 0u) {
+    if (load_file != 0u && ((T *)self)->load_from_disk((s32)saved_arg8, (s32)load_file) != 0u) {
         return;
     }
     if (database != 0u) {
-        *(u32 *)((u8 *)self + 0x1f) = (u32)new fn_00417440(saved_arg8, 0);
+        *(u32 *)((u8 *)self + 0x1f) = (u32)new AwardShortlistObject(saved_arg8, 0);
     }
 }
 
@@ -52,13 +58,18 @@ YearAward *YearAward::delete_year_award(u32 flags)
 }
 
 // fn_0092ff80 plays
-struct fn_00412ef0 { virtual ~fn_00412ef0(); };
+struct VtableObject { virtual ~VtableObject(); };  // fn_00412ef0
 #pragma pack(push, 1)
-struct fn_0092ff80 : fn_00412ef0 { virtual ~fn_0092ff80(); virtual void fn_009301f0(); virtual void fn_005a53c0(); virtual void fn_00930880(); };
+struct YearAwardBase : VtableObject {  // fn_0092ff80
+    virtual ~YearAwardBase();
+    virtual void save_to_disk();  // fn_009301f0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void format_award_news();  // fn_00930880
+};
 #pragma pack(pop)
 void before() {}
 
-fn_0092ff80::~fn_0092ff80()
+YearAwardBase::~YearAwardBase()
 {
     YearAward *self = (YearAward *)this;
     u8 frame[4];
@@ -72,7 +83,7 @@ fn_0092ff80::~fn_0092ff80()
 
 // fn_0092fff0 plays alone
 #include "game.h"
-struct fn_00417440 { u8 body[0x40]; fn_00417440(s32, s32); };
+struct AwardShortlistObject { u8 body[0x40]; AwardShortlistObject(s32, s32); };  // fn_00417440
 void before() {}
 
 u32 YearAward::load_from_disk(s32 database, char *file)
@@ -89,7 +100,7 @@ u32 YearAward::load_from_disk(s32 database, char *file)
         print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[260], (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), 119, year_award_load_from_disk_text_2);
     } else {
         if (database != 0) {
-            shortlist = (AwardShortlist2 *)new fn_00417440(database, (s32)file);
+            shortlist = (AwardShortlist2 *)new AwardShortlistObject(database, (s32)file);
             this->shortlist = (s32)shortlist;
             if (shortlist == 0) {
                 split_path(year_award_source, (char *)shortlist, (char *)shortlist, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[772], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[516]);
@@ -322,7 +333,7 @@ struct OwnPerson { u8 p0[56]; u8 name[26]; s8 sex; };
 struct Named { u8 p0[56]; s8 name[26]; s8 gender; };
 #pragma pack(pop)
 namespace here {
-    s8 fn_005465a0(s32, s32, s32, s32, s32, u8, s32);
+    s8 format_player_description(s32, s32, s32, s32, s32, u8, s32);  // fn_005465a0
 }
 
 void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 is_body)
@@ -398,7 +409,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                         format_text(text_buffer, year_award_format_award_news_text_3, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text, name);
                         break;
                     }
-                    second_position = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                    second_position = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
                     format_text(text_buffer, year_award_format_award_news_text_4, this->competition->name_gender, this->competition->name_gender, second_position, second_position, award_text, this->competition->name, out_text, text, name);
                     break;
                 case 0:
@@ -406,7 +417,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                         format_text(text_buffer, year_award_format_award_news_text_5, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, award_text, comp->name, out, text, name);
                         break;
                     }
-                    first_position = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                    first_position = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
                     format_text(text_buffer, year_award_format_award_news_text_6, first_position, first_position, this->competition->name_gender, this->competition->name_gender, out_text, award_text, this->competition->name, out, text, name);
                     break;
                 }
@@ -414,7 +425,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                 switch (variant) {
                 default:
                     if (winner_club > -1) {
-                        s8 value_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                        s8 value_2 = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
                         format_text(text_buffer, year_award_format_award_news_text_7, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, value_2, value_2, this->competition->name_gender, this->competition->name_gender, clubs[winner_club].short_name, out_text, award_text, this->competition->name, text);
                         break;
                     }
@@ -425,7 +436,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                         format_text(text_buffer, year_award_format_award_news_text_9, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, position_text, position_text, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, out_text, award_text, comp->name, arguments, text);
                         break;
                     }
-                    value = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                    value = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
                     format_text(text_buffer, year_award_format_award_news_text_10, this->competition->name_gender, this->competition->name_gender, value, value, award_text, this->competition->name, out_text, text);
                     break;
                 case 0:
@@ -433,7 +444,7 @@ void YearAward::format_award_news(NewsObject *message, CompText *comp_text, s32 
                         format_text(text_buffer, year_award_format_award_news_text_11, clubs[winner_club].short_name_gender, clubs[winner_club].short_name_gender, comp->name_gender, comp->name_gender, clubs[winner_club].short_name, award_text, comp->name, out, text);
                         break;
                     }
-                    arguments_2 = here::fn_005465a0(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
+                    arguments_2 = here::format_player_description(winner_index, position_mask, side_mask, (u32)out_text, 200, position_text, 1);
                     format_text(text_buffer, year_award_format_award_news_text_12, arguments_2, arguments_2, this->competition->name_gender, this->competition->name_gender, out_text, award_text, this->competition->name, out, text);
                     break;
                 }

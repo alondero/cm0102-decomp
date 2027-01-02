@@ -84,7 +84,7 @@ void T::record_international_cards(u8 *card, MatchFixture *match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;

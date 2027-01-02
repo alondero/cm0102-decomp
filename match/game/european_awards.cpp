@@ -21,7 +21,7 @@ void EuropeanAwards::set_default_dates(u32 value, s32 dates)
 
 // fn_005832e0 plays
 namespace here {
-    s16 fn_004b0870(s32);
+    s16 strip_stage_code_digit(s32);  // fn_004b0870
 }
 
 s8 BrazilRules::is_transfer_blocked_european_awards(Person *person, MatchFixture *offer)
@@ -38,10 +38,10 @@ s8 BrazilRules::is_transfer_blocked_european_awards(Person *person, MatchFixture
             return get_signing_block_reason(person, offer);
         }
         if (competition == INTER_TOTO_CUP) {
-            if (here::fn_004b0870(offer->field_30) != 150) {
+            if (here::strip_stage_code_digit(offer->field_30) != 150) {
                 return get_signing_block_reason(person, offer);
             }
-        } else if (here::fn_004b0870(offer->field_30) == 230 || here::fn_004b0870(offer->field_30) == 160) {
+        } else if (here::strip_stage_code_digit(offer->field_30) == 230 || here::strip_stage_code_digit(offer->field_30) == 160) {
             return 0;
         }
         if ((s8)(person->squad_selected_for - 2) != 0) {
@@ -58,13 +58,23 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_00583480(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_00583480
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00583400 : fn_00768290_007682b0 { fn_00583400(u32); virtual void fn_005836a0(); virtual void fn_007683a0(); virtual void fn_005a53c0(); virtual void fn_00583470(); };
+struct EuropeanAwardsObject : NationAwardsObject {  // fn_00583400
+    EuropeanAwardsObject(u32);
+    virtual void update_awards_for_date_european_cup();  // fn_005836a0
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void ignore_value();  // fn_00583470
+};
 #pragma pack(pop)
 
-fn_00583400::fn_00583400(u32 stream)
-    : fn_00768290_007682b0()
+EuropeanAwardsObject::EuropeanAwardsObject(u32 stream)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     *(u32 *)(self + 0xe) = 0;
@@ -81,7 +91,7 @@ void EuropeanAwards::ignore_value(s32 value)
 }
 
 // fn_00583480 exact
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 MonthAward *EuropeanAwards::create_awards(char *file)
 {
@@ -102,10 +112,10 @@ MonthAward *EuropeanAwards::create_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        this->competition[0] = (s32)new fn_0092fe80(continent, award_count++, EUROPEAN_GOALKEEPER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
-        this->competition[1] = (s32)new fn_0092fe80(continent, award_count++, EUROPEAN_DEFENDER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
-        this->competition[2] = (s32)new fn_0092fe80(continent, award_count++, EUROPEAN_MIDFIELDER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
-        result = (MonthAward *)new fn_0092fe80(continent, award_count, EUROPEAN_STRIKER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
+        this->competition[0] = (s32)new YearlyAwardObject(continent, award_count++, EUROPEAN_GOALKEEPER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
+        this->competition[1] = (s32)new YearlyAwardObject(continent, award_count++, EUROPEAN_DEFENDER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
+        this->competition[2] = (s32)new YearlyAwardObject(continent, award_count++, EUROPEAN_MIDFIELDER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
+        result = (MonthAward *)new YearlyAwardObject(continent, award_count, EUROPEAN_STRIKER_OF_THE_YEAR, 0x1f40, 0x1b58, -1, 1, 0, 0, (s32)file, 1);
         this->competition[3] = (s32)result;
     }
     return result;

@@ -3,7 +3,7 @@
 
 // fn_004185f0 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 char *Awol::destroy_awol_manager()
@@ -12,7 +12,7 @@ char *Awol::destroy_awol_manager()
     char *manager_block;
     manager_block = (char *)self[3];
     if (manager_block != 0) {
-        manager_block = (char *)here::fn_009452ca((u32)manager_block);
+        manager_block = (char *)here::free_memory((u32)manager_block);
         self[3] = 0;
     }
     CompScreens *object = (CompScreens *)*self;
@@ -39,10 +39,22 @@ char *Awol::destroy_awol_manager()
 // fn_00418670 plays alone
 #include "game.h"
 struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
-struct Held4td { u8 gap[0x4]; Date date; u8 rest[0x1]; Held4td() {} ~Held4td() {} };
-struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11() {} };
+struct Held4td {
+    u8 gap[0x4];
+    Date date;
+    u8 rest[0x1];
+    Held4td() {}
+    ~Held4td() {}
+};
+struct Held8t11 {
+    u8 gap[0x8];
+    Date date;
+    u8 rest[0x1];
+    Held8t11() {}
+    ~Held8t11() {}
+};
 extern "C" s32 abs(s32);
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
 u8 AwardShortlist::load_awol(char *save_file)
@@ -66,7 +78,7 @@ u8 AwardShortlist::load_awol(char *save_file)
         result = (ZipArchive *)open_zip_entry(save_file, load_awol_text_1, 0, 22, 4);
         if (result != 0) {
             if (read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, result) != 1) {
-                flush_buffered((u32)&result);
+                close_buffered_file((u32)&result);
                 return 0;
             }
             byte_count = *(s32 *)((u8 *)&frame__0 + 4);
@@ -76,51 +88,51 @@ u8 AwardShortlist::load_awol(char *save_file)
                 if (allocate_2 != 0) {
                     buffered = read_buffered(allocate_2, 1, *(s32 *)((u8 *)&frame__0 + 4), result);
                     if (buffered == *(s32 *)((u8 *)&frame__0 + 4) && read_buffered((char *)&frame__0, 4, 1, result) == 1) {
-                        new_list = (LinkedList *)new fn_0068d020();
+                        new_list = (LinkedList *)new ListObject();
                         *self = (s32)new_list;
                         for (k = 0; k < *(s32 *)&frame__0; k++) {
                             if (read_buffered((char *)&held4, 12, 1, result) != 1) {
-                                flush_buffered((u32)&result);
+                                close_buffered_file((u32)&result);
                                 return 0;
                             }
                             ((LinkedList *)*self)->append_item((u32)&held4, 12);
                         }
                         if (read_buffered((char *)&frame__0, 4, 1, result) == 1) {
-                            linked_list_2 = (LinkedList *)new fn_0068d020();
+                            linked_list_2 = (LinkedList *)new ListObject();
                             self[1] = (s32)linked_list_2;
                             for (j = 0; j < *(s32 *)&frame__0; j++) {
                                 if (read_buffered((char *)&held4td, 13, 1, result) != 1) {
-                                    flush_buffered((u32)&result);
+                                    close_buffered_file((u32)&result);
                                     return 0;
                                 }
                                 ((LinkedList *)self[1])->append_item((u32)&held4td, 13);
                             }
-                            linked_list = (LinkedList *)new fn_0068d020();
+                            linked_list = (LinkedList *)new ListObject();
                             self[2] = (s32)linked_list;
                             if (abs(save_version) > 0x3e005) {
                                 if (read_buffered((char *)&frame__0, 4, 1, result) != 1) {
-                                    flush_buffered((u32)&result);
+                                    close_buffered_file((u32)&result);
                                     return 0;
                                 }
                                 for (i = 0; i < *(s32 *)&frame__0; i++) {
                                     if (read_buffered((char *)&held8t11, 17, 1, result) != 1) {
-                                        flush_buffered((u32)&result);
+                                        close_buffered_file((u32)&result);
                                         return 0;
                                     }
                                     ((LinkedList *)self[2])->append_item((u32)&held8t11, 17);
                                 }
                             }
-                            flush_buffered((u32)&result);
+                            close_buffered_file((u32)&result);
                             return 1;
                         }
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         return 0;
                     }
                 }
-                flush_buffered((u32)&result);
+                close_buffered_file((u32)&result);
                 return 0;
             }
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
         }
     }
     return 0;
@@ -145,18 +157,18 @@ u8 Awol::save_awol(char *save_file)
     }
     if (write_buffered((char *)&person_count, 4, 1, result) != 1) {
         REPORT_ERROR(awol_source, 321);
-        flush_buffered((u32)&result);
+        close_buffered_file((u32)&result);
         return 0;
     }
     if (write_buffered(this->person_flags, 1, person_count, result) != person_count) {
         REPORT_ERROR(awol_source, 328);
-        flush_buffered((u32)&result);
+        close_buffered_file((u32)&result);
         return 0;
     }
     s32 unfit_list = this->awol_list->item_count;
     if (write_buffered((char *)&unfit_list, 4, 1, result) != 1) {
         REPORT_ERROR(awol_source, 337);
-        flush_buffered((u32)&result);
+        close_buffered_file((u32)&result);
         return 0;
     }
     this->awol_list->current_node = this->awol_list->head_node;
@@ -164,19 +176,19 @@ u8 Awol::save_awol(char *save_file)
         item_3 = (char *)this->awol_list->next_item();
         if (item_3 == 0) {
             REPORT_ERROR(awol_source, 346);
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
         if (write_buffered(item_3, 12, 1, result) != 1) {
             REPORT_ERROR(awol_source, 352);
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
     }
     unfit_list = this->unfit_list->item_count;
     if (write_buffered((char *)&unfit_list, 4, 1, result) != 1) {
         REPORT_ERROR(awol_source, 362);
-        flush_buffered((u32)&result);
+        close_buffered_file((u32)&result);
         return 0;
     }
     this->unfit_list->current_node = this->unfit_list->head_node;
@@ -184,19 +196,19 @@ u8 Awol::save_awol(char *save_file)
         item_2 = (char *)this->unfit_list->next_item();
         if (item_2 == 0) {
             REPORT_ERROR(awol_source, 371);
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
         if (write_buffered(item_2, 13, 1, result) != 1) {
             REPORT_ERROR(awol_source, 377);
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
     }
     unfit_list = this->offence_list->item_count;
     if (write_buffered((char *)&unfit_list, 4, 1, result) != 1) {
         REPORT_ERROR(awol_source, 387);
-        flush_buffered((u32)&result);
+        close_buffered_file((u32)&result);
         return 0;
     }
     this->offence_list->current_node = this->offence_list->head_node;
@@ -204,16 +216,16 @@ u8 Awol::save_awol(char *save_file)
         item = (char *)this->offence_list->next_item();
         if (item == 0) {
             REPORT_ERROR(awol_source, 396);
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
         if (write_buffered(item, 17, 1, result) != 1) {
             REPORT_ERROR(awol_source, 402);
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
     }
-    flush_buffered((u32)&result);
+    close_buffered_file((u32)&result);
     return 1;
 }
 
@@ -305,7 +317,7 @@ struct Words2 {
 };
 #pragma pack(1)
 struct T {
-    s32 fn_0054c770(s32, s32);
+    s32 add_weeks_to_date(s32, s32);  // fn_0054c770
 };
 
 void Awol::update_awol_returns()
@@ -395,7 +407,7 @@ void Awol::update_awol_returns()
                 if (unfit_record != 0) {
                     unfit_date = (Date *)(unfit_record + 4);
                     *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
-                    if (date_later((u32)frame.values_2, ((T *)unfit_date)->fn_0054c770((u32)frame.values, 1)) == 0) {
+                    if (date_later((u32)frame.values_2, ((T *)unfit_date)->add_weeks_to_date((u32)frame.values, 1)) == 0) {
                         unfit_index++;
                         if (unfit_index >= this->unfit_list->item_count) {
                             break;
@@ -555,7 +567,7 @@ void Awol::update_awol_returns()
                 if (offence_record != 0) {
                     offence_date = (Date *)(offence_record + 8);
                     *(Words2 *)(s32)frame.values_2 = *(Words2 *)&game_date;
-                    if (date_later((u32)frame.values_2, ((T *)offence_date)->fn_0054c770((u32)frame.values, 1)) != 0) {
+                    if (date_later((u32)frame.values_2, ((T *)offence_date)->add_weeks_to_date((u32)frame.values, 1)) != 0) {
                         person = &persons[*(s32 *)offence_record];
                         if (*(s8 *)(offence_record + 16) != 0) {
                             if (person->player != 0) {

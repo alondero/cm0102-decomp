@@ -7,13 +7,23 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_00632b30(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_00632b30
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00632ac0 : fn_00768290_007682b0 { fn_00632ac0(u32); virtual void fn_00632e20(); virtual void fn_007683a0(); virtual void fn_005a53c0(); virtual void fn_00583470(); };
+struct InternationalAwardsObject : NationAwardsObject {  // fn_00632ac0
+    InternationalAwardsObject(u32);
+    virtual void give_awards_on_date_intertoto_cup();  // fn_00632e20
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void ignore_value();  // fn_00583470
+};
 #pragma pack(pop)
 
-fn_00632ac0::fn_00632ac0(u32 stream)
-    : fn_00768290_007682b0()
+InternationalAwardsObject::InternationalAwardsObject(u32 stream)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     *(u32 *)(self + 0xe) = 0;
@@ -25,7 +35,7 @@ fn_00632ac0::fn_00632ac0(u32 stream)
 }
 
 // fn_00632b30 exact
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 MonthAward *InternationalAwards::create_awards(char *save_file)
 {
@@ -52,12 +62,12 @@ MonthAward *InternationalAwards::create_awards(char *save_file)
         *(s32 *)&text[5] = -1;
         *(s32 *)&text[9] = -1;
         *(s8 *)&text[13] = 10;
-        this->awards[0] = (s32)new fn_0092fe80(nation_key, award_id++, FIFA_WORLD_PLAYER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, (u32)text, 0, (s32)save_file, 1);
-        this->awards[1] = (s32)new fn_0092fe80(nation_key, award_id++, WORLD_FOOTBALLER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(nation_key, award_id++, AFRICAN_FOOTBALLER_OF_THE_YEAR, 0x1b58, 0x1482, -1, 1, 0, 0, (s32)save_file, 1);
-        this->awards[3] = (s32)new fn_0092fe80(nation_key, award_id++, EUROPEAN_FOOTBALLER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1);
-        this->awards[4] = (s32)new fn_0092fe80(nation_key, award_id++, SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR, 0x1b58, 0x1770, -1, 1, 0, 0, (s32)save_file, 1);
-        result = (MonthAward *)new fn_0092fe80(nation_key, award_id, OCEANIA_PLAYER_OF_THE_YEAR, 0x1388, 3000, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards[0] = (s32)new YearlyAwardObject(nation_key, award_id++, FIFA_WORLD_PLAYER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, (u32)text, 0, (s32)save_file, 1);
+        this->awards[1] = (s32)new YearlyAwardObject(nation_key, award_id++, WORLD_FOOTBALLER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(nation_key, award_id++, AFRICAN_FOOTBALLER_OF_THE_YEAR, 0x1b58, 0x1482, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards[3] = (s32)new YearlyAwardObject(nation_key, award_id++, EUROPEAN_FOOTBALLER_OF_THE_YEAR, 0x2328, 0x1f40, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards[4] = (s32)new YearlyAwardObject(nation_key, award_id++, SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR, 0x1b58, 0x1770, -1, 1, 0, 0, (s32)save_file, 1);
+        result = (MonthAward *)new YearlyAwardObject(nation_key, award_id, OCEANIA_PLAYER_OF_THE_YEAR, 0x1388, 3000, -1, 1, 0, 0, (s32)save_file, 1);
         this->awards[5] = (s32)result;
     }
     return result;

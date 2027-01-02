@@ -13,7 +13,7 @@ void Utils::set_squad_limits(Competition *competition, SquadLimits *limits)
 }
 
 // fn_0090ba90 plays
-s32 copy_page_row(s32 first, s32 second, s32 length)
+s32 swap_bytes(s32 first, s32 second, s32 length)
 {
     char unused[512];
     if (first == 0) {
@@ -86,15 +86,15 @@ void trim_control_characters(char *text)
 
 // fn_0090bc50 plays
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 char *get_folder_name(char *folder_key)
 {
     char *result;
     result = 0;
-    if (here::fn_00945a60((u32)command_line_options, (u32)get_folder_name_text_1) == 0) {
-        result = fn_00947480(folder_key);
+    if (here::find_substring((u32)command_line_options, (u32)get_folder_name_text_1) == 0) {
+        result = get_environment_value(folder_key);
         if (result != 0) {
             return result;
         }
@@ -160,12 +160,12 @@ u32 create_user_folder(char *folder_name, char *out_path)
     char out[260];
     char file_name[256];
     char file_type[256];
-    fn_00946da0(out, 260);
-    fn_00945b13(out_path, 0, out, folder_name, 0);
+    get_current_folder(out, 260);
+    join_path_parts(out_path, 0, out, folder_name, 0);
     if (does_folder_exist(out_path) != 0) {
         return 1;
     }
-    if (fn_00945bd2(out_path) == 0) {
+    if (make_directory(out_path) == 0) {
         return 1;
     }
     print_to_text(out, user_folder_text_1, folder_name);
@@ -209,7 +209,7 @@ u32 does_folder_exist(char *path)
             if (*(s8 *)(strlen(copy) + (s32)copy - 1) == 58) {
                 strcat(copy, path_separator);
             }
-            s32 status = fn_009475b5(copy, (u32)text);
+            s32 status = get_file_status(copy, (u32)text);
             free_memory((s32)copy);
             if (status != -1 && (*(u32 *)&text[6] >> 8 & 64) != 0) {
                 return 1;
@@ -222,12 +222,12 @@ u32 does_folder_exist(char *path)
 // fn_0090c120 exact
 u32 does_file_exist(char *path)
 {
-    return fn_009478d8(path, 0) == 0;
+    return check_file_access(path, 0) == 0;
 }
 
 // fn_0090c140 plays
 namespace here {
-    s32 fn_00946aae(s32) throw();
+    s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
 s32 read_file_signature(char *file)
@@ -235,10 +235,10 @@ s32 read_file_signature(char *file)
     s32 signature;
     char *stream;
     stream = file;
-    s32 position = here::fn_00946aae((s32)stream);
-    fn_00946a22((s32)stream, 4, 2);
+    s32 position = here::get_file_offset((s32)stream);
+    seek_in_file((s32)stream, 4, 2);
     s32 items_read = read_file((u32)&file, 4, 1, stream);
-    fn_00946a22((s32)stream, position, 0);
+    seek_in_file((s32)stream, position, 0);
     switch (items_read) {
     case 1:
         signature = (s32)file;
@@ -257,7 +257,7 @@ s32 read_file_signature(char *file)
 // fn_0090c1a0 exact
 u32 append_file_signature(char *stream, u32 output)
 {
-    fn_00946a22((s32)stream, 0, 2);
+    seek_in_file((s32)stream, 0, 2);
     return write_file((u32)&output, 4, 1, stream);
 }
 
@@ -284,8 +284,8 @@ s32 compare_text_folded(s32 first, s32 second, s32 case_sensitive, u32 max_lengt
             u8 second_char = *(s8 *)(second + (s32)cursor - first);
             if (second_char != 0) {
                 if ((s8)fold_accents != 0) {
-                    second_char = *(s8 *)((u32)g_00aa2154 + second_char * 3);
-                    first_char = *(s8 *)((u32)g_00aa2154 + *(u8 *)cursor * 3);
+                    second_char = *(s8 *)((u32)unaccented_character_table + second_char * 3);
+                    first_char = *(s8 *)((u32)unaccented_character_table + *(u8 *)cursor * 3);
                 } else {
                     first_char = *cursor;
                 }
@@ -324,7 +324,7 @@ u8 fold_character(s32 arg)
     if ((u8)arg < 0x20u) {
         return arg;
     }
-    return *(u8 *)((u32)g_00aa2155 + (u8)arg * 3u);
+    return *(u8 *)((u32)upper_case_character_table + (u8)arg * 3u);
 }
 
 // fn_0090c2f0 exact
@@ -406,9 +406,9 @@ s32 format_ordinal(u32 arguments, s8 gender)
 }
 
 // fn_0090c510 exact
-s32 forward_print_call(u32 first, u32 second, u32 third)
+s32 get_tick_count(u32 first, u32 second, u32 third)
 {
-    return fn_00947299();
+    return get_elapsed_milliseconds();
 }
 
 // fn_0090c520 exact
@@ -602,7 +602,7 @@ u32 break_line_at_middle(char *text, s32 search_left, s32 search_right)
 
 // fn_0090cba0 exact
 namespace here {
-    s8 fn_009469e0(s32) throw();
+    s8 read_file_character(s32) throw();  // fn_009469e0
 }
 
 u32 read_text_line(char *file, char *out_line)
@@ -610,7 +610,7 @@ u32 read_text_line(char *file, char *out_line)
     s8 character;
     s32 length = 0;
     length = 0;
-    while ((character = here::fn_009469e0((s32)file)) != -1) {
+    while ((character = here::read_file_character((s32)file)) != -1) {
         u32 control_code = character - 9;
         switch ((s32)control_code) {
         case 26:
@@ -619,7 +619,7 @@ u32 read_text_line(char *file, char *out_line)
                     if (character == -1) {
                         break;
                     }
-                    character = here::fn_009469e0((s32)file);
+                    character = here::read_file_character((s32)file);
                 }
             }
             continue;

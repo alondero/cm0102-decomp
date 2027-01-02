@@ -7,7 +7,7 @@ SLOT(37, V94_1, void, ());
 
 s8 League::update_for_date_russia_awards(Date *date, NewsObject2 *news)
 {
-    s8 result = update_for_date_2(date, news);
+    s8 result = update_league_for_date(date, news);
     if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->field_e6 != 0) {
         this->field_4c = 0;
         if (this->table_entries->points == *(s16 *)((char *)this->table_entries + 84)) {
@@ -35,13 +35,23 @@ struct A1 {
     void *handler;
     u32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_007ec2a0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_russia_awards_2();  // fn_007ec2a0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_007ec210 : fn_00768290_007682b0 { fn_007ec210(u32); virtual void fn_007ec600(); virtual void fn_005a96b0(); virtual void fn_007ec6c0(); virtual void fn_007ec6a0(); };
+struct RussiaAwardsObject : NationAwardsObject {  // fn_007ec210
+    RussiaAwardsObject(u32);
+    virtual void give_russian_year_awards();  // fn_007ec600
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void pick_russian_month_awards();  // fn_007ec6c0
+    virtual void award_team_if_listed_russia_rules();  // fn_007ec6a0
+};
 #pragma pack(pop)
 
-fn_007ec210::fn_007ec210(u32 argument)
-    : fn_00768290_007682b0()
+RussiaAwardsObject::RussiaAwardsObject(u32 argument)
+    : NationAwardsObject()
 {
     u32 *self = (u32 *)this;
     Nation *field_e;
@@ -55,9 +65,9 @@ fn_007ec210::fn_007ec210(u32 argument)
 }
 
 // fn_007ec2a0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };  // fn_00766e10
 
 MonthAward *RussiaAwards::create_russia_awards(char *file)
 {
@@ -79,13 +89,13 @@ MonthAward *RussiaAwards::create_russia_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        this->competition[0] = (s32)new fn_0092fe80(nation_id, id++, RUSSIAN_PLAYER_OF_THE_YEAR, 4000, 2000, -1, 0, 0, 0, (s32)file, 1);
-        this->competition[1] = (s32)new fn_008af520(nation_id, id++, RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, RUSSIAN_PREMIER_DIVISION, 0, 3, (s32)file, 1);
-        this->competition[2] = (s32)new fn_008af520(nation_id, id++, RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, RUSSIAN_PREMIER_DIVISION, 0, 3, (s32)file, 1);
-        this->competition[3] = (s32)new fn_00766e10(nation_id, id++, RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 4000, 2000, RUSSIAN_PREMIER_DIVISION, 3, year, 10, year, (s32)file, 1);
-        this->competition[4] = (s32)new fn_008af520(nation_id, id++, RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, RUSSIAN_FIRST_DIVISION, 0, 3, (s32)file, 1);
-        this->competition[5] = (s32)new fn_008af520(nation_id, id++, RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, RUSSIAN_FIRST_DIVISION, 0, 3, (s32)file, 1);
-        result = (MonthAward *)new fn_00766e10(nation_id, id, RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, RUSSIAN_FIRST_DIVISION, 3, year, 10, year, (s32)file, 1);
+        this->competition[0] = (s32)new YearlyAwardObject(nation_id, id++, RUSSIAN_PLAYER_OF_THE_YEAR, 4000, 2000, -1, 0, 0, 0, (s32)file, 1);
+        this->competition[1] = (s32)new TeamSelectionAwardObject(nation_id, id++, RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, RUSSIAN_PREMIER_DIVISION, 0, 3, (s32)file, 1);
+        this->competition[2] = (s32)new TeamSelectionAwardObject(nation_id, id++, RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, RUSSIAN_PREMIER_DIVISION, 0, 3, (s32)file, 1);
+        this->competition[3] = (s32)new MonthlyAwardObject(nation_id, id++, RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 4000, 2000, RUSSIAN_PREMIER_DIVISION, 3, year, 10, year, (s32)file, 1);
+        this->competition[4] = (s32)new TeamSelectionAwardObject(nation_id, id++, RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, RUSSIAN_FIRST_DIVISION, 0, 3, (s32)file, 1);
+        this->competition[5] = (s32)new TeamSelectionAwardObject(nation_id, id++, RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, RUSSIAN_FIRST_DIVISION, 0, 3, (s32)file, 1);
+        result = (MonthAward *)new MonthlyAwardObject(nation_id, id, RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, RUSSIAN_FIRST_DIVISION, 3, year, 10, year, (s32)file, 1);
         this->competition[6] = (s32)result;
     }
     return result;

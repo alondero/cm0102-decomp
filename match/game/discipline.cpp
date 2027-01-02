@@ -57,7 +57,7 @@ extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 data_folder[];  // g_00987da0
 extern "C" u8 discipline_source[];  // g_009b8f18
-extern "C" u8 g_009b8f48[];
+extern "C" u8 ban_history_file_name[];  // g_009b8f48
 extern "C" u8 person_count[];  // g_00ae2364
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
@@ -68,17 +68,17 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" s32 *memset(s32 *, s32, u32);
-struct fn_0058e280 { u8 body[0x8]; fn_0058e280(s32, s32); };
+struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct T {
     s32 load_discipline(s32);  // fn_00555860
     void create_ruling_bodies(s32);  // fn_0055d420
 };
 
 #pragma pack(push, 1)
-struct fn_005554a0 { u8 gap_0[0x1c]; List m_1c; fn_005554a0(s32); };
+struct DisciplineManagerObject { u8 gap_0[0x1c]; List m_1c; DisciplineManagerObject(s32); };  // fn_005554a0
 #pragma pack(pop)
 
-fn_005554a0::fn_005554a0(s32 save_name)
+DisciplineManagerObject::DisciplineManagerObject(s32 save_name)
 {
     s32 self = (s32)this;
     u8 frame[4];
@@ -90,7 +90,7 @@ fn_005554a0::fn_005554a0(s32 save_name)
     *(s32 *)(self + 12) = 0;
     *(s16 *)(self + 16) = 0;
     *(s16 *)(self + 18) = 0;
-    s32 value = (u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_009b8f48), 20);
+    s32 value = (u32)new FileListObject(build_file_path((u32)data_folder, (u32)ban_history_file_name), 20);
     *(s32 *)(self + 24) = value;
     if (value == 0) {
         {
@@ -133,10 +133,10 @@ fn_005554a0::fn_005554a0(s32 save_name)
 
 // fn_00555790 exact
 #pragma pack(push, 1)
-struct fn_00555790 { u8 gap_0[0x1c]; List m_1c; ~fn_00555790(); };
+struct DisciplineManagerBase { u8 gap_0[0x1c]; List m_1c; ~DisciplineManagerBase(); };  // fn_00555790
 #pragma pack(pop)
 
-fn_00555790::~fn_00555790()
+DisciplineManagerBase::~DisciplineManagerBase()
 {
     Preferences *self = (Preferences *)this;
     u8 frame[4];
@@ -226,7 +226,7 @@ s32 Discipline::load_discipline(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&archive);
+        close_buffered_file((u32)&archive);
         return 0;
     }
     if (read_buffered(allocate_4, 29, person_count, archive) != person_count) {
@@ -240,7 +240,7 @@ s32 Discipline::load_discipline(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&archive);
+        close_buffered_file((u32)&archive);
         return 0;
     }
     create_ruling_bodies((u32)&archive);
@@ -256,7 +256,7 @@ s32 Discipline::load_discipline(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&archive);
+        close_buffered_file((u32)&archive);
         return 0;
     }
     s16 ban_capacity = *(s16 *)ban_count_at;
@@ -275,7 +275,7 @@ s32 Discipline::load_discipline(char *save_name)
             }
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            flush_buffered((u32)&archive);
+            close_buffered_file((u32)&archive);
             return 0;
         }
         if (read_buffered(allocate_3, 20, *(s16 *)ban_count_at, archive) != *(s16 *)ban_count_at) {
@@ -289,7 +289,7 @@ s32 Discipline::load_discipline(char *save_name)
             }
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            flush_buffered((u32)&archive);
+            close_buffered_file((u32)&archive);
             return 0;
         }
     }
@@ -305,7 +305,7 @@ s32 Discipline::load_discipline(char *save_name)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&archive);
+        close_buffered_file((u32)&archive);
         return 0;
     }
     s16 match_count = *(s16 *)match_count_at;
@@ -324,7 +324,7 @@ s32 Discipline::load_discipline(char *save_name)
             }
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            flush_buffered((u32)&archive);
+            close_buffered_file((u32)&archive);
             return 0;
         }
         if (read_buffered(allocate_2, 8, *(s16 *)match_count_at, archive) != *(s16 *)match_count_at) {
@@ -338,7 +338,7 @@ s32 Discipline::load_discipline(char *save_name)
             }
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            flush_buffered((u32)&archive);
+            close_buffered_file((u32)&archive);
             return 0;
         }
     }
@@ -375,7 +375,7 @@ s32 Discipline::load_discipline(char *save_name)
             index++;
         } while (index < *(s16 *)&out);
     }
-    flush_buffered((u32)&archive);
+    close_buffered_file((u32)&archive);
     return 1;
 }
 
@@ -403,7 +403,7 @@ void Discipline::save_discipline(char *save_name)
     s32 result = write_buffered(this->person_records, 29, person_count, file);
     if (result != person_count) {
         REPORT_ERROR(discipline_source, 370);
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return;
     }
     for (i = 0, count = 43; count != 0; i++, count--) {
@@ -415,7 +415,7 @@ void Discipline::save_discipline(char *save_name)
     s32 ban_count_address = (s32)&this->ban_count;
     if (write_buffered((char *)ban_count_address, 2, 1, file) != 1) {
         REPORT_ERROR(discipline_source, 389);
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return;
     }
     s16 count_2 = *(s16 *)ban_count_address;
@@ -423,14 +423,14 @@ void Discipline::save_discipline(char *save_name)
         s32 bans_written = write_buffered(this->ban_records, 20, count_2, file);
         if (bans_written != *(s16 *)ban_count_address) {
             REPORT_ERROR(discipline_source, 399);
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
             return;
         }
     }
     s32 key_count_address = (s32)&this->ban_key_count;
     if (write_buffered((char *)key_count_address, 2, 1, file) != 1) {
         REPORT_ERROR(discipline_source, 408);
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return;
     }
     s16 count_3 = *(s16 *)key_count_address;
@@ -439,7 +439,7 @@ void Discipline::save_discipline(char *save_name)
         s32 key_count_value = *(s16 *)key_count_address;
         if (keys_written != key_count_value) {
             REPORT_ERROR(discipline_source, 418);
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
             return;
         }
     }
@@ -456,7 +456,7 @@ void Discipline::save_discipline(char *save_name)
             break;
         }
     }
-    flush_buffered((u32)&file);
+    close_buffered_file((u32)&file);
 }
 
 // fn_00556210 exact
@@ -834,7 +834,7 @@ u32 Discipline::clear_person_bans(s32 person_index)
 
 // fn_00556940 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void Discipline::add_ban(char *person_index, BanRecord *new_ban)
@@ -929,7 +929,7 @@ void Discipline::add_ban(char *person_index, BanRecord *new_ban)
         if (ban_records == 0) {
             allocate_2 = (char *)allocate(old_capacity * 20);
         } else {
-            allocate_2 = (char *)fn_00945667((s32)ban_records, old_capacity * 20);
+            allocate_2 = (char *)resize_memory_block((s32)ban_records, old_capacity * 20);
         }
         this->ban_records = allocate_2;
         if (allocate_2 == 0) {
@@ -967,7 +967,7 @@ go_on_2:;
             new_key_count = ban_key_count + 20;
             key_bytes = new_key_count * 8;
             this->field_10 = new_key_count;
-            ban_keys = (char *)fn_00945667((s32)this->ban_keys, key_bytes);
+            ban_keys = (char *)resize_memory_block((s32)this->ban_keys, key_bytes);
             this->ban_keys = ban_keys;
             if (ban_keys == 0) {
                 REPORT_ERROR(discipline_source, 1086);
@@ -977,7 +977,7 @@ go_on_2:;
         *(s32 *)((s32)this->ban_keys + this->ban_key_count * 8) = (s32)person_index;
         *(s32 *)((s32)this->ban_keys + this->ban_key_count * 8 + 4) = persons[(s32)person_index].nation->id;
         this->ban_key_count++;
-        here::fn_00945333((s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
+        here::sort_array((s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
     }
 }
 
@@ -1015,8 +1015,8 @@ u8 *T::copy_ban(u8 *src)
 
 // fn_00556d00 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 void Discipline::remove_ban(char *person_index, s16 ban_index)
@@ -1040,12 +1040,12 @@ void Discipline::remove_ban(char *person_index, s16 ban_index)
             if (count == 3) {
                 values[0] = (s32)person_index;
                 values[1] = persons[(s32)person_index].nation->id;
-                key_index = here::fn_00946464((u32)values, (s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
+                key_index = here::search_sorted_array((u32)values, (s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
                 if (key_index == 0) {
                     nation = persons[(s32)person_index].second_nation;
                     if (nation != 0) {
                         values[1] = nation->id;
-                        key_index = here::fn_00946464((u32)values, (s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
+                        key_index = here::search_sorted_array((u32)values, (s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
                     }
                 }
                 if (key_index == 0) {
@@ -1055,7 +1055,7 @@ void Discipline::remove_ban(char *person_index, s16 ban_index)
                     ban_keys = this->ban_keys;
                     ban_key_count = this->ban_key_count;
                     *(__int64 *)key_index = *(__int64 *)((s32)ban_keys + ban_key_count * 8);
-                    here::fn_00945333((s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
+                    here::sort_array((s32)this->ban_keys, this->ban_key_count, 8, (u32)compare_ban_keys);
                 }
             }
         }
@@ -1168,7 +1168,7 @@ void Discipline::reduce_ban(char *key, s8 index, u8 flag, u8 amount, u16 word_am
 #include "classes.h"
 void before() {}
 
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_ban_keys();  // fn_0055e5f0
 struct Key_ { s32 sub; s32 id; };
 inline s32 order_(const Key_ &a, const Key_ *b)
@@ -1190,7 +1190,7 @@ void T::fn_00557120(s32 club)
     Key_ key;
     key.sub = -1;
     key.id = *(s32 *)(s32)((Club *)club)->nation;
-    Key_ *found = (Key_ *)fn_00946464((u32)&key, (s32)((Discipline *)this)->ban_keys, ((Discipline *)this)->ban_key_count, 8, (u32)compare_ban_keys);
+    Key_ *found = (Key_ *)search_sorted_array((u32)&key, (s32)((Discipline *)this)->ban_keys, ((Discipline *)this)->ban_key_count, 8, (u32)compare_ban_keys);
     if (found == 0) {
         return;
     }
@@ -1222,7 +1222,7 @@ void T::fn_00557120(s32 club)
 
 // fn_00557280 plays
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
@@ -1296,7 +1296,7 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
         next_value_index = match_flag_index + 1;
         ((NewsObject *)&ban_news)->set_value(match_flag_index, 1);
         Held0t20 match_summary;
-        if (is_human_club(fixture->home_club) != 0) {
+        if (is_national_team(fixture->home_club) != 0) {
             s32 national_job_nation = (s32)person->national_job_nation;
             result = national_job_nation;
             if (national_job_nation != (s32)fixture->home_club && national_job_nation != (s32)fixture->away_club) {
@@ -1336,7 +1336,7 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
         person_club = person->club;
         result = (s32)person_club;
         if (person_club != 0) {
-            s32 wants_news = ((T *)news_manager)->fn_007875e0((s32)person_club);
+            s32 wants_news = ((T *)news_manager)->does_club_have_human_manager((s32)person_club);
             result = wants_news;
             if (wants_news != 0) {
                 result = (s32)news_manager->send_to_club((char *)&ban_news, person->club);
@@ -1348,10 +1348,16 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
 
 // fn_005576e0 plays
 struct T {
-    s32 fn_007e6f20(s32);
+    s32 is_minor_competition(s32);  // fn_007e6f20
 };
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
-struct Held10t1c { u8 gap[0x10]; Date date; u8 rest[0x4]; Held10t1c() {} ~Held10t1c() {} };
+struct Held10t1c {
+    u8 gap[0x10];
+    Date date;
+    u8 rest[0x4];
+    Held10t1c() {}
+    ~Held10t1c() {}
+};
 #pragma pack(1)
 void before() {}
 
@@ -1526,7 +1532,7 @@ void Discipline::format_global_ban_news(NewsObject *a1, s32 a2, CompText *a3)
     if (a1->get_value(frame.part_2++) != 0) {
         read_match_record(a1, (u32)&frame.part_2, (MatchRecordNews *)&o_frame_0);
         names_competition = 0;
-        if (((T *)reserve_fixture_manager)->fn_007e6f20((s32)&competitions[*(s32 *)((u8 *)&o_frame_0 + 8)]) == 0) {
+        if (((T *)reserve_fixture_manager)->is_minor_competition((s32)&competitions[*(s32 *)((u8 *)&o_frame_0 + 8)]) == 0) {
             names_competition = 1;
         }
         has_match_record = 1;
@@ -2678,7 +2684,7 @@ void Discipline::record_match_discipline(MatchFixture *fixture, char *match_reco
             }
         }
     }
-    if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
+    if (friendly_manager->is_any_friendly_competition(fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
         Competition *ambition = fixture->home_club->division;
         if (ambition != 0) {
             s32 competition_record = ((s32 *)competition_objects)[ambition->id];
@@ -2789,10 +2795,10 @@ char *Discipline::get_ban_history(u32 index)
 
 // fn_0055cc20 exact
 struct T {
-    s32 fn_00456740(s32, s32);
+    s32 is_date_after(s32, s32);  // fn_00456740
 };
 
-u32 __fastcall fn_0055cc20(s32 self, s32 second, BanRecord *ban, s32 out_text, s32 size)
+u32 __fastcall format_ban_record_text(s32 self, s32 second, BanRecord *ban, s32 out_text, s32 size)  // fn_0055cc20
 {
     char text[52];
     char out_text_2[100];
@@ -2812,32 +2818,32 @@ u32 __fastcall fn_0055cc20(s32 self, s32 second, BanRecord *ban, s32 out_text, s
     }
     s8 arguments = ((Discipline *)self)->describe_ban_scope((s32)&ban->scope, out_text_2, 100, (u8)((u8)ban->flags >> 1 & 1), 4);
     Date *ban_date_2 = (Date *)&ban->ban_date;
-    if (((T *)ban_date_2)->fn_00456740(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
+    if (((T *)ban_date_2)->is_date_after(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
         ban_date_2->format_short_numeric_date(text, 50, 255);
         s8 match_count_2 = ban->match_count;
         if (match_count_2 > 0) {
             if (match_count_2 == 1) {
-                return (s32)format_text((char *)out_text, g_009c3400, arguments, arguments, 100, out_text_2, text);
+                return (s32)format_text((char *)out_text, ban_text_one_match_with_start, arguments, arguments, 100, out_text_2, text);
             }
-            return (s32)format_text((char *)out_text, g_009c3398, arguments, arguments, 100, match_count_2, out_text_2, text);
+            return (s32)format_text((char *)out_text, ban_text_several_matches_with_start, arguments, arguments, 100, match_count_2, out_text_2, text);
         }
         {
             char length_text[32];
             format_time_length(ban->ban_length, length_text, 30, 0);
-            return (s32)format_text((char *)out_text, g_009c332c, 100, arguments, arguments, length_text, out_text_2, text);
+            return (s32)format_text((char *)out_text, ban_text_time_length_with_start, 100, arguments, arguments, length_text, out_text_2, text);
         }
     }
     s8 arguments_2 = ban->match_count;
     if (arguments_2 > 0) {
         if (arguments_2 == 1) {
-            return (s32)format_text((char *)out_text, g_009c3300, arguments, arguments, out_text_2);
+            return (s32)format_text((char *)out_text, ban_text_one_match, arguments, arguments, out_text_2);
         }
-        return (s32)format_text((char *)out_text, g_009c32c0, arguments_2, arguments, arguments, arguments_2, out_text_2);
+        return (s32)format_text((char *)out_text, ban_text_several_matches, arguments_2, arguments, arguments, arguments_2, out_text_2);
     }
     {
         char text_3[32];
         format_time_length(ban->ban_length, text_3, 30, 0);
-        return (s32)format_text((char *)out_text, g_009c327c, 100, arguments, arguments, text_3, out_text_2);
+        return (s32)format_text((char *)out_text, ban_text_time_length, 100, arguments, arguments, text_3, out_text_2);
     }
 }
 
@@ -3088,49 +3094,49 @@ s32 Discipline::describe_slot_ban(u32 *record, u32 position, char *third, u32 fo
 
 // fn_0055d420 exact
 extern "C" s32 abs(s32);
-struct fn_007db100 { u8 body[0x23]; fn_007db100(s32); };
-struct fn_007db360 { u8 body[0x23]; fn_007db360(s32); };
-struct fn_007db5b0 { u8 body[0x23]; fn_007db5b0(s32); };
-struct fn_007db8f0 { u8 body[0x23]; fn_007db8f0(s32); };
-struct fn_007dbca0 { u8 body[0x23]; fn_007dbca0(s32); };
-struct fn_007dc080 { u8 body[0x23]; fn_007dc080(s32); };
-struct fn_007dc3c0 { u8 body[0x23]; fn_007dc3c0(s32); };
-struct fn_007dc700 { u8 body[0x23]; fn_007dc700(s32); };
-struct fn_007dcae0 { u8 body[0x23]; fn_007dcae0(s32); };
-struct fn_007dd400 { u8 body[0x23]; fn_007dd400(s32); };
-struct fn_007dd660 { u8 body[0x23]; fn_007dd660(s32); };
-struct fn_007dd990 { u8 body[0x23]; fn_007dd990(s32); };
-struct fn_007ddcc0 { u8 body[0x23]; fn_007ddcc0(s32); };
-struct fn_007de2e0 { u8 body[0x23]; fn_007de2e0(s32); };
-struct fn_007de620 { u8 body[0x23]; fn_007de620(s32); };
-struct fn_007de960 { u8 body[0x23]; fn_007de960(s32); };
-struct fn_007ded90 { u8 body[0x23]; fn_007ded90(s32); };
-struct fn_007df180 { u8 body[0x23]; fn_007df180(s32); };
-struct fn_007df480 { u8 body[0x23]; fn_007df480(s32); };
-struct fn_007df960 { u8 body[0x23]; fn_007df960(s32); };
-struct fn_007dfd70 { u8 body[0x23]; fn_007dfd70(s32); };
-struct fn_007e01b0 { u8 body[0x23]; fn_007e01b0(s32); };
-struct fn_007e0490 { u8 body[0x23]; fn_007e0490(s32); };
-struct fn_007e0730 { u8 body[0x23]; fn_007e0730(s32); };
-struct fn_007e0af0 { u8 body[0x23]; fn_007e0af0(s32); };
-struct fn_007e0ef0 { u8 body[0x23]; fn_007e0ef0(s32); };
-struct fn_007e1150 { u8 body[0x23]; fn_007e1150(s32); };
-struct fn_007e13d0 { u8 body[0x23]; fn_007e13d0(s32); };
-struct fn_007e1610 { u8 body[0x23]; fn_007e1610(s32); };
-struct fn_007e1a60 { u8 body[0x23]; fn_007e1a60(s32); };
-struct fn_007e1e00 { u8 body[0x23]; fn_007e1e00(s32); };
-struct fn_007e21a0 { u8 body[0x23]; fn_007e21a0(s32); };
-struct fn_007e2470 { u8 body[0x23]; fn_007e2470(s32); };
-struct fn_007e29e0 { u8 body[0x23]; fn_007e29e0(s32); };
-struct fn_007e2c30 { u8 body[0x23]; fn_007e2c30(s32); };
-struct fn_007e2f80 { u8 body[0x23]; fn_007e2f80(s32); };
-struct fn_007e32d0 { u8 body[0x23]; fn_007e32d0(s32); };
-struct fn_007e3650 { u8 body[0x23]; fn_007e3650(s32); };
-struct fn_007e3a10 { u8 body[0x23]; fn_007e3a10(s32); };
-struct fn_007e3d60 { u8 body[0x23]; fn_007e3d60(s32); };
-struct fn_007e40f0 { u8 body[0x23]; fn_007e40f0(s32); };
-struct fn_007e43c0 { u8 body[0x23]; fn_007e43c0(s32); };
-struct fn_007dcf90 { u8 body[0x2b]; fn_007dcf90(s32); };
+struct ArgentinaRulesObject { u8 body[0x23]; ArgentinaRulesObject(s32); };  // fn_007db100
+struct AsiaRulesObject { u8 body[0x23]; AsiaRulesObject(s32); };  // fn_007db360
+struct ArgentinaRulesRbAsiaObject { u8 body[0x23]; ArgentinaRulesRbAsiaObject(s32); };  // fn_007db5b0
+struct BelgianCupRulesObject { u8 body[0x23]; BelgianCupRulesObject(s32); };  // fn_007db8f0
+struct BelgianCupRulesRbBelgiumCupObject { u8 body[0x23]; BelgianCupRulesRbBelgiumCupObject(s32); };  // fn_007dbca0
+struct BrazilNationalRulesObject { u8 body[0x23]; BrazilNationalRulesObject(s32); };  // fn_007dc080
+struct BelgianCupRulesRbBrazilNationalObject { u8 body[0x23]; BelgianCupRulesRbBrazilNationalObject(s32); };  // fn_007dc3c0
+struct CroatiaRulesObject { u8 body[0x23]; CroatiaRulesObject(s32); };  // fn_007dc700
+struct DenmarkRulesObject { u8 body[0x23]; DenmarkRulesObject(s32); };  // fn_007dcae0
+struct AsiaRulesRbEnglandObject { u8 body[0x23]; AsiaRulesRbEnglandObject(s32); };  // fn_007dd400
+struct FinnishCupRulesObject { u8 body[0x23]; FinnishCupRulesObject(s32); };  // fn_007dd660
+struct FinnishLeagueRulesObject { u8 body[0x23]; FinnishLeagueRulesObject(s32); };  // fn_007dd990
+struct FranceRulesObject { u8 body[0x23]; FranceRulesObject(s32); };  // fn_007ddcc0
+struct FinnishCupRulesRbFranceObject { u8 body[0x23]; FinnishCupRulesRbFranceObject(s32); };  // fn_007de2e0
+struct GermanLeagueRulesObject { u8 body[0x23]; GermanLeagueRulesObject(s32); };  // fn_007de620
+struct CroatiaRulesRbGermanyLeagueObject { u8 body[0x23]; CroatiaRulesRbGermanyLeagueObject(s32); };  // fn_007de960
+struct HollandRulesObject { u8 body[0x23]; HollandRulesObject(s32); };  // fn_007ded90
+struct InternationalRulesObject { u8 body[0x23]; InternationalRulesObject(s32); };  // fn_007df180
+struct CroatiaRulesRbInternationalObject { u8 body[0x23]; CroatiaRulesRbInternationalObject(s32); };  // fn_007df480
+struct FinnishCupRulesRbIrelandObject { u8 body[0x23]; FinnishCupRulesRbIrelandObject(s32); };  // fn_007df960
+struct BrazilNationalRulesRbItalyCupObject { u8 body[0x23]; BrazilNationalRulesRbItalyCupObject(s32); };  // fn_007dfd70
+struct JapanCupRulesObject { u8 body[0x23]; JapanCupRulesObject(s32); };  // fn_007e01b0
+struct JapanLeagueRulesObject { u8 body[0x23]; JapanLeagueRulesObject(s32); };  // fn_007e0490
+struct ArgentinaRulesRbJapanLeagueObject { u8 body[0x23]; ArgentinaRulesRbJapanLeagueObject(s32); };  // fn_007e0730
+struct ArgentinaRulesRbKoreaObject { u8 body[0x23]; ArgentinaRulesRbKoreaObject(s32); };  // fn_007e0af0
+struct FinnishCupRulesRbNorthernIrelandObject { u8 body[0x23]; FinnishCupRulesRbNorthernIrelandObject(s32); };  // fn_007e0ef0
+struct NorwayLeagueRulesObject { u8 body[0x23]; NorwayLeagueRulesObject(s32); };  // fn_007e1150
+struct AsiaRulesRbNorwayLeagueObject { u8 body[0x23]; AsiaRulesRbNorwayLeagueObject(s32); };  // fn_007e13d0
+struct CroatiaRulesRbOceaniaObject { u8 body[0x23]; CroatiaRulesRbOceaniaObject(s32); };  // fn_007e1610
+struct ArgentinaRulesRbPolandObject { u8 body[0x23]; ArgentinaRulesRbPolandObject(s32); };  // fn_007e1a60
+struct ArgentinaRulesRbPortugalObject { u8 body[0x23]; ArgentinaRulesRbPortugalObject(s32); };  // fn_007e1e00
+struct FinnishCupRulesRbRussiaObject { u8 body[0x23]; FinnishCupRulesRbRussiaObject(s32); };  // fn_007e21a0
+struct BrazilNationalRulesRbScotlandCupObject { u8 body[0x23]; BrazilNationalRulesRbScotlandCupObject(s32); };  // fn_007e2470
+struct SouthAmericaRulesObject { u8 body[0x23]; SouthAmericaRulesObject(s32); };  // fn_007e29e0
+struct FinnishCupRulesRbSouthAmericaObject { u8 body[0x23]; FinnishCupRulesRbSouthAmericaObject(s32); };  // fn_007e2c30
+struct NorwayLeagueRulesRbSpainCupObject { u8 body[0x23]; NorwayLeagueRulesRbSpainCupObject(s32); };  // fn_007e2f80
+struct FinnishCupRulesRbSpainLeagueObject { u8 body[0x23]; FinnishCupRulesRbSpainLeagueObject(s32); };  // fn_007e32d0
+struct SwedenLeagueRulesObject { u8 body[0x23]; SwedenLeagueRulesObject(s32); };  // fn_007e3650
+struct FinnishCupRulesRbSwedenLeagueObject { u8 body[0x23]; FinnishCupRulesRbSwedenLeagueObject(s32); };  // fn_007e3a10
+struct BrazilNationalRulesRbTurkeyCupObject { u8 body[0x23]; BrazilNationalRulesRbTurkeyCupObject(s32); };  // fn_007e3d60
+struct UsaRulesObject { u8 body[0x23]; UsaRulesObject(s32); };  // fn_007e40f0
+struct ArgentinaRulesRbUsaObject { u8 body[0x23]; ArgentinaRulesRbUsaObject(s32); };  // fn_007e43c0
+struct EnglandRulesObject { u8 body[0x2b]; EnglandRulesObject(s32); };  // fn_007dcf90
 
 void Discipline::create_ruling_bodies(s32 save_file)
 {
@@ -3142,111 +3148,111 @@ void Discipline::create_ruling_bodies(s32 save_file)
     if (result == 0) {
         REPORT_ERROR(discipline_source, 0x161e);
     } else {
-        *(s32 *)self->rule_books = (s32)new fn_007df180(save_file);
-        *(s32 *)((s32)self->rule_books + 4) = (s32)new fn_007dd400(save_file);
-        *(s32 *)((s32)self->rule_books + 8) = (s32)new fn_007e29e0(save_file);
+        *(s32 *)self->rule_books = (s32)new InternationalRulesObject(save_file);
+        *(s32 *)((s32)self->rule_books + 4) = (s32)new AsiaRulesRbEnglandObject(save_file);
+        *(s32 *)((s32)self->rule_books + 8) = (s32)new SouthAmericaRulesObject(save_file);
         if (nations[ARGENTINA].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 12) = (s32)new fn_007db100(save_file);
+            *(s32 *)((s32)self->rule_books + 12) = (s32)new ArgentinaRulesObject(save_file);
         }
         if (nations[BELGIUM].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 16) = (s32)new fn_007dbca0(save_file);
-            *(s32 *)((s32)self->rule_books + 20) = (s32)new fn_007db8f0(save_file);
+            *(s32 *)((s32)self->rule_books + 16) = (s32)new BelgianCupRulesRbBelgiumCupObject(save_file);
+            *(s32 *)((s32)self->rule_books + 20) = (s32)new BelgianCupRulesObject(save_file);
         }
         if (nations[BRAZIL].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 24) = (s32)new fn_007dc080(save_file);
-            *(s32 *)((s32)self->rule_books + 28) = (s32)new fn_007dc3c0(save_file);
+            *(s32 *)((s32)self->rule_books + 24) = (s32)new BrazilNationalRulesObject(save_file);
+            *(s32 *)((s32)self->rule_books + 28) = (s32)new BelgianCupRulesRbBrazilNationalObject(save_file);
         }
         if (nations[DENMARK].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 32) = (s32)new fn_007dcae0(save_file);
+            *(s32 *)((s32)self->rule_books + 32) = (s32)new DenmarkRulesObject(save_file);
         }
         if (nations[ENGLAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 36) = (s32)new fn_007dcf90(save_file);
+            *(s32 *)((s32)self->rule_books + 36) = (s32)new EnglandRulesObject(save_file);
         }
         if (nations[FINLAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 40) = (s32)new fn_007dd990(save_file);
-            *(s32 *)((s32)self->rule_books + 44) = (s32)new fn_007dd660(save_file);
+            *(s32 *)((s32)self->rule_books + 40) = (s32)new FinnishLeagueRulesObject(save_file);
+            *(s32 *)((s32)self->rule_books + 44) = (s32)new FinnishCupRulesObject(save_file);
         }
         if (nations[FRANCE].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 48) = (s32)new fn_007ddcc0(save_file);
+            *(s32 *)((s32)self->rule_books + 48) = (s32)new FranceRulesObject(save_file);
         }
         if (nations[GERMANY].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 52) = (s32)new fn_007de620(save_file);
-            *(s32 *)((s32)self->rule_books + 56) = (s32)new fn_007de2e0(save_file);
+            *(s32 *)((s32)self->rule_books + 52) = (s32)new GermanLeagueRulesObject(save_file);
+            *(s32 *)((s32)self->rule_books + 56) = (s32)new FinnishCupRulesRbFranceObject(save_file);
         }
         if (nations[HOLLAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 60) = (s32)new fn_007ded90(save_file);
+            *(s32 *)((s32)self->rule_books + 60) = (s32)new HollandRulesObject(save_file);
         }
         if (nations[REPUBLIC_OF_IRELAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 64) = (s32)new fn_007df480(save_file);
+            *(s32 *)((s32)self->rule_books + 64) = (s32)new CroatiaRulesRbInternationalObject(save_file);
         }
         if (nations[ITALY].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 68) = (s32)new fn_007dfd70(save_file);
-            *(s32 *)((s32)self->rule_books + 72) = (s32)new fn_007df960(save_file);
+            *(s32 *)((s32)self->rule_books + 68) = (s32)new BrazilNationalRulesRbItalyCupObject(save_file);
+            *(s32 *)((s32)self->rule_books + 72) = (s32)new FinnishCupRulesRbIrelandObject(save_file);
         }
         if (nations[JAPAN].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 76) = (s32)new fn_007e0490(save_file);
-            *(s32 *)((s32)self->rule_books + 80) = (s32)new fn_007e01b0(save_file);
+            *(s32 *)((s32)self->rule_books + 76) = (s32)new JapanLeagueRulesObject(save_file);
+            *(s32 *)((s32)self->rule_books + 80) = (s32)new JapanCupRulesObject(save_file);
         }
         if (nations[NORWAY].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 84) = (s32)new fn_007e1150(save_file);
-            *(s32 *)((s32)self->rule_books + 88) = (s32)new fn_007e0ef0(save_file);
+            *(s32 *)((s32)self->rule_books + 84) = (s32)new NorwayLeagueRulesObject(save_file);
+            *(s32 *)((s32)self->rule_books + 88) = (s32)new FinnishCupRulesRbNorthernIrelandObject(save_file);
         }
         if (nations[PORTUGAL].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 92) = (s32)new fn_007e1a60(save_file);
+            *(s32 *)((s32)self->rule_books + 92) = (s32)new ArgentinaRulesRbPolandObject(save_file);
         }
         if (nations[SCOTLAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 96) = (s32)new fn_007e2470(save_file);
-            *(s32 *)((s32)self->rule_books + 100) = (s32)new fn_007e21a0(save_file);
+            *(s32 *)((s32)self->rule_books + 96) = (s32)new BrazilNationalRulesRbScotlandCupObject(save_file);
+            *(s32 *)((s32)self->rule_books + 100) = (s32)new FinnishCupRulesRbRussiaObject(save_file);
         }
         if (nations[SPAIN].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 104) = (s32)new fn_007e2f80(save_file);
-            *(s32 *)((s32)self->rule_books + 108) = (s32)new fn_007e2c30(save_file);
+            *(s32 *)((s32)self->rule_books + 104) = (s32)new NorwayLeagueRulesRbSpainCupObject(save_file);
+            *(s32 *)((s32)self->rule_books + 108) = (s32)new FinnishCupRulesRbSouthAmericaObject(save_file);
         }
         if (nations[SWEDEN].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 112) = (s32)new fn_007e3650(save_file);
-            *(s32 *)((s32)self->rule_books + 116) = (s32)new fn_007e32d0(save_file);
+            *(s32 *)((s32)self->rule_books + 112) = (s32)new SwedenLeagueRulesObject(save_file);
+            *(s32 *)((s32)self->rule_books + 116) = (s32)new FinnishCupRulesRbSpainLeagueObject(save_file);
         }
         if (nations[UNITED_STATES].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 120) = (s32)new fn_007e40f0(save_file);
+            *(s32 *)((s32)self->rule_books + 120) = (s32)new UsaRulesObject(save_file);
         }
         if (nations[POLAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 124) = (s32)new fn_007e1610(save_file);
+            *(s32 *)((s32)self->rule_books + 124) = (s32)new CroatiaRulesRbOceaniaObject(save_file);
         }
         if (nations[GREECE].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 128) = (s32)new fn_007de960(save_file);
+            *(s32 *)((s32)self->rule_books + 128) = (s32)new CroatiaRulesRbGermanyLeagueObject(save_file);
         }
         if (nations[CROATIA].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 132) = (s32)new fn_007dc700(save_file);
+            *(s32 *)((s32)self->rule_books + 132) = (s32)new CroatiaRulesObject(save_file);
         }
         if (nations[AUSTRALIA].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 136) = (s32)new fn_007db5b0(save_file);
+            *(s32 *)((s32)self->rule_books + 136) = (s32)new ArgentinaRulesRbAsiaObject(save_file);
         }
         if (is_continent_selected(&continents[OCEANIA]) != 0) {
-            *(s32 *)((s32)self->rule_books + 140) = (s32)new fn_007e13d0(save_file);
+            *(s32 *)((s32)self->rule_books + 140) = (s32)new AsiaRulesRbNorwayLeagueObject(save_file);
         }
         if (nations[NORTHERN_IRELAND].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 144) = (s32)new fn_007e0af0(save_file);
+            *(s32 *)((s32)self->rule_books + 144) = (s32)new ArgentinaRulesRbKoreaObject(save_file);
         }
         if (nations[TURKEY].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 148) = (s32)new fn_007e3d60(save_file);
-            *(s32 *)((s32)self->rule_books + 152) = (s32)new fn_007e3a10(save_file);
+            *(s32 *)((s32)self->rule_books + 148) = (s32)new BrazilNationalRulesRbTurkeyCupObject(save_file);
+            *(s32 *)((s32)self->rule_books + 152) = (s32)new FinnishCupRulesRbSwedenLeagueObject(save_file);
         }
         if (nations[RUSSIA].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 156) = (s32)new fn_007e1e00(save_file);
+            *(s32 *)((s32)self->rule_books + 156) = (s32)new ArgentinaRulesRbPortugalObject(save_file);
         }
         if (nations[WALES].league_selected != 0) {
-            *(s32 *)((s32)self->rule_books + 160) = (s32)new fn_007e43c0(save_file);
+            *(s32 *)((s32)self->rule_books + 160) = (s32)new ArgentinaRulesRbUsaObject(save_file);
         }
         if (abs(save_version) < 0x3e044) {
-            *(s32 *)((s32)self->rule_books + 164) = (u32)new fn_007db360(0);
+            *(s32 *)((s32)self->rule_books + 164) = (u32)new AsiaRulesObject(0);
         } else {
-            *(s32 *)((s32)self->rule_books + 164) = (s32)new fn_007db360(save_file);
+            *(s32 *)((s32)self->rule_books + 164) = (s32)new AsiaRulesObject(save_file);
         }
         if (nations[SOUTH_KOREA].league_selected != 0) {
             if (abs(save_version) < 0x3e047) {
-                *(s32 *)((s32)self->rule_books + 168) = (u32)new fn_007e0730(0);
+                *(s32 *)((s32)self->rule_books + 168) = (u32)new ArgentinaRulesRbJapanLeagueObject(0);
             } else {
-                *(s32 *)((s32)self->rule_books + 168) = (s32)new fn_007e0730(save_file);
+                *(s32 *)((s32)self->rule_books + 168) = (s32)new ArgentinaRulesRbJapanLeagueObject(save_file);
             }
         }
     }
@@ -3254,10 +3260,10 @@ void Discipline::create_ruling_bodies(s32 save_file)
 
 // fn_0055e1d0 exact
 struct T {
-    void fn_0058f110(s32, s32);
+    void reset_file_record_index(s32, s32);  // fn_0058f110
     void clear_ban_history(Person *);  // fn_0055e1d0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::clear_ban_history(Person *person)
 {
@@ -3273,8 +3279,8 @@ void T::clear_ban_history(Person *person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (person->player == 0) {
         {
@@ -3288,10 +3294,10 @@ void T::clear_ban_history(Person *person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    ((T *)((Discipline *)this)->served_ban_file)->fn_0058f110(person->id * 29 + (s32)((Discipline *)this)->person_records + 20, person->id * 29 + (s32)((Discipline *)this)->person_records + 24);
+    ((T *)((Discipline *)this)->served_ban_file)->reset_file_record_index(person->id * 29 + (s32)((Discipline *)this)->person_records + 20, person->id * 29 + (s32)((Discipline *)this)->person_records + 24);
 }
 
 // fn_0055e300 plays

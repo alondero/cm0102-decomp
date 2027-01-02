@@ -47,13 +47,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_005eceb0 : fn_008e84a0_008e8540 { fn_005eceb0(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_0066e770(); virtual void fn_005ed020(); virtual void fn_005ed060(); virtual void fn_0040a610(); virtual void fn_0090f1a0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct GreeceTransferRulesObject : TransferRulesObject {  // fn_005eceb0
+    GreeceTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_cup_tied_korea_rules();  // fn_0066e770
+    virtual void set_squad_limits();  // fn_005ed020
+    virtual void return_true_2();  // fn_005ed060
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_release_date();  // fn_0090f1a0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_005eceb0::fn_005eceb0(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+GreeceTransferRulesObject::GreeceTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     u32 self = (u32)this;
     ((GreeceRules *)self)->set_transfer_windows();
@@ -140,20 +158,20 @@ void before() {}
 extern "C" u8 page_displays[];  // g_00b74c4c
 extern "C" u8 current_page[];  // g_00b77c7a
 s32 get_text_width(s32, s32);  // fn_005e5ad0
-extern "C" s32 fn_00946540(s32, s32);
+extern "C" s32 find_character_in_text(s32, s32);  // fn_00946540
 struct T {
     void set_text(s32);  // fn_004ae660
     void add_replacement(s32, s32, s32);  // fn_004ae8a0
     void draw_wrapped_text(s32, s32, s32, s32, s32, s16, s32, s32);  // fn_004aeaf0
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 #define NEXT(p) (*(s32 *)((p += 4) - 4))
-u32 fn_005ed070(s32 left, s32 top, s32 right, s32 bottom, s32 colour, s32 style, s32 window_colour, s32 font, s32 text_colour, s32 value, s32 first_arg)
+u32 draw_formatted_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, s32 style, s32 window_colour, s32 font, s32 text_colour, s32 value, s32 first_arg)  // fn_005ed070
 {
     s32 value_2;
     Text text(0);
-    s32 result = ((T *)*(s32 *)((u32)page_displays + *(s16 *)current_page * 768))->draw_text(left, top, right, bottom, 1, 0, window_colour, 0, colour, style, -1);
+    s32 result = ((T *)*(s32 *)((u32)page_displays + *(s16 *)current_page * 768))->create_area(left, top, right, bottom, 1, 0, window_colour, 0, colour, style, -1);
     if (value == 0) {
         return 1;
     }
@@ -164,7 +182,7 @@ u32 fn_005ed070(s32 left, s32 top, s32 right, s32 bottom, s32 colour, s32 style,
         s32 y = NEXT(ap);
         ((T *)(u32)(u8 *)&text)->add_replacement(i, x, y);
     }
-    if (get_text_width(font, value) <= right - left - 9 && fn_00946540(value, 10) == 0) {
+    if (get_text_width(font, value) <= right - left - 9 && find_character_in_text(value, 10) == 0) {
         *&value_2 = (window_colour - 1) / 2;
         ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&value_2, font, text_colour, 1, 0);
     } else {

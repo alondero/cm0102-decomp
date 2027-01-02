@@ -23,13 +23,13 @@ s32 DbFiles::get_days_since(Club *whole_1, Person *person)
     s32 previous_year;
     s8 init_flags;
     s8 initialised_bits;
-    initialised_bits = g_00ae2418;
+    initialised_bits = days_since_init_flags;
     if ((s8)(initialised_bits & 1) == 0) {
         init_flags = initialised_bits | 1;
         *(s16 *)&reference_date = 40;
-        g_00ae2418 = init_flags;
+        days_since_init_flags = init_flags;
         days_since_year = 1972;
-        g_00ae2474 = 1;
+        reference_date_leap_flag = 1;
         at_exit((u32)destroy_shared_count_date);
     }
     this_year = this->field_2;
@@ -331,21 +331,21 @@ s8 uses_alternate_word_form(s32 language, s16 case_number)
 // fn_0054d580 exact
 char *open_file_for_reading(char *directory, NonPlayer *name)
 {
-    fn_00945b13(text_buffer, 0, directory, (char *)name, 0);
+    join_path_parts(text_buffer, 0, directory, (char *)name, 0);
     return open_file(text_buffer, binary_read_mode);
 }
 
 // fn_0054d5b0 exact
 char *open_file_for_writing(char *directory, char *name)
 {
-    fn_00945b13(text_buffer, 0, directory, name, 0);
+    join_path_parts(text_buffer, 0, directory, name, 0);
     return open_file(text_buffer, binary_write_mode);
 }
 
 // fn_0054d5e0 exact
-extern "C" __declspec(noreturn) void fn_00945934(u32);
+extern "C" __declspec(noreturn) void exit_program(u32);  // fn_00945934
 namespace here {
-    u32 fn_00932c30(u32, u32, u32, u32);
+    u32 read_buffered(u32, u32, u32, u32);  // fn_00932c30
 }
 
 u32 read_continent_records(char *stream, u32 is_buffered, Continent *records, CompStats *file_info)
@@ -362,12 +362,12 @@ u32 read_continent_records(char *stream, u32 is_buffered, Continent *records, Co
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(0xffffffffu);
+        do_nothing_at_all();
+        exit_program(0xffffffffu);
         break;
     }
     if (is_buffered != 0) {
-        got = here::fn_00932c30((u32)records, 0xc6, count, (u32)stream);
+        got = here::read_buffered((u32)records, 0xc6, count, (u32)stream);
     } else {
         got = read_file((s32)records, 0xc6, count, stream);
     }
@@ -387,9 +387,9 @@ u32 write_continent_records(char *stream, u32 mode, Continent *buffer, u32 count
 }
 
 // fn_0054d740 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_nation_records(char *stream, s32 is_buffered, Nation *records, CompStats *file_info)
@@ -402,11 +402,11 @@ u32 read_nation_records(char *stream, s32 is_buffered, Nation *records, CompStat
     default:
         REPORT_ERROR(db_files_source_path, 355);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 2:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 290, count, (s32)stream);
+            result = here::read_buffered((s32)records, 290, count, (s32)stream);
         } else {
             result = read_file((s32)records, 290, count, stream);
         }
@@ -427,9 +427,9 @@ u32 write_nation_records(char *stream, u32 mode, Nation *buffer, u32 count)
 }
 
 // fn_0054d8a0 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_56_byte_records(char *stream, s32 is_buffered, char *records, CompStats *file_info)
@@ -442,11 +442,11 @@ u32 read_56_byte_records(char *stream, s32 is_buffered, char *records, CompStats
     if (version <= 0 || version > 2) {
         REPORT_ERROR(db_files_source_path, 519);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     } else {
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 56, count, (s32)stream);
+            result = here::read_buffered((s32)records, 56, count, (s32)stream);
         } else {
             result = read_file((s32)records, 56, count, stream);
         }
@@ -467,9 +467,9 @@ u32 write_56_byte_records(char *stream, u32 mode, char *buffer, u32 count)
 }
 
 // fn_0054da00 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_stadium_records(char *stream, s32 is_buffered, Stadium *records, CompStats *file_info)
@@ -482,11 +482,11 @@ u32 read_stadium_records(char *stream, s32 is_buffered, Stadium *records, CompSt
     default:
         REPORT_ERROR(db_files_source_path, 573);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 78, count, (s32)stream);
+            result = here::read_buffered((s32)records, 78, count, (s32)stream);
         } else {
             result = read_file((s32)records, 78, count, stream);
         }
@@ -507,9 +507,9 @@ u32 write_stadium_records(char *stream, u32 mode, Stadium *buffer, u32 count)
 }
 
 // fn_0054db50 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *file_info)
@@ -523,11 +523,11 @@ u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *f
     default:
         REPORT_ERROR(db_files_source_path, 645);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 2:
         if (is_buffered != 0) {
-            read_count = here::fn_00932c30((s32)records, 581, count, (s32)stream);
+            read_count = here::read_buffered((s32)records, 581, count, (s32)stream);
         } else {
             read_count = read_file((s32)records, 581, count, stream);
         }
@@ -556,7 +556,7 @@ u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *f
 u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
 
-u32 fn_0054dc90(u32 stream, u32 is_buffered, u32 records, u32 count)
+u32 read_old_club_records(u32 stream, u32 is_buffered, u32 records, u32 count)  // fn_0054dc90
 {
     u32 buffered;
     s32 record_at;
@@ -1112,9 +1112,9 @@ u32 write_club_records(char *stream, u32 mode, Club *buffer, u32 count)
 }
 
 // fn_0054e630 exact
-extern "C" __declspec(noreturn) void fn_00945934(u32);
+extern "C" __declspec(noreturn) void exit_program(u32);  // fn_00945934
 namespace here {
-    u32 fn_00932c30(u32, u32, u32, u32);
+    u32 read_buffered(u32, u32, u32, u32);  // fn_00932c30
 }
 
 u32 read_person_records(char *stream, u32 reading, Person *buffer, CompStats *record)
@@ -1131,12 +1131,12 @@ u32 read_person_records(char *stream, u32 reading, Person *buffer, CompStats *re
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(0xffffffffu);
+        do_nothing_at_all();
+        exit_program(0xffffffffu);
         break;
     }
     if (reading != 0) {
-        result = here::fn_00932c30((u32)buffer, 0x6e, count, (u32)stream);
+        result = here::read_buffered((u32)buffer, 0x6e, count, (u32)stream);
     } else {
         result = read_file((s32)buffer, 0x6e, count, stream);
     }
@@ -1156,9 +1156,9 @@ u32 write_person_records(char *stream, u32 mode, Person *buffer, u32 count)
 }
 
 // fn_0054e780 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_157_byte_records(char *stream, s32 is_buffered, char *records, CompStats *file_info)
@@ -1171,11 +1171,11 @@ u32 read_157_byte_records(char *stream, s32 is_buffered, char *records, CompStat
     default:
         REPORT_ERROR(db_files_source_path, 910);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 157, count, (s32)stream);
+            result = here::read_buffered((s32)records, 157, count, (s32)stream);
         } else {
             result = read_file((s32)records, 157, count, stream);
         }
@@ -1184,10 +1184,10 @@ u32 read_157_byte_records(char *stream, s32 is_buffered, char *records, CompStat
 }
 
 // fn_0054e880 exact
-extern "C" __declspec(noreturn) void fn_00945934(u32);
+extern "C" __declspec(noreturn) void exit_program(u32);  // fn_00945934
 namespace here {
-    u32 fn_0054e9a0(u32, u32, u32, u32);
-    u32 fn_00932c30(u32, u32, u32, u32);
+    u32 read_old_non_player_records(u32, u32, u32, u32);  // fn_0054e9a0
+    u32 read_buffered(u32, u32, u32, u32);  // fn_00932c30
 }
 
 u32 read_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, CompStats *file_info)
@@ -1202,7 +1202,7 @@ u32 read_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, C
     u32 mode = file_info->field_3f;
     switch (mode) {
     case 1:
-        return here::fn_0054e9a0((u32)stream, is_buffered, (u32)records, count);
+        return here::read_old_non_player_records((u32)stream, is_buffered, (u32)records, count);
     case 2:
         break;
     default:
@@ -1211,12 +1211,12 @@ u32 read_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, C
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(0xffffffffu);
+        do_nothing_at_all();
+        exit_program(0xffffffffu);
         break;
     }
     if (is_buffered != 0) {
-        result = here::fn_00932c30((u32)records, 0x44, count, (u32)stream);
+        result = here::read_buffered((u32)records, 0x44, count, (u32)stream);
     } else {
         result = read_file((s32)records, 0x44, count, stream);
     }
@@ -1229,7 +1229,7 @@ u32 read_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, C
 u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
 
-u32 fn_0054e9a0(s32 stream, u32 is_buffered, u32 records, u32 count)
+u32 read_old_non_player_records(s32 stream, u32 is_buffered, u32 records, u32 count)  // fn_0054e9a0
 {
     u32 buffered;
     s32 record;
@@ -1625,9 +1625,9 @@ u32 write_non_player_records(char *stream, u32 mode, NonPlayer *buffer, u32 coun
 }
 
 // fn_0054f030 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_player_records(char *stream, s32 is_buffered, Player *records, CompStats *file_info)
@@ -1641,11 +1641,11 @@ u32 read_player_records(char *stream, s32 is_buffered, Player *records, CompStat
     default:
         REPORT_ERROR(db_files_source_path, 1146);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 2:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 70, count, (s32)stream);
+            result = here::read_buffered((s32)records, 70, count, (s32)stream);
         } else {
             result = read_file((s32)records, 70, count, stream);
         }
@@ -2247,9 +2247,9 @@ u32 write_player_records(char *stream, u32 mode, Player *buffer, u32 count)
 }
 
 // fn_0054fc10 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_preference_records(char *stream, s32 is_buffered, Preferences *records, CompStats *file_info)
@@ -2262,11 +2262,11 @@ u32 read_preference_records(char *stream, s32 is_buffered, Preferences *records,
     default:
         REPORT_ERROR(db_files_source_path, 1337);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 52, count, (s32)stream);
+            result = here::read_buffered((s32)records, 52, count, (s32)stream);
         } else {
             result = read_file((s32)records, 52, count, stream);
         }
@@ -2287,9 +2287,9 @@ u32 write_preference_records(char *stream, u32 mode, Preferences *buffer, u32 co
 }
 
 // fn_0054fd60 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_staff_history_records(char *stream, s32 is_buffered, StaffHistory *records, CompStats *file_info)
@@ -2302,11 +2302,11 @@ u32 read_staff_history_records(char *stream, s32 is_buffered, StaffHistory *reco
     default:
         REPORT_ERROR(db_files_source_path, 1394);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 17, count, (s32)stream);
+            result = here::read_buffered((s32)records, 17, count, (s32)stream);
         } else {
             result = read_file((s32)records, 17, count, stream);
         }
@@ -2327,10 +2327,10 @@ u32 write_staff_history_records(char *stream, u32 mode, StaffHistory *buffer, u3
 }
 
 // fn_0054feb0 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_0054ffd0(s32, s32, s32, s32);
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_old_competition_records(s32, s32, s32, s32);  // fn_0054ffd0
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_competition_records(char *stream, s32 is_buffered, Competition *records, CompStats *file_info)
@@ -2344,17 +2344,17 @@ u32 read_competition_records(char *stream, s32 is_buffered, Competition *records
     default:
         REPORT_ERROR(db_files_source_path, 1449);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 2:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 107, count, (s32)stream);
+            result = here::read_buffered((s32)records, 107, count, (s32)stream);
         } else {
             result = read_file((s32)records, 107, count, stream);
         }
         return result == count;
     case 1:
-        return here::fn_0054ffd0((s32)stream, is_buffered, (s32)records, count);
+        return here::read_old_competition_records((s32)stream, is_buffered, (s32)records, count);
     }
 }
 
@@ -2364,7 +2364,7 @@ u32 read_competition_records(char *stream, s32 is_buffered, Competition *records
 u32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 extern "C" u32 read_file(s32, s32, s32, s32);  // fn_00945bfe
 
-u32 fn_0054ffd0(s32 stream, s32 is_buffered, u32 records, u32 count)
+u32 read_old_competition_records(s32 stream, s32 is_buffered, u32 records, u32 count)  // fn_0054ffd0
 {
     u32 buffered;
     u32 buffered_2;
@@ -2506,9 +2506,9 @@ u32 write_competition_records(char *stream, u32 mode, Competition *buffer, u32 c
 }
 
 // fn_00550230 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_157_byte_records_db_files(char *stream, s32 is_buffered, char *records, CompStats *file_info)
@@ -2521,11 +2521,11 @@ u32 read_157_byte_records_db_files(char *stream, s32 is_buffered, char *records,
     default:
         REPORT_ERROR(db_files_source_path, 1541);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 26, count, (s32)stream);
+            result = here::read_buffered((s32)records, 26, count, (s32)stream);
         } else {
             result = read_file((s32)records, 26, count, stream);
         }
@@ -2546,9 +2546,9 @@ u32 write_26_byte_records(char *stream, u32 mode, char *buffer, u32 count)
 }
 
 // fn_00550380 exact
-extern "C" __declspec(noreturn) void fn_00945934(u32);
+extern "C" __declspec(noreturn) void exit_program(u32);  // fn_00945934
 namespace here {
-    u32 fn_00932c30(u32, u32, u32, u32);
+    u32 read_buffered(u32, u32, u32, u32);  // fn_00932c30
 }
 
 u32 read_101_byte_records(char *stream, u32 reading, char *buffer, CompStats *record)
@@ -2565,12 +2565,12 @@ u32 read_101_byte_records(char *stream, u32 reading, char *buffer, CompStats *re
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(0xffffffffu);
+        do_nothing_at_all();
+        exit_program(0xffffffffu);
         break;
     }
     if (reading != 0) {
-        result = here::fn_00932c30((u32)buffer, 0x65, count, (u32)stream);
+        result = here::read_buffered((u32)buffer, 0x65, count, (u32)stream);
     } else {
         result = read_file((s32)buffer, 0x65, count, stream);
     }
@@ -2590,9 +2590,9 @@ u32 write_101_byte_records(char *stream, u32 mode, char *buffer, u32 count)
 }
 
 // fn_005504d0 exact
-extern "C" __declspec(noreturn) void fn_00945934(u32);
+extern "C" __declspec(noreturn) void exit_program(u32);  // fn_00945934
 namespace here {
-    u32 fn_00932c30(u32, u32, u32, u32);
+    u32 read_buffered(u32, u32, u32, u32);  // fn_00932c30
 }
 
 u32 read_58_byte_records(char *a, u32 b, char *c, CompStats *d)
@@ -2609,12 +2609,12 @@ u32 read_58_byte_records(char *a, u32 b, char *c, CompStats *d)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(0xffffffffu);
+        do_nothing_at_all();
+        exit_program(0xffffffffu);
         break;
     }
     if (b) {
-        result = here::fn_00932c30((u32)c, 0x3a, count, (u32)a);
+        result = here::read_buffered((u32)c, 0x3a, count, (u32)a);
     } else {
         result = read_file((s32)c, 0x3a, count, a);
     }
@@ -2622,12 +2622,12 @@ u32 read_58_byte_records(char *a, u32 b, char *c, CompStats *d)
 }
 
 // fn_005505c0 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
-u32 read_157_byte_records_2(char *stream, s32 is_buffered, char *records, CompStats *file_info)
+u32 read_official_records(char *stream, s32 is_buffered, char *records, CompStats *file_info)
 {
     s32 result;
     char unused[256];
@@ -2637,11 +2637,11 @@ u32 read_157_byte_records_2(char *stream, s32 is_buffered, char *records, CompSt
     default:
         REPORT_ERROR(db_files_source_path, 1738);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 43, count, (s32)stream);
+            result = here::read_buffered((s32)records, 43, count, (s32)stream);
         } else {
             result = read_file((s32)records, 43, count, stream);
         }
@@ -2662,12 +2662,12 @@ u32 write_43_byte_records(char *stream, u32 mode, char *buffer, u32 count)
 }
 
 // fn_00550710 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
-u32 read_157_byte_records_3(char *stream, s32 is_buffered, char *records, CompStats *file_info)
+u32 read_colour_records(char *stream, s32 is_buffered, char *records, CompStats *file_info)
 {
     s32 result;
     char unused[256];
@@ -2677,11 +2677,11 @@ u32 read_157_byte_records_3(char *stream, s32 is_buffered, char *records, CompSt
     default:
         REPORT_ERROR(db_files_source_path, 1801);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 58, count, (s32)stream);
+            result = here::read_buffered((s32)records, 58, count, (s32)stream);
         } else {
             result = read_file((s32)records, 58, count, stream);
         }
@@ -2702,9 +2702,9 @@ u32 write_58_byte_records(char *stream, u32 mode, char *buffer, u32 count)
 }
 
 // fn_00550860 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u32 read_person_name_records(char *stream, s32 is_buffered, PersonName *records, CompStats *file_info)
@@ -2717,11 +2717,11 @@ u32 read_person_name_records(char *stream, s32 is_buffered, PersonName *records,
     default:
         REPORT_ERROR(db_files_source_path, 1850);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     case 1:
         if (is_buffered != 0) {
-            result = here::fn_00932c30((s32)records, 60, count, (s32)stream);
+            result = here::read_buffered((s32)records, 60, count, (s32)stream);
         } else {
             result = read_file((s32)records, 60, count, stream);
         }

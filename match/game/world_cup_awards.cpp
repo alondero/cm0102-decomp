@@ -123,13 +123,23 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_0092fc80(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_0092fc80
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_0092fc10 : fn_00768290_007682b0 { fn_0092fc10(u32); virtual void fn_0092fdf0(); virtual void fn_007683a0(); virtual void fn_005a53c0(); virtual void fn_00583470(); };
+struct WorldCupAwardsObject : NationAwardsObject {  // fn_0092fc10
+    WorldCupAwardsObject(u32);
+    virtual void present_awards_on_date();  // fn_0092fdf0
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void ignore_value();  // fn_00583470
+};
 #pragma pack(pop)
 
-fn_0092fc10::fn_0092fc10(u32 stream)
-    : fn_00768290_007682b0()
+WorldCupAwardsObject::WorldCupAwardsObject(u32 stream)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     *(u32 *)(self + 0xe) = 0;
@@ -141,8 +151,8 @@ fn_0092fc10::fn_0092fc10(u32 stream)
 }
 
 // fn_0092fc80 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 TeamAward *WorldCupAwards2::create_awards(char *load_file)
 {
@@ -163,8 +173,8 @@ TeamAward *WorldCupAwards2::create_awards(char *load_file)
             left_button_down = 0;
         }
     } else {
-        *(s32 *)this->awards = (s32)new fn_0092fe80((flag = 1, database), 0, WORLD_CUP_GOLDEN_BOOT, 0x2328, 0x1b58, FIFA_WORLD_CUP, 0, 0, 1, (s32)load_file, 1);
-        result = (TeamAward *)new fn_008af520(database, flag, WORLD_CUP_DREAM_TEAM, 0x2134, 0x1a5e, FIFA_WORLD_CUP, 0, 0, (s32)load_file, 1);
+        *(s32 *)this->awards = (s32)new YearlyAwardObject((flag = 1, database), 0, WORLD_CUP_GOLDEN_BOOT, 0x2328, 0x1b58, FIFA_WORLD_CUP, 0, 0, 1, (s32)load_file, 1);
+        result = (TeamAward *)new TeamSelectionAwardObject(database, flag, WORLD_CUP_DREAM_TEAM, 0x2134, 0x1a5e, FIFA_WORLD_CUP, 0, 0, (s32)load_file, 1);
         *(s32 *)(this->awards + 4) = (s32)result;
     }
     return result;

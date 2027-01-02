@@ -59,8 +59,8 @@ s32 SearchEng::set_search_entry(s32 value)
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);  // copy_search
-    Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
+    void copy_search(Item *);  // fn_007b7690
+    Item &operator=(const Item &o) { copy_search((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
     u8 rest[495];
@@ -69,7 +69,13 @@ struct Item {
     s32 n;
     u8 gap2[8];
 };
-struct Set { s8 sel; Item items[10]; s32 flags[10]; s32 any; void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; } };
+struct Set {
+    s8 sel;
+    Item items[10];
+    s32 flags[10];
+    s32 any;
+    void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; }
+};
 #pragma pack(pop)
 #pragma pack(1)
 struct T {
@@ -96,7 +102,7 @@ s32 T::set_search_filters(s32 filters)
 
 // fn_00804cd0 plays
 struct T {
-    void fn_005fcb60(s32, s32, s32);
+    void remember_recent_file(s32, s32, s32);  // fn_005fcb60
 };
 
 s32 SearchEng::load_search_file(char *file)
@@ -142,13 +148,13 @@ s32 SearchEng::load_search_file(char *file)
     self->field_1ae1[self->current_search] = 1;
     self->field_1b09 = 1;
     self->is_result_list_built = 0;
-    ((T *)human_managers)->fn_005fcb60((s32)file, 0, 2);
+    ((T *)human_managers)->remember_recent_file((s32)file, 0, 2);
     return 1;
 }
 
 // fn_00804e10 exact
 struct T {
-    u32 fn_005fcb60(u32, u32, u32);
+    u32 remember_recent_file(u32, u32, u32);  // fn_005fcb60
 };
 
 u32 SearchEng::save_search_file(char *item, Person *person_pointer)
@@ -173,18 +179,18 @@ u32 SearchEng::save_search_file(char *item, Person *person_pointer)
     }
     self->field_361a = 0;
     receiver = (u32)human_managers;
-    ((T *)receiver)->fn_005fcb60((u32)item, 0, 2);
+    ((T *)receiver)->remember_recent_file((u32)item, 0, 2);
     return 1;
 }
 
 // fn_00804f00 plays
 struct Blank { u8 body[1]; Blank() {} ~Blank() {} };
 #pragma pack(push, 1)
-struct fn_00804f00 { Blank m_0; fn_00804f00(); };
+struct SearchEngineObject { Blank m_0; SearchEngineObject(); };  // fn_00804f00
 #pragma pack(pop)
 void before() {}
 
-fn_00804f00::fn_00804f00()
+SearchEngineObject::SearchEngineObject()
 {
     SearchEng *self = (SearchEng *)this;
     u8 frame[4];
@@ -212,7 +218,7 @@ void SearchEng::destroy_search_engine()
 
 // fn_00804fe0 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
@@ -255,7 +261,7 @@ void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
     }
     this->result_count = 0;
     for (i = 0; i < club_count - nation_count; club++, i++) {
-        if (is_human_club(club) == human_flag) {
+        if (is_national_team(club) == human_flag) {
             nation = club->nation;
             if (nation != 0 && nation->continent != 0) {
                 if (*pattern != 0) {
@@ -342,7 +348,7 @@ void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
             }
         }
     }
-    here::fn_00945333((s32)this->results, this->result_count, 4, (u32)compare_records_by_name);
+    here::sort_array((s32)this->results, this->result_count, 4, (u32)compare_records_by_name);
 }
 
 // fn_00805310 plays alone

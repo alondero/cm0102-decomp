@@ -12,7 +12,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_005465a0(s32, s32, s32, s32, s32, u8, s32);
+    s8 format_player_description(s32, s32, s32, s32, s32, u8, s32);  // fn_005465a0
 }
 
 char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *text_out)
@@ -95,7 +95,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
     has_personality_text = 0;
     person = (Person *)(person_offset_3 + (s32)persons);
     result_2 = format_position_noun(position_flags, out_text, 200, 1);
-    arguments_3 = here::fn_005465a0(person_index_2, position_flags, *(s32 *)text, (u32)out_text, 200, result_2, 1);
+    arguments_3 = here::format_player_description(person_index_2, position_flags, *(s32 *)text, (u32)out_text, 200, result_2, 1);
     coach_person_index = *(s32 *)&text[20];
     format_name_by_indexes(first_index, second_index, common_index, arguments, 200, 1, coach_person_index);
     format_name_by_indexes(first_index_2, second_index_2, common_index_2, (char *)arguments_2, 200, 1, person_index_2);
@@ -1412,7 +1412,7 @@ void open_coach_report_screen(Person *coach, Person *player)
     s32 selected_mask = 0;
     if (coach != 0 && player != 0) {
         club = player->club;
-        if (club != 0 && screens.open_page((u32)draw_coach_report_page, (char *)(u32)click_coach_report_page, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+        if (club != 0 && screens.open_page((u32)draw_coach_report_page, (char *)(u32)click_coach_report_page, 1, (char *)(u32)do_nothing_at_all, 0) != 0) {
             assistant = club->assistant_manager;
             s32 assistant_count = 0;
             if (assistant != 0) {
@@ -1455,11 +1455,11 @@ void open_coach_report_screen(Person *coach, Person *player)
 
 // fn_0048bd20 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
-    s32 fn_0053ad00(u8, s32, s32, s32);
+    s32 format_job_title(u8, s32, s32, s32);  // fn_0053ad00
 }
 
 void draw_coach_report_page()
@@ -1536,30 +1536,30 @@ void draw_coach_report_page()
         draw_formatted_cell(110, 140, 780, 545, 2, 0, *(s8 *)&rows_visible, 3, light_grey_colour, text_buffer, 0);
     } else {
         s32 columns = rows_visible;
-        s32 result = ((T *)page_displays[current_page].display)->draw_text(110, 155, 780, 545, 7, (u32)&row_data[4], columns, 0, 2, 0, -1);
+        s32 result = ((T *)page_displays[current_page].display)->create_area(110, 155, 780, 545, 7, (u32)&row_data[4], columns, 0, 2, 0, -1);
         format_text(text_buffer, coach_report_page_text_4, out);
         ((CompText *)&text)->set_text(text_buffer);
         ((CompText *)&text)->add_replacement(out, 2007, bit);
         ((CompText *)&text)->draw_wrapped_text(result, 110, 780, (u32)&row, 3, light_grey_colour, 0, 0);
         row += 2;
-        s32 table = ((T *)page_displays[current_page].display)->draw_text(110, 155, 780, 545, 3, (u32)row_data, columns, 0, 1, 0, -1);
+        s32 table = ((T *)page_displays[current_page].display)->create_area(110, 155, 780, 545, 3, (u32)row_data, columns, 0, 1, 0, -1);
         bit = 1;
         for (s32 index = 0; index < coach_count; index++) {
             coach = (Person *)((s32 *)person)[index];
             format_person_name(coach, out, 150, 1);
             if (selected_mask & bit) {
                 ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, (char *)out, 1, bit);
-                ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, yellow_colour, here::fn_0053ad00(coach->club_job, 0, 1, 0), 1, bit);
+                ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, yellow_colour, here::format_job_title(coach->club_job, 0, 1, 0), 1, bit);
             } else {
                 ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, grey_colour, (char *)out, 1, bit);
-                ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, grey_colour, here::fn_0053ad00(coach->club_job, 0, 1, 0), 1, bit);
+                ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, grey_colour, here::format_job_title(coach->club_job, 0, 1, 0), 1, bit);
             }
             row++;
             bit <<= 1;
         }
     }
     draw_menubar(4, 0);
-    s32 table_2 = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value_2, 1, 0, 1, colour, -1);
+    s32 table_2 = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value_2, 1, 0, 1, colour, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, confirm_label);

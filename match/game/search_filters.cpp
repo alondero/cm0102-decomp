@@ -756,14 +756,14 @@ s32 SearchFilters::set_level_filter(s8 level)
 #include "game.h"
 struct T {
     s32 set_from_preset(s8);  // fn_0043f620
-    s32 fn_0076d9b0(s32, s32);
+    s32 can_manager_select_for_team(s32, s32);  // fn_0076d9b0
     s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s16 get_days_until_expiry();  // fn_0085fa00
 };
 #pragma optimize("p", on)
 namespace here {
-    s8 fn_00543280(s32, s32, s32);
-    s32 fn_005b7d20(s32);
+    s8 is_attribute_known(s32, s32, s32);  // fn_00543280
+    s32 get_player_position_mask(s32);  // fn_005b7d20
 }
 void before() {}
 // number 0x00800000
@@ -929,7 +929,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             managed_nation_address = (s32)page_person->national_job_nation;
-            if (managed_nation_address != 0 && person->player != 0 && (own_nationality_flag != 0 && *(s32 *)&o_frame_0 == *(s32 *)(managed_nation_address + 83) && ((T *)competition_manager)->fn_0076d9b0((s32)person, (s32)page_person) == 0 || (self->filter_flags & 16) != 0 && self->field_18 == ((Nation *)*(s32 *)page_person->national_job_nation->code)->id && ((T *)competition_manager)->fn_0076d9b0((s32)person, (s32)page_person) == 0)) {
+            if (managed_nation_address != 0 && person->player != 0 && (own_nationality_flag != 0 && *(s32 *)&o_frame_0 == *(s32 *)(managed_nation_address + 83) && ((T *)competition_manager)->can_manager_select_for_team((s32)person, (s32)page_person) == 0 || (self->filter_flags & 16) != 0 && self->field_18 == ((Nation *)*(s32 *)page_person->national_job_nation->code)->id && ((T *)competition_manager)->can_manager_select_for_team((s32)person, (s32)page_person) == 0)) {
                 {
                     passes = 0;
                     return passes;
@@ -1036,7 +1036,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     }
                 }
                 expiring_flag = self->extra_filter_flags & 2;
-                if (expiring_flag != 0 && (person->club == 0 || contract == 0) || expiring_flag != 0 && contract != 0 && (contract->is_rolling() != 0 || ((T *)contract)->get_days_until_expiry() >= 365) || (self->filter_flags & 0x80000000u) != 0 && (contract == 0 || ((Person *)contract)->is_recently_joined(page_person->club, 0, 0) != 0)) {
+                if (expiring_flag != 0 && (person->club == 0 || contract == 0) || expiring_flag != 0 && contract != 0 && (contract->is_rolling() != 0 || ((T *)contract)->get_days_until_expiry() >= 365) || (self->filter_flags & 0x80000000u) != 0 && (contract == 0 || ((Person *)contract)->is_contract_protected(page_person->club, 0, 0) != 0)) {
                     {
                         passes = 0;
                         return passes;
@@ -1044,7 +1044,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             if ((self->extra_filter_flags & 4) == 0) {
-                position_bits = here::fn_005b7d20((s32)person->player);
+                position_bits = here::get_player_position_mask((s32)person->player);
                 position_extra_flags = self->extra_filter_flags;
                 if ((position_extra_flags & 8) != 0 && (s8)(position_bits & 1) == 0 || (position_extra_flags & 16) != 0 && (s8)(position_bits & 6) == 0 || (position_extra_flags & 32) != 0 && (s8)(position_bits & 56) == 0 || (position_extra_flags & 64) != 0 && (s8)(position_bits & 64) == 0) {
                     {
@@ -1056,7 +1056,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             side_bits = position_bits;
             if ((self->extra_filter_flags & 128) == 0) {
                 if ((s16)position_bits == -1) {
-                    side_bits = here::fn_005b7d20((s32)person->player);
+                    side_bits = here::get_player_position_mask((s32)person->player);
                 }
                 side_extra_flags = self->extra_filter_flags;
                 if ((side_extra_flags & 256) != 0 && (s8)(side_bits & 128) == 0 || (side_extra_flags & 512) != 0 && (s16)(side_bits & 256) == 0 && (s16)(side_bits & 512) == 0 && (s16)(side_bits & 1024) == 0 || (side_extra_flags & 1024) != 0 && (s16)(side_bits & 2048) == 0) {
@@ -1169,7 +1169,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 while (index <= 31) {
                     attribute_bounds = (s8 *)(index + (s32)self);
                     if (*(s8 *)(index + (s32)self + 36) > 1 || attribute_bounds[67] < 20) {
-                        if (here::fn_00543280((s32)page_person, (s32)person, index) != 0) {
+                        if (here::is_attribute_known((s32)page_person, (s32)person, index) != 0) {
                             player_attribute = get_player_attribute(person, index);
                             if (player_attribute >= attribute_bounds[36] && player_attribute <= attribute_bounds[67]) {
                                 matched_total = attributes_matched + 1;

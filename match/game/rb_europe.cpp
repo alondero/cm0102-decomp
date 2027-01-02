@@ -13,11 +13,11 @@ struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
-    void fn_007dd450(u8 *, s32);  // record_europe_cards
+    void record_europe_cards(u8 *, s32);  // fn_007dd450
 };
 extern "C" T *discipline_manager;
 
-void T::fn_007dd450(u8 *card, s32 match)
+void T::record_europe_cards(u8 *card, s32 match)  // fn_007dd450
 {
     u8 count = 0;
     s8 reason = -1;
@@ -42,7 +42,7 @@ void T::fn_007dd450(u8 *card, s32 match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.b1 = 0;
             news.amount = amount;
@@ -97,7 +97,11 @@ extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
 extern "C" Row *persons;  // g_00ae23bc
 struct Extra_ { u8 bytes[79]; };
-struct Today_ : Date { Today_(const Date &d) : Date(d) {} Date fn_0054c5b0(s16 n); Date fn_0054c770(s32 n); };
+struct Today_ : Date {
+    Today_(const Date &d) : Date(d) {}
+    Date add_days_to_date(s16 n);  // fn_0054c5b0
+    Date add_weeks_to_date(s32 n);  // fn_0054c770
+};
 #pragma pack(push, 1)
 struct Head_ { s32 head; Date date; Head_() {} ~Head_() {} };
 struct Msg_ {
@@ -111,7 +115,9 @@ struct Msg_ {
 };
 struct Own_ { u8 pad[7]; struct Box_ *box; };
 #pragma pack(pop)
-struct Box_ { void fn_0068d0d0(Msg_ *, s16); };
+struct Box_ {
+    void append_item(Msg_ *, s16);  // fn_0068d0d0
+};
 struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
@@ -139,13 +145,13 @@ void T::fn_007dd6b0(u8 *card, Extra_ *match)
         if (card[0x2d] == 1) {
             Msg_ msg;
             if (build_ban_from_card(&msg, card, 1)) {
-                msg.when.fn_00417c10(((Today_ *)&game_date)->fn_0054c770(1));
+                msg.when.copy_date(((Today_ *)&game_date)->add_weeks_to_date(1));
                 msg.kind = -1;
                 msg.fd = 11;
                 msg.fe = -1;
                 msg.ff = -1;
                 msg.extra = *match;
-                ((Own_ *)this)->box->fn_0068d0d0(&msg, 112);
+                ((Own_ *)this)->box->append_item(&msg, 112);
             }
             count++;
             reason = 2;
@@ -156,7 +162,7 @@ void T::fn_007dd6b0(u8 *card, Extra_ *match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.b1 = 0;
             news.amount = amount;

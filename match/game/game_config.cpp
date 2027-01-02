@@ -277,15 +277,15 @@ extern "C" u8 binary_read_mode[];
 extern "C" u8 extra_data_folder[];
 extern "C" u8 sound_init_error_text[];
 extern "C" u8 window_title[];
-extern "C" u8 g_009cd344[];
-extern "C" u8 g_009cd354[];
-extern "C" u8 g_009cd360[];
+extern "C" u8 load_game_config_text_6[];  // g_009cd344
+extern "C" u8 load_game_config_text_5[];  // g_009cd354
+extern "C" u8 load_game_config_text_4[];  // g_009cd360
 extern "C" u8 prefs_folder_name[];
 extern "C" u8 game_config_file_name[];
-extern "C" u8 g_009cd384[];
-extern "C" u8 g_009cd38c[];
+extern "C" u8 load_game_config_text_3[];  // g_009cd384
+extern "C" u8 load_game_config_text_2[];  // g_009cd38c
 extern "C" u8 game_config_source[];
-extern "C" u8 g_009cd3d0[];
+extern "C" u8 load_game_config_text_1[];  // g_009cd3d0
 extern "C" u8 empty_text[];
 extern "C" u8 message_text[];
 extern "C" u8 command_line_options[];
@@ -299,7 +299,7 @@ void load_picture_config();  // fn_0041b3d0
 void set_backgrounds_disabled(s32);  // fn_0041bf80
 void set_currency(s32);  // fn_0043f7f0
 void switch_language(s32, s32);  // fn_005339a0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 s32 get_font_count();  // fn_005b1fc0
 void get_font_name(s32, s32, s32);  // fn_005b2040
 void shut_down_game();  // fn_005cc7d0
@@ -319,13 +319,13 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" void close_file(s32);  // fn_00945a09
-extern "C" s32 fn_00945a60(s32, s32);
+extern "C" s32 find_substring(s32, s32);  // fn_00945a60
 extern "C" s32 open_file(s32, s32);  // fn_00945b00
 extern "C" s32 read_file(s32, s32, s32, s32);  // fn_00945bfe
-extern "C" void fn_0094643a(s32);
-extern "C" s32 fn_00946fd8(s32, s32, ...);
-extern "C" s32 fn_0094700c(s32, s32, s32);
-struct fn_0084ca80 { u8 body[0x30]; fn_0084ca80(); };
+extern "C" void delete_file_at_path(s32);  // fn_0094643a
+extern "C" s32 parse_formatted_string(s32, s32, ...);  // fn_00946fd8
+extern "C" s32 read_file_line(s32, s32, s32);  // fn_0094700c
+struct SoundDeviceObject { u8 body[0x30]; SoundDeviceObject(); };  // fn_0084ca80
 extern "C" s32 strcmp(s8 *, s8 *);
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
@@ -367,7 +367,7 @@ u32 T::load_game_config()
 
     *(s32 *)self = 0;
     ((T *)self)->set_default_options();
-    if (init_language_from_keyboard(build_file_path((u32)extra_data_folder, (u32)g_009cd3d0), 1) == 0) {
+    if (init_language_from_keyboard(build_file_path((u32)extra_data_folder, (u32)load_game_config_text_1), 1) == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
@@ -377,7 +377,7 @@ u32 T::load_game_config()
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     *(s32 *)(self + 8) = get_current_language();
@@ -387,20 +387,20 @@ u32 T::load_game_config()
         *(s32 *)cleared_entry = -1;
         cleared_entry += 104;
     } while (cleared_entry < (s32)(u32)game_settings);
-    s32 font_list_file = open_file((u32)g_009cd38c, (u32)text_read_mode);
-    if (font_list_file != 0 && fn_0094700c((u32)locals.text_1c, 100, font_list_file) != 0) {
+    s32 font_list_file = open_file((u32)load_game_config_text_2, (u32)text_read_mode);
+    if (font_list_file != 0 && read_file_line((u32)locals.text_1c, 100, font_list_file) != 0) {
         s32 font_name_slot = (u32)allowed_fonts_end;
         do {
             if (font_name_slot >= (s32)(u32)font_table_end) {
                 break;
             }
             trim_control_characters((u32)locals.text_1c);
-            if (fn_00946fd8((u32)locals.text_1c, (u32)g_009cd384, (u32)&locals.part_4, (u32)locals.text_80) == 2) {
+            if (parse_formatted_string((u32)locals.text_1c, (u32)load_game_config_text_3, (u32)&locals.part_4, (u32)locals.text_80) == 2) {
                 *(s32 *)(font_name_slot - 4) = *&locals.part_4;
                 strcpy((s8 *)font_name_slot, (s8 *)(u32)locals.text_80);
                 font_name_slot += 104;
             }
-        } while (fn_0094700c((u32)locals.text_1c, 100, font_list_file) != 0);
+        } while (read_file_line((u32)locals.text_1c, 100, font_list_file) != 0);
     }
     s32 language_id = *(s32 *)(self + 8);
     s32 chosen_font = -2;
@@ -556,27 +556,27 @@ u32 T::load_game_config()
         }
         close_file(config_file);
         if (*&locals.part_4 == 0) {
-            fn_0094643a(build_file_path((u32)prefs_folder_name, (u32)game_config_file_name));
+            delete_file_at_path(build_file_path((u32)prefs_folder_name, (u32)game_config_file_name));
         } else {
             *(s32 *)(self + 531) = 1;
         }
     }
-    if (fn_00945a60((u32)command_line_options, (u32)g_009cd360) != 0) {
+    if (find_substring((u32)command_line_options, (u32)load_game_config_text_4) != 0) {
         ((T *)self)->set_option(16);
     }
-    if (fn_00945a60((u32)command_line_options, (u32)g_009cd354) != 0) {
+    if (find_substring((u32)command_line_options, (u32)load_game_config_text_5) != 0) {
         ((T *)self)->set_option(256);
     }
-    if (fn_00945a60((u32)command_line_options, (u32)g_009cd344) != 0) {
+    if (find_substring((u32)command_line_options, (u32)load_game_config_text_6) != 0) {
         *(s32 *)(self + 535) = -2;
     }
     if (init_display(800, 600, 2, *(s32 *)(self + 535), (u8)(*(u32 *)(self + 4) >> 3 & 1), (u32)window_title) == 0) {
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(0);
     }
     if ((s8)(*(s8 *)(self + 4) & 128) != 0) {
-        s32 new_sound_manager = (u32)new fn_0084ca80();
+        s32 new_sound_manager = (u32)new SoundDeviceObject();
         sound_manager = new_sound_manager;
         if (new_sound_manager == 0 || *(s32 *)(new_sound_manager + 44) == 0) {
             show_message((u32)error_title, (u32)sound_init_error_text, 0);
@@ -603,13 +603,13 @@ u8 *GameConfig::copy_from(GameConfig *source)
     *(u32 *)(record + 8) = source->language;
     *(record + 12) = source->region_index;
     *(u16 *)(record + 13) = source->days_setting;
-    fn_009466d0((char *)(record + 15), (char *)((u8 *)source + 15), 0x103u);
+    copy_text_padded((char *)(record + 15), (char *)((u8 *)source + 15), 0x103u);
     *(record + 274) = 0;
-    fn_009466d0((char *)(record + 275), (char *)&source->field_113, 0xffu);
+    copy_text_padded((char *)(record + 275), (char *)&source->field_113, 0xffu);
     *(record + 530) = 0;
     *(u32 *)(record + 531) = source->has_saved_config;
     *(u32 *)(record + 535) = (u32)source->font_charset;
-    fn_009466d0((char *)(record + 539), (char *)(source + 1), 0xffu);
+    copy_text_padded((char *)(record + 539), (char *)(source + 1), 0xffu);
     *(record + 794) = 0;
     return record;
 }
@@ -680,7 +680,7 @@ u32 GameConfig::set_default_options()
 struct T {
     u32 set_option(u32);  // fn_005d7c60
 };
-struct fn_0084ca80 { u8 body[0x30]; fn_0084ca80(); };
+struct SoundDeviceObject { u8 body[0x30]; SoundDeviceObject(); };  // fn_0084ca80
 void before() {}
 // number 0x00800000
 
@@ -724,7 +724,7 @@ u32 T::set_option(u32 flag)
                 self->options = new_options;
                 sound_manager_3 = sound_manager;
                 if ((s8)(new_options & 128) != 0 && sound_manager_3 == 0) {
-                    s32 sound_manager_4 = (u32)new fn_0084ca80();
+                    s32 sound_manager_4 = (u32)new SoundDeviceObject();
                     sound_manager = (SpaCup *)sound_manager_4;
                     if (sound_manager_4 != 0 && *(s32 *)(sound_manager_4 + 44) != 0) {
                         sound_manager->play_sound_file(2, build_file_path(media_folder, play_intro_screens_text_6), 0);
@@ -1070,7 +1070,7 @@ void set_currency(s32);  // fn_0043f7f0
 s8 get_currency();  // fn_004415e0
 void switch_language(s32, s32);  // fn_005339a0
 s32 get_loaded_language();  // fn_00535920
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 s32 init_display(s32, s32, ...);  // fn_005e2620
 s32 is_fullscreen();  // fn_005e2ea0
@@ -1086,7 +1086,7 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" void close_file(s32);  // fn_00945a09
 extern "C" s32 open_file(s32, s32);  // fn_00945b00
 extern "C" s32 write_file(s32, s32, s32, s32);  // fn_00945ce6
-struct fn_0084ca80 { u8 body[0x30]; fn_0084ca80(); };
+struct SoundDeviceObject { u8 body[0x30]; SoundDeviceObject(); };  // fn_0084ca80
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     void set_option(s32);  // fn_005d7c60
@@ -1175,7 +1175,7 @@ s32 T::save_game_config()
                         *(s32 *)left_button_down = 0;
                     }
                     shut_down_game();
-                    do_nothing_finland_awards();
+                    do_nothing_at_all();
                     exit_program(-1);
                 }
             }
@@ -1183,7 +1183,7 @@ s32 T::save_game_config()
         option_bits = *(s32 *)options_address;
         current_sound_manager = sound_manager;
         if ((s8)(option_bits & 128) != 0 && current_sound_manager == 0) {
-            new_sound_manager = (u32)new fn_0084ca80();
+            new_sound_manager = (u32)new SoundDeviceObject();
             sound_manager = new_sound_manager;
             if (new_sound_manager == 0 || *(s32 *)(new_sound_manager + 44) == 0) {
                 show_message((u32)error_title, (u32)sound_init_error_text, 0);

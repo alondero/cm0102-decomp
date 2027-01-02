@@ -2,7 +2,7 @@
 #include "game.h"
 
 // fn_005a73a0 exact
-void __stdcall fn_005a73a0(s8 reason, s32 out, s16 width, s8 capitalised)
+void __stdcall format_fine_reason(s8 reason, s32 out, s16 width, s8 capitalised)  // fn_005a73a0
 {
     if (out != 0) {
         if (width < 50) {
@@ -16,35 +16,35 @@ void __stdcall fn_005a73a0(s8 reason, s32 out, s16 width, s8 capitalised)
                 format_text((char *)out, ban_reason_text_10);
                 return;
             case 1:
-                format_text((char *)out, g_009ca2a8);
+                format_text((char *)out, fine_reason_text_dismissal_capitalised);
                 return;
             case 2:
-                format_text((char *)out, g_009ca294);
+                format_text((char *)out, fine_reason_text_violence_capitalised);
                 return;
             case 3:
-                format_text((char *)out, g_009ca280);
+                format_text((char *)out, fine_reason_text_performance_capitalised);
                 return;
             default:
-                format_text((char *)out, g_009ca274);
+                format_text((char *)out, fine_reason_text_none_capitalised);
                 return;
             }
         } else {
             u32 reason_index_2 = reason - 1;
             switch ((s32)reason_index_2) {
             case 0:
-                format_text((char *)out, g_009ca258);
+                format_text((char *)out, fine_reason_text_unprofessional_lowercase);
                 return;
             case 1:
-                format_text((char *)out, g_009ca23c);
+                format_text((char *)out, fine_reason_text_dismissal_lowercase);
                 return;
             case 2:
-                format_text((char *)out, g_009ca228);
+                format_text((char *)out, fine_reason_text_violence_lowercase);
                 return;
             case 3:
-                format_text((char *)out, g_009ca214);
+                format_text((char *)out, fine_reason_text_performance_lowercase);
                 return;
             default:
-                format_text((char *)out, g_009ca208);
+                format_text((char *)out, fine_reason_text_none_lowercase);
                 break;
             }
         }
@@ -53,7 +53,7 @@ void __stdcall fn_005a73a0(s8 reason, s32 out, s16 width, s8 capitalised)
 
 // fn_005a74b0 exact
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 
 void FinlandAwards::post_penalty_news(Person *person, s8 reason, s8 severity, s8 notify_flag, s8 flag_b)
@@ -68,7 +68,7 @@ void FinlandAwards::post_penalty_news(Person *person, s8 reason, s8 severity, s8
             contract = (Club *)contract_manager_2->find_contract_with_club(person, club);
             if (contract != 0) {
                 club_value = person->club;
-                if (club_value == 0 || ((T *)news_manager)->fn_007875e0((s32)club_value) != 0) {
+                if (club_value == 0 || ((T *)news_manager)->does_club_have_human_manager((s32)club_value) != 0) {
                     Message message(3014, 0);
                     ((NewsObject *)&message)->set_value(0, person->id);
                     ((NewsObject *)&message)->set_value(1, person->first_name->id);
@@ -119,7 +119,7 @@ void FinlandAwards::post_penalty_news(Person *person, s8 reason, s8 severity, s8
 #include "game.h"
 #pragma pack(1)
 struct T {
-    void fn_005a73a0(s32, s32, s32, s32);
+    void format_fine_reason(s32, s32, s32, s32);  // fn_005a73a0
 };
 
 void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, CompText *comp_text)
@@ -153,7 +153,7 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
         s32 flag_g = message->get_value(12);
         {
             format_name_by_indexes(first_index, second_index, common_index, frame.arguments, 400, 1, person_index);
-            ((T *)this)->fn_005a73a0(reason, (u32)frame.text, 100, 1);
+            ((T *)this)->format_fine_reason(reason, (u32)frame.text, 100, 1);
             if (flag_c != 0) {
                 switch (kind) {
                 default:
@@ -342,17 +342,17 @@ void FinlandAwards::fill_penalty_news_text(NewsObject *message, s32 is_done, Com
 }
 
 // fn_005a7ed0 exact
-u32 __stdcall fn_005a7ed0(s32 message, s32 is_done, s32 comp_text_object)
+u32 __stdcall fill_fine_outcome_news_text(s32 message, s32 is_done, s32 comp_text_object)  // fn_005a7ed0
 {
     if (is_done != 0) {
         if (((NewsObject *)message)->get_value(0) != 0) {
-            format_text(text_buffer, g_009cbb3c);
+            format_text(text_buffer, player_fines_text_board_concerned);
             return ((CompText *)comp_text_object)->set_text(text_buffer);
         }
-        format_text(text_buffer, g_009cba74);
+        format_text(text_buffer, player_fines_text_board_upset);
         return ((CompText *)comp_text_object)->set_text(text_buffer);
     }
-    format_text(text_buffer, g_009cba54);
+    format_text(text_buffer, player_fines_text_board_heading);
     return ((CompText *)comp_text_object)->set_text(text_buffer);
 }
 
@@ -514,7 +514,7 @@ void FinlandAwards::fill_coach_news_text(NewsObject *message, s32 is_done, CompT
 // fn_005a8380 exact
 u32 open_discipline_screen(Person *argument)
 {
-    u32 result = screens.open_page((u32)draw_discipline_page, (char *)(u32)handle_discipline_pick, 1, (char *)(u32)do_nothing_finland_awards, 0);
+    u32 result = screens.open_page((u32)draw_discipline_page, (char *)(u32)handle_discipline_pick, 1, (char *)(u32)do_nothing_at_all, 0);
     if (result) {
         u32 person_id = argument->id;
         screens.set_page_value(0, person_id, 0);
@@ -526,13 +526,13 @@ u32 open_discipline_screen(Person *argument)
 
 // fn_005a83e0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, s8, s32, s32, s16, s16);  // fn_0055fba0
-    void fn_005a73a0(s8, s32, s16, s32);
+    s32 create_area(s32, s32, s32, s32, u8, s32, s8, s32, s32, s16, s16);  // fn_0055fba0
+    void format_fine_reason(s8, s32, s16, s32);  // fn_005a73a0
     s16 add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
     s16 add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 void before() {}
 
@@ -581,8 +581,8 @@ void draw_discipline_page()
         screens.draw_title_bar(colour, title_colour, out);
         format_text(text_buffer, discipline_page_text_1);
         screens.draw_heading(text_buffer, 1);
-        s8 columns = 405 / here::fn_005e5cd0(3);
-        s32 list_id = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)row_data, columns, 0, 2, 0, -1);
+        s8 columns = 405 / here::get_font_height(3);
+        s32 list_id = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 7, (u32)row_data, columns, 0, 2, 0, -1);
         format_text(text_buffer, discipline_page_text_2, 100, out);
         ((CompText *)&text)->set_text(text_buffer);
         ((CompText *)&text)->add_replacement(out, 2007, (s32)person);
@@ -623,12 +623,12 @@ void draw_discipline_page()
         format_text(text_buffer, discipline_page_text_6);
         ((SearchEditSession *)&screens)->add_button(list_id, 1, row, 1, (s32)colour_2, 1, 3, light_grey_colour, text_buffer, (s32)colour_2, (s32)colour_2);
         row += rows;
-        s32 list_b = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, rows, (u32)&list_style, columns, (s32)colour_2, 1, (s32)colour_2, -1);
+        s32 list_b = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, rows, (u32)&list_style, columns, (s32)colour_2, 1, (s32)colour_2, -1);
         s8 row_index = 0;
         columns = 0;
         s32 kind_index = 0;
         do {
-            ((T *)fine_manager)->fn_005a73a0(columns, (u32)text_buffer, 2000, (s32)colour_2);
+            ((T *)fine_manager)->format_fine_reason(columns, (u32)text_buffer, 2000, (s32)colour_2);
             if (page_value != row_index) {
                 ((SearchEditSession *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, grey_colour, text_buffer, 3, kind_index);
             } else {
@@ -640,7 +640,7 @@ void draw_discipline_page()
             columns = row_index;
         } while (row_index <= 4);
         draw_menubar(4, colour_2);
-        s32 button_list = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&text_style, 1, (s32)colour_2, 1, colour, -1);
+        s32 button_list = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&text_style, 1, (s32)colour_2, 1, colour, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(button_list, (s32)colour_2, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, (s32)colour_2);
         format_text(text_buffer, confirm_label);
@@ -785,7 +785,7 @@ s32 handle_discipline_pick(s32 row)
 }
 
 // fn_005a8f60 exact
-void do_nothing_finland_awards()
+void do_nothing_at_all()
 {
 }
 
@@ -795,14 +795,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_005a90b0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_finland_awards_2();  // fn_005a90b0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_005a8f70 : fn_00768290_007682b0 { fn_005a8f70(u32); virtual void fn_005a96e0(); virtual void fn_005a96b0(); virtual void fn_005a9890(); virtual void fn_005a9930(); };
+struct FinnishAwardsObject : NationAwardsObject {  // fn_005a8f70
+    FinnishAwardsObject(u32);
+    virtual void run_awards_on_date();  // fn_005a96e0
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void update_staff_awards();  // fn_005a9890
+    virtual void award_team_if_listed();  // fn_005a9930
+};
 #pragma pack(pop)
 
-fn_005a8f70::fn_005a8f70(u32 input)
-    : fn_00768290_007682b0()
+FinnishAwardsObject::FinnishAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -818,7 +828,7 @@ fn_005a8f70::fn_005a8f70(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(finland_awards_text_1, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -832,9 +842,9 @@ fn_005a8f70::fn_005a8f70(u32 input)
 }
 
 // fn_005a90b0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };  // fn_00766e10
 
 TeamAward *FinlandAwards2::create_finland_awards(char *file_name_2)
 {
@@ -856,20 +866,20 @@ TeamAward *FinlandAwards2::create_finland_awards(char *file_name_2)
             left_button_down = 0;
         }
     } else {
-        this->awards->field_0 = (MonthAward *)new fn_0092fe80(group, index++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)file_name_2, 1);
-        this->awards->field_4 = (MonthAward *)new fn_0092fe80(group, index++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)file_name_2, 1);
-        this->awards->field_8 = (MonthAward *)new fn_0092fe80(group, index++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)file_name_2, 1);
-        this->awards->field_c = (s32)new fn_0092fe80(group, index++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)file_name_2, 0);
-        this->awards->field_10 = (s32)new fn_0092fe80(group, index++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)file_name_2, 1);
-        *(s32 *)((s32)this->awards + 20) = (s32)new fn_00766e10(group, index++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 1);
-        *(s32 *)((s32)this->awards + 24) = (s32)new fn_00766e10(group, index++, FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 0);
-        *(s32 *)((s32)this->awards + 28) = (s32)new fn_008af520(group, index++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1);
-        *(s32 *)((s32)this->awards + 32) = (s32)new fn_008af520(group, index++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1);
-        *(s32 *)((s32)this->awards + 36) = (s32)new fn_0092fe80(group, index++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)file_name_2, 1);
-        *(s32 *)((s32)this->awards + 40) = (s32)new fn_00766e10(group, index++, FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 1);
-        *(s32 *)((s32)this->awards + 44) = (s32)new fn_00766e10(group, index++, FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 0);
-        *(s32 *)((s32)this->awards + 48) = (s32)new fn_008af520(group, index++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1);
-        result = (TeamAward *)new fn_008af520(group, index, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1);
+        this->awards->field_0 = (MonthAward *)new YearlyAwardObject(group, index++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)file_name_2, 1);
+        this->awards->field_4 = (MonthAward *)new YearlyAwardObject(group, index++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)file_name_2, 1);
+        this->awards->field_8 = (MonthAward *)new YearlyAwardObject(group, index++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)file_name_2, 1);
+        this->awards->field_c = (s32)new YearlyAwardObject(group, index++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)file_name_2, 0);
+        this->awards->field_10 = (s32)new YearlyAwardObject(group, index++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)file_name_2, 1);
+        *(s32 *)((s32)this->awards + 20) = (s32)new MonthlyAwardObject(group, index++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 1);
+        *(s32 *)((s32)this->awards + 24) = (s32)new MonthlyAwardObject(group, index++, FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)file_name_2, 0);
+        *(s32 *)((s32)this->awards + 28) = (s32)new TeamSelectionAwardObject(group, index++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1);
+        *(s32 *)((s32)this->awards + 32) = (s32)new TeamSelectionAwardObject(group, index++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)file_name_2, 1);
+        *(s32 *)((s32)this->awards + 36) = (s32)new YearlyAwardObject(group, index++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)file_name_2, 1);
+        *(s32 *)((s32)this->awards + 40) = (s32)new MonthlyAwardObject(group, index++, FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 1);
+        *(s32 *)((s32)this->awards + 44) = (s32)new MonthlyAwardObject(group, index++, FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH, 500, 200, FINNISH_FIRST_DIVISION, 4, year, 9, year, (s32)file_name_2, 0);
+        *(s32 *)((s32)this->awards + 48) = (s32)new TeamSelectionAwardObject(group, index++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1);
+        result = (TeamAward *)new TeamSelectionAwardObject(group, index, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)file_name_2, 1);
         *(s32 *)((s32)this->awards + 52) = (s32)result;
     }
     return result;

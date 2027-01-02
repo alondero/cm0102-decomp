@@ -234,7 +234,7 @@ void MonthRatings::add_player_rating(s32 match_player)
         if (entries == 0) {
             entries = (char *)allocate(new_capacity * 12);
         } else {
-            entries = (char *)fn_00945667((s32)entries, new_capacity * 12);
+            entries = (char *)resize_memory_block((s32)entries, new_capacity * 12);
         }
         *self = (s32)entries;
         if (entries == 0) {
@@ -266,7 +266,7 @@ void MonthRatings::add_player_rating(s32 match_player)
 
 // fn_00768130 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 PlayerRatingTally *MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
@@ -279,7 +279,7 @@ PlayerRatingTally *MonthRatings::find_best_rated(s32 division_id, s32 age_limit)
     Person *people;
     s32 older_ahead = 0;
     s32 min_games = 3;
-    here::fn_00945333((s32)this->entries, this->entry_count, 12, (u32)compare_average_ratings);
+    here::sort_array((s32)this->entries, this->entry_count, 12, (u32)compare_average_ratings);
     entries = this->entries;
     s32 entry_count = this->entry_count;
     people = persons;

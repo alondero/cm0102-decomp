@@ -77,11 +77,11 @@ s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, D
 #include "disc.h"
 
 struct T {
-    s32 fn_00859aa0(s32);  // init
-    void fn_00859bc0(s32);  // load
+    s32 init(s32);  // fn_00859aa0
+    void load(s32);  // fn_00859bc0
 };
 
-s32 T::fn_00859aa0(s32 file_name)
+s32 T::init(s32 file_name)  // fn_00859aa0
 {
     s32 self = (s32)this;
     u8 unused[200];
@@ -94,7 +94,7 @@ L9_l:;
     ;
     *(s16 *)self = 0;
     if (file_name != 0) {
-        ((T *)self)->fn_00859bc0(file_name);
+        ((T *)self)->load(file_name);
     }
     return self;
 }
@@ -134,7 +134,7 @@ u32 SquadManager::load(char *path)
         return 0;
     }
     self->last_selection_year = *(s16 *)&out;
-    flush_buffered((u32)&value);
+    close_buffered_file((u32)&value);
     return 1;
 }
 
@@ -171,7 +171,7 @@ s32 SquadManager::save(char *path)
         left_button_down = 0;
         return 0;
     }
-    flush_buffered((u32)&file_handle);
+    close_buffered_file((u32)&file_handle);
     return 1;
 }
 
@@ -201,8 +201,8 @@ u32 SquadManager::number_all_league_squads()
 // fn_00859e20 exact
 SLOT(22, V58_0, s16, (s32, s32));
 struct T {
-    s32 fn_007875e0(s32);
-    s8 fn_0085a760(s32, s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
+    s8 get_club_squad_number(s32, s32);  // fn_0085a760
 };
 
 void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 force_auto)
@@ -226,12 +226,12 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
         do {
             if (get_linked_club((Club *)*(s32 *)(offset + value), (Person *)&linked_flag, 1) == 0 || linked_flag != 0) {
                 get_combined_squad((Club *)*(s32 *)(offset + value), (RoundScheduleEntry *)out_players, 0);
-                if (((T *)news_manager)->fn_007875e0(*(s32 *)(offset + value)) != 0 && force_auto == 0) {
+                if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)(offset + value)) != 0 && force_auto == 0) {
                     entry = (Person **)out_players;
                     for (s32 i = 50; i != 0; i--) {
                         person_2 = *entry;
-                        if (person_2 != 0 && ((T *)this)->fn_0085a760((s32)person_2, *(s32 *)(offset + value)) < 0) {
-                            set_squad_number(person_2, (Club *)*(s32 *)(offset + value), (s8)-((T *)this)->fn_0085a760((s32)person_2, *(s32 *)(offset + value)));
+                        if (person_2 != 0 && ((T *)this)->get_club_squad_number((s32)person_2, *(s32 *)(offset + value)) < 0) {
+                            set_squad_number(person_2, (Club *)*(s32 *)(offset + value), (s8)-((T *)this)->get_club_squad_number((s32)person_2, *(s32 *)(offset + value)));
                         }
                         entry++;
                     }
@@ -274,13 +274,13 @@ void SquadManager::number_league_squads(League *league, s32 keep_shirts, s32 for
 // fn_00859fe0 plays alone
 #include "game.h"
 struct T {
-    s8 fn_0085a760(s32, s32);
+    s8 get_club_squad_number(s32, s32);  // fn_0085a760
 };
 extern "C" s32 abs(s32);
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
@@ -412,7 +412,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
         } while (candidates_left != 0);
         sort_element_size = 4;
     }
-    here::fn_00945333((u32)frame.ordered_players_after_twenty, 30, sort_element_size, (u32)compare_people_by_age);
+    here::sort_array((u32)frame.ordered_players_after_twenty, 30, sort_element_size, (u32)compare_people_by_age);
     gap_index = 0;
     compact_index = 0;
     compact_cursor = frame.ordered_players;
@@ -443,7 +443,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
             if (provisional_number < -21 && ((player_contract = (Club *)contract_manager_2->find_contract_with_club(player, club)) == 0 || (squad_status_bits = player_contract->short_name[23] & 240) == 96 || squad_status_bits == 112)) {
                 this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
             } else {
-                preferred_number = abs(((T *)this)->fn_0085a760(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club));
+                preferred_number = abs(((T *)this)->get_club_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club));
                 if ((s8)preferred_number != 0) {
                     preferred_index = (s8)preferred_number;
                     number_slot_address = (s32)&(&frame.part_ec)[preferred_index];
@@ -489,7 +489,7 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
             checked_contract = (Club *)contract_manager_2->find_contract_with_club(checked_player, club);
             if (checked_contract != 0) {
                 contract_status_bits = checked_contract->short_name[23] & 240;
-                if (contract_status_bits != 96 && contract_status_bits != 112 && ((T *)this)->fn_0085a760((s32)*person_5, (s32)club) == 0) {
+                if (contract_status_bits != 96 && contract_status_bits != 112 && ((T *)this)->get_club_squad_number((s32)*person_5, (s32)club) == 0) {
                     give_free_squad_number(club, *person_5);
                 }
             }
@@ -524,14 +524,14 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
 
 // fn_0085a470 plays
 struct T {
-    s32 fn_0085a760(s32, s32);
+    s32 get_club_squad_number(s32, s32);  // fn_0085a760
     s32 set_squad_number(s32, s32, s8);  // fn_0085a850
 };
 extern "C" s32 abs(s32);
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 Person *SquadManager::give_free_squad_number(Club *club, Person *person)
@@ -562,7 +562,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
     if (person != 0) {
         memset((s32 *)frame.text_c, 0, 50);
         get_combined_squad(club, (RoundScheduleEntry *)(u32)frame.out_players, 0);
-        here::fn_00945333((u32)frame.out_players, 50, 4, (u32)compare_people_by_age);
+        here::sort_array((u32)frame.out_players, 50, 4, (u32)compare_people_by_age);
         entries_left = 50;
         squad_cursor = (s32 *)frame.out_players;
         while (entries_left != 0) {
@@ -570,7 +570,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
             if (squad_entry_value != 0) {
                 player_record = *(s32 *)(squad_entry_value + 97);
                 if (player_record != 0 && *(s32 *)squad_entry_value < person_count) {
-                    squad_entry_value = abs((s8)((T *)self)->fn_0085a760(squad_entry_value, (s32)club));
+                    squad_entry_value = abs((s8)((T *)self)->get_club_squad_number(squad_entry_value, (s32)club));
                     if ((s8)squad_entry_value != 0) {
                         squad_entry_value = (s8)squad_entry_value;
                         *(s8 *)((u32)&frame.part_b + squad_entry_value) = 1;
@@ -588,7 +588,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
         while (1) {
             if ((s8)result == 0) {
                 if (person->id < person_count) {
-                    result = ((T *)self)->fn_0085a760((s32)person, (s32)club);
+                    result = ((T *)self)->get_club_squad_number((s32)person, (s32)club);
                     if ((s8)result == 0) {
                         player = person->player;
                         if (player->goalkeeper >= 15) {
@@ -665,7 +665,7 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
                                 }
                                 spare_index++;
                             }
-                            result = ((T *)*(s32 *)&frame.text[8])->fn_0085a760((s32)person, (s32)club);
+                            result = ((T *)*(s32 *)&frame.text[8])->get_club_squad_number((s32)person, (s32)club);
                             if ((s8)result == 0) {
                                 first_team_index = 10;
                                 while (first_team_index >= 0) {
@@ -703,10 +703,10 @@ Person *SquadManager::give_free_squad_number(Club *club, Person *person)
 
 // fn_0085a760 exact
 namespace here {
-    s32 fn_0053b620(s8);
+    s32 is_player_job(s8);  // fn_0053b620
 }
 
-u8 __stdcall fn_0085a760(Person *person, Club *club)
+u8 __stdcall get_club_squad_number(Person *person, Club *club)  // fn_0085a760
 {
     if (person != 0) {
         if (club != 0) {
@@ -714,7 +714,7 @@ u8 __stdcall fn_0085a760(Person *person, Club *club)
                 return person->player->squad_number;
             }
             StaffContracts *contract = contract_manager_2->find_contract(person);
-            if (contract != 0 && here::fn_0053b620(person->club_job) != 0 && ((s32)contract->club_index == club->id || &clubs[(s32)contract->club_index] == get_linked_club(club, 0, 1))) {
+            if (contract != 0 && here::is_player_job(person->club_job) != 0 && ((s32)contract->club_index == club->id || &clubs[(s32)contract->club_index] == get_linked_club(club, 0, 1))) {
                 return contract->field_3a;
             }
             StaffContracts *loan = contract_manager_2->find_second_contract(person);
@@ -758,7 +758,7 @@ void SquadManager::set_squad_number(Person *person, Club *club, s8 value)
 // fn_0085a9b0 plays
 SLOT(22, V58_0, s16, (s32, s32));
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 
 u32 SquadManager::select_continental_squads(s32 phase)
@@ -801,7 +801,7 @@ u32 SquadManager::select_continental_squads(s32 phase)
                 do {
                     club = (Club *)((s32 *)buffer)[count];
                     if (club != 0 && club->euro_flag == competition_id) {
-                        if (((T *)news_manager)->fn_007875e0((s32)club) != 0) {
+                        if (((T *)news_manager)->does_club_have_human_manager((s32)club) != 0) {
                             self->post_registration_news(club, competition_id, phase);
                         } else {
                             squad_numbers->pick_registration_squad(club, phase, 0);

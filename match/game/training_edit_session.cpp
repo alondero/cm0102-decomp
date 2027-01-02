@@ -87,11 +87,11 @@ char *TrainingEditSession::write_team_award_news(NewsObject *news, CompText *com
 
 // fn_008b0730 exact
 struct T {
-    void set_slot_player(s8, s16, u32);  // fn_005b2ba0
+    void set_slot_position(s8, s16, u32);  // fn_005b2ba0
 };
 static __forceinline void cm_row(u32 target, u32 index, u32 flags)
 {
-    ((T *)target)->set_slot_player(index, flags, 0u);
+    ((T *)target)->set_slot_position(index, flags, 0u);
 }
 
 void TrainingEditSession::get_formation_positions(u32 target)
@@ -158,56 +158,56 @@ void TrainingEditSession::get_formation_positions(u32 target)
 #include "classes.h"
 
 #pragma pack(push, 1)
-struct fn_008b4e10 {
+struct TrainingScheduleObject {  // fn_008b4e10
     u8 body[0x9b];
-    fn_008b4e10();
-    ~fn_008b4e10() {}
+    TrainingScheduleObject();
+    ~TrainingScheduleObject() {}
 };
-struct fn_008b0b20 {
+struct SchedulesBase {  // fn_008b0b20
     u8 body[0xfa];
-    fn_008b4e10 items[11];
-    ~fn_008b0b20() {}
+    TrainingScheduleObject items[11];
+    ~SchedulesBase() {}
 };
 struct Club { u8 body[0xcf]; s32 id; };
 struct fn_008b3410_owner;
-struct fn_008b0a00 : fn_008b0b20 {
+struct TrainingScreenSessionObject : SchedulesBase {  // fn_008b0a00
     u8 m_7a3[0x36];
     u8 m_7d9;
     s32 values[10];
     s32 m_802;
     Club *m_806;
     List m_80a;
-    fn_008b0a00(Club *a1);
+    TrainingScreenSessionObject(Club *a1);
 };
 #pragma pack(pop)
 struct fn_008b3410_owner {
-    void list_squad_schedules(Club *a, fn_008b0a00 *b);  // fn_008b3410
-    fn_008b4e10 *fn_008b3930(s32 a, s8 b);  // get_manager_schedule
-    void fn_008b35a0(s32 a, u8 *b);  // copy_coach_assignments
+    void list_squad_schedules(Club *a, TrainingScreenSessionObject *b);  // fn_008b3410
+    TrainingScheduleObject *get_manager_schedule(s32 a, s8 b);  // fn_008b3930
+    void copy_coach_assignments(s32 a, u8 *b);  // fn_008b35a0
 };
 extern "C" u8 training_manager[];  // g_00de1f44
 
-fn_008b0a00::fn_008b0a00(Club *club)
+TrainingScreenSessionObject::TrainingScreenSessionObject(Club *club)
 {
     m_806 = club;
     (*(fn_008b3410_owner **)training_manager)->list_squad_schedules(club, this);
     for (s8 i = 0; i < 10; i++) {
-        items[i] = *(*(fn_008b3410_owner **)training_manager)->fn_008b3930(m_806->id, i);
+        items[i] = *(*(fn_008b3410_owner **)training_manager)->get_manager_schedule(m_806->id, i);
         values[i] = 0;
     }
-    (*(fn_008b3410_owner **)training_manager)->fn_008b35a0(m_806->id, m_7a3);
+    (*(fn_008b3410_owner **)training_manager)->copy_coach_assignments(m_806->id, m_7a3);
     m_802 = 0;
     m_7d9 = 0;
 }
 
 // fn_008b0b20 exact
-extern "C" u32 __stdcall fn_009462bb(u32, u32, u32, u32);
+extern "C" u32 __stdcall destroy_object_array(u32, u32, u32, u32);  // fn_009462bb
 void do_nothing();  // fn_005a53c0
 
 u32 TrainingEditSession::destroy_schedules()
 {
     TrainingEditSession *self = this;
-    return fn_009462bb((u32)self + 0xfau, 0x9b, 0xb, (u32)do_nothing);
+    return destroy_object_array((u32)self + 0xfau, 0x9b, 0xb, (u32)do_nothing);
 }
 
 // fn_008b0b40 exact
@@ -314,7 +314,7 @@ void TrainingEditSession::set_player_schedule(Person *person, s8 schedule)
 
 // fn_008b0e00 exact
 struct T {
-    void fn_005fcb60(s32, s32, u8);
+    void remember_recent_file(s32, s32, u8);  // fn_005fcb60
 };
 
 u32 TrainingEditSession::load_current_schedule(char *path)
@@ -325,6 +325,6 @@ u32 TrainingEditSession::load_current_schedule(char *path)
     }
     this->field_7da[this->current_schedule] = 1;
     this->field_802 = 1;
-    ((T *)human_managers)->fn_005fcb60((s32)path, 0, 3);
+    ((T *)human_managers)->remember_recent_file((s32)path, 0, 3);
     return 1;
 }

@@ -215,7 +215,7 @@ u32 RecordUtils::can_both_sides_play(MatchFixture *a1, s32 a2)
 }
 
 // fn_007e6f20 exact
-u32 __stdcall fn_007e6f20(s32 competition)
+u32 __stdcall is_minor_competition(s32 competition)  // fn_007e6f20
 {
     if (competition != 0) {
         s32 id = ((Competition *)competition)->id;
@@ -228,7 +228,7 @@ u32 __stdcall fn_007e6f20(s32 competition)
 
 // fn_007e6f70 exact
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 
@@ -245,13 +245,13 @@ u32 RuleBook::record_match_result(MatchFixture *record, u32 value)
     s32 competition_id;
     Competition *competition;
     Held0t20 match_summary;
-    if (is_human_club(record->home_club) != 0) {
+    if (is_national_team(record->home_club) != 0) {
         return 1;
     }
     if (record->field_40 == 0 || get_linked_club(record->home_club, (Person *)&out_info, 1) != 0 && out_info == 0) {
-        if (((T *)news_manager)->fn_007875e0((s32)record->home_club) == 0) {
+        if (((T *)news_manager)->does_club_have_human_manager((s32)record->home_club) == 0) {
             linked = get_linked_club(record->home_club, 0, 1);
-            if (linked == 0 || ((T *)news_manager)->fn_007875e0((s32)linked) == 0) {
+            if (linked == 0 || ((T *)news_manager)->does_club_have_human_manager((s32)linked) == 0) {
                 goto go_on;
             }
             manager = linked->manager;
@@ -277,9 +277,9 @@ u32 RuleBook::record_match_result(MatchFixture *record, u32 value)
     }
 go_on:;
     if (record->field_41 == 0 || get_linked_club(record->away_club, (Person *)&out_info, 1) != 0 && out_info == 0) {
-        if (((T *)news_manager)->fn_007875e0((s32)record->away_club) == 0) {
+        if (((T *)news_manager)->does_club_have_human_manager((s32)record->away_club) == 0) {
             away_linked = get_linked_club(record->away_club, 0, 1);
-            if (away_linked == 0 || ((T *)news_manager)->fn_007875e0((s32)away_linked) == 0) {
+            if (away_linked == 0 || ((T *)news_manager)->does_club_have_human_manager((s32)away_linked) == 0) {
                 goto done;
             }
             away_manager = away_linked->manager;
@@ -412,14 +412,14 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 RbArgentina *RbArgentina::construct_rule_book(u32 input)
 {
     RbArgentina *self = this;
     u32 scratch[129];
     self->field_0 = construct_rule_book_text_1;
-    self->field_7 = (LinkedList *)new fn_0068d020();
+    self->field_7 = (LinkedList *)new ListObject();
     self->field_b = 0;
     self->field_f = 0;
     self->record_count = 0;
@@ -736,14 +736,14 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
     offset = 0;
     use_filter = 0;
     human = 0;
-    if (friendly_manager->is_friendly_club_valid(fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
+    if (friendly_manager->is_any_friendly_competition(fixture->competition) != 0 || fixture->fixture_type == RESERVE) {
         use_filter = 1;
     }
-    if (is_human_club(fixture->home_club) != 0) {
+    if (is_national_team(fixture->home_club) != 0) {
         human = 1;
     }
     if (home_counts != 0 && apply != 0) {
-        if (is_human_club(fixture->home_club) != 0 && is_youth_national_team(fixture->home_club) == 0 && fixture->field_40 != 0) {
+        if (is_national_team(fixture->home_club) != 0 && is_youth_national_team(fixture->home_club) == 0 && fixture->field_40 != 0) {
             discipline_manager->serve_nation_bans(fixture->home_club);
         } else {
             for (i = 50; i != 0; i--) {
@@ -759,7 +759,7 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
         }
     }
     if (away_counts != 0 && apply != 0) {
-        if (is_human_club(fixture->away_club) != 0 && is_youth_national_team(fixture->away_club) == 0 && fixture->field_41 != 0) {
+        if (is_national_team(fixture->away_club) != 0 && is_youth_national_team(fixture->away_club) == 0 && fixture->field_41 != 0) {
             discipline_manager->serve_nation_bans(fixture->away_club);
         } else {
             for (offset = 0, k = 50; k != 0; k--, offset += 4) {
@@ -824,7 +824,7 @@ CardTally *RuleBook::get_player_record(char *person_id, s32 create)
                 s32 new_capacity = (s32)capacity + 100;
                 this->record_capacity = (ListNode *)new_capacity;
                 if (records != 0) {
-                    grown = (char *)fn_00945667((s32)records, new_capacity * 14);
+                    grown = (char *)resize_memory_block((s32)records, new_capacity * 14);
                 } else {
                     grown = (char *)allocate(new_capacity * 14);
                 }
@@ -986,7 +986,7 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
 
 // fn_007e88d0 plays
 struct T {
-    Date fn_0054cc30(s32, s32);
+    Date get_span_between_dates(s32, s32);  // fn_0054cc30
 };
 SLOT(4, V10_0, void, (s32, s32, s32));
 SLOT(5, V14_1, s32, (s32, s32, s32, s32));
@@ -1079,7 +1079,7 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                             return result;
                         }
                     } else {
-                        Date date = ((T *)&game_date)->fn_0054cc30(*(s32 *)end_date, end_date->leap);
+                        Date date = ((T *)&game_date)->get_span_between_dates(*(s32 *)end_date, end_date->leap);
                         format_time_length(ban->ban_length - (u16)*(s32 *)&date.year * 365 - date.day, frame.text_2, 30, 0);
                         format_text(out, player_ban_text_3, 100, 100, 100, frame.text_2, frame.out_2, frame.text_3, frame.text);
                         result = 1;
@@ -1098,7 +1098,7 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                         result = 1;
                         return result;
                     }
-                    Date &date_2 = *(new (date_pair) Date(((T *)&game_date)->fn_0054cc30(*(s32 *)end_date, end_date->leap)));
+                    Date &date_2 = *(new (date_pair) Date(((T *)&game_date)->get_span_between_dates(*(s32 *)end_date, end_date->leap)));
                     format_time_length(ban->ban_length - (u16)*(s32 *)((u8 *)&date_2 + 2) * 365 - *(s16 *)&date_2, frame.text_2, 30, 0);
                     format_text(out, player_ban_text_6, 100, 100, 100, frame.text_2, frame.out_2, frame.text);
                 }
@@ -1330,7 +1330,7 @@ void RuleBook::compact_player_records()
     s32 capacity = (s32)kept + 100;
     this->record_count = kept;
     this->record_capacity = (ListNode *)capacity;
-    records = (char *)fn_00945667((s32)this->records, capacity * 14);
+    records = (char *)resize_memory_block((s32)this->records, capacity * 14);
     this->records = (SuspensionSlot *)records;
     if (records == 0) REPORT_ERROR(ruling_body_source, 1428);
 }

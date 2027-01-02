@@ -24,7 +24,7 @@ L9_l:;
 
 // fn_009227d0 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 void Weather::free_weather_data()
@@ -32,7 +32,7 @@ void Weather::free_weather_data()
     u32 *self = (u32 *)this;
     u32 pointer = *self;
     if (pointer) {
-        here::fn_009452ca(pointer);
+        here::free_memory(pointer);
         *self = 0;
     }
     pointer = self[1];
@@ -40,13 +40,13 @@ void Weather::free_weather_data()
         0;
         return;
     }
-    u32 result = here::fn_009452ca(pointer);
+    u32 result = here::free_memory(pointer);
     self[1] = 0;
     result;
 }
 
 // fn_00922810 plays
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 #pragma optimize("p", on)
 #pragma pack(1)
 
@@ -62,37 +62,37 @@ void Weather::load_weather_config()
     if (file == 0) {
         REPORT_ERROR(source_file_path_7, 104);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (read_text_line((char *)file, frame.text_200) == 0) {
         REPORT_ERROR(source_file_path_7, 111);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 count_ptr = (s32)(self + 2);
-    if (fn_00946fd8(frame.text_200, long_number_format, count_ptr) != 1) {
+    if (parse_formatted_string(frame.text_200, long_number_format, count_ptr) != 1) {
         REPORT_ERROR(source_file_path_7, 117);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 climates = allocate(*(s32 *)count_ptr * 110);
     *self = climates;
     if (climates == 0) {
         REPORT_ERROR(source_file_path_7, 126);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 cities = allocate(city_count * 4);
     self[1] = cities;
     if (cities == 0) {
         REPORT_ERROR(source_file_path_7, 134);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 j = 0;
     if (*(s32 *)count_ptr > 0) {
@@ -101,8 +101,8 @@ void Weather::load_weather_config()
                 if (j == 0) {
                     REPORT_ERROR(source_file_path_7, 146);
                     shut_down_game();
-                    do_nothing_finland_awards();
-                    fn_00945934(-1);
+                    do_nothing_at_all();
+                    exit_program(-1);
                 }
                 break;
             }
@@ -132,7 +132,7 @@ u8 Weather::read_climate(char *file, s32 climate)
     if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8(out_line, read_climate_text_1, climate, climate + 4) != 2) {
+    if (parse_formatted_string(out_line, read_climate_text_1, climate, climate + 4) != 2) {
         return 0;
     }
     s8 first_ok = read_season(file, (Block183 *)(climate + 30));
@@ -172,7 +172,7 @@ s8 Weather::read_season(char *file, Block183 *season)
     if (read_text_line(file, out_line) == 0) {
         return 0;
     }
-    if (fn_00946fd8(out_line, read_season_text_1, text, &nums[17], &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6], &nums[7], &nums[8], &nums[9], &nums[10], &nums[11], &nums[12], &nums[13], &nums[14], &nums[15], &nums[16]) != 19) {
+    if (parse_formatted_string(out_line, read_season_text_1, text, &nums[17], &nums[0], &nums[1], &nums[2], &nums[3], &nums[4], &nums[5], &nums[6], &nums[7], &nums[8], &nums[9], &nums[10], &nums[11], &nums[12], &nums[13], &nums[14], &nums[15], &nums[16]) != 19) {
         return 0;
     }
     s8 num = *(s8 *)&nums[0];
@@ -577,7 +577,7 @@ struct T {
 
 };
 namespace here {
-    s32 fn_00669360(s32);
+    s32 get_club_nation_slot(s32);  // fn_00669360
 }
 
 u32 Weather::get_postponement_reason(MatchFixture *match)
@@ -598,7 +598,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
             result = (s32)game->home_club;
             if (*(s32 *)(result + 87) != 0) {
                 if (result != 0) {
-                    result = here::fn_00669360(result);
+                    result = here::get_club_nation_slot(result);
                 } else {
                     result = 255;
                 }

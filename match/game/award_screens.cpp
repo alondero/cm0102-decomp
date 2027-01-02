@@ -86,9 +86,9 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 SLOT(4, V10_0, void, (s32));
 #pragma pack(1)
 namespace here {
-    s32 fn_0054d3b0(s32);
-    s32 fn_005e5cd0(s32);
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
+    s32 get_month_name(s32);  // fn_0054d3b0
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
 }
 
 s32 draw_award_page()
@@ -265,7 +265,7 @@ s32 draw_award_page()
         } while (match_index < listed_item_count);
         if (matching_count > 1) {
             format_text(text_buffer, view_label_2);
-            result = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, frame.top, 235, frame.top + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+            result = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, frame.top, 235, frame.top + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
             for (i = 0; i < *(s16 *)(frame.saved_listing_or_columns + 8); i++) {
                 award_entry = (AwardPageState *)((s32 *)*(s32 *)(frame.saved_listing_or_columns + 4))[i];
                 if (award_entry->competition == page_value->competition) {
@@ -324,11 +324,11 @@ s32 draw_award_page()
             *(s8 *)((u8 *)&frame.saved_listing_or_columns + 2) = 10;
             team_page_address = screens.get_page_value(0);
             if (*(s32 *)(team_page_address + 29) > -1) {
-                row_height = here::fn_005e5cd0(3);
+                row_height = here::get_font_height(3);
                 list_bottom = *(s32 *)frame.bottom;
                 list_top = frame.top;
                 frame.bottom[8] = (list_bottom - list_top - 16) / row_height;
-                table_widget = ((Display *)page_displays[current_page].display)->draw_text(110, list_top, 780, list_bottom, 3, (char *)&frame.saved_listing_or_columns, *(s32 *)&frame.bottom[8], 0, 2, 0, -1);
+                table_widget = ((Display *)page_displays[current_page].display)->create_area(110, list_top, 780, list_bottom, 3, (char *)&frame.saved_listing_or_columns, *(s32 *)&frame.bottom[8], 0, 2, 0, -1);
                 row = 0;
                 count = 0;
                 if (*(s8 *)(team_page_address + 161) > 0) {
@@ -336,7 +336,7 @@ s32 draw_award_page()
                         value_9 = team_page_address + count;
                         entry_address = count * 10 + value_9;
                         entry_address_copy = entry_address;
-                        ((SearchEditSession *)&screens)->add_label(table_widget, 0, row, 48, navy_colour, 12, 1, light_grey_colour, (char *)here::fn_0054d3b0(*(s8 *)(entry_address + 37)));
+                        ((SearchEditSession *)&screens)->add_label(table_widget, 0, row, 48, navy_colour, 12, 1, light_grey_colour, (char *)here::get_month_name(*(s8 *)(entry_address + 37)));
                         person_index = *(s32 *)(entry_address_copy + 29);
                         if (person_index > -1) {
                             person = &persons[person_index];
@@ -358,9 +358,9 @@ s32 draw_award_page()
                     } while (count < *(s8 *)(team_page_address + 161));
                 }
             } else {
-                frame.bottom[8] = (*(s32 *)frame.bottom - frame.top - 16) / here::fn_005e5cd0(3);
+                frame.bottom[8] = (*(s32 *)frame.bottom - frame.top - 16) / here::get_font_height(3);
                 format_text(text_buffer, no_awards_text);
-                here::fn_005ed070(110, frame.top, 780, *(s32 *)frame.bottom, 2, 0, (u8)*(s32 *)&frame.bottom[8], 3, light_grey_colour, (u32)text_buffer, 0);
+                here::draw_formatted_cell(110, frame.top, 780, *(s32 *)frame.bottom, 2, 0, (u8)*(s32 *)&frame.bottom[8], 3, light_grey_colour, (u32)text_buffer, 0);
             }
         } else if (page_kind == 0) {
             draw_team_of_the_year((u32)&frame.top, (u32)frame.bottom);
@@ -372,12 +372,12 @@ s32 draw_award_page()
 
 // fn_00415600 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 s32 AwardScreens::create_tab_bar(s32 widget)
 {
-    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, widget);
+    return ((T *)*(s32 *)(this->field_382a * 768 + (s32)this + 2044))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, widget);
 }
 
 // fn_00415640 exact
@@ -394,8 +394,8 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
 }
 
 void draw_award_history(s32 top, s32 bottom)
@@ -464,9 +464,9 @@ void draw_award_history(s32 top, s32 bottom)
                     }
                     screens.draw_label(110, *(s32 *)top, 780, *(s32 *)top + 35, 2, 0, 12, 3, pale_cyan_colour, text_buffer, 1);
                     *(s32 *)top += 40;
-                    line_height = here::fn_005e5cd0(3);
+                    line_height = here::get_font_height(3);
                     row_height = line_height * 3 + 16;
-                    table_3 = ((Display *)page_displays[current_page].display)->draw_text(110, *(s32 *)top, 780, row_height + *(s32 *)top, 4, (char *)&frame.row_data_2, 3, 0, 2, 0, -1);
+                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)top, 780, row_height + *(s32 *)top, 4, (char *)&frame.row_data_2, 3, 0, 2, 0, -1);
                     row_2 = 0;
                     do {
                         place_number = row_2 + 1;
@@ -526,8 +526,8 @@ void draw_award_history(s32 top, s32 bottom)
                     *(s32 *)top += row_height + 5;
                     top_2 = *(s32 *)top;
                     bottom_2 = *(s32 *)bottom;
-                    frame.row_data[4] = (bottom_2 - top_2) / here::fn_005e5cd0(2);
-                    table_2 = ((Display *)page_displays[current_page].display)->draw_text(110, top_2, 780, bottom_2, 4, frame.row_data, *(s32 *)&frame.row_data[4], 0, 1, 0, -1);
+                    frame.row_data[4] = (bottom_2 - top_2) / here::get_font_height(2);
+                    table_2 = ((Display *)page_displays[current_page].display)->create_area(110, top_2, 780, bottom_2, 4, frame.row_data, *(s32 *)&frame.row_data[4], 0, 1, 0, -1);
                     row = 0;
                 } else {
                     if (page_value->year_offset != 0) {
@@ -594,15 +594,15 @@ void draw_award_history(s32 top, s32 bottom)
         delete_object(result);
         return;
     }
-    frame.row_data[4] = (*(s32 *)bottom - *(s32 *)top - 16) / here::fn_005e5cd0(3);
+    frame.row_data[4] = (*(s32 *)bottom - *(s32 *)top - 16) / here::get_font_height(3);
     format_text(text_buffer, no_awards_text);
-    here::fn_005ed070(110, *(s32 *)top, 780, *(s32 *)bottom, 2, 0, (u8)*(s32 *)&frame.row_data[4], 3, light_grey_colour, (u32)text_buffer, 0);
+    here::draw_formatted_cell(110, *(s32 *)top, 780, *(s32 *)bottom, 2, 0, (u8)*(s32 *)&frame.row_data[4], 3, light_grey_colour, (u32)text_buffer, 0);
 }
 
 // fn_00415f60 plays alone
 #include "game.h"
 struct T {
-    s32 get_slot_player(s8, s32);  // fn_005b2ae0
+    s32 get_slot_position(s8, s32);  // fn_005b2ae0
 };
 struct OwnDate {
     u8 b[8];
@@ -627,9 +627,9 @@ struct Words2 {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
-    void fn_008ad780(s32, s32, s32, s32, s32, s32, s32, s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
+    void get_position_on_pitch(s32, s32, s32, s32, s32, s32, s32, s32);  // fn_008ad780
 }
 
 void draw_team_of_the_year(s32 top, s32 bottom)
@@ -694,10 +694,10 @@ void draw_team_of_the_year(s32 top, s32 bottom)
     s32 season_header_bottom;
     s8 i;
     s8 init_flags;
-    init_flags = g_00ad9c6a;
+    init_flags = team_of_year_colour_init_flags;
     if ((s8)(init_flags & 1) == 0) {
-        g_00ad9c6a = init_flags | 1;
-        g_00ad9c68 = make_pixel_colour(0, 0, 64, 0);
+        team_of_year_colour_init_flags = init_flags | 1;
+        team_of_year_substitute_colour = make_pixel_colour(0, 0, 64, 0);
     }
     *(s8 *)&frame.value = 14;
     *(s8 *)((u8 *)&frame.value + 1) = 7;
@@ -727,7 +727,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
             screens.draw_label(110, *(s32 *)top, 470, *(s32 *)top + 35, 2, 0, 12, 3, pale_cyan_colour, text_buffer, 1);
             season_header_bottom = *(s32 *)top += 40;
             if (*(s16 *)award_list > 1) {
-                header_table = ((Display *)page_displays[current_page].display)->draw_text(530, season_header_bottom - 65, 780, season_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
+                header_table = ((Display *)page_displays[current_page].display)->create_area(530, season_header_bottom - 65, 780, season_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
                 format_text(frame.arguments, team_of_the_year_text_1);
                 print_to_text(text_buffer, back_link_format, frame.arguments);
                 if (award_index < *(s16 *)award_list - 1) {
@@ -757,7 +757,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
             screens.draw_label(110, *(s32 *)top, 470, *(s32 *)top + 35, 2, 0, 12, 3, pale_cyan_colour, text_buffer, 1);
             range_header_bottom = *(s32 *)top += 40;
             if (*(s16 *)award_list > 1) {
-                header_table = ((Display *)page_displays[current_page].display)->draw_text(530, range_header_bottom - 65, 780, range_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
+                header_table = ((Display *)page_displays[current_page].display)->create_area(530, range_header_bottom - 65, 780, range_header_bottom - 45, 2, 0, 1, 0, 1, 0, -1);
                 format_text(frame.arguments, date_label);
                 print_to_text(text_buffer, back_link_format, frame.arguments);
                 if (award_index < *(s16 *)award_list - 1) {
@@ -776,8 +776,8 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         }
         table_top = *(s32 *)top;
         table_bottom = *(s32 *)bottom;
-        row_count = (table_bottom - table_top - 16) / here::fn_005e5cd0(2);
-        table = ((Display *)page_displays[current_page].display)->draw_text(110, table_top, 470, table_bottom, 4, (char *)&frame.value, (s8)row_count, 0, 2, 0, -1);
+        row_count = (table_bottom - table_top - 16) / here::get_font_height(2);
+        table = ((Display *)page_displays[current_page].display)->create_area(110, table_top, 470, table_bottom, 4, (char *)&frame.value, (s8)row_count, 0, 2, 0, -1);
         pick_count = 0;
         if (page_value[595] + 11 > 0) {
             row = 0;
@@ -792,7 +792,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 if (pick_count < 11) {
                     number_colour = navy_colour;
                 } else {
-                    number_colour = *(s32 *)&g_00ad9c68;
+                    number_colour = *(s32 *)&team_of_year_substitute_colour;
                 }
                 ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, number_colour, 12, 1, light_grey_colour, text_buffer);
                 pick_person_index = (s32)pick_entry->person_history_file;
@@ -847,12 +847,12 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                 } else {
                     club = 0;
                 }
-                slot_occupied = ((Formation *)&formation_block)->has_player_in_formation(((T *)&formation_block)->get_slot_player(slot, 0), 0);
+                slot_occupied = ((Formation *)&formation_block)->has_player_in_formation(((T *)&formation_block)->get_slot_position(slot, 0), 0);
                 pitch_fourth_output = frame.value_6;
                 pitch_third_output = frame.value_4;
                 pitch_second_output = frame.value_3;
                 pitch_first_output = frame.value_5;
-                here::fn_008ad780((s16)((Formation *)&formation_block)->get_slot_player(slot, 0), pitch_first_output, pitch_second_output, pitch_third_output, pitch_fourth_output, (u32)&frame.part_c, (u32)&frame.value_2, slot_occupied);
+                here::get_position_on_pitch((s16)((Formation *)&formation_block)->get_slot_position(slot, 0), pitch_first_output, pitch_second_output, pitch_third_output, pitch_fourth_output, (u32)&frame.part_c, (u32)&frame.value_2, slot_occupied);
                 if (club != 0) {
                     get_club_colours(club, 1, (u32)&frame.colour_e, (u32)&frame.colour_d);
                 } else {
@@ -881,9 +881,9 @@ void draw_team_of_the_year(s32 top, s32 bottom)
         ((CompScreens *)award_list)->delete_all_items();
         delete_object(award_list);
     } else {
-        visible_rows = (*(s32 *)bottom - *(s32 *)top - 16) / here::fn_005e5cd0(3);
+        visible_rows = (*(s32 *)bottom - *(s32 *)top - 16) / here::get_font_height(3);
         format_text(text_buffer, no_awards_text);
-        here::fn_005ed070(110, *(s32 *)top, 780, *(s32 *)bottom, 2, 0, (u8)visible_rows, 3, light_grey_colour, (u32)text_buffer, 0);
+        here::draw_formatted_cell(110, *(s32 *)top, 780, *(s32 *)bottom, 2, 0, (u8)visible_rows, 3, light_grey_colour, (u32)text_buffer, 0);
     }
 }
 
@@ -1004,7 +1004,7 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 
 s16 draw_award_nominations()
@@ -1066,8 +1066,8 @@ s16 draw_award_nominations()
     draw_menubar(4, 0);
     format_text(text_buffer, nominations_label);
     screens.draw_heading(text_buffer, 1);
-    frame.row_data_2[8] = 374 / here::fn_005e5cd0(3);
-    table_2 = ((Display *)page_displays[current_page].display)->draw_text(110, 145, 780, 535, 3, frame.row_data_2, *(s32 *)&frame.row_data_2[8], 0, 2, 0, -1);
+    frame.row_data_2[8] = 374 / here::get_font_height(3);
+    table_2 = ((Display *)page_displays[current_page].display)->create_area(110, 145, 780, 535, 3, frame.row_data_2, *(s32 *)&frame.row_data_2[8], 0, 2, 0, -1);
     shortlist = (AwardShortlist2 *)page_value_2->shortlist;
     if (shortlist->nominee_count > 0) {
         nominee_offset = 0;
@@ -1114,7 +1114,7 @@ s16 draw_award_nominations()
         } while (manager_vote_index < nominee_count);
     }
     if (page_value != 0) {
-        table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.row_data, 1, 0, 1, 0, -1);
+        table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.row_data, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
         format_text(text_buffer, next_label);

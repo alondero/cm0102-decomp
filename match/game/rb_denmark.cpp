@@ -45,13 +45,28 @@ s32 RbDenmark::is_denmark_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007dcf90 exact
-struct fn_007e7760_007e7860 { virtual void fn_007e7ed0(); fn_007e7760_007e7860(s32); ~fn_007e7760_007e7860(); };
+struct RuleBookObject {  // fn_007e7760_007e7860
+    virtual void expire_old_records();  // fn_007e7ed0
+    RuleBookObject(s32);
+    ~RuleBookObject();
+};
 #pragma pack(push, 1)
-struct fn_007dcf90 : fn_007e7760_007e7860 { fn_007dcf90(s32); virtual void fn_007e7d50(); virtual void fn_007dd010(); virtual void fn_005839d0(); virtual void fn_007dd2e0(); virtual void fn_007dd3a0(); virtual void fn_005bb550(); virtual void fn_00583470(); u8 pad[31]; Date date; };
+struct EnglandRulesObject : RuleBookObject {  // fn_007dcf90
+    EnglandRulesObject(s32);
+    virtual void apply_due_bans();  // fn_007e7d50
+    virtual void record_england_cards();  // fn_007dd010
+    virtual void return_zero_for_pair();  // fn_005839d0
+    virtual void get_england_rules_name();  // fn_007dd2e0
+    virtual void is_england_near_ban();  // fn_007dd3a0
+    virtual void always_true_b();  // fn_005bb550
+    virtual void ignore_value();  // fn_00583470
+    u8 pad[31];
+    Date date;
+};
 #pragma pack(pop)
 
-fn_007dcf90::fn_007dcf90(s32 file)
-    : fn_007e7760_007e7860(file)
+EnglandRulesObject::EnglandRulesObject(s32 file)
+    : RuleBookObject(file)
 {
     RbArgentina *self = (RbArgentina *)this;
     u8 frame[4];

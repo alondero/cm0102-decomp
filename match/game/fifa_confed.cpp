@@ -649,7 +649,7 @@ void write_compensation_news(NewsObject *news, s32 full, CompText *comp_text)
 // fn_0058acd0 exact
 u32 open_board_request_page_fifa_confed(u32 argument)
 {
-    u32 result = screens.open_page((u32)draw_association_meeting_screen, (char *)(u32)handle_association_meeting_screen, 1, (char *)(u32)do_nothing_finland_awards, 0);
+    u32 result = screens.open_page((u32)draw_association_meeting_screen, (char *)(u32)handle_association_meeting_screen, 1, (char *)(u32)do_nothing_at_all, 0);
     if (result) {
         u32 value = *(u32 *)argument;
         screens.set_page_value(0, value, 0);
@@ -661,12 +661,12 @@ u32 open_board_request_page_fifa_confed(u32 argument)
 
 // fn_0058ad30 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    void fn_006a9e20(s32, s32, s32);
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    void format_association_meeting_option(s32, s32, s32);  // fn_006a9e20
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 void before() {}
 
@@ -718,9 +718,9 @@ void draw_association_meeting_screen()
     screens.draw_title_bar(frame.colour, frame.title_second_colour, frame.out);
     format_text(text_buffer, association_meeting_screen_text_1);
     screens.draw_heading(text_buffer, 1);
-    *(s8 *)&frame.part_a[2] = 405 / here::fn_005e5cd0(3);
+    *(s8 *)&frame.part_a[2] = 405 / here::get_font_height(3);
     s32 columns = *(s32 *)&frame.part_a[2];
-    s32 result = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data, columns, 0, 2, 0, -1);
+    s32 result = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 7, (u32)frame.row_data, columns, 0, 2, 0, -1);
     format_text(text_buffer, association_meeting_screen_text_2);
     ((CompText *)&text)->set_text(text_buffer);
     s16 light_grey_colour_2 = light_grey_colour;
@@ -728,11 +728,11 @@ void draw_association_meeting_screen()
     ((CompText *)&text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
     display = (Display *)page_displays[current_page].display;
     *(s32 *)frame.row += 2;
-    s16 table = display->draw_text(110, 140, 780, 545, 2, (char *)&frame.option_table_columns, columns, 0, 1, 0, -1);
+    s16 table = display->create_area(110, 140, 780, 545, 2, (char *)&frame.option_table_columns, columns, 0, 1, 0, -1);
     s8 option = 1;
     *(s8 *)&frame.part_a[2] = 1;
     do {
-        ((T *)manager_manager)->fn_006a9e20(*(s8 *)&frame.part_a[2], (u32)text_buffer, 2000);
+        ((T *)manager_manager)->format_association_meeting_option(*(s8 *)&frame.part_a[2], (u32)text_buffer, 2000);
         s16 grey_colour_2 = grey_colour;
         if (choice == option) {
             grey_colour_2 = yellow_colour;
@@ -746,7 +746,7 @@ void draw_association_meeting_screen()
         *(s8 *)&frame.part_a[2] = option;
     } while (option <= 2);
     draw_menubar(4, 0);
-    s16 table_2 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)frame.part_a, 1, 0, 1, frame.colour, -1);
+    s16 table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)frame.part_a, 1, 0, 1, frame.colour, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
     format_text(text_buffer, confirm_label);
@@ -804,14 +804,61 @@ s32 handle_association_meeting_screen(s32 button)
 }
 
 // fn_0058b310 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_0058b310_0058b4a0 : fn_00682200_00682300 { fn_0058b310_0058b4a0(s16, s32); virtual ~fn_0058b310_0058b4a0(); virtual void fn_00685d30(); virtual void fn_0058bff0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_0058c4b0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0058c070(); virtual void fn_0048ce70(); virtual void fn_00595160(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0058b560(); virtual void fn_00686670(); virtual void fn_0058be70(); virtual void fn_0058ba10(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0058ca40(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0058cba0(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0058bdb0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct ConfederationsCupObject : LeagueObject {  // fn_0058b310_0058b4a0
+    ConfederationsCupObject(s16, s32);
+    virtual ~ConfederationsCupObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_fifa_confed();  // fn_0058bff0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_fifa_confed();  // fn_0058c4b0
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_0058c070
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season();  // fn_00595160
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_0058b560
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_0058be70
+    virtual void write_outcome_news();  // fn_0058ba10
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0058ca40
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_0058cba0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules_2();  // fn_0058bdb0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_0058b310_0058b4a0::fn_0058b310_0058b4a0(s16 year, s32 competition)
-    : fn_00682200_00682300()
+ConfederationsCupObject::ConfederationsCupObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     self->year = year;
@@ -834,12 +881,12 @@ fn_0058b310_0058b4a0::fn_0058b310_0058b4a0(s16 year, s32 competition)
         self->current_stage = (Club *)-1;
         self->stage = (char *)2;
         self->child_stages = (char *)allocate(8);
-        CompStats *new_stats = (CompStats *)new fn_0049ee70((s32)self);
+        CompStats *new_stats = (CompStats *)new CompetitionStatsObject((s32)self);
         self->stats = new_stats;
         if (new_stats == 0) {
             REPORT_ERROR(fifa_confed_source, 83);
         } else {
-            ((FifaConfed *)self)->set_up_rules_2();
+            ((FifaConfed *)self)->set_up_rules();
         }
     }
 }
@@ -862,15 +909,61 @@ struct A1 {
     s32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_0058b4a0 : fn_00682300 { virtual ~fn_0058b4a0(); virtual void fn_00685d30(); virtual void fn_0058bff0(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_0058c4b0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0058c070(); virtual void fn_0048ce70(); virtual void fn_00595160(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0058b560(); virtual void fn_00686670(); virtual void fn_0058be70(); virtual void fn_0058ba10(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0058ca40(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0058cba0(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0058bdb0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct AfricanNationsBase : LeagueBase {  // fn_0058b4a0
+    virtual ~AfricanNationsBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_fifa_confed();  // fn_0058bff0
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_fifa_confed();  // fn_0058c4b0
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_0058c070
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season();  // fn_00595160
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_0058b560
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_0058be70
+    virtual void write_outcome_news();  // fn_0058ba10
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0058ca40
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_0058cba0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_0058bdb0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_0058b4a0::~fn_0058b4a0()
+AfricanNationsBase::~AfricanNationsBase()
 {
     League *self = (League *)this;
     char *released;
@@ -898,7 +991,7 @@ fn_0058b4a0::~fn_0058b4a0()
     }
     extra = self->stats;
     if (extra != 0) {
-        ((T *)extra)->fn_0049f450();
+        ((T *)extra)->destroy_competition_stats();
         delete_object((s32)extra);
     }
 }
@@ -1074,7 +1167,7 @@ void FifaConfed::write_outcome_news(Club *club_index, s32 round, s8 stage, s32 p
 
 // fn_0058bcb0 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 League::init_group_clubs_fifa_confed()
@@ -1092,7 +1185,7 @@ u32 League::init_group_clubs_fifa_confed()
         left_button_down = 0;
         return 0;
     }
-    here::fn_00945333((s32)this->entry_list, (s32)this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array((s32)this->entry_list, (s32)this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     s8 index = 0;
     if (this->team_count > 0) {
         do {
@@ -1109,11 +1202,28 @@ u32 League::init_group_clubs_fifa_confed()
 
 struct T {
     s16 *set_date(s16, s8, u16, u32);  // fn_00549f70
-    u32 fn_0058bdb0();  // set_up_rules_2
+    u32 set_up_rules();  // fn_0058bdb0
 };
-struct V3c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual u32 call(u32, u8 *, u8 *, u32); };
+struct V3c_0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual u32 call(u32, u8 *, u8 *, u32);
+};
 
-u32 T::fn_0058bdb0()
+u32 T::set_up_rules()  // fn_0058bdb0
 {
     u8 *object = (u8 *)this;
     u8 *self;
@@ -1149,14 +1259,14 @@ u32 T::fn_0058bdb0()
 
 // fn_0058be70 exact
 namespace here {
-    s32 fn_004bf850(s8, s8, s16, s16);
+    s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
 s32 FifaConfed::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b)
 {
     if (event < 1) {
         if (stage == 6) {
-            staff_records->record_individual_award(club, this->competition, 0, 150, 25);
+            staff_records->add_club_achievement(club, this->competition, 0, 150, 25);
             return 0;
         }
         if (stage == -2) {
@@ -1166,11 +1276,11 @@ s32 FifaConfed::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, 
     } else {
         if (event == 1) {
             if (stage == 0) {
-                staff_records->record_individual_award(club, this->competition, match_info->field_32, ((Cup *)*(s32 *)(this->stages + 4))->round_table[match_info->round_index + 1].round_name_id, (s8)here::fn_004bf850(50, 100, match_info->round_index, 2));
+                staff_records->add_club_achievement(club, this->competition, match_info->field_32, ((Cup *)*(s32 *)(this->stages + 4))->round_table[match_info->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match_info->round_index, 2));
                 return 0;
             }
             if (stage == -1) {
-                staff_records->record_monthly_award(club, this->competition, match_info->field_32, match_info->field_30, here::fn_004bf850(50, 100, match_info->round_index, 5));
+                staff_records->record_monthly_award(club, this->competition, match_info->field_32, match_info->field_30, here::interpolate_percentage(50, 100, match_info->round_index, 5));
                 return 0;
             }
             if (stage != 4) {
@@ -1247,7 +1357,7 @@ void FifaConfed::advance_stage()
 }
 
 // fn_0058c100 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
@@ -1273,7 +1383,7 @@ u32 League::create_second_group()
         count++;
     } while (entry_offset < 32);
     s32 draw_buffer = ((V3c_0 *)self)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)self->child_stages = (s32)new fn_0068b100((s32)self, 4, clubs_list, 1, (s32)self->competition, draw_buffer, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, 0, value_2, self->field_51, 2, 0, self->field_d9, -1, 0, 2);
+    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, clubs_list, 1, (s32)self->competition, draw_buffer, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, 0, value_2, self->field_51, 2, 0, self->field_d9, -1, 0, 2);
     free_memory(clubs_list);
     free_memory(draw_buffer);
     s32 first_child_stage = (s32)self->child_stages;
@@ -1290,7 +1400,7 @@ u32 League::create_second_group()
 }
 
 // fn_0058c2d0 exact
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 FifaConfed::create_semi_finals()
@@ -1318,7 +1428,7 @@ u32 FifaConfed::create_semi_finals()
     clubs_list[2] = *(s32 *)this->table;
     clubs_list[3] = *(s32 *)(*(s32 *)(*(s32 *)this->stages + 177) + 59);
     s32 semi_teams = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
-    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 4, (s32)clubs_list, *(s32 *)&frame__0, (s32)this->competition, semi_teams, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
+    *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, 4, (s32)clubs_list, *(s32 *)&frame__0, (s32)this->competition, semi_teams, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory(semi_teams);
     free_memory((s32)clubs_list);
     cup = (Cup *)*(s32 *)(this->stages + 4);
@@ -1366,7 +1476,7 @@ s8 League::update_for_date_fifa_confed(s32 date, NewsObject2 *allow_setup)
             REPORT_ERROR(fifa_confed_source, 818);
             return (s8)0;
         }
-        if (clear_table(0) == 0) {
+        if (sort_table(0) == 0) {
             REPORT_ERROR(fifa_confed_source, 825);
             return (s8)0;
         }
@@ -1376,7 +1486,7 @@ s8 League::update_for_date_fifa_confed(s32 date, NewsObject2 *allow_setup)
         this->entrant_count = 0;
         this->is_stage_created = (NewsObject2 *)1;
     }
-    return update_for_date_2((Date *)date, allow_setup);
+    return update_league_for_date((Date *)date, allow_setup);
 }
 
 // fn_0058c6b0 exact
@@ -1424,7 +1534,7 @@ u32 League::select_entrants()
 
 // fn_0058ca40 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void FifaConfed::rank_entrants()
@@ -1434,7 +1544,7 @@ void FifaConfed::rank_entrants()
         REPORT_ERROR(fifa_confed_source, 924);
         return;
     }
-    here::fn_00945333((s32)this->entrants, *(s32 *)&this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array((s32)this->entrants, *(s32 *)&this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
     this->statistics->add_club_result((Club *)*(s32 *)this->entrants, 1);
     this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 4), 2);
     this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 8), 3);

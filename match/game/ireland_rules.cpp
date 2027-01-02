@@ -6,7 +6,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::give_awards_on_date_ireland_rules(Date *date)
@@ -31,7 +31,7 @@ void NationAwards::give_awards_on_date_ireland_rules(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 64), IRISH_FIRST_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
         ((MonthAward *)*(s32 *)(this->awards + 12))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 40))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 68))->start_new_year(date->year);
@@ -74,13 +74,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_0057a020(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void reset_loan_counts();  // fn_0057a020
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_0063c210 : fn_008e84a0_008e8540 { fn_0063c210(u32, u32, u32, u32, u32); virtual void fn_00583470(); virtual void fn_0063c4e0(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_0063c350(); virtual void fn_0063c330(); virtual void fn_0063c3d0(); virtual void fn_0063c530(); virtual void fn_0090f1a0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct IrishTransferRulesObject : TransferRulesObject {  // fn_0063c210
+    IrishTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value();  // fn_00583470
+    virtual void count_club_loan();  // fn_0063c4e0
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_cup_tied();  // fn_0063c350
+    virtual void clear_window_limits();  // fn_0063c330
+    virtual void can_loan_player();  // fn_0063c3d0
+    virtual void is_loan_return_allowed_ita_c1_super();  // fn_0063c530
+    virtual void get_release_date();  // fn_0090f1a0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_0063c210::fn_0063c210(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+IrishTransferRulesObject::IrishTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     *(u8 *)(self + 8u) = 1;
@@ -90,7 +108,7 @@ fn_0063c210::fn_0063c210(u32 a, u32 b, u32 c, u32 d, u32 e)
         {
             char file_name[256];
             char file_type[256];
-            split_path(g_009ea12c, 0, 0, file_name, file_type);
+            split_path(ireland_rules_source_path, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 0x4eu);
             show_message(error_title, message_text, 0);
             left_button_down = 0;

@@ -16,7 +16,7 @@ void Finance::set_club_status(Club *club, s32 stage, s8 named_subs, s8 used_subs
 
 // fn_00596050 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void League::split_reserve_divisions()
@@ -38,7 +38,7 @@ void League::split_reserve_divisions()
             club[found++] = clubs_2;
         }
     }
-    here::fn_00945333((u32)club, found, 4, (u32)compare_clubs_by_latitude);
+    here::sort_array((u32)club, found, 4, (u32)compare_clubs_by_latitude);
     for (s16 i = 0; i < found; i++) {
         if (i < 10) {
             club[i]->reserve_division = competition_2;
@@ -72,8 +72,8 @@ Finance *Finance::get_self()
 
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
-extern "C" u8 g_009c8290[];
-extern "C" u8 g_009c877c[];
+extern "C" u8 starting_balance_by_reputation[];  // g_009c8290
+extern "C" u8 init_club_finance_text_1[];  // g_009c877c
 extern "C" u8 finance_source[];
 extern "C" s32 ENGLAND;
 extern "C" s32 ITALY;
@@ -83,8 +83,8 @@ extern "C" s32 competition_objects;
 extern "C" u8 clubs[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
-s32 is_human_club(s32);  // fn_0053b900
-void do_nothing_finland_awards();  // fn_005a8f60
+s32 is_national_team(s32);  // fn_0053b900
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 random_below(s32);  // fn_0090cfc0
@@ -92,7 +92,7 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00946fa0(s32, s32, s32);
+extern "C" s32 compare_text_prefix(s32, s32, s32);  // fn_00946fa0
 struct T {
     void init_club_finance(Club *);  // fn_005961d0
     s8 get_wealth_rating();  // fn_005986b0
@@ -118,11 +118,11 @@ void T::init_club_finance(Club *club)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     *(s32 *)(self + 8) = club->id;
-    if (is_human_club((s32)club) != 0) {
+    if (is_national_team((s32)club) != 0) {
         *(s64 *)self = 0;
         *(s32 *)(self + 16) = 0;
         *(s32 *)(self + 12) = 0;
@@ -143,7 +143,7 @@ void T::init_club_finance(Club *club)
         double base_cash = cash_amount;
         s32 cash_minus_roll = random_below(club->cash / 10);
         balance = (double)(random_below(club_cash / 10) - cash_minus_roll) + base_cash;
-    } else if (fn_00946fa0((s32)club + 4, (u32)g_009c877c, 6) == 0) {
+    } else if (compare_text_prefix((s32)club + 4, (u32)init_club_finance_text_1, 6) == 0) {
         s32 default_cash = club->cash;
         double default_cash_amount = (double)default_cash;
         s32 default_minus_roll = random_below(default_cash / 10);
@@ -154,7 +154,7 @@ void T::init_club_finance(Club *club)
             reputation_band = 0;
         }
         Nation *club_nation = (Nation *)((s32)club->nation);
-        double base_balance = *(double *)((u32)g_009c8290 + reputation_band * 8);
+        double base_balance = *(double *)((u32)starting_balance_by_reputation + reputation_band * 8);
         if (club_nation != 0) {
             if (base_balance > 0.0) {
                 double development_level = (double)club_nation->state_of_development;
@@ -474,7 +474,7 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
         return 0;
     }
     reputation_rating = club->reputation / 50;
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         club_wealth = self->get_wealth_rating();
     } else {
         club_wealth = 0;
@@ -485,20 +485,20 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
         if (table_nation_id != WALES && table_nation_id != REPUBLIC_OF_IRELAND && table_nation_id != NORTHERN_IRELAND && table_nation_id != AUSTRALIA) {
             if (table_nation_id != JAPAN && table_nation_id != SWEDEN && table_nation_id != CROATIA && table_nation_id != POLAND && table_nation_id != NORWAY && table_nation_id != UNITED_STATES && table_nation_id != PORTUGAL && table_nation_id != DENMARK && table_nation_id != FINLAND && table_nation_id != SCOTLAND && table_nation_id != GERMANY) {
                 if (table_nation_id == FRANCE) {
-                    wage_table = (u32)g_009c85f8;
+                    wage_table = (u32)france_and_plc_wage_limits;
                 } else if (club->is_plc != 0 && club_wealth != 2 && club_wealth != 1) {
-                    wage_table = (u32)g_009c85f8;
+                    wage_table = (u32)france_and_plc_wage_limits;
                 } else {
                     wage_table = (u32)default_wage_limit;
                 }
             } else {
-                wage_table = (u32)g_009c8548;
+                wage_table = (u32)middle_tier_wage_limits;
             }
         } else {
-            wage_table = (u32)g_009c8498;
+            wage_table = (u32)lowest_tier_wage_limits;
         }
     } else {
-        wage_table = (u32)g_009c8498;
+        wage_table = (u32)lowest_tier_wage_limits;
     }
     switch (club_wealth) {
     case 2:
@@ -714,20 +714,20 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
         if (wage_table == (u32)default_wage_limit) {
             default_table_offset = budget_rating / 10 * 8;
             surplus_base_amount = (double)(*(s64 *)(default_table_offset + wage_table) - budget_gap) * wage_economy_factor;
-            allowed_base_amount = wage_economy_factor * (double)*(s64 *)((u32)g_009c83e8 + default_table_offset);
+            allowed_base_amount = wage_economy_factor * (double)*(s64 *)((u32)wage_floor_limits_default_table + default_table_offset);
             if (surplus_base_amount > allowed_base_amount) {
                 allowed_base_amount = surplus_base_amount;
             }
         } else {
             table_offset = budget_rating / 10 * 8;
             surplus_base_amount = (double)(*(s64 *)(table_offset + wage_table) - budget_gap) * wage_economy_factor;
-            allowed_base_amount = wage_economy_factor * (double)*(s64 *)((u32)g_009c8338 + table_offset);
+            allowed_base_amount = wage_economy_factor * (double)*(s64 *)((u32)wage_floor_limits_other_tables + table_offset);
             if (!(surplus_base_amount <= allowed_base_amount)) {
                 allowed_base_amount = surplus_base_amount;
             }
         }
         base_wage = (s32)allowed_base_amount;
-        if (is_human_club(club) == 0) {
+        if (is_national_team(club) == 0) {
             ai_club_wealth = self->get_wealth_rating();
             switch (ai_club_wealth) {
             case 2:
@@ -1107,7 +1107,7 @@ u32 T::get_wage_limit_for_person(Person *person, s8 squad_status)
             wage = (s32)((double)wage * 0.75 + (double)top_wage_level * 0.25);
         }
         top_wage_level = base_wage;
-        if (is_human_club(club) == 0) {
+        if (is_national_team(club) == 0) {
             squad_budget_nation = club->nation;
             top_wage_level = base_wage;
             if (squad_budget_nation != 0) {
@@ -1236,7 +1236,7 @@ u32 T::get_wage_limit_for_job(s8 job)
         base_wage = 750;
         break;
     }
-    if (is_human_club(club) != 0) {
+    if (is_national_team(club) != 0) {
         return base_wage;
     }
     nation = club->nation;
@@ -1404,7 +1404,7 @@ Finance *Finance::adjust_wage_budget(u32 adjustment)
     Finance *result;
     adjustment = (u32)((s32)(s8)adjustment + 100);
     double value = (double)(s32)adjustment;
-    value *= g_00967898;
+    value *= wage_adjustment_percent_scale;
     value *= (double)self->field_14;
     result = (Finance *)(u32)(s64)value;
     self->field_14 = (u32)result;
@@ -1605,7 +1605,7 @@ u8 Finance::get_wealth_rating()
     s32 sign_mask;
     Club *competition;
     club = &clubs[this->club_id];
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         reputation = club->reputation;
         balance = *(s64 *)this;
         text = (char *)this->field_0;
@@ -2356,7 +2356,7 @@ void Finance2::add_expense_finance(s32 amount)
 }
 
 // fn_00599920 exact
-void Finance2::add_expense_2(s32 amount)
+void Finance2::add_payoff_expense(s32 amount)
 {
     Finance2 *self = this;
     self->field_90 += amount;
@@ -2365,7 +2365,7 @@ void Finance2::add_expense_2(s32 amount)
 }
 
 // fn_00599960 exact
-void Finance2::add_expense_3(s32 amount)
+void Finance2::add_bonus_expense(s32 amount)
 {
     Finance2 *self = this;
     self->field_98 += amount;
@@ -2383,7 +2383,7 @@ void Finance2::add_other_income(s32 amount)
 }
 
 // fn_005999e0 exact
-void Finance2::add_expense_4(s32 amount)
+void Finance2::add_medical_expense(s32 amount)
 {
     Finance2 *self = this;
     self->field_80 += amount;
@@ -2459,7 +2459,7 @@ u32 Finance::collect_match_day_income(s32 add_to_balance)
                 self->field_164 = 8;
             }
             s32 crowd_gap = crowd - (s32)usual_crowd;
-            double growth_factor = ((float *)g_009c8758)[self->field_164];
+            double growth_factor = ((float *)crowd_growth_factors)[self->field_164];
             s32 ticket_sales = (random_below(11) + 95) * (s32)((double)crowd_gap * growth_factor) / 100;
             s32 new_average_crowd = *(s32 *)&self->average_table += ticket_sales;
             if (home_club->division != 0) {
@@ -2571,7 +2571,7 @@ u8 Finance2::expand_stadium(s32 seats_wanted, s32 capacity_wanted, s32 date, s8 
     s32 chairman_address;
     s32 funded_target_capacity;
     converted_seats = 0;
-    if (is_human_club(&clubs[self->club_id]) != 0) {
+    if (is_national_team(&clubs[self->club_id]) != 0) {
         return 0;
     }
     stadium = clubs[self->club_id].stadium;
@@ -2772,8 +2772,8 @@ Finance *Finance::construct_finances(char *save_name)
 }
 
 // fn_0059a5a0 exact
-extern "C" void __stdcall fn_009462bb(void *, u32, u32, void *);
-void do_nothing_finland_awards();  // fn_005a8f60
+extern "C" void __stdcall destroy_object_array(void *, u32, u32, void *);  // fn_009462bb
+void do_nothing_at_all();  // fn_005a8f60
 
 void Finance::destroy_finances()
 {
@@ -2784,7 +2784,7 @@ void Finance::destroy_finances()
         return;
     }
     u32 count = p[-1];
-    fn_009462bb((void *)p, 0x167u, count, (void *)(u32)do_nothing_finland_awards);
+    destroy_object_array((void *)p, 0x167u, count, (void *)(u32)do_nothing_at_all);
     delete_object((s32)(p - 1));
 }
 
@@ -2825,7 +2825,7 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
     }
     Club *host_check_club = fixture->home_club;
     if (host_check_club != 0) {
-        if (is_human_club(host_check_club) == 0) {
+        if (is_national_team(host_check_club) == 0) {
             Club *home_payer = fixture->home_club;
             if (home_payer == 0) {
                 REPORT_ERROR(finance_source, 0x20b5);
@@ -2843,7 +2843,7 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
     }
     Club *visitor_check_club = fixture->away_club;
     if (visitor_check_club != 0) {
-        if (is_human_club(visitor_check_club) == 0) {
+        if (is_national_team(visitor_check_club) == 0) {
             Club *away_payer = fixture->away_club;
             if (away_payer == 0) {
                 REPORT_ERROR(finance_source, 0x20b5);
@@ -3056,11 +3056,11 @@ void T::pay_match_income(MatchFixture *fixture, s32 match_info)
 
 // fn_0059af40 exact
 namespace here {
-    s32 fn_00540a50(s32, s32, s32);
-    void fn_005e8290(s32, s32, s32);
-    s32 fn_0090d130();
-    void fn_00944c9f(s32, s32, ...) throw();
-    void fn_00944cff(s32, s32, s32, s32, s32) throw();
+    s32 get_linked_club(s32, s32, s32);  // fn_00540a50
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 version_text();  // fn_0090d130
+    void print_to_text(s32, s32, ...) throw();  // fn_00944c9f
+    void split_path(s32, s32, s32, s32, s32) throw();  // fn_00944cff
 }
 __forceinline s32 row_of(s32 self, s32 a1)
 {
@@ -3069,13 +3069,13 @@ __forceinline s32 row_of(s32 self, s32 a1)
     if (a1 == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)((((((u8 *)&finance_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::fn_0090d130(), file_name, file_type, 0x20b5);
-        here::fn_005e8290((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)((((((u8 *)&finance_source))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 0x20b5);
+        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
         *(s32 *)&left_button_down = 0;
         return 0;
     }
-    v1 = here::fn_00540a50(a1, (u32)(((((&local_204))))), 1);
+    v1 = here::get_linked_club(a1, (u32)(((((&local_204))))), 1);
     if (v1 != 0 && local_204 == 0) {
         a1 = v1;
     }
@@ -3101,7 +3101,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         return 0;
     }
     if (fixture->home_club != 0) {
-        if (is_human_club(fixture->home_club) != 0) {
+        if (is_national_team(fixture->home_club) != 0) {
             return 0;
         }
         staff_row = row_of((s32)this, (s32)fixture->home_club);
@@ -3114,7 +3114,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
             attendance_factor = (float)(favourite_staff->reputation / 500);
             takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
         } else {
-            s32 is_friendly_club_valid_2 = friendly_manager->is_friendly_club_valid(fixture->competition);
+            s32 is_friendly_club_valid_2 = friendly_manager->is_any_friendly_competition(fixture->competition);
             favourite_staff = (Club *)((s32)fixture->home_club);
             if (is_friendly_club_valid_2 != 0) {
                 attendance_factor = (float)(favourite_staff->reputation / 500);
@@ -3194,7 +3194,7 @@ u32 Finance::load_finances(char *save_name)
                 REPORT_ERROR(finance_source, 0x113f);
                 return 0;
             } else {
-                flush_buffered((u32)&value);
+                close_buffered_file((u32)&value);
                 return 1;
             }
         }
@@ -3235,7 +3235,7 @@ void Finance::save_finances(char *save_name)
             left_button_down = 0;
             return;
         }
-        flush_buffered((u32)&handle_value);
+        close_buffered_file((u32)&handle_value);
     }
 }
 
@@ -3262,7 +3262,7 @@ u32 Finance::get_budget_review_days(Club *club, s32 is_due)
     if ((u16)game_year >= game_year_2) {
         *(s32 *)is_due = 1;
     }
-    s8 budget_days = *(s8 *)((u32)g_00b63d94 + club_nation_slot * 72);
+    s8 budget_days = *(s8 *)((u32)nation_budget_review_months + club_nation_slot * 72);
     s16 game_year_3 = *(s16 *)((u32)nation_season_start_years + club_nation_slot * 72);
     s8 result = ((DbFiles *)&game_date)->month_index();
     if (budget_days < 2) {
@@ -3461,7 +3461,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma optimize("p", on)
 #pragma pack(1)
 namespace here {
-    s32 fn_00946fa0(s32, s32, s32) throw();
+    s32 compare_text_prefix(s32, s32, s32) throw();  // fn_00946fa0
 }
 void before() {}
 
@@ -3622,7 +3622,7 @@ void Finance::update_finances_for_date(Date *date)
                 club_4 = &clubs[club_index];
                 stadium_offset_4 = 0;
                 for (m = 0; m < stadium_count; m = m + 1, stadium_offset_4 = stadium_offset_4 + 78) {
-                    if (here::fn_00946fa0((s32)&stadiums->name[stadium_offset_4], (u32)update_finances_for_date_text_1, 6) == 0) {
+                    if (here::compare_text_prefix((s32)&stadiums->name[stadium_offset_4], (u32)update_finances_for_date_text_1, 6) == 0) {
                         if (club_4->stadium->id != m) {
                             club_4->owns_stadium = 1;
                             stadium_offset_3 = m * 78;
@@ -3692,7 +3692,7 @@ void Finance::update_finances_for_date(Date *date)
                 stadium_offset_2 = 0;
                 for (k = 0; k < stadium_count; k = k + 1, stadium_offset_2 = stadium_offset_2 + 78) {
                     if (((Stadium *)((s32)stadiums + stadium_offset_2))->capacity < -0x2710) {
-                        if (here::fn_00946fa0((s32)&stadiums->name[stadium_offset_2], (u32)update_finances_for_date_text_2, 8) == 0) {
+                        if (here::compare_text_prefix((s32)&stadiums->name[stadium_offset_2], (u32)update_finances_for_date_text_2, 8) == 0) {
                             stadium_8 = club_3->stadium;
                             if (stadium_8->id != k) {
                                 club_3->owns_stadium = 1;
@@ -3771,7 +3771,7 @@ void Finance::update_finances_for_date(Date *date)
         club_account_2 = (ClubAccounts *)self->field_0;
         for (j = 0; j < club_count; j = j + 1, club_account_2 = club_account_2 + 1, club_2 = club_2 + 1) {
             if (club_2->nation != 0) {
-                if (is_human_club(club_2) == 0) {
+                if (is_national_team(club_2) == 0) {
                     division_3 = club_2->division;
                     if (division_3 != 0) {
                         league_selected_3 = club_2->nation->league_selected;
@@ -3873,7 +3873,7 @@ void Finance::update_finances_for_date(Date *date)
             club = clubs;
             club_account = (ClubAccounts2 *)self->field_0;
             for (i = 0; i < club_count; i = i + 1, club_account = club_account + 1, club = club + 1) {
-                if (is_human_club(club) != 0) {
+                if (is_national_team(club) != 0) {
                     break;
                 }
                 division_2 = club->division;
@@ -4279,7 +4279,7 @@ void Finance::update_finances_for_date(Date *date)
             if (club_count > 0) {
                 pointer = (s8 *)(self->field_0 + 357);
                 do {
-                    if (is_human_club(clubs_2) != 0) {
+                    if (is_national_team(clubs_2) != 0) {
                         break;
                     }
                     division = clubs_2->division;
@@ -4329,12 +4329,12 @@ void Finance::update_finances_for_date(Date *date)
 
 // fn_0059cdd0 exact
 struct T {
-    s32 fn_00456770(s32, s32);
+    s32 is_date_before(s32, s32);  // fn_00456770
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
 namespace here {
-    s8 fn_00669360(s32);
+    s8 get_club_nation_slot(s32);  // fn_00669360
 }
 
 void Finance::close_finance_season(Block151 *competition_group)
@@ -4344,7 +4344,7 @@ void Finance::close_finance_season(Block151 *competition_group)
     Finance *finance;
     Club *clubs_2;
     Nation *nation;
-    if (((T *)&game_date)->fn_00456770(*(s32 *)&game_start_date, (s32)game_start_date_second_word) == 0) {
+    if (((T *)&game_date)->is_date_before(*(s32 *)&game_start_date, (s32)game_start_date_second_word) == 0) {
         s32 finance_offset = 0;
         if (competition_group == 0) {
             REPORT_ERROR(finance_source, 0x1612);
@@ -4355,10 +4355,10 @@ void Finance::close_finance_season(Block151 *competition_group)
         finance = this;
         if (club_count > 0) {
             while (1) {
-                if (is_human_club(clubs_2) == 0) {
+                if (is_national_team(clubs_2) == 0) {
                     if (clubs_2->division != 0) {
                         nation = clubs_2->nation;
-                        if (nation != 0 && (nation->league_selected != 0 || clubs_2->reputation >= 0x1388) && (s32)&nation_season_table[here::fn_00669360((s32)clubs_2)] == (s32)competition_group) {
+                        if (nation != 0 && (nation->league_selected != 0 || clubs_2->reputation >= 0x1388) && (s32)&nation_season_table[here::get_club_nation_slot((s32)clubs_2)] == (s32)competition_group) {
                             finance->review_club_spending(clubs_2);
                             memcpy((s32 *)(finance->field_0 + finance_offset + 192), (s32 *)(finance->field_0 + finance_offset + 272), 80);
                             memset((s32 *)(this->field_0 + finance_offset + 272), 0, 80);
@@ -4384,7 +4384,7 @@ void Finance::recalculate_wage_budgets()
 {
     Finance *account = (Finance *)this->field_0;
     for (s32 index = 0; index < club_count; index = index + 1, account = account + 1) {
-        if (is_human_club(&clubs[index]) != 0) {
+        if (is_national_team(&clubs[index]) != 0) {
             break;
         }
         account->calculate_wage_budget();
@@ -4481,7 +4481,7 @@ void Finance::review_club_spending(Club *club)
     s32 club_total;
     s32 i;
     *(s32 *)&frame.part_3[1] = 0;
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         if (club == 0) {
             REPORT_ERROR(finance_source, 0x20b5);
         } else {
@@ -6119,19 +6119,19 @@ void Finance::post_club_news(s32 club_index)
 }
 
 // fn_005a0380 exact
-void __stdcall fn_005a0380(u32 value_2, u32 value_3, u32 value_4)
+void __stdcall fill_club_money_news_text(u32 value_2, u32 value_3, u32 value_4)  // fn_005a0380
 {
     char buffer[5000];
     Club *base;
     Club *entry;
     if (value_3 == 0) {
-        format_text(buffer, g_009c9da0);
+        format_text(buffer, receivership_news_text_appeased);
     } else {
         u32 index = ((NewsObject *)value_2)->get_value(0);
         base = clubs;
         entry = &base[index];
         s32 name_gender_2 = entry->name_gender;
-        format_text(buffer, g_009c9d10, name_gender_2, name_gender_2, entry->name);
+        format_text(buffer, receivership_news_text_bankers, name_gender_2, name_gender_2, entry->name);
     }
     ((CompText *)value_4)->set_text(buffer);
 }

@@ -52,14 +52,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_0090ec10(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void load_wales_awards_2();  // fn_0090ec10
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_0090ead0 : fn_00768290_007682b0 { fn_0090ead0(u32); virtual void fn_0090ef10(); virtual void fn_005a96b0(); virtual void fn_0090f020(); virtual void fn_0090f060(); };
+struct WalesAwardsObject : NationAwardsObject {  // fn_0090ead0
+    WalesAwardsObject(u32);
+    virtual void update_wales_awards();  // fn_0090ef10
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void give_welsh_monthly_award();  // fn_0090f020
+    virtual void award_team_prize();  // fn_0090f060
+};
 #pragma pack(pop)
 
-fn_0090ead0::fn_0090ead0(u32 input)
-    : fn_00768290_007682b0()
+WalesAwardsObject::WalesAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -75,7 +85,7 @@ fn_0090ead0::fn_0090ead0(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(load_wales_awards_text_1, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -89,9 +99,9 @@ fn_0090ead0::fn_0090ead0(u32 input)
 }
 
 // fn_0090ec10 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };  // fn_00766e10
 
 MonthAward *WalesAwards::load_wales_awards(char *file)
 {
@@ -114,12 +124,12 @@ MonthAward *WalesAwards::load_wales_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        this->awards[0] = (s32)new fn_008af520(nation, award_index++, WELSH_TEAM_OF_THE_WEEK, 1000, 500, WELSH_PREMIER_DIVISION, 1, 0, (s32)file, 1);
-        this->awards[1] = (s32)new fn_0092fe80(nation, award_index++, WELSH_PLAYER_OF_THE_YEAR, 1500, 500, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(nation, award_index++, WELSH_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1);
-        this->awards[3] = (s32)new fn_0092fe80(nation, award_index++, WELSH_TOP_GOALSCORER, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 1, (s32)file, 1);
-        this->awards[4] = (s32)new fn_0092fe80(nation, award_index++, WELSH_MANAGER_OF_THE_YEAR, 2500, 1200, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 0);
-        result = (MonthAward *)new fn_00766e10(nation, award_index, WELSH_MANAGER_OF_THE_MONTH, 2000, 1000, WELSH_PREMIER_DIVISION, 7, year, 3, early_1, (s32)file, 0);
+        this->awards[0] = (s32)new TeamSelectionAwardObject(nation, award_index++, WELSH_TEAM_OF_THE_WEEK, 1000, 500, WELSH_PREMIER_DIVISION, 1, 0, (s32)file, 1);
+        this->awards[1] = (s32)new YearlyAwardObject(nation, award_index++, WELSH_PLAYER_OF_THE_YEAR, 1500, 500, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(nation, award_index++, WELSH_YOUNG_PLAYER_OF_THE_YEAR, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 1);
+        this->awards[3] = (s32)new YearlyAwardObject(nation, award_index++, WELSH_TOP_GOALSCORER, 500, 250, WELSH_PREMIER_DIVISION, 1, 0, 1, (s32)file, 1);
+        this->awards[4] = (s32)new YearlyAwardObject(nation, award_index++, WELSH_MANAGER_OF_THE_YEAR, 2500, 1200, WELSH_PREMIER_DIVISION, 1, 0, 0, (s32)file, 0);
+        result = (MonthAward *)new MonthlyAwardObject(nation, award_index, WELSH_MANAGER_OF_THE_MONTH, 2000, 1000, WELSH_PREMIER_DIVISION, 7, year, 3, early_1, (s32)file, 0);
         this->awards[5] = (s32)result;
     }
     return result;

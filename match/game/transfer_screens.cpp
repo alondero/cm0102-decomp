@@ -24,7 +24,7 @@ u32 ItalyRules::is_window_open(Date *date, s32 out_window)
 
 // fn_008e8ed0 plays
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 struct Words2 {
     u32 at[2];
@@ -72,7 +72,7 @@ go_on_2:;
     if (value != 0) {
         argentina_rules = (ArgentinaRules *)(value + 6);
         *(s16 *)text = game_year;
-        closes_later = (*(Words2 *)text = *(Words2 *)&argentina_rules->get_date_in_year(*(s32 *)text), date_later((u32)text, (u32)&((T *)&game_date)->fn_0054c8e0(1)));
+        closes_later = (*(Words2 *)text = *(Words2 *)&argentina_rules->get_date_in_year(*(s32 *)text), date_later((u32)text, (u32)&((T *)&game_date)->subtract_days_from_date(1)));
         if (closes_later != 0) {
             *(s16 *)text = game_year;
             ((ClubRecords2 *)&date)->copy_date(&argentina_rules->get_date_in_year(*(s32 *)text));
@@ -193,7 +193,7 @@ struct Bits0_6 {
     u8 field : 6;
 };
 namespace here {
-    void fn_008ec420();
+    void on_transfer_offer_click();  // fn_008ec420
 }
 
 void open_transfer_offer_screen(Person *person, Person *offer)
@@ -212,7 +212,7 @@ void open_transfer_offer_screen(Person *person, Person *offer)
             offer_serial = *(s32 *)(offer_id_2 + 36);
         }
     }
-    if (screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::fn_008ec420, 1, (char *)(u32)end_if, 0) != 0) {
+    if (screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::on_transfer_offer_click, 1, (char *)(u32)end_if, 0) != 0) {
         screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, (s32)offer, 0);
         screens.set_page_value(2, 0, 0);
@@ -246,7 +246,7 @@ void open_transfer_offer_screen(Person *person, Person *offer)
 
 // fn_008e9550 exact
 namespace here {
-    void fn_008ec420();
+    void on_transfer_offer_click();  // fn_008ec420
 }
 
 void open_offer_review_screen(Person *offer, s32 only_if_open)
@@ -255,7 +255,7 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
     s32 record;
     Club *club;
     StaffContracts *contract;
-    if (only_if_open == 0 || screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::fn_008ec420, 1, (char *)(u32)end_if, 0) != 0) {
+    if (only_if_open == 0 || screens.open_page((u32)draw_transfer_offer_screen, (char *)(u32)here::on_transfer_offer_click, 1, (char *)(u32)end_if, 0) != 0) {
         screens.set_page_value(0, *(s32 *)(offer->id + 12), 0);
         screens.set_page_value(1, (s32)offer, 0);
         screens.set_page_value(2, 0, 0);
@@ -298,8 +298,8 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
 
 // fn_008e9760 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
-    s32 fn_008e7f70(s32);
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 do_offer_terms_match(s32);  // fn_008e7f70
 };
 struct Bits0_4 {
     u8 field : 4;
@@ -313,11 +313,11 @@ struct SBits0_4 {
 struct Bits32_0_4 {
     u32 field : 4;
 };
-struct fn_008e56a0 { u8 body[0x41]; fn_008e56a0(s32, s32, s32, s32, s32); };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct TransferOfferObject { u8 body[0x41]; TransferOfferObject(s32, s32, s32, s32, s32); };  // fn_008e56a0
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 namespace here {
-    void fn_00441c10(s32, s32, ...);
-    s32 fn_005e5cd0(s32);
+    void format_money_amount(s32, s32, ...);  // fn_00441c10
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 void before() {}
 
@@ -514,12 +514,12 @@ void draw_transfer_offer_screen()
         }
         negotiation_pointers = human_managers->get_negotiation_pointers(0);
         if (*(s32 *)negotiation_pointers == 0) {
-            new_offer = (Block184 *)new fn_008e56a0((s32)person_2, (s32)page_club, 0, -1, 0);
+            new_offer = (Block184 *)new TransferOfferObject((s32)person_2, (s32)page_club, 0, -1, 0);
             *(s32 *)negotiation_pointers = (s32)new_offer;
             if (page_offer != 0) {
                 slot_index_2 = page_offer->slot_index;
                 if (slot_index_2 != -1) {
-                    shortlist_slot = all_transfers->get_shortlist_slot(slot_index_2);
+                    shortlist_slot = all_transfers->get_negotiation_slot(slot_index_2);
                     offer_2 = (TransferOffer *)shortlist_slot->offer;
                     negotiation_offer_2 = (TransferOffer2 *)*(s32 *)negotiation_pointers;
                     *(s32 *)&frame__8a = (s32)shortlist_slot;
@@ -556,7 +556,7 @@ void draw_transfer_offer_screen()
                     screens.set_page_value(2, 1, 0);
                     ((TransferOffer2 *)*(s32 *)negotiation_pointers)->linked_offers = 0;
                     if (((TransferOffer2 *)*(s32 *)negotiation_pointers)->exchange_list != 0) {
-                        exchange_list_3 = (LinkedList *)new fn_0068d020();
+                        exchange_list_3 = (LinkedList *)new ListObject();
                         ((TransferOffer2 *)*(s32 *)negotiation_pointers)->exchange_list = exchange_list_3;
                         ((TransferOffer2 *)*(s32 *)negotiation_pointers)->exchange_list->copy_list_from((LinkedList *)*(s32 *)(*(s32 *)*(s32 *)&frame__8a + 4));
                     }
@@ -591,7 +591,7 @@ void draw_transfer_offer_screen()
                     new_offer->field_40 = page_offer->instalments;
                     ((TransferOffer2 *)*(s32 *)negotiation_pointers)->linked_offers = 0;
                     if (((TransferOffer2 *)*(s32 *)negotiation_pointers)->exchange_list != 0) {
-                        exchange_list_2 = (LinkedList *)new fn_0068d020();
+                        exchange_list_2 = (LinkedList *)new ListObject();
                         ((TransferOffer2 *)*(s32 *)negotiation_pointers)->exchange_list = exchange_list_2;
                         ((TransferOffer2 *)*(s32 *)negotiation_pointers)->exchange_list->copy_list_from(page_offer->exchange_list);
                     }
@@ -605,7 +605,7 @@ void draw_transfer_offer_screen()
         print_to_text(text_buffer, string_format, short_name_2);
         ((CompText *)&o_frame_4)->set_text(text_buffer);
         ((CompText *)&o_frame_4)->add_replacement(short_name_2, 2005, (s32)page_club);
-        list_2 = ((T *)page_displays[current_page].display)->draw_text(100, 10, 790, 70, 1, 0, 1, 0, 48, *(s32 *)&whole_frame[40], -1);
+        list_2 = ((T *)page_displays[current_page].display)->create_area(100, 10, 790, 70, 1, 0, 1, 0, 48, *(s32 *)&whole_frame[40], -1);
         *(s32 *)&whole_frame[4] = 0;
         ((CompText *)&o_frame_4)->draw_wrapped_text(list_2, 100, 790, (u32)&whole_frame[4], 7, *(s32 *)&whole_frame[108], 1, 0);
         if (negotiation_offer->status == 0 && page_offer != 0) {
@@ -622,7 +622,7 @@ void draw_transfer_offer_screen()
                             if ((s32)buying_club_id_2 != negotiation_offer->club_id) {
                                 club = &clubs[(s32)buying_club_id_2];
                                 if (*(s16 *)&o_frame_c == -1) {
-                                    *(s32 *)&o_frame_c = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, *(s32 *)&whole_frame[40], 12, 1, *(s32 *)&whole_frame[108], 0, 0, 0));
+                                    *(s32 *)&o_frame_c = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 15, 120, 35, 48, *(s32 *)&whole_frame[40], 12, 1, *(s32 *)&whole_frame[108], 0, 0, 0));
                                 }
                                 ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, club->name, 0, 39, (s32)offer_record->offer_id, *(s32 *)&o_frame_c);
                             }
@@ -644,12 +644,12 @@ void draw_transfer_offer_screen()
         ((CompText *)&o_frame_4)->add_replacement(clubs[negotiation_offer->club_id].short_name, 2005, (s32)&clubs[negotiation_offer->club_id]);
         page_display = (Display *)page_displays[current_page].display;
         *(s32 *)&whole_frame[4] = 0;
-        list = ((T *)page_display)->draw_text(100, 80, 790, 125, 1, 0, 1, 0, 2, 0, -1);
+        list = ((T *)page_display)->create_area(100, 80, 790, 125, 1, 0, 1, 0, 2, 0, -1);
         ((CompText *)&o_frame_4)->draw_wrapped_text(list, 100, 790, (u32)&whole_frame[4], 6, yellow_colour, 1, 0);
-        *(s8 *)&o_frame_c = 240 / here::fn_005e5cd0(3);
-        terms_table = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 380, 7, (u32)*(u8 (*)[7])(s32)&whole_frame[84], *(s32 *)&o_frame_c, 0, 2, 0, -1);
+        *(s8 *)&o_frame_c = 240 / here::get_font_height(3);
+        terms_table = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 380, 7, (u32)*(u8 (*)[7])(s32)&whole_frame[84], *(s32 *)&o_frame_c, 0, 2, 0, -1);
         Money o_frame_8e(person_2->value);
-        here::fn_00441c10((u32)*(u8 (*)[32])(s32)&whole_frame[124], 30, ((Cash *)&o_frame_8e)->get_converted_amount(6), 6);
+        here::format_money_amount((u32)*(u8 (*)[32])(s32)&whole_frame[124], 30, ((Cash *)&o_frame_8e)->get_converted_amount(6), 6);
         format_person_name(person_2, (char *)(u32)*(u8 (*)[400])(s32)&whole_frame[708], 400, 1);
         person_club_2 = (s32)club_of(person_2);
         person_club_3 = (s32)club_of(person_2);
@@ -670,7 +670,7 @@ void draw_transfer_offer_screen()
         if (page_value_2 != 0) {
             transfer_funds = ((Finance3 *)finance_manager->get_club_finances(page_club))->get_transfer_funds(person_2, 0, (u32)&whole_frame[116], 1, 0);
             *(s32 *)&o_frame_2c = (s32)transfer_funds;
-            here::fn_00441c10((u32)*(u8 (*)[32])(s32)&whole_frame[124], 30, ((Cash *)&o_frame_2c)->get_converted_amount(6), 6);
+            here::format_money_amount((u32)*(u8 (*)[32])(s32)&whole_frame[124], 30, ((Cash *)&o_frame_2c)->get_converted_amount(6), 6);
             if (is_fog_enabled != 0) {
                 fog_of_war_2 = (FogOfWar *)*(s32 *)&fog_of_war;
                 if (fog_of_war_2 != 0 && *(s32 *)&whole_frame[116] != 0) {
@@ -733,7 +733,7 @@ void draw_transfer_offer_screen()
             ((SearchEditSession *)&screens)->add_label(terms_table, 2, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, dash_text);
         }
         Money o_frame_0(negotiation_offer->fee);
-        here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
+        here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
         if (page_value_2 != 0) {
             Money o_frame_86(negotiation_offer->fee);
             money_amount_7 = ((Cash *)&o_frame_86)->get_converted_amount(4);
@@ -751,7 +751,7 @@ void draw_transfer_offer_screen()
             font_3 = ((SearchEditSession *)&screens)->add_button(terms_table, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
         }
         if (page_value == 0) {
-            fee_area_result = ((T *)page_displays[current_page].display)->draw_text((s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, 304, dark_green_colour, font_3);
+            fee_area_result = ((T *)page_displays[current_page].display)->create_area((s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, (s32)page_value, 304, dark_green_colour, font_3);
         } else {
             fee_area_result = -1;
         }
@@ -888,7 +888,7 @@ void draw_transfer_offer_screen()
             first_extra_fee_6 = negotiation_offer->first_extra_fee;
             if (first_extra_fee_6 > 0) {
                 *(s32 *)&o_frame_0 = first_extra_fee_6;
-                here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
+                here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
             } else {
                 print_to_text(text_buffer, dash_text);
             }
@@ -919,7 +919,7 @@ void draw_transfer_offer_screen()
             first_extra_fee_3 = negotiation_offer->first_extra_fee;
             if (first_extra_fee_3 > 0) {
                 *(s32 *)&o_frame_0 = first_extra_fee_3;
-                here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
+                here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
             } else {
                 print_to_text(text_buffer, dash_text);
             }
@@ -939,7 +939,7 @@ void draw_transfer_offer_screen()
             } else {
                 font_2 = ((SearchEditSession *)&screens)->add_button(terms_table, 3, *(s32 *)&whole_frame[4], 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
             }
-            first_extra_frame = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font_2);
+            first_extra_frame = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font_2);
             first_extra_frame_copy = first_extra_frame;
             first_extra_area = first_extra_frame;
             first_extra_fee_2 = negotiation_offer->first_extra_fee;
@@ -972,7 +972,7 @@ void draw_transfer_offer_screen()
             second_extra_fee_5 = negotiation_offer->second_extra_fee;
             if (second_extra_fee_5 > 0) {
                 *(s32 *)&o_frame_0 = second_extra_fee_5;
-                here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
+                here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
             } else {
                 print_to_text(text_buffer, dash_text);
             }
@@ -1004,7 +1004,7 @@ void draw_transfer_offer_screen()
             second_extra_fee_3 = negotiation_offer->second_extra_fee;
             if (second_extra_fee_3 > 0) {
                 *(s32 *)&o_frame_0 = second_extra_fee_3;
-                here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
+                here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
             } else {
                 print_to_text(text_buffer, dash_text);
             }
@@ -1024,7 +1024,7 @@ void draw_transfer_offer_screen()
             } else {
                 font = ((SearchEditSession *)&screens)->add_button(terms_table, 3, *(s32 *)&whole_frame[4], 1, 0, 12, 3, light_grey_colour, text_buffer, 0, 0);
             }
-            *(s32 *)&o_frame_10_plain = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font);
+            *(s32 *)&o_frame_10_plain = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, font);
             second_extra_fee_2 = negotiation_offer->second_extra_fee;
             if (second_extra_fee_2 <= 0) {
                 ((SearchEditSession *)&screens)->add_button(terms_table, 4, *(s32 *)&whole_frame[4], 48, navy_colour, 12, 3, grey_colour, plus_sign_text, 18, 0);
@@ -1072,7 +1072,7 @@ void draw_transfer_offer_screen()
             screens.draw_label(235, 385, 360, 405, 48, grey_colour, 44, 1, light_grey_colour, text_buffer, 1);
         }
         if (page_offer != 0 && page_value == 0) {
-            if (((T *)negotiation_offer)->fn_008e7f70((s32)page_offer) == 0) {
+            if (((T *)negotiation_offer)->do_offer_terms_match((s32)page_offer) == 0) {
                 format_text(text_buffer, reset_button_text);
                 reset_button_id = screens.draw_button(655, 385, 780, 405, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 26, (s32)page_value);
             } else {
@@ -1082,7 +1082,7 @@ void draw_transfer_offer_screen()
             screens.set_page_value(22, reset_button_id, 0);
             slot_index_3 = page_offer->slot_index;
             if (slot_index_3 != -1) {
-                if (((T *)negotiation_offer)->fn_008e7f70(all_transfers->get_shortlist_slot(slot_index_3)->offer) == 0) {
+                if (((T *)negotiation_offer)->do_offer_terms_match(all_transfers->get_negotiation_slot(slot_index_3)->offer) == 0) {
                     format_text(text_buffer, negotiated_bid_label);
                     screens.draw_button(530, 385, 655, 405, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 32, 0);
                 } else {
@@ -1091,8 +1091,8 @@ void draw_transfer_offer_screen()
                 }
             }
         }
-        *(s8 *)&o_frame_c = 135 / here::fn_005e5cd0(3);
-        table_7 = ((Display *)page_displays[current_page].display)->draw_text(110, 410, 780, 545, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[60]), *(s32 *)&o_frame_c, 0, 2, 0, -1);
+        *(s8 *)&o_frame_c = 135 / here::get_font_height(3);
+        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, 410, 780, 545, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[60]), *(s32 *)&o_frame_c, 0, 2, 0, -1);
         *(s32 *)&whole_frame[4] = 0;
         Money o_frame_7a(negotiation_offer->fee);
         money_amount_4 = ((Cash *)&o_frame_7a)->get_converted_amount(4);
@@ -1129,7 +1129,7 @@ void draw_transfer_offer_screen()
                         ((SearchEditSession *)&screens)->add_button(table_7, 1, *(s32 *)&whole_frame[4], 1, 0, 1, 3, light_grey_colour, text_buffer, 2007, (s32)person);
                     }
                     *(s32 *)&o_frame_0 = person->value;
-                    here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(6), 6);
+                    here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(6), 6);
                     ((SearchEditSession *)&screens)->add_label(table_7, 2, *(s32 *)&whole_frame[4], 1, 0, 12, 3, light_grey_colour, text_buffer);
                     *(s32 *)&whole_frame[4] += 1;
                     money_amount = ((Cash *)&o_frame_0)->get_converted_amount(4);
@@ -1146,13 +1146,13 @@ void draw_transfer_offer_screen()
         }
         format_text(text_buffer, transfer_offer_screen_text_20);
         ((SearchEditSession *)&screens)->add_label(table_7, 1, *(s32 *)&whole_frame[4], 1, 0, 1, 3, light_grey_colour, text_buffer);
-        here::fn_00441c10((u32)text_buffer, 2000, money_total, money_total_high, 34);
+        here::format_money_amount((u32)text_buffer, 2000, money_total, money_total_high, 34);
         total_label = ((SearchEditSession *)&screens)->add_label(table_7, 2, *(s32 *)&whole_frame[4], 1, 0, 12, 3, yellow_colour, text_buffer);
         screens.set_page_value(20, total_label, 0);
         draw_menubar(4, 0);
         if (page_value_2 != 0) {
             if (page_value != 0) {
-                table_6 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&whole_frame[38], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
+                table_6 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&whole_frame[38], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
                 format_text(text_buffer, back_label);
                 ((SearchEditSession *)&screens)->add_button(table_6, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
                 format_text(text_buffer, transfer_offer_screen_text_21);
@@ -1160,7 +1160,7 @@ void draw_transfer_offer_screen()
             } else {
                 colour = *(s32 *)&whole_frame[40];
                 if (page_offer != 0) {
-                    table_5 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (char *)&whole_frame[56], 1, 0, 1, colour, -1);
+                    table_5 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)&whole_frame[56], 1, 0, 1, colour, -1);
                     format_text(text_buffer, back_label);
                     ((SearchEditSession *)&screens)->add_button(table_5, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
                     format_text(text_buffer, cancel_label);
@@ -1168,7 +1168,7 @@ void draw_transfer_offer_screen()
                     format_text(text_buffer, offer_label);
                     ((SearchEditSession *)&screens)->add_button(table_5, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
                 } else {
-                    table_4 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&whole_frame[38], 1, 0, 1, colour, -1);
+                    table_4 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&whole_frame[38], 1, 0, 1, colour, -1);
                     format_text(text_buffer, back_label);
                     ((SearchEditSession *)&screens)->add_button(table_4, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
                     format_text(text_buffer, offer_label);
@@ -1176,19 +1176,19 @@ void draw_transfer_offer_screen()
                 }
             }
         } else if (page_value != 0) {
-            table_3 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&whole_frame[38], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
+            table_3 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&whole_frame[38], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
             format_text(text_buffer, back_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
             format_text(text_buffer, cancel_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
         } else {
             if (negotiation_offer->field_2e >= 3) {
-                table_2 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[64]), 1, 0, 1, *(s32 *)&whole_frame[40], -1);
+                table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[64]), 1, 0, 1, *(s32 *)&whole_frame[40], -1);
                 format_text(text_buffer, back_label);
                 ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
                 format_text(text_buffer, reject_button_label);
                 ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
-                if (((T *)negotiation_offer)->fn_008e7f70((s32)page_offer) == 0) {
+                if (((T *)negotiation_offer)->do_offer_terms_match((s32)page_offer) == 0) {
                     if (((Bits0_4 *)&page_offer->field_31)->field == 0) {
                         format_text(text_buffer, negotiate_action_label);
                         action_button = ((SearchEditSession *)&screens)->add_button(table_2, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 28, 0);
@@ -1201,14 +1201,14 @@ void draw_transfer_offer_screen()
                     action_button = ((SearchEditSession *)&screens)->add_button(table_2, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 29, 0);
                 }
             } else {
-                table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 4, (char *)&whole_frame[56], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
+                table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 4, (char *)&whole_frame[56], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
                 format_text(text_buffer, back_label);
                 ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
                 format_text(text_buffer, reject_button_label);
                 ((SearchEditSession *)&screens)->add_button(table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
                 format_text(text_buffer, delay_button_label);
                 ((SearchEditSession *)&screens)->add_button(table, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 35, 0);
-                if (((T *)negotiation_offer)->fn_008e7f70((s32)page_offer) == 0) {
+                if (((T *)negotiation_offer)->do_offer_terms_match((s32)page_offer) == 0) {
                     if (((Bits0_4 *)&page_offer->field_31)->field == 0) {
                         format_text(text_buffer, negotiate_action_label);
                         action_button = ((SearchEditSession *)&screens)->add_button(table, 3, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 28, 0);
@@ -1237,7 +1237,7 @@ void draw_transfer_offer_screen()
             if (area != -1) {
                 for (index_2 = 0; (s16)index_2 < 10; index_2++) {
                     ((Cash *)&o_frame_0)->set_from_table(index_2, (u32)*(u8 (*)[40])(s32)&whole_frame[156], 10);
-                    here::fn_00441c10((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
+                    here::format_money_amount((u32)text_buffer, 2000, ((Cash *)&o_frame_0)->get_converted_amount(5), 5);
                     ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, param_b, *(s32 *)&o_frame_0, area);
                 }
             }
@@ -1281,11 +1281,11 @@ void format_text(s32, s32, ...);  // fn_0066f4e0
 s32 run_menubar_action(s32);  // fn_007615d0
 s32 follow_screen_link(s32);  // fn_007643d0
 void open_offer_review_screen(s32, s32);  // fn_008e9550
-void fn_008eef60(s32, s32);
+void update_offer_screen_buttons(s32, s32);  // fn_008eef60
 extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 struct fn_008e5680 { u8 body[0x41]; fn_008e5680(); };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void draw_offer_confirm_screen();  // fn_008ef240
 void click_offer_confirm_screen();  // fn_008ef9f0
 void draw_reject_bid_screen();  // fn_008efda0
@@ -1293,7 +1293,7 @@ void click_reject_bid_screen();  // fn_008f06f0
 void draw_bid_blocked_screen();  // fn_008f0bc0
 void on_okay_click_transfer_screens();  // fn_008f16c0
 void draw_offer_changed_screen();  // fn_008f24c0
-void on_okay_click_2();  // fn_008f2800
+void on_offer_changed_click();  // fn_008f2800
 struct T {
     Date copy_date(s32);  // fn_00417c10
     s64 get_converted_amount(s32);  // fn_0043f460
@@ -1315,15 +1315,15 @@ struct T {
     void send_control_text(u16, s32);  // fn_00801c70
     void send_control_dword(s32, s32);  // fn_00801fc0
     void send_refresh_packet(s32, s32);  // fn_00802d00
-    s16 fn_008c54c0(s32);
+    s16 get_squad_status_offer_flag(s32);  // fn_008c54c0
     s32 get_offer_slot(s32);  // fn_008c61e0
-    s32 get_shortlist_slot(s32);  // fn_008c6200
-    s32 fn_008cd240(s32, s32, s32);
-    void fn_008e5710();
+    s32 get_negotiation_slot(s32);  // fn_008c6200
+    s32 must_club_accept_offer(s32, s32, s32);  // fn_008cd240
+    void destroy_transfer_offer();  // fn_008e5710
 };
 
 #pragma optimize("p", on)
-s32 fn_008ec420(Money click)
+s32 on_transfer_offer_click(Money click)  // fn_008ec420
 {
     u32 o_local_100028_plain[1];
     s32 saved_draft_slot;
@@ -1544,7 +1544,7 @@ s32 fn_008ec420(Money click)
             first_code_thirty_nine = row_first_or_usual((u32)screens, (s16)widget);
             if (first_code_thirty_nine == 39) {
                 if (offer != 0) {
-                    ((T *)offer)->fn_008e5710();
+                    ((T *)offer)->destroy_transfer_offer();
                     delete_object(offer);
                 }
                 *(s32 *)draft_slot = 0;
@@ -1599,12 +1599,12 @@ s32 fn_008ec420(Money click)
                     }
                 }
                 if (offer != 0) {
-                    ((T *)offer)->fn_008e5710();
+                    ((T *)offer)->destroy_transfer_offer();
                     delete_object(offer);
                 }
                 *(s32 *)draft_slot = 0;
                 replacement_offer = *(s32 *)old_offer;
-                if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_okay_click_2, 1, 0, 0) != 0) {
+                if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_offer_changed_click, 1, 0, 0) != 0) {
                     ((T *)(u32)screens)->set_page_value(0, replacement_offer, 0);
                     ((T *)(u32)screens)->set_page_value(1, offer_serial, 0);
                 }
@@ -1613,7 +1613,7 @@ s32 fn_008ec420(Money click)
             go_on:;
             second_code_thirty_five = row_first_or_usual((u32)screens, (s16)widget);
             if (second_code_thirty_five == 35) {
-                if (((T *)all_transfers)->fn_008cd240(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
+                if (((T *)all_transfers)->must_club_accept_offer(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
                     bid_block_reason = *(s32 *)(u32 *)&click;
                     if (((T *)(u32)screens)->open_page((u32)draw_bid_blocked_screen, (u32)on_okay_click_transfer_screens, 1, 0, 0) != 0) {
                         ((T *)(u32)screens)->set_page_value(0, draft_slot, 0);
@@ -1636,7 +1636,7 @@ s32 fn_008ec420(Money click)
                     code_two = fallback_widget_id;
                 }
                 if (code_two == 2) {
-                    if (((T *)(u32)screens)->get_page_value(6) == 0 && ((T *)all_transfers)->fn_008cd240(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
+                    if (((T *)(u32)screens)->get_page_value(6) == 0 && ((T *)all_transfers)->must_club_accept_offer(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
                         reason_for_two = *(s32 *)(u32 *)&click;
                         if (((T *)(u32)screens)->open_page((u32)draw_bid_blocked_screen, (u32)on_okay_click_transfer_screens, 1, 0, 0) != 0) {
                             ((T *)(u32)screens)->set_page_value(0, draft_slot, 0);
@@ -1671,7 +1671,7 @@ s32 fn_008ec420(Money click)
                     code_twenty_seven = fallback_widget_id;
                 }
                 if (code_twenty_seven == 27) {
-                    if (((T *)all_transfers)->fn_008cd240(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
+                    if (((T *)all_transfers)->must_club_accept_offer(*(s32 *)old_offer, 0, (u32)(u32 *)&click) != 0) {
                         reason_for_twenty_seven = *(s32 *)(u32 *)&click;
                         if (((T *)(u32)screens)->open_page((u32)draw_bid_blocked_screen, (u32)on_okay_click_transfer_screens, 1, 0, 0) != 0) {
                             ((T *)(u32)screens)->set_page_value(0, draft_slot, 0);
@@ -1683,7 +1683,7 @@ s32 fn_008ec420(Money click)
                     if (((T *)(u32)screens)->open_page((u32)draw_reject_bid_screen, (u32)click_reject_bid_screen, 1, 0, 0) != 0) {
                         ((T *)(u32)screens)->set_page_value(0, draft_slot, 0);
                         ((T *)(u32)screens)->set_page_value(1, old_offer, 0);
-                        ((T *)(u32)screens)->set_page_value(2, ((T *)all_transfers)->fn_008c54c0(*(s32 *)draft_slot), 0);
+                        ((T *)(u32)screens)->set_page_value(2, ((T *)all_transfers)->get_squad_status_offer_flag(*(s32 *)draft_slot), 0);
                     }
                     return -4;
                 }
@@ -1697,7 +1697,7 @@ s32 fn_008ec420(Money click)
                     if (*(s32 *)(bid_offer + 36) == ((T *)(u32)screens)->get_page_value(3)) {
                         bid_offer_status = *(s8 *)(bid_offer + 44);
                         if (bid_offer_status == 0 || bid_offer_status == 1) {
-                            if (((T *)all_transfers)->fn_008cd240(bid_offer, *(s32 *)draft_slot, (u32)(u32 *)&click) != 0) {
+                            if (((T *)all_transfers)->must_club_accept_offer(bid_offer, *(s32 *)draft_slot, (u32)(u32 *)&click) != 0) {
                                 bid_block_reason = *(s32 *)(u32 *)&click;
                                 if (((T *)(u32)screens)->open_page((u32)draw_bid_blocked_screen, (u32)on_okay_click_transfer_screens, 1, 0, 0) != 0) {
                                     ((T *)(u32)screens)->set_page_value(0, draft_slot, 0);
@@ -1718,13 +1718,13 @@ s32 fn_008ec420(Money click)
                     }
                     draft_before_change = *(s32 *)draft_slot;
                     if (draft_before_change != 0) {
-                        ((T *)draft_before_change)->fn_008e5710();
+                        ((T *)draft_before_change)->destroy_transfer_offer();
                         delete_object(draft_before_change);
                     }
                     *(s32 *)draft_slot = 0;
                     page_value_15 = ((T *)(u32)screens)->get_page_value(3);
                     changed_offer = *(s32 *)old_offer;
-                    if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_okay_click_2, 1, 0, 0) != 0) {
+                    if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_offer_changed_click, 1, 0, 0) != 0) {
                         ((T *)(u32)screens)->set_page_value(0, changed_offer, 0);
                         ((T *)(u32)screens)->set_page_value(1, page_value_15, 0);
                     }
@@ -1751,7 +1751,7 @@ s32 fn_008ec420(Money click)
                     }
                     stale_draft = *(s32 *)draft_slot;
                     if (stale_draft != 0) {
-                        ((T *)stale_draft)->fn_008e5710();
+                        ((T *)stale_draft)->destroy_transfer_offer();
                         delete_object(stale_draft);
                     }
                 } else {
@@ -1809,7 +1809,7 @@ s32 fn_008ec420(Money click)
                             ((T *)(u32)screens)->send_control_number(control_8, 6);
                             ((T *)(u32)screens)->send_control_state(control_8, grey_colour);
                             ((T *)(u32)screens)->send_control_dword(control_8, 0);
-                            fn_008eef60(offer, old_offer);
+                            update_offer_screen_buttons(offer, old_offer);
                             ((T *)(u32)screens)->send_refresh_packet(0, 0);
                             return 0;
                         }
@@ -2043,7 +2043,7 @@ s32 fn_008ec420(Money click)
                                         ((T *)(u32)screens)->send_control_number(control_15, 2);
                                         ((T *)(u32)screens)->send_control_state(control_15, light_grey_colour);
                                         ((T *)(u32)screens)->send_control_dword(control_15, 11);
-                                        fn_008eef60(offer, old_offer);
+                                        update_offer_screen_buttons(offer, old_offer);
                                         ((T *)(u32)screens)->send_refresh_packet(0, 0);
                                         return 0;
                                     }
@@ -2211,7 +2211,7 @@ s32 fn_008ec420(Money click)
                                                     ((T *)(u32)screens)->send_control_number(control_5, 6);
                                                     ((T *)(u32)screens)->send_control_state(control_5, grey_colour);
                                                     ((T *)(u32)screens)->send_control_dword(control_5, 0);
-                                                    fn_008eef60(offer, old_offer);
+                                                    update_offer_screen_buttons(offer, old_offer);
                                                     ((T *)(u32)screens)->send_refresh_packet(0, 0);
                                                     return 0;
                                                 }
@@ -2352,7 +2352,7 @@ s32 fn_008ec420(Money click)
                                                             ((T *)(u32)screens)->send_control_number(control, 6);
                                                             ((T *)(u32)screens)->send_control_state(control, grey_colour);
                                                             ((T *)(u32)screens)->send_control_dword(control, 0);
-                                                            fn_008eef60(offer, old_offer);
+                                                            update_offer_screen_buttons(offer, old_offer);
                                                             ((T *)(u32)screens)->send_refresh_packet(0, 0);
                                                             return 0;
                                                         }
@@ -2408,7 +2408,7 @@ s32 fn_008ec420(Money click)
                                                                 if (reset_status == 0 || reset_status == 1) {
                                                                     draft_before_reset = *(s32 *)draft_slot;
                                                                     if (draft_before_reset != 0) {
-                                                                        ((T *)draft_before_reset)->fn_008e5710();
+                                                                        ((T *)draft_before_reset)->destroy_transfer_offer();
                                                                         delete_object(draft_before_reset);
                                                                     }
                                                                     reset_draft = (u32)new fn_008e5680();
@@ -2445,7 +2445,7 @@ s32 fn_008ec420(Money click)
                                                                     *(s8 *)(reset_draft + 64) = *(s8 *)(page_value + 64);
                                                                     *(s32 *)*(s32 *)draft_slot = 0;
                                                                     if (*(s32 *)(*(s32 *)draft_slot + 4) != 0) {
-                                                                        reset_exchange_list = (u32)new fn_0068d020();
+                                                                        reset_exchange_list = (u32)new ListObject();
                                                                         *(s32 *)(*(s32 *)draft_slot + 4) = reset_exchange_list;
                                                                         ((T *)*(s32 *)(*(s32 *)draft_slot + 4))->copy_list_from(*(s32 *)(page_value + 4));
                                                                     }
@@ -2455,12 +2455,12 @@ s32 fn_008ec420(Money click)
                                                             }
                                                             unwanted_draft = *(s32 *)draft_slot;
                                                             if (unwanted_draft != 0) {
-                                                                ((T *)unwanted_draft)->fn_008e5710();
+                                                                ((T *)unwanted_draft)->destroy_transfer_offer();
                                                                 delete_object(unwanted_draft);
                                                             }
                                                             *(s32 *)draft_slot = 0;
                                                             page_value_14 = ((T *)(u32)screens)->get_page_value(3);
-                                                            if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_okay_click_2, 1, 0, 0) != 0) {
+                                                            if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_offer_changed_click, 1, 0, 0) != 0) {
                                                                 ((T *)(u32)screens)->set_page_value(0, page_value, 0);
                                                                 ((T *)(u32)screens)->set_page_value(1, page_value_14, 0);
                                                                 return -11;
@@ -2478,10 +2478,10 @@ s32 fn_008ec420(Money click)
                                                             if (*(s32 *)(shortlisted_old_offer + 36) == ((T *)(u32)screens)->get_page_value(3)) {
                                                                 shortlisted_old_status = *(s8 *)(shortlisted_old_offer + 44);
                                                                 if (shortlisted_old_status == 0 || shortlisted_old_status == 1) {
-                                                                    shortlist_slot = (ShortlistSlot2 *)(((T *)all_transfers)->get_shortlist_slot(*(s32 *)(shortlisted_old_offer + 40)));
+                                                                    shortlist_slot = (ShortlistSlot2 *)(((T *)all_transfers)->get_negotiation_slot(*(s32 *)(shortlisted_old_offer + 40)));
                                                                     draft_before_load = *(s32 *)draft_slot;
                                                                     if (draft_before_load != 0) {
-                                                                        ((T *)draft_before_load)->fn_008e5710();
+                                                                        ((T *)draft_before_load)->destroy_transfer_offer();
                                                                         delete_object(draft_before_load);
                                                                     }
                                                                     loaded_draft = (u32)new fn_008e5680();
@@ -2519,7 +2519,7 @@ s32 fn_008ec420(Money click)
                                                                     *(s8 *)(loaded_draft + 64) = *(s8 *)(shortlist_offer + 64);
                                                                     *(s32 *)*(s32 *)draft_slot = 0;
                                                                     if (*(s32 *)(*(s32 *)draft_slot + 4) != 0) {
-                                                                        load_exchange_list = (u32)new fn_0068d020();
+                                                                        load_exchange_list = (u32)new ListObject();
                                                                         *(s32 *)(*(s32 *)draft_slot + 4) = load_exchange_list;
                                                                         ((T *)*(s32 *)(*(s32 *)draft_slot + 4))->copy_list_from(*(s32 *)(shortlist_slot->offer + 4));
                                                                     }
@@ -2529,7 +2529,7 @@ s32 fn_008ec420(Money click)
                                                             }
                                                             stale_draft = *(s32 *)draft_slot;
                                                             if (stale_draft != 0) {
-                                                                ((T *)stale_draft)->fn_008e5710();
+                                                                ((T *)stale_draft)->destroy_transfer_offer();
                                                                 delete_object(stale_draft);
                                                             }
                                                             goto go_on_12;
@@ -2576,7 +2576,7 @@ s32 fn_008ec420(Money click)
                                                 ((T *)(u32)screens)->send_control_number(control, 2);
                                                 ((T *)(u32)screens)->send_control_state(control, light_grey_colour);
                                                 ((T *)(u32)screens)->send_control_dword(control, 20);
-                                                fn_008eef60(offer, old_offer);
+                                                update_offer_screen_buttons(offer, old_offer);
                                                 ((T *)(u32)screens)->send_refresh_packet(0, 0);
                                                 return 0;
                                             }
@@ -2584,16 +2584,16 @@ s32 fn_008ec420(Money click)
                                         ((T *)(u32)screens)->send_control_number(control_5, 2);
                                         ((T *)(u32)screens)->send_control_state(control_5, light_grey_colour);
                                         ((T *)(u32)screens)->send_control_dword(control_5, 15);
-                                        fn_008eef60(offer, old_offer);
+                                        update_offer_screen_buttons(offer, old_offer);
                                         ((T *)(u32)screens)->send_refresh_packet(0, 0);
                                         return 0;
                                     }
                                 }
-                                fn_008eef60(offer, old_offer);
+                                update_offer_screen_buttons(offer, old_offer);
                                 ((T *)(u32)screens)->send_refresh_packet(0, 0);
                                 return 0;
                             }
-                            fn_008eef60(offer, old_offer);
+                            update_offer_screen_buttons(offer, old_offer);
                             ((T *)(u32)screens)->send_refresh_packet(0, 0);
                             return 0;
                         }
@@ -2601,7 +2601,7 @@ s32 fn_008ec420(Money click)
                     ((T *)(u32)screens)->send_control_number(control_8, 2);
                     ((T *)(u32)screens)->send_control_state(control_8, light_grey_colour);
                     ((T *)(u32)screens)->send_control_dword(control_8, 3);
-                    fn_008eef60(offer, old_offer);
+                    update_offer_screen_buttons(offer, old_offer);
                     ((T *)(u32)screens)->send_refresh_packet(0, 0);
                     return 0;
                 }
@@ -2609,7 +2609,7 @@ s32 fn_008ec420(Money click)
                 *(s32 *)draft_slot = 0;
                 page_value_14 = ((T *)(u32)screens)->get_page_value(3);
                 page_value = *(s32 *)old_offer;
-                if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_okay_click_2, 1, 0, 0) != 0) {
+                if (((T *)(u32)screens)->open_page((u32)draw_offer_changed_screen, (u32)on_offer_changed_click, 1, 0, 0) != 0) {
                     ((T *)(u32)screens)->set_page_value(0, page_value, 0);
                     ((T *)(u32)screens)->set_page_value(1, page_value_14, 0);
                     return -11;
@@ -2621,7 +2621,7 @@ s32 fn_008ec420(Money click)
         }
     }
     if (offer != 0) {
-        ((T *)offer)->fn_008e5710();
+        ((T *)offer)->destroy_transfer_offer();
         delete_object(offer);
     }
     *(s32 *)draft_slot = 0;
@@ -2631,7 +2631,7 @@ s32 fn_008ec420(Money click)
 
 // fn_008eef60 plays
 struct T {
-    s32 fn_008e7f70(s32);
+    s32 do_offer_terms_match(s32);  // fn_008e7f70
 };
 struct OwnDate {
     u8 b[8];
@@ -2655,7 +2655,7 @@ struct Bits0_4 {
     u8 field : 4;
 };
 
-void fn_008eef60(OwnMoney draft_slot, u32 old_offer)
+void update_offer_screen_buttons(OwnMoney draft_slot, u32 old_offer)  // fn_008eef60
 {
     u8 frame[4];
     TransferOffer2 *offer;
@@ -2690,7 +2690,7 @@ void fn_008eef60(OwnMoney draft_slot, u32 old_offer)
     screens.send_control_text(total_widget, text_buffer);
     s32 slot_value = *(s32 *)((u8 *)&draft_slot + 4);
     if (slot_value != 0) {
-        if (((T *)offer)->fn_008e7f70(*(s32 *)slot_value) == 0) {
+        if (((T *)offer)->do_offer_terms_match(*(s32 *)slot_value) == 0) {
             s16 accept_widget = screens.get_page_value(21);
             if (((Bits0_4 *)(*(s32 *)slot_value + 49))->field == 0) {
                 format_text(text_buffer, negotiate_action_label);
@@ -2741,7 +2741,7 @@ struct Bits0_4 {
     u8 field : 4;
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 void before() {}
 
@@ -2786,7 +2786,7 @@ void draw_offer_confirm_screen()
             format_text(text_buffer, offer_confirm_screen_text_2, arguments);
         }
         screens.draw_heading(text_buffer, 1);
-        s32 line_count = 405 / here::fn_005e5cd0(3);
+        s32 line_count = 405 / here::get_font_height(3);
         if (action == 1) {
             Date date;
             owner_club = 0;
@@ -2843,7 +2843,7 @@ void draw_offer_confirm_screen()
         }
         draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)line_count, 3, light_grey_colour, text_buffer, 0);
         draw_menubar(4, 0);
-        s16 panel = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
+        s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         format_text(text_buffer, yes_label);
@@ -2854,7 +2854,7 @@ void draw_offer_confirm_screen()
 // fn_008ef9f0 plays alone
 #include "game.h"
 struct T {
-    void fn_008e5710();
+    void destroy_transfer_offer();  // fn_008e5710
 };
 
 s32 click_offer_confirm_screen(s32 click)
@@ -2896,7 +2896,7 @@ s32 click_offer_confirm_screen(s32 click)
             if (draft_slot != 0 && draft_slot != old_slot) {
                 text_6 = (char *)draft_slot->id;
                 if (text_6 != 0) {
-                    ((T *)text_6)->fn_008e5710();
+                    ((T *)text_6)->destroy_transfer_offer();
                     delete_object((s32)text_6);
                 }
             } else {
@@ -2918,7 +2918,7 @@ s32 click_offer_confirm_screen(s32 click)
             }
             text_5 = (char *)draft_slot->id;
             if (text_5 != 0) {
-                ((T *)text_5)->fn_008e5710();
+                ((T *)text_5)->destroy_transfer_offer();
                 delete_object((s32)text_5);
             }
             draft_slot->id = 0;
@@ -2930,7 +2930,7 @@ s32 click_offer_confirm_screen(s32 click)
             }
             text_4 = (char *)draft_slot->id;
             if (text_4 != 0) {
-                ((T *)text_4)->fn_008e5710();
+                ((T *)text_4)->destroy_transfer_offer();
                 delete_object((s32)text_4);
             }
             draft_slot->id = 0;
@@ -2942,7 +2942,7 @@ s32 click_offer_confirm_screen(s32 click)
             }
             text_3 = (char *)draft_slot->id;
             if (text_3 != 0) {
-                ((T *)text_3)->fn_008e5710();
+                ((T *)text_3)->destroy_transfer_offer();
                 delete_object((s32)text_3);
             }
             draft_slot->id = 0;
@@ -2953,14 +2953,14 @@ s32 click_offer_confirm_screen(s32 click)
             all_transfers->add_counter_offer((TransferOffer *)old_slot->id, transfer_offer, transfer_offer->field_2d == 2);
             if (*(s32 *)(draft_slot->id + 27) != *(s32 *)(old_slot->id + 27)) {
                 club = club_of(person);
-                all_transfers->change_contract_happiness(person, club, ((TransferOffer2 *)draft_slot->id)->get_total_value(1, 0, 0, 1), (u32)&click, -1, 0, 1);
+                all_transfers->set_squad_status(person, club, ((TransferOffer2 *)draft_slot->id)->get_total_value(1, 0, 0, 1), (u32)&click, -1, 0, 1);
             }
             if (draft_slot == 0 || draft_slot == old_slot) {
                 return -10;
             }
             draft_object = (char *)draft_slot->id;
             if (draft_object != 0) {
-                ((T *)draft_object)->fn_008e5710();
+                ((T *)draft_object)->destroy_transfer_offer();
                 delete_object((s32)draft_object);
             }
             draft_slot->id = 0;
@@ -2977,7 +2977,7 @@ s32 click_offer_confirm_screen(s32 click)
             }
             text = (char *)draft_slot->id;
             if (text != 0) {
-                ((T *)text)->fn_008e5710();
+                ((T *)text)->destroy_transfer_offer();
                 delete_object((s32)text);
             }
             draft_slot->id = 0;
@@ -2997,11 +2997,11 @@ s32 click_offer_confirm_screen(s32 click)
 
 // fn_008efda0 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 void before() {}
 
@@ -3083,8 +3083,8 @@ void draw_reject_bid_screen()
         format_person_name(person, frame.arguments, 300, 1);
         format_text(text_buffer, offer_confirm_screen_text_1, frame.arguments);
         screens.draw_heading(text_buffer, 1);
-        columns = 405 / here::fn_005e5cd0(3);
-        text_panel = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (u32)&frame.value_2, (s8)columns, 0, 2, 0, -1);
+        columns = 405 / here::get_font_height(3);
+        text_panel = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (u32)&frame.value_2, (s8)columns, 0, 2, 0, -1);
         format_text(text_buffer, reject_bid_screen_text_1, frame.arguments);
         Text text((u32)text_buffer);
         ((CompText *)&text)->draw_wrapped_text(text_panel, 125, 775, (u32)&frame.count, 3, light_grey_colour, 0, 0);
@@ -3206,7 +3206,7 @@ void draw_reject_bid_screen()
                 item = ((LinkedList *)&list)->next_item();
             } while (item != 0);
             if (bid_count > 1) {
-                several_bids_table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (char *)frame.row_data, 1, 0, 1, 0, -1);
+                several_bids_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)frame.row_data, 1, 0, 1, 0, -1);
                 format_text(text_buffer, no_label);
                 ((SearchEditSession *)&screens)->add_button(several_bids_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
                 format_text(text_buffer, reject_bid_screen_text_3);
@@ -3220,7 +3220,7 @@ void draw_reject_bid_screen()
                 return;
             }
         }
-        single_bid_table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, 0, -1);
+        single_bid_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(single_bid_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
         format_text(text_buffer, yes_label);
@@ -3230,7 +3230,7 @@ void draw_reject_bid_screen()
 
 // fn_008f06f0 plays
 struct T {
-    void fn_008e5710();
+    void destroy_transfer_offer();  // fn_008e5710
 };
 #pragma pack(1)
 void before() {}
@@ -3272,11 +3272,11 @@ s32 click_reject_bid_screen(s32 click)
         s8 reason_status = all_transfers->get_status_for_reason(bid_player, reject_reason);
         if (((TransferOffer2 *)working_offer_slot->offer)->fee != *(s32 *)(live_offer_slot->offer + 27)) {
             changed_fee_club = club_of(bid_player);
-            all_transfers->change_contract_happiness(bid_player, changed_fee_club, ((TransferOffer2 *)working_offer_slot->offer)->get_total_value(1, 0, 0, 1), (u32)&frame.value_2, reason_status, 1, 1);
+            all_transfers->set_squad_status(bid_player, changed_fee_club, ((TransferOffer2 *)working_offer_slot->offer)->get_total_value(1, 0, 0, 1), (u32)&frame.value_2, reason_status, 1, 1);
             live_offer_slot = (Block158 *)frame.value;
         } else {
             same_fee_club = club_of(bid_player);
-            all_transfers->change_contract_happiness(bid_player, same_fee_club, bid_player->value, (u32)&frame.value_2, reason_status, 0, 1);
+            all_transfers->set_squad_status(bid_player, same_fee_club, bid_player->value, (u32)&frame.value_2, reason_status, 0, 1);
         }
         all_transfers->find_offers_for_player(bid_player, (LinkedList *)&player_offers, 0);
         *(s32 *)((u8 *)&player_offers + 10) = *(s32 *)((u8 *)&player_offers + 2);
@@ -3293,7 +3293,7 @@ s32 click_reject_bid_screen(s32 click)
         if (working_offer_slot != live_offer_slot) {
             discarded_offer = (char *)working_offer_slot->offer;
             if (discarded_offer != 0) {
-                ((T *)discarded_offer)->fn_008e5710();
+                ((T *)discarded_offer)->destroy_transfer_offer();
                 delete_object((s32)discarded_offer);
             }
             working_offer_slot->offer = 0;
@@ -3310,15 +3310,15 @@ s32 click_reject_bid_screen(s32 click)
         all_transfers->reject_offer(stored_offer_slot, *(s8 *)(shown_offer_slot->id + 45) == 2, chosen_reason);
         if (*(s32 *)(shown_offer_slot->id + 27) != *(s32 *)(stored_offer_slot->id + 27)) {
             club_2 = club_of(offered_player);
-            all_transfers->change_contract_happiness(offered_player, club_2, ((TransferOffer2 *)shown_offer_slot->id)->get_total_value(1, 0, 0, 1), (u32)&frame.value, chosen_reason_status, 0, 1);
+            all_transfers->set_squad_status(offered_player, club_2, ((TransferOffer2 *)shown_offer_slot->id)->get_total_value(1, 0, 0, 1), (u32)&frame.value, chosen_reason_status, 0, 1);
         } else {
             unchanged_fee_club = club_of(offered_player);
-            all_transfers->change_contract_happiness(offered_player, unchanged_fee_club, offered_player->value, (u32)&frame.value, chosen_reason_status, 0, 1);
+            all_transfers->set_squad_status(offered_player, unchanged_fee_club, offered_player->value, (u32)&frame.value, chosen_reason_status, 0, 1);
         }
         if (shown_offer_slot != 0 && shown_offer_slot != stored_offer_slot) {
             dropped_offer = (char *)shown_offer_slot->id;
             if (dropped_offer != 0) {
-                ((T *)dropped_offer)->fn_008e5710();
+                ((T *)dropped_offer)->destroy_transfer_offer();
                 delete_object((s32)dropped_offer);
             }
             shown_offer_slot->id = 0;
@@ -3338,7 +3338,7 @@ s32 click_reject_bid_screen(s32 click)
 
 // fn_008f0bc0 exact
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_bid_blocked_screen()
@@ -3370,7 +3370,7 @@ void draw_bid_blocked_screen()
     s8 short_name_gender = buying_club->short_name_gender;
     format_text(text_buffer, bid_blocked_screen_text_1, short_name_gender, short_name_gender, buying_club->short_name, out);
     screens.draw_heading(text_buffer, 1);
-    u8 window_colour = 405 / here::fn_005e5cd0(3);
+    u8 window_colour = 405 / here::get_font_height(3);
     format_person_name(person, out, 300, 1);
     if (action == 27) {
         if (block_reason == 27) {
@@ -3432,7 +3432,7 @@ struct Bits0_6 {
     u8 field : 6;
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 s16 draw_bid_refused_screen()
@@ -3466,7 +3466,7 @@ s16 draw_bid_refused_screen()
         format_text(text_buffer, bid_refused_screen_text_4, arguments);
     }
     screens.draw_heading(text_buffer, 1);
-    s32 window_colour = 405 / here::fn_005e5cd0(3);
+    s32 window_colour = 405 / here::get_font_height(3);
     if (reason == 7) {
         format_text(text_buffer, transfer_manager_can_loan_player_text_4, arguments);
     } else if (reason == 39) {
@@ -3590,7 +3590,7 @@ struct A1 {
     u32 state;
 };
 namespace here {
-    u32 fn_008e9550(u32, u32);
+    u32 open_offer_review_screen(u32, u32);  // fn_008e9550
 }
 
 u32 open_news_offer_review(Person *first, u32 second)
@@ -3609,9 +3609,9 @@ u32 open_news_offer_review(Person *first, u32 second)
     pointer = ((TransferManager *)receiver)->get_offer_slot(offer_person);
     record = (TransferOffer *)pointer->id;
     if (record->field_24 == other && (u8)record->status != 3) {
-        eax = here::fn_008e9550((u32)pointer, 1);
+        eax = here::open_offer_review_screen((u32)pointer, 1);
     } else {
-        eax = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);
+        eax = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0);
         if (eax) {
             screens.set_page_value(0, (s32)record, 0);
             eax = screens.set_page_value(1, (s32)other, 0);
@@ -3627,7 +3627,7 @@ struct A1 {
     u32 state;
 };
 namespace here {
-    u32 fn_008e9350(u32, u32);
+    u32 open_transfer_offer_screen(u32, u32);  // fn_008e9350
 }
 
 u32 open_news_offer(Person *person, u32 type)
@@ -3648,9 +3648,9 @@ u32 open_news_offer(Person *person, u32 type)
     pointer = ((TransferManager *)receiver)->get_offer_slot(first);
     record = (TransferOffer *)pointer->id;
     if (record->field_24 == second && (status = record->status) != 3 && status != 2) {
-        result = here::fn_008e9350((s32)&persons[(u32)record->person_id], (u32)pointer);
+        result = here::open_transfer_offer_screen((s32)&persons[(u32)record->person_id], (u32)pointer);
     } else {
-        result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);
+        result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0);
         if (result != 0) {
             screens.set_page_value(0, (s32)record, 0);
             result = screens.set_page_value(1, (s32)second, 0);
@@ -3666,7 +3666,7 @@ struct A1 {
     u32 state;
 };
 namespace here {
-    u32 fn_004dd0f0(u32, u32, u32, u32);
+    u32 open_contract_offer(u32, u32, u32, u32);  // fn_004dd0f0
 }
 void before() {}
 
@@ -3689,9 +3689,9 @@ u32 open_news_contract_talks(Person *person, u32 type)
     pointer = ((TransferManager *)receiver)->get_offer_slot(first);
     record = (TransferOffer *)pointer->id;
     if (record->field_24 == second && (u8)record->status != 3) {
-        result = here::fn_004dd0f0((u32)club, (u32)pointer, 1, 0);
+        result = here::open_contract_offer((u32)club, (u32)pointer, 1, 0);
     } else {
-        result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);
+        result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0);
         if (result != 0) {
             screens.set_page_value(0, (s32)record, 0);
             result = screens.set_page_value(1, (s32)second, 0);
@@ -3732,7 +3732,7 @@ Person *open_news_bid_delay(Person *news_owner, u32 news_id)
 
 // fn_008f1b40 exact
 namespace here {
-    s32 fn_008e9350(s32, s32);
+    s32 open_transfer_offer_screen(s32, s32);  // fn_008e9350
 }
 
 u32 open_news_new_offer(Person *news_owner, s32 news_id)
@@ -3750,10 +3750,10 @@ u32 open_news_new_offer(Person *news_owner, s32 news_id)
     if (offer->field_24 == offer_serial) {
         s8 status = offer->status;
         if (status != 3 && status != 2) {
-            return here::fn_008e9350((s32)&persons[(s32)offer->person_id], (s32)offer_slot);
+            return here::open_transfer_offer_screen((s32)&persons[(s32)offer->person_id], (s32)offer_slot);
         }
     }
-    return here::fn_008e9350((s32)&persons[(s32)offer->person_id], 0);
+    return here::open_transfer_offer_screen((s32)&persons[(s32)offer->person_id], 0);
 }
 
 // fn_008f1c30 exact
@@ -3827,7 +3827,7 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
         r = screens.set_page_value(19, (u32)(s32)*(s8 *)(other + 0x1c), 0);
         r = screens.set_page_value(20, (u32)(s32)*(s8 *)(other + 0x1d), 0);
     } else {
-        r = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);
+        r = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0);
         if (!r) {
             return r;
         }
@@ -3845,7 +3845,7 @@ struct Bits0_6 {
     u8 field : 6;
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_bid_delay_screen()
@@ -3875,11 +3875,11 @@ void draw_bid_delay_screen()
     format_person_name(person, out, 300, 1);
     format_text(text_buffer, bid_delay_screen_text_1, out);
     screens.draw_heading(text_buffer, 1);
-    s8 window_colour = 405 / here::fn_005e5cd0(3);
+    s8 window_colour = 405 / here::get_font_height(3);
     format_text(text_buffer, bid_delay_screen_text_2, 100, *(s8 *)(own_club + 82), *(s8 *)(own_club + 82), buying_club->short_name_gender, buying_club->short_name_gender, out, own_club + 4, buying_club->name);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, window_colour, 3, light_grey_colour, text_buffer, 0);
     draw_menubar(4, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (char *)&row_data, 1, 0, 1, 0, -1);
+    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)&row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, back_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
     format_text(text_buffer, reject_button_label);
@@ -3930,7 +3930,7 @@ s32 click_bid_delay_screen(s32 click)
 // fn_008f2470 exact
 u32 open_offer_changed_screen(TransferOffer *first, Person *second)
 {
-    u32 result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);
+    u32 result = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0);
     if (result) {
         screens.set_page_value(0, (s32)first, 0);
         result = screens.set_page_value(1, (s32)second, 0);
@@ -3940,13 +3940,13 @@ u32 open_offer_changed_screen(TransferOffer *first, Person *second)
 
 // fn_008f24c0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, u16, s16);  // fn_0055fba0
 };
 struct Bits0_6 {
     u8 field : 6;
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_offer_changed_screen()
@@ -3977,9 +3977,9 @@ void draw_offer_changed_screen()
     format_text(text_buffer, bid_delay_screen_text_1, person_name);
     ((CompText *)&text)->set_text(text_buffer);
     ((CompText *)&text)->add_replacement(person_name, 2007, (s32)person);
-    s32 early_1 = ((T *)page_displays[current_page].display)->draw_text(100, 80, 790, 125, 1, 0, 1, 0, 2, 0, -1);
+    s32 early_1 = ((T *)page_displays[current_page].display)->create_area(100, 80, 790, 125, 1, 0, 1, 0, 2, 0, -1);
     ((CompText *)&text)->draw_wrapped_text(early_1, 100, 790, (u32)&value_3, 6, yellow_colour, 1, 0);
-    u8 line_count = 405 / here::fn_005e5cd0(3);
+    u8 line_count = 405 / here::get_font_height(3);
     if (offer->field_24 != offer_serial) {
         format_text(text_buffer, offer_changed_screen_text_1, buying_club->short_name_gender, buying_club->short_name_gender, buying_club->short_name, person_name);
     } else {
@@ -4003,7 +4003,7 @@ void draw_offer_changed_screen()
 }
 
 // fn_008f2800 exact
-u32 on_okay_click_2(s32 click)
+u32 on_offer_changed_click(s32 click)
 {
     s32 code = row_first_or_usual((u32)&screens, (s16)click);
     if (code == 3) {
@@ -4033,7 +4033,7 @@ struct T {
     s32 add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 u32 draw_remove_exchange_screen()
@@ -4068,10 +4068,10 @@ u32 draw_remove_exchange_screen()
     Money money(exchange_person->value + (s32)offer->fee);
     format_money_amount(text, 200, ((Cash *)&money)->get_converted_amount(6), 6);
     format_text(text_buffer, remove_exchange_screen_text_2, out_2, out, text);
-    s8 early_1 = (s8)(405 / here::fn_005e5cd0(3));
+    s8 early_1 = (s8)(405 / here::get_font_height(3));
     draw_formatted_cell(110, 140, 780, 545, 2, 0, early_1, 3, light_grey_colour, text_buffer, out_2, 2007, exchange_person, out, 2007, target_person, 0);
     draw_menubar(4, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&pair[0], 1, 0, 1, 0, -1);
+    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&pair[0], 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
@@ -4121,7 +4121,7 @@ struct A1 {
     u32 state;
 };
 namespace here {
-    u32 fn_008f2e10(u32, u32, u32);
+    u32 open_offer_submit_screen(u32, u32, u32);  // fn_008f2e10
 }
 
 u32 open_news_offer_submit(Person *first, u32 second)
@@ -4141,14 +4141,14 @@ u32 open_news_offer_submit(Person *first, u32 second)
     pointer = ((TransferManager *)receiver)->get_offer_slot(offer_person);
     record = (TransferOffer *)pointer->id;
     if ((record && record->field_24 != other) || (u8)record->status == 3) {
-        eax = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0);
+        eax = screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0);
         if (eax) {
             screens.set_page_value(0, (s32)record, 0);
             eax = screens.set_page_value(1, (s32)other, 0);
         }
         return eax;
     }
-    eax = here::fn_008f2e10((u32)pointer, (u32)first, second);
+    eax = here::open_offer_submit_screen((u32)pointer, (u32)first, second);
     return eax;
 }
 
@@ -4180,11 +4180,11 @@ struct SBits0_4 {
 struct Bits32_0_4 {
     u32 field : 4;
 };
-struct fn_008e56a0 { u8 body[0x41]; fn_008e56a0(s32, s32, s32, s32, s32); };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct TransferOfferObject { u8 body[0x41]; TransferOfferObject(s32, s32, s32, s32, s32); };  // fn_008e56a0
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 #pragma optimize("p", on)
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 void before() {}
 
@@ -4228,7 +4228,7 @@ void draw_offer_submit_screen()
     draft = (TransferOffer *)*(s32 *)draft_slot;
     Person *offered_person = &persons[person_id];
     if (draft == 0) {
-        new_offer = (TransferOffer *)new fn_008e56a0((s32)offered_person, (s32)club, 0, -1, 0);
+        new_offer = (TransferOffer *)new TransferOfferObject((s32)offered_person, (s32)club, 0, -1, 0);
         Block201 *source_slot_for_copy = source_slot_or_club;
         *(s32 *)draft_slot = (s32)new_offer;
         source_offer = source_slot_for_copy->field_0;
@@ -4264,7 +4264,7 @@ void draw_offer_submit_screen()
         new_offer->instalments = source_offer->instalments;
         ((TransferOffer *)*(s32 *)draft_slot)->field_0 = 0;
         if (((TransferOffer *)*(s32 *)draft_slot)->exchange_list != 0) {
-            new_exchange_list = (LinkedList *)new fn_0068d020();
+            new_exchange_list = (LinkedList *)new ListObject();
             Block201 *source_slot_for_list = source_slot_or_club;
             ((TransferOffer *)*(s32 *)draft_slot)->exchange_list = new_exchange_list;
             ((TransferOffer *)*(s32 *)draft_slot)->exchange_list->copy_list_from(source_slot_for_list->field_0->exchange_list);
@@ -4417,11 +4417,11 @@ void draw_offer_submit_screen()
             format_text(text_buffer, offer_submit_screen_text_33, club->name_gender, club->name_gender, name);
         }
     }
-    s32 window_colour = 405 / here::fn_005e5cd0(3);
+    s32 window_colour = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)window_colour, 3, light_grey_colour, text_buffer, 0);
     draw_menubar(4, 0);
     if (offer_state == 2) {
-        s16 back_only_table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 1, 0, 1, 0, 1, 0, -1);
+        s16 back_only_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 1, 0, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((T *)&screens)->add_button(back_only_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
     } else if (offer_state == 1) {
@@ -4429,7 +4429,7 @@ void draw_offer_submit_screen()
         *(s8 *)((u8 *)&source_slot_or_club + 2) = offer_state;
         cancel_delay_display = (Display *)page_displays[current_page].display;
         *(s8 *)&source_slot_or_club = 2;
-        s16 cancel_delay_table = cancel_delay_display->draw_text(100, 555, 790, 590, 3, (char *)&source_slot_or_club, 1, 0, 1, 0, -1);
+        s16 cancel_delay_table = cancel_delay_display->create_area(100, 555, 790, 590, 3, (char *)&source_slot_or_club, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((T *)&screens)->add_button(cancel_delay_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         format_text(text_buffer, cancel_label);
@@ -4443,7 +4443,7 @@ void draw_offer_submit_screen()
         *(s8 *)((u8 *)&offered_person + 1) = 1;
         *(s8 *)((u8 *)&offered_person + 2) = 1;
         *(s8 *)((u8 *)&offered_person + 3) = 1;
-        s16 yes_no_table = yes_no_display->draw_text(100, 555, 790, 590, 4, (char *)&offered_person, 1, 0, 1, 0, -1);
+        s16 yes_no_table = yes_no_display->create_area(100, 555, 790, 590, 4, (char *)&offered_person, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((T *)&screens)->add_button(yes_no_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
         format_text(text_buffer, no_label);
@@ -4458,8 +4458,8 @@ void draw_offer_submit_screen()
 // fn_008f3c70 plays alone
 #include "game.h"
 struct T {
-    s32 fn_008cd240(s32, s32, s32);
-    void fn_008e5710();
+    s32 must_club_accept_offer(s32, s32, s32);  // fn_008cd240
+    void destroy_transfer_offer();  // fn_008e5710
 };
 
 s32 click_offer_submit_screen(s32 click)
@@ -4542,12 +4542,12 @@ s32 click_offer_submit_screen(s32 click)
         }
         text = (char *)*(s32 *)draft_slot;
         if (text != 0) {
-            ((T *)text)->fn_008e5710();
+            ((T *)text)->destroy_transfer_offer();
             delete_object((s32)text);
         }
         *(s32 *)draft_slot = 0;
         slot_id = old_slot->id;
-        if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
+        if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0) != 0) {
             screens.set_page_value(0, slot_id, 0);
             screens.set_page_value(1, (s32)offer_serial, 0);
         }
@@ -4568,14 +4568,14 @@ s32 click_offer_submit_screen(s32 click)
                 all_transfers->cancel_offer(old_slot, 0, news_id);
                 draft_object = (char *)*(s32 *)draft_slot;
                 if (draft_object != 0) {
-                    ((T *)draft_object)->fn_008e5710();
+                    ((T *)draft_object)->destroy_transfer_offer();
                     delete_object((s32)draft_object);
                 }
                 *(s32 *)draft_slot = 0;
                 return -9;
             }
             click = 0;
-            if (((T *)all_transfers)->fn_008cd240((s32)transfer_offer_2, 0, (u32)&click) != 0) {
+            if (((T *)all_transfers)->must_club_accept_offer((s32)transfer_offer_2, 0, (u32)&click) != 0) {
                 click_3 = click;
                 if (screens.open_page((u32)draw_bid_blocked_screen, (char *)(u32)on_okay_click_transfer_screens, 1, 0, 0) != 0) {
                     screens.set_page_value(0, (s32)old_slot, 0);
@@ -4587,7 +4587,7 @@ s32 click_offer_submit_screen(s32 click)
                 all_transfers->reject_offer(old_slot, 0, click);
                 draft_object = (char *)*(s32 *)draft_slot;
                 if (draft_object != 0) {
-                    ((T *)draft_object)->fn_008e5710();
+                    ((T *)draft_object)->destroy_transfer_offer();
                     delete_object((s32)draft_object);
                 }
                 *(s32 *)draft_slot = 0;
@@ -4610,7 +4610,7 @@ s32 click_offer_submit_screen(s32 click)
                 if (club->id == (s32)transfer_offer->buying_club_id) {
                     news_manager->set_news_value(page_value_2, page_value, 9, 18, 0);
                 } else {
-                    if (((T *)all_transfers)->fn_008cd240((s32)transfer_offer, 0, (u32)&click) != 0) {
+                    if (((T *)all_transfers)->must_club_accept_offer((s32)transfer_offer, 0, (u32)&click) != 0) {
                         click_2 = click;
                         if (screens.open_page((u32)draw_bid_blocked_screen, (char *)(u32)on_okay_click_transfer_screens, 1, 0, 0) != 0) {
                             screens.set_page_value(0, (s32)old_slot, 0);
@@ -4625,7 +4625,7 @@ s32 click_offer_submit_screen(s32 click)
                 all_transfers->counter_offer((TransferOffer *)old_slot->id, club, news_id);
                 draft_object = (char *)*(s32 *)draft_slot;
                 if (draft_object != 0) {
-                    ((T *)draft_object)->fn_008e5710();
+                    ((T *)draft_object)->destroy_transfer_offer();
                     delete_object((s32)draft_object);
                 }
                 *(s32 *)draft_slot = 0;
@@ -4644,7 +4644,7 @@ s32 click_offer_submit_screen(s32 click)
                 all_transfers->record_club_agreement((TransferOffer *)old_slot->id, club);
                 draft_object = (char *)*(s32 *)draft_slot;
                 if (draft_object != 0) {
-                    ((T *)draft_object)->fn_008e5710();
+                    ((T *)draft_object)->destroy_transfer_offer();
                     delete_object((s32)draft_object);
                 }
                 *(s32 *)draft_slot = 0;
@@ -4660,7 +4660,7 @@ s32 click_offer_submit_screen(s32 click)
     }
     draft_object = (char *)*(s32 *)draft_slot;
     if (draft_object != 0) {
-        ((T *)draft_object)->fn_008e5710();
+        ((T *)draft_object)->destroy_transfer_offer();
         delete_object((s32)draft_object);
     }
     *(s32 *)draft_slot = 0;
@@ -4690,11 +4690,11 @@ void open_compare_slot_screen(Person *person, u32 unused_value, s8 slot_number)
 
 // fn_008f4210 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_compare_slot_screen()
@@ -4734,10 +4734,10 @@ void draw_compare_slot_screen()
     } else {
         format_text(text_buffer, compare_slot_screen_text_4, arguments);
     }
-    s32 w = 405 / here::fn_005e5cd0(3);
+    s32 w = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)w, 3, light_grey_colour, text_buffer, arguments, 2007, person, 0);
     draw_menubar(4, 0);
-    s32 table = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&text_style, 1, 0, 1, 0, -1);
+    s32 table = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&text_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     if (is_first != 0) {
         ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
@@ -4786,10 +4786,10 @@ s32 click_compare_slot_screen(s32 click)
 
 // fn_008f4650 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_shortlist_confirm_screen()
@@ -4829,10 +4829,10 @@ void draw_shortlist_confirm_screen()
     } else {
         format_text(text_buffer, shortlist_confirm_screen_text_4, arguments);
     }
-    s32 w = 405 / here::fn_005e5cd0(3);
+    s32 w = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)w, 3, light_grey_colour, text_buffer, arguments, 2007, person, 0);
     draw_menubar(4, 0);
-    s32 result = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+    s32 result = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((SearchEditSession *)&screens)->add_button(result, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, yes_label);
@@ -4888,7 +4888,7 @@ s32 click_shortlist_confirm_screen(s32 click)
                 }
             }
             balance = (Finance3 *)finance_manager->get_club_finances(club);
-            if (balance != 0 && is_human_club(club) == 0 && random_below(-(person->player->current_reputation / 300) + 37) == 0) {
+            if (balance != 0 && is_national_team(club) == 0 && random_below(-(person->player->current_reputation / 300) + 37) == 0) {
                 if (person->player->current_reputation <= random_below(2000) + 0x1388) {
                     club_2 = person->club;
                     if (club_2 == 0 || is_managed_by_human(club_2, 0, 1, 0, 0) == 0) {
@@ -4945,10 +4945,10 @@ u32 open_take_control_screen_transfer_screens(u32 argument)
 
 // fn_008f4cb0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_withdraw_bid_screen()
@@ -4975,10 +4975,10 @@ void draw_withdraw_bid_screen()
     screens.draw_heading(text_buffer, 1);
     format_person_name(person, out, 400, 1);
     format_text(text_buffer, withdraw_bid_screen_text_2, out);
-    s32 w1 = 405 / here::fn_005e5cd0(3);
+    s32 w1 = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)w1, 3, light_grey_colour, text_buffer, out, 2007, person, 0);
     draw_menubar(4, 0);
-    s32 result = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&style, 1, 0, 1, 0, -1);
+    s32 result = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((SearchEditSession *)&screens)->add_button(result, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
@@ -5028,10 +5028,10 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_0054d3b0(s32);
-    s32 fn_005e5cd0(s32);
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
-    void fn_00945333(s32, s32, s32, s32) throw();
+    s32 get_month_name(s32);  // fn_0054d3b0
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -5081,12 +5081,12 @@ u32 draw_transfers_screen()
     screens.draw_title_bar(navy_colour, light_grey_colour, text_buffer);
     draw_menubar(4, 0);
     if (month_view != 0) {
-        format_text(text_buffer, world_rankings_screen_text_2, here::fn_0054d3b0(selected_month), (u16)selected_year);
+        format_text(text_buffer, world_rankings_screen_text_2, here::get_month_name(selected_month), (u16)selected_year);
     } else {
         format_text(text_buffer, transfers_screen_text_1, (u16)selected_year);
     }
     screens.draw_heading(text_buffer, 1);
-    s16 view_button_area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 85, 120, 105, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+    s16 view_button_area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, screens.draw_button(105, 85, 120, 105, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
     format_text(text_buffer, transfers_screen_text_2);
     if (month_view != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_button_area);
@@ -5112,7 +5112,7 @@ u32 draw_transfers_screen()
         screens.draw_button(765, 85, 785, 105, 48, navy_colour, 12, 1, light_grey_colour, page_buttons_text_1, 3, 0);
     }
     format_text(text_buffer, view_label_2);
-    s16 nation_button_area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    s16 nation_button_area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, transfers_screen_text_4);
     if (selected_nation_id == -1) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, nation_button_area);
@@ -5120,7 +5120,7 @@ u32 draw_transfers_screen()
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, -1, nation_button_area);
     }
     ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, nation_button_area);
-    Money nation_order(sort_fame_categories_key_nation(1));
+    Money nation_order(sort_nation_slots(1));
     ((KeyNation *)frame.nation_group)->init_nation_group(0, *(s32 *)&nation_order, 1);
     s16 list_area = month_view_copy;
     for (s32 nation_rank = 0; nation_rank < 35; nation_rank++) {
@@ -5129,7 +5129,7 @@ u32 draw_transfers_screen()
             if (((T *)frame.nation_group)->get_group_column_count() > 1 && ((KorFaCup2 *)frame.nation_group)->is_in_second_group(listed_nation) != frame.text_4[4]) {
                 frame.text_4[4] = ((KorFaCup2 *)frame.nation_group)->is_in_second_group(listed_nation);
                 ((KeyNation *)frame.nation_group)->format_nation_group_label(text_buffer, 2000, *(s32 *)&frame.text_4[4]);
-                list_area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, nation_button_area));
+                list_area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, nation_button_area));
             } else if (((KeyNation *)frame.nation_group)->get_group_column_count() == 1) {
                 list_area = nation_button_area;
             }
@@ -5195,17 +5195,17 @@ u32 draw_transfers_screen()
                 ((ClubRecords2 *)date_target_address)->copy_date((Date *)date_source_address);
             }
         }
-        here::fn_00945333(frame.transfer_entries, *(s32 *)frame.text_4, 37, (u32)compare_person_club_entries);
+        here::sort_array(frame.transfer_entries, *(s32 *)frame.text_4, 37, (u32)compare_person_club_entries);
         screens.set_page_value(4, frame.transfer_entries, 0);
         screens.set_page_value(5, *(s32 *)frame.text_4, 0);
     }
     if (*(s32 *)frame.text_4 > 0) {
-        u8 row_count_byte = 349 / here::fn_005e5cd0(2);
+        u8 row_count_byte = 349 / here::get_font_height(2);
         s32 rows_per_page = row_count_byte;
         s32 page_count = (*(s32 *)frame.text_4 % rows_per_page != 0) + *(s32 *)frame.text_4 / rows_per_page;
         screens.set_page_value(7, (s16)page_count, 0);
         add_page_buttons(780, 145, *(s32 *)&page_number, page_count, 5, 6, 7, 8);
-        s16 rows_area = ((Display *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 5, (char *)frame.column_widths, row_count_byte, 0, 2, 0, -1);
+        s16 rows_area = ((Display *)page_displays[current_page].display)->create_area(110, 170, 780, 535, 5, (char *)frame.column_widths, row_count_byte, 0, 2, 0, -1);
         s32 first_entry_index = (*(s16 *)&page_number - 1) * rows_per_page;
         s32 first_entry_copy = first_entry_index;
         s32 entry_offset = first_entry_index * 37;
@@ -5289,9 +5289,9 @@ u32 draw_transfers_screen()
         }
         screens.set_page_value(9, rows_area, 0);
     } else {
-        s32 empty_row_count = 349 / here::fn_005e5cd0(3);
+        s32 empty_row_count = 349 / here::get_font_height(3);
         format_text(text_buffer, transfers_screen_text_8);
-        here::fn_005ed070(110, 170, 780, 535, 2, 0, (u8)empty_row_count, 3, light_grey_colour, (u32)text_buffer, 0);
+        here::draw_formatted_cell(110, 170, 780, 535, 2, 0, (u8)empty_row_count, 3, light_grey_colour, (u32)text_buffer, 0);
     }
     s32 is_newest_page_now = screens.is_newest_page();
     return add_back_next_buttons(screens.is_first_page(0) == 0, is_newest_page_now == 0);
@@ -5341,7 +5341,7 @@ s32 click_transfers_screen(s32 click)
     last_page = screens.get_page_value(7);
     if (page_count > 0) {
         if ((s16)click != -1) {
-            screens.set_page_value(8, screens.get_selected_row(screens.get_page_value(9)), 0);
+            screens.set_page_value(8, screens.get_list_first_line(screens.get_page_value(9)), 0);
         }
     }
     if ((s16)click != -1) {
@@ -5515,7 +5515,7 @@ struct A1 {
     u32 state;
 };
 namespace here {
-    u32 fn_008f6770(u32 *, u32, u32, u32);
+    u32 open_status_screen(u32 *, u32, u32, u32);  // fn_008f6770
 }
 
 u32 open_news_status_screen(Person *first, u32 second)
@@ -5526,7 +5526,7 @@ u32 open_news_status_screen(Person *first, u32 second)
     first_2 = first;
     news_manager->find_news(first_2, second_2, (NewsObject2 *)&o_local);
     u32 index = ((NewsObject *)&o_local)->get_value(2u);
-    u32 result = here::fn_008f6770((u32 *)&persons[index], (u32)first_2, second_2, 1u);
+    u32 result = here::open_status_screen((u32 *)&persons[index], (u32)first_2, second_2, 1u);
     return result;
 }
 
@@ -5536,7 +5536,7 @@ struct Bits4_4 {
     u8 field : 4;
 };
 namespace here {
-    void fn_008f7640();
+    void on_status_screen_click();  // fn_008f7640
 }
 struct T {
 
@@ -5546,7 +5546,7 @@ void open_status_screen(Person *person, Person *news_owner, s32 news_id, s32 is_
 {
     StaffContracts *contract;
     Club *club;
-    if (screens.open_page((u32)draw_status_screen, (char *)(u32)here::fn_008f7640, 1, 0, 0) != 0) {
+    if (screens.open_page((u32)draw_status_screen, (char *)(u32)here::on_status_screen_click, 1, 0, 0) != 0) {
         contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57));
         screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, person->value, 0);
@@ -5594,11 +5594,11 @@ void open_status_screen(Person *person, Person *news_owner, s32 news_id, s32 is_
 // fn_008f6a10 plays alone
 #include "game.h"
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 void before() {}
 
@@ -5695,9 +5695,9 @@ void draw_status_screen()
         screens.draw_title_bar(frame.colour, frame.value_2, frame.arguments);
         format_text(text_buffer, status_screen_text_1);
         screens.draw_heading(text_buffer, 1);
-        *(s8 *)&frame.row_data[2] = 405 / here::fn_005e5cd0(3);
+        *(s8 *)&frame.row_data[2] = 405 / here::get_font_height(3);
         visible_rows = *(s32 *)&frame.row_data[2];
-        status_table = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data_2, visible_rows, 0, 2, 0, -1);
+        status_table = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 7, (u32)frame.row_data_2, visible_rows, 0, 2, 0, -1);
         if (contract_type != 6) {
             if (contract_type == 3) {
                 format_text(text_buffer, status_screen_text_2, frame.arguments);
@@ -5728,7 +5728,7 @@ void draw_status_screen()
                 format_money_amount(text_buffer, 2000, ((Cash *)&money)->get_converted_amount(5), 5);
                 price_button = ((SearchEditSession *)&screens)->add_button(status_table, 3, *(s32 *)frame.row, 1, black_colour, 12, 3, light_grey_colour, text_buffer, 0, 0);
                 if (*(s32 *)&frame.row[4] == 0) {
-                    price_dropdown = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, price_button);
+                    price_dropdown = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, price_button);
                 } else {
                     price_dropdown = -1;
                 }
@@ -5755,7 +5755,7 @@ void draw_status_screen()
         format_text(text_buffer, squad_role_page_text_2);
         ((SearchEditSession *)&screens)->add_button(status_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
         *(s32 *)frame.row += 2;
-        squad_role_table = ((Display *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (char *)frame.row_data, visible_rows, 0, 1, 0, -1);
+        squad_role_table = ((Display *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (char *)frame.row_data, visible_rows, 0, 1, 0, -1);
         status_button_value = 1;
         *(s32 *)&frame.row[4] = 1;
         do {
@@ -5818,7 +5818,7 @@ void draw_status_screen()
             }
         }
         draw_menubar(4, 0);
-        menu_table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, frame.colour, -1);
+        menu_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.value, 1, 0, 1, frame.colour, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_button(menu_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, squad_role_page_text_11, empty_text);
@@ -5842,7 +5842,7 @@ struct T {
     void send_control_number(u16, s32);  // fn_00800580
     void send_control_integer(u16, s32);  // fn_00800d30
     void send_control_dword(u16, s32);  // fn_00801fc0
-    void fn_008442b0(s32);
+    void set_contract_flag_two(s32);  // fn_008442b0
 };
 struct OwnDate {
     u8 b[8];
@@ -5870,7 +5870,7 @@ struct Bits4_4 {
     u8 field : 4;
 };
 
-s32 fn_008f7640(OwnMoney click)
+s32 on_status_screen_click(OwnMoney click)  // fn_008f7640
 {
     u8 frame[4];
     s32 page_value;
@@ -6072,7 +6072,7 @@ s32 fn_008f7640(OwnMoney click)
                         news_manager->set_news_value(person_2, news_id, 9, short_name_3, 0);
                     }
                     ((Bits4_4 *)&contract->short_name[23])->field = short_name_4 >> 4;
-                    all_transfers->change_contract_happiness((Person *)*(s32 *)&click, page_value_5, (s32)asking_price, (u32)&page_value, squad_status, short_name_3, 0);
+                    all_transfers->set_squad_status((Person *)*(s32 *)&click, page_value_5, (s32)asking_price, (u32)&page_value, squad_status, short_name_3, 0);
                     if (person_2 != 0 && news_id > -1) {
                         news_manager->set_news_value(person_2, news_id, 10, page_value, 0);
                     }
@@ -6090,7 +6090,7 @@ s32 fn_008f7640(OwnMoney click)
                             }
                         }
                         if (page_value_3 != 0) {
-                            ((T *)all_transfers->player_search)->fn_008442b0((s32)person);
+                            ((T *)all_transfers->player_search)->set_contract_flag_two((s32)person);
                         } else if (has_contract_status_flags_database(person, 0) != 0) {
                             ((ContractManager *)all_transfers->player_search)->clear_contract_flag_two(person);
                         }
@@ -6142,7 +6142,7 @@ struct T {
     void add_button(u16, s32, s32, s32, u16, s32, s16, u16, s32, s32, s32);  // fn_008040a0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_list_confirm_screen()
@@ -6190,10 +6190,10 @@ void draw_list_confirm_screen()
     } else {
         format_text(text_buffer, list_confirm_screen_text_7, arguments);
     }
-    s32 line_count = 405 / here::fn_005e5cd0(3);
+    s32 line_count = 405 / here::get_font_height(3);
     draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)line_count, 3, light_grey_colour, text_buffer, arguments, 2007, person, 0);
     draw_menubar(4, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)pair, 1, 0, 1, 0, -1);
+    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)pair, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
@@ -6202,7 +6202,7 @@ void draw_list_confirm_screen()
 
 // fn_008f8450 plays
 struct T {
-    void fn_008442b0(s32);
+    void set_contract_flag_two(s32);  // fn_008442b0
 };
 
 s32 click_list_confirm_screen(s32 click)
@@ -6221,7 +6221,7 @@ s32 click_list_confirm_screen(s32 click)
                 ((ContractManager *)all_transfers->player_search)->clear_contract_flag_two(person);
                 return -10;
             }
-            ((T *)all_transfers->player_search)->fn_008442b0((s32)person);
+            ((T *)all_transfers->player_search)->set_contract_flag_two((s32)person);
             return -10;
         }
         if (has_first_contract_flag(person, 0) != 0) {
@@ -6275,8 +6275,8 @@ struct Bits0_6 {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
 }
 void before() {}
 
@@ -6341,14 +6341,14 @@ u32 draw_release_confirm_screen()
     } else {
         format_text(text_buffer, release_confirm_screen_text_3, frame.text_74);
     }
-    s32 wrap_line_count = 405 / here::fn_005e5cd0(3);
+    s32 wrap_line_count = 405 / here::get_font_height(3);
     Block102 *link_club = (Block102 *)(s32)club_of(person);
     s32 heading_club = (s32)club_of(person);
     s32 title_colour_argument = heading_club + 56;
     *(s16 *)&title_colour_argument = light_grey_colour;
-    here::fn_005ed070(110, 140, 780, 545, 2, 0, (s8)wrap_line_count, 3, title_colour_argument, (u32)text_buffer, (u32)frame.text_74, 2007, (s32)person, heading_club + 56, 2005, (s32)link_club, 0);
+    here::draw_formatted_cell(110, 140, 780, 545, 2, 0, (s8)wrap_line_count, 3, title_colour_argument, (u32)text_buffer, (u32)frame.text_74, 2007, (s32)person, heading_club + 56, 2005, (s32)link_club, 0);
     draw_menubar(4, 0);
-    s16 panel_handle = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&row_layout, 1, 0, 1, 0, -1);
+    s16 panel_handle = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&row_layout, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((SearchEditSession *)&screens)->add_button(panel_handle, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
     format_text(text_buffer, yes_label);
@@ -6390,10 +6390,10 @@ void open_trial_offer_screen(Person *argument)
 
 // fn_008f8c30 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_trial_offer_screen()
@@ -6446,8 +6446,8 @@ void draw_trial_offer_screen()
                 format_person_name(person, out, 400, 5);
                 format_text(text_buffer, trial_offer_screen_text_1, out);
                 screens.draw_heading(text_buffer, 1);
-                text[0] = 405 / here::fn_005e5cd0(3);
-                s32 panel = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)row_data, *(s32 *)text, 0, 2, 0, -1);
+                text[0] = 405 / here::get_font_height(3);
+                s32 panel = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 7, (u32)row_data, *(s32 *)text, 0, 2, 0, -1);
                 format_text(text_buffer, trial_offer_screen_text_2);
                 ((SearchEditSession *)&screens)->add_button(panel, 1, 0, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
                 if (weeks == 1) {
@@ -6468,7 +6468,7 @@ void draw_trial_offer_screen()
                     ((SearchEditSession *)&screens)->add_button(panel, 4, 0, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 2, 0);
                 }
                 draw_menubar(4, 0);
-                s32 button_panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, colour, -1);
+                s32 button_panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, colour, -1);
                 format_text(text_buffer, back_label);
                 ((SearchEditSession *)&screens)->add_button(button_panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
                 format_text(text_buffer, offer_label);
@@ -6625,7 +6625,7 @@ void open_news_loan_reply(Person *news_owner, s32 news_id)
             return;
         }
     }
-    if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
+    if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0) != 0) {
         screens.set_page_value(0, (s32)offer, 0);
         screens.set_page_value(1, (s32)offer_serial, 0);
     }
@@ -6699,7 +6699,7 @@ u32 open_loan_bid_screen(Person *person)
 // fn_008f9a20 plays alone
 #include "game.h"
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct Record_60 {
     Search at_0;
@@ -6707,7 +6707,7 @@ struct Record_60 {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 void before() {}
 
@@ -6826,7 +6826,7 @@ void draw_loan_bid_screen()
     screens.draw_heading(text_buffer, 1);
     top = 140;
     if (offer != 0) {
-        reset_panel = ((Display *)page_displays[current_page].display)->draw_text(530, 140, 780, 160, 2, 0, 1, 0, 1, 0, -1);
+        reset_panel = ((Display *)page_displays[current_page].display)->create_area(530, 140, 780, 160, 2, 0, 1, 0, 1, 0, -1);
         percentage = frame.row[7];
         if (percentage == screens.get_page_value(16) && page_value_4 == (u16)screens.get_page_value(17) && *(s16 *)&frame.row_data_2[2] == (s16)screens.get_page_value(18) && page_value_3 == screens.get_page_value(19) && page_value_2 == screens.get_page_value(20)) {
             format_text(text_buffer, reset_button_text);
@@ -6852,8 +6852,8 @@ void draw_loan_bid_screen()
     } else {
         screens.set_page_value(30, -1, 0);
     }
-    frame.row[8] = (-top + 545) / here::fn_005e5cd0(3);
-    table_3 = ((T *)page_displays[current_page].display)->draw_text(110, top, 780, 545, 7, (u32)frame.row_data_3, *(s32 *)&frame.row[8], 0, 2, 0, -1);
+    frame.row[8] = (-top + 545) / here::get_font_height(3);
+    table_3 = ((T *)page_displays[current_page].display)->create_area(110, top, 780, 545, 7, (u32)frame.row_data_3, *(s32 *)&frame.row[8], 0, 2, 0, -1);
     *(s32 *)((u8 *)&record_60 + 12) = wage;
     ((StaffContracts *)&record_60)->format_wage(frame.arguments, 2, 2);
     format_person_name(person, frame.out, 400, 1);
@@ -6960,7 +6960,7 @@ void draw_loan_bid_screen()
     if (offer != 0) {
         page_offset = current_page * 3;
         if (page_value_5 == 0) {
-            table_2 = ((Display *)*(s32 *)((u32)page_displays + page_offset * 256))->draw_text(100, 555, 790, 590, 3, (char *)frame.row_data, 1, 0, 1, frame.colour, -1);
+            table_2 = ((Display *)*(s32 *)((u32)page_displays + page_offset * 256))->create_area(100, 555, 790, 590, 3, (char *)frame.row_data, 1, 0, 1, frame.colour, -1);
             format_text(text_buffer, back_label);
             ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
             format_text(text_buffer, reject_button_label);
@@ -6981,7 +6981,7 @@ void draw_loan_bid_screen()
                 }
             }
         } else {
-            button_panel = ((Display *)*(s32 *)((u32)page_displays + page_offset * 256))->draw_text(100, 555, 790, 590, 3, (char *)frame.row_data, 1, 0, 1, frame.colour, -1);
+            button_panel = ((Display *)*(s32 *)((u32)page_displays + page_offset * 256))->create_area(100, 555, 790, 590, 3, (char *)frame.row_data, 1, 0, 1, frame.colour, -1);
             format_text(text_buffer, back_label);
             ((SearchEditSession *)&screens)->add_button(button_panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
             format_text(text_buffer, cancel_label);
@@ -6994,7 +6994,7 @@ void draw_loan_bid_screen()
             }
         }
     } else {
-        table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)frame.row_data_2, 1, 0, 1, frame.colour, -1);
+        table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)frame.row_data_2, 1, 0, 1, frame.colour, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
         format_text(text_buffer, offer_label);
@@ -7012,7 +7012,7 @@ struct T {
 
 };
 namespace here {
-    void fn_008fb5e0(s32, s32, s32, s32, s32, s32, s32);
+    void open_loan_confirm_screen(s32, s32, s32, s32, s32, s32, s32);  // fn_008fb5e0
 }
 
 s32 click_loan_bid_screen(s32 click)
@@ -7072,7 +7072,7 @@ s32 click_loan_bid_screen(s32 click)
     }
     submit_row = row_first_or_usual((u32)&screens, (s16)click);
     if (submit_row == 6) {
-        here::fn_008fb5e0(person, end_month, end_year, percentage, first_clause, second_clause, 0);
+        here::open_loan_confirm_screen(person, end_month, end_year, percentage, first_clause, second_clause, 0);
         return -4;
     }
     earlier_month_row = row_first_or_usual((u32)&screens, (s16)click);
@@ -7165,7 +7165,7 @@ s32 click_loan_bid_screen(s32 click)
     if (amend_offer_widget == 10) {
         shown_person = (Person *)screens.get_page_value(9);
         if (offer->field_24 == shown_person && offer->status != 3) {
-            here::fn_008fb5e0(person, end_month, end_year, percentage, first_clause, second_clause, (s32)offer);
+            here::open_loan_confirm_screen(person, end_month, end_year, percentage, first_clause, second_clause, (s32)offer);
             return -4;
         }
     } else {
@@ -7185,7 +7185,7 @@ s32 click_loan_bid_screen(s32 click)
                     return -4;
                 }
             } else {
-                if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
+                if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0) != 0) {
                     screens.set_page_value(0, (s32)offer, 0);
                     screens.set_page_value(1, (s32)shown_person, 0);
                 }
@@ -7207,7 +7207,7 @@ s32 click_loan_bid_screen(s32 click)
                     screens.set_page_value(0, 0, 0);
                     screens.set_page_value(1, 27, 0);
                 } else {
-                    if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
+                    if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0) != 0) {
                         screens.set_page_value(0, (s32)offer, 0);
                         screens.set_page_value(1, (s32)shown_person, 0);
                     }
@@ -7259,7 +7259,7 @@ s32 click_loan_bid_screen(s32 click)
         screens.set_page_value(2, (s32)offer_slot, 0);
         return -4;
     }
-    if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_okay_click_2, 1, 0, 0) != 0) {
+    if (screens.open_page((u32)draw_offer_changed_screen, (char *)(u32)on_offer_changed_click, 1, 0, 0) != 0) {
         screens.set_page_value(0, (s32)offer, 0);
         screens.set_page_value(1, (s32)shown_person, 0);
     }
@@ -7300,10 +7300,10 @@ void open_loan_confirm_screen(u32 first, s8 second, u16 third, s8 fourth, u32 fi
 
 // fn_008fb6a0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_loan_confirm_screen()
@@ -7340,7 +7340,7 @@ void draw_loan_confirm_screen()
             }
         }
         screens.draw_heading(text_buffer, 1);
-        s8 line_count = 405 / here::fn_005e5cd0(3);
+        s8 line_count = 405 / here::get_font_height(3);
         if (weeks != -1) {
             format_person_name(person, arguments, 300, 1);
             if (weeks == 1) {
@@ -7357,7 +7357,7 @@ void draw_loan_confirm_screen()
         }
         draw_formatted_cell(110, 140, 780, 545, 2, 0, line_count, 3, light_grey_colour, text_buffer, arguments, 2007, person, 0);
         draw_menubar(4, 0);
-        s32 panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+        s32 panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, yes_label);
@@ -7461,10 +7461,10 @@ void open_loan_recall_screen(Person *person)
 
 // fn_008fbdf0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
+    s32 get_font_height(s16);  // fn_005e5cd0
 }
 
 void draw_loan_recall_screen()
@@ -7496,7 +7496,7 @@ void draw_loan_recall_screen()
             format_text(text_buffer, loan_recall_screen_text_2, out);
         }
         screens.draw_heading(text_buffer, 1);
-        s8 line_count = 405 / here::fn_005e5cd0(3);
+        s8 line_count = 405 / here::get_font_height(3);
         format_person_name(person, out, 300, 1);
         if (club == person->club) {
             format_text(text_buffer, loan_recall_screen_text_3, 0, other_club->field_52, other_club->field_52, out, (s32)other_club + 56);
@@ -7505,7 +7505,7 @@ void draw_loan_recall_screen()
         }
         draw_formatted_cell(110, 140, 780, 545, 2, 0, line_count, 3, light_grey_colour, text_buffer, out, 2007, person, (s32)other_club + 56, 2005, (s32)other_club, 0);
         draw_menubar(4, 0);
-        s32 panel = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+        s32 panel = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, yes_label);

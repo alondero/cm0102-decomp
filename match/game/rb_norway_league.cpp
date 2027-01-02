@@ -59,11 +59,11 @@ struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
-    void fn_007e1420(u8 *, s32);  // record_europe_cards
+    void record_europe_cards(u8 *, s32);  // fn_007e1420
 };
 extern "C" T *discipline_manager;
 
-void T::fn_007e1420(u8 *card, s32 match)
+void T::record_europe_cards(u8 *card, s32 match)  // fn_007e1420
 {
     u8 count = 0;
     s8 reason = -1;
@@ -88,7 +88,7 @@ void T::fn_007e1420(u8 *card, s32 match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.b1 = 0;
             news.amount = amount;

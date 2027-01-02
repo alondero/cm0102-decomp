@@ -56,7 +56,13 @@ extern "C" Date game_date;  // g_00ae2c90
 struct Row { u8 rest[110]; };
 extern "C" Row *persons;  // g_00ae23bc
 struct Extra_ { u8 bytes[79]; };
-struct Today_ : Date { Today_() {} Today_(const Date &d) : Date(d) {} s8 fn_0054cfb0(); void fn_0054a130(s32 d, s8 m, s16 y, s32 w); Date fn_0054c5b0(s16 n); };
+struct Today_ : Date {
+    Today_() {}
+    Today_(const Date &d) : Date(d) {}
+    s8 month_index();  // fn_0054cfb0
+    void set_date_from_month_day(s32 d, s8 m, s16 y, s32 w);  // fn_0054a130
+    Date add_days_to_date(s16 n);  // fn_0054c5b0
+};
 #pragma pack(push, 1)
 struct Head_ { s32 head; Date date; Head_() {} ~Head_() {} };
 struct Msg_ {
@@ -97,16 +103,16 @@ void T::fn_007db940(u8 *card, Extra_ *match)
             Msg_ msg;
             Today_ day;
             if (fn_007e8e10(&msg, card, 1)) {
-                day.fn_0054a130(15, ((Today_ *)&game_date)->fn_0054cfb0(), year_of(&game_date), -1);
+                day.set_date_from_month_day(15, ((Today_ *)&game_date)->month_index(), year_of(&game_date), -1);
                 if (later_(game_date, day)) {
-                    s8 month = ((Today_ *)&game_date)->fn_0054cfb0() + 1;
+                    s8 month = ((Today_ *)&game_date)->month_index() + 1;
                     if (month < 12) {
-                        day.fn_0054a130(15, month, game_date.year, -1);
+                        day.set_date_from_month_day(15, month, game_date.year, -1);
                     } else {
-                        day.fn_0054a130(15, 0, game_date.year + 1, -1);
+                        day.set_date_from_month_day(15, 0, game_date.year + 1, -1);
                     }
                 }
-                msg.when.fn_00417c10(day);
+                msg.when.copy_date(day);
                 msg.kind = -1;
                 msg.fd = 5;
                 msg.fe = -1;
@@ -131,7 +137,7 @@ void T::fn_007db940(u8 *card, Extra_ *match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;

@@ -23,44 +23,44 @@ u32 SearchEditSession::add_label_from_pointer(s32 table, s32 column, s32 row_poi
 #include "match.h"
 #include "classes.h"
 
-struct fn_007ae390_007ae4f0 {
+struct ScoutSearchEntryObject {  // fn_007ae390_007ae4f0
     u8 body[0x2b0];
-    fn_007ae390_007ae4f0();
-    ~fn_007ae390_007ae4f0();
-    void fn_007b7690(s32 a);  // copy_search
+    ScoutSearchEntryObject();
+    ~ScoutSearchEntryObject();
+    void copy_search(s32 a);  // fn_007b7690
 };
 struct fn_007f6e30_owner {
     s8 get_manager_flag(s32 a);  // fn_007f6e30
-    s32 fn_007f6cd0(s8 a, s32 b);  // get_scout_search
+    s32 get_scout_search(s8 a, s32 b);  // fn_007f6cd0
 };
 extern "C" u8 scout_manager[];  // g_00b74448
 #pragma pack(push, 1)
-struct fn_008042c0 {
+struct SearchSessionBase {  // fn_008042c0
     s8 first;
-    fn_007ae390_007ae4f0 items[10];
+    ScoutSearchEntryObject items[10];
     s32 values[10];
     s32 last;
-    ~fn_008042c0() {}
+    ~SearchSessionBase() {}
 };
-struct fn_008041c0 {
-    fn_008042c0 m_0;
-    fn_008042c0 m_1b0d;
+struct SearchScreenSessionObject {  // fn_008041c0
+    SearchSessionBase m_0;
+    SearchSessionBase m_1b0d;
     s32 m_361a;
     List m_361e;
     u8 gap[8];
     s32 m_3634;
-    fn_008041c0(s8 a1);
+    SearchScreenSessionObject(s8 a1);
 };
 #pragma pack(pop)
 
-fn_008041c0::fn_008041c0(s8 slot)
+SearchScreenSessionObject::SearchScreenSessionObject(s8 slot)
 {
     if (slot < 0 || slot >= 10) {
         slot = (*(fn_007f6e30_owner **)scout_manager)->get_manager_flag(0);
     }
     m_0.first = slot;
     for (s8 i = 0; i < 10; i++) {
-        m_0.items[i].fn_007b7690((*(fn_007f6e30_owner **)scout_manager)->fn_007f6cd0(i, 0));
+        m_0.items[i].copy_search((*(fn_007f6e30_owner **)scout_manager)->get_scout_search(i, 0));
         m_0.values[i] = 0;
     }
     m_0.last = 0;
@@ -69,15 +69,15 @@ fn_008041c0::fn_008041c0(s8 slot)
 }
 
 // fn_008042c0 exact
-extern "C" void __stdcall fn_009462bb(u32, u32, s32, void *);
-void fn_007ae4f0();
+extern "C" void __stdcall destroy_object_array(u32, u32, s32, void *);  // fn_009462bb
+void destroy_scout_search_entry();  // fn_007ae4f0
 
 void SearchEditSession::destroy_search_session()
 {
     SearchEditSession *session_ref = this;
     char *count;
     count = (char *)((u32)session_ref + 1u);
-    fn_009462bb((u32)count, 0x2b0u, 10, (void *)(u32)fn_007ae4f0);
+    destroy_object_array((u32)count, 0x2b0u, 10, (void *)(u32)destroy_scout_search_entry);
 }
 
 // fn_008042e0 exact alone
@@ -86,8 +86,8 @@ void SearchEditSession::destroy_search_session()
 extern "C" u8 scout_manager[];  // g_00b74448
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);  // copy_search
-    Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
+    void copy_search(Item *);  // fn_007b7690
+    Item &operator=(const Item &o) { copy_search((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
     u8 rest[495];
@@ -96,9 +96,17 @@ struct Item {
     s32 n;
     u8 gap2[8];
 };
-struct Set { s8 sel; Item items[10]; s32 flags[10]; s32 any; void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; } };
+struct Set {
+    s8 sel;
+    Item items[10];
+    s32 flags[10];
+    s32 any;
+    void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; }
+};
 #pragma pack(pop)
-struct T2 { s32 fn_007f6cd0(s8, s32); };
+struct T2 {
+    s32 get_scout_search(s8, s32);  // fn_007f6cd0
+};
 #pragma pack(1)
 struct T {
     Set cur;
@@ -113,7 +121,7 @@ struct T {
 s32 T::revert_current_search()
 {
     save();
-    cur.items[cur.sel].fn_007b7690((Item *)((T2 *)*(s32 *)scout_manager)->fn_007f6cd0(cur.sel, 0));
+    cur.items[cur.sel].copy_search((Item *)((T2 *)*(s32 *)scout_manager)->get_scout_search(cur.sel, 0));
     cur.flags[cur.sel] = 0;
     cur.any = 0;
     for (s8 i = 0; i < 10; i++) {
@@ -181,7 +189,7 @@ struct Item {
     u8 pad[10];
     s8 used;
     u8 rest[677];
-    s32 fn_007af600(s32);  // is_in_results
+    s32 is_in_results(s32);  // fn_007af600
 };
 struct T {
     s8 first;
@@ -193,7 +201,7 @@ struct T {
 u32 T::is_person_in_session(s32 person)
 {
     for (s8 i = 0; i < 10; i++) {
-        Item *p = &items[i]; if (p->used == 1) return p->fn_007af600(person);
+        Item *p = &items[i]; if (p->used == 1) return p->is_in_results(person);
     }
     return 0;
 }
@@ -203,8 +211,8 @@ u32 T::is_person_in_session(s32 person)
 
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);  // copy_search
-    Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
+    void copy_search(Item *);  // fn_007b7690
+    Item &operator=(const Item &o) { copy_search((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
     u8 rest[495];
@@ -213,9 +221,17 @@ struct Item {
     s32 n;
     u8 gap2[8];
 };
-struct Set { s8 sel; Item items[10]; s32 flags[10]; s32 any; void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; } };
+struct Set {
+    s8 sel;
+    Item items[10];
+    s32 flags[10];
+    s32 any;
+    void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; }
+};
 #pragma pack(pop)
-struct T2 { void fn_007af720(s32); };
+struct T2 {
+    void add_person_result(s32);  // fn_007af720
+};
 #pragma pack(1)
 struct T {
     Set cur;
@@ -233,7 +249,7 @@ u32 T::add_person_to_session(s32 person)
         Item *p = &cur.items[i];
         if (p->state == 1) {
             save();
-            ((T2 *)p)->fn_007af720(person);
+            ((T2 *)p)->add_person_result(person);
             cur.flags[i] = 1;
             cur.any = 1;
             dirty = 0;
@@ -248,8 +264,8 @@ u32 T::add_person_to_session(s32 person)
 
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);  // copy_search
-    Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
+    void copy_search(Item *);  // fn_007b7690
+    Item &operator=(const Item &o) { copy_search((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
     u8 rest[495];
@@ -258,9 +274,17 @@ struct Item {
     s32 n;
     u8 gap2[8];
 };
-struct Set { s8 sel; Item items[10]; s32 flags[10]; s32 any; void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; } };
+struct Set {
+    s8 sel;
+    Item items[10];
+    s32 flags[10];
+    s32 any;
+    void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; }
+};
 #pragma pack(pop)
-struct T2 { void fn_007b1260(s32); };
+struct T2 {
+    void remove_result(s32);  // fn_007b1260
+};
 #pragma pack(1)
 struct T {
     Set cur;
@@ -269,16 +293,16 @@ struct T {
     u8 pad2[22];
     s32 dirty;
     void save() { backup.copy(cur); saved = 1; }
-    u32 add_person_to_session_2(s32 a1);  // fn_00804670
+    u32 remove_person_from_session(s32 a1);  // fn_00804670
 };
 
-u32 T::add_person_to_session_2(s32 person)
+u32 T::remove_person_from_session(s32 person)
 {
     for (s8 i = 0; i < 10; i++) {
         Item *p = &cur.items[i];
         if (p->state == 1) {
             save();
-            ((T2 *)p)->fn_007b1260(person);
+            ((T2 *)p)->remove_result(person);
             cur.flags[i] = 1;
             cur.any = 1;
             dirty = 0;
@@ -293,8 +317,8 @@ u32 T::add_person_to_session_2(s32 person)
 
 #pragma pack(push, 1)
 struct Item {
-    void fn_007b7690(Item *);  // copy_search
-    Item &operator=(const Item &o) { fn_007b7690((Item *)&o); return *this; }
+    void copy_search(Item *);  // fn_007b7690
+    Item &operator=(const Item &o) { copy_search((Item *)&o); return *this; }
     u8 pad[10];
     s8 state;
     u8 rest[495];
@@ -303,7 +327,13 @@ struct Item {
     s32 n;
     u8 gap2[8];
 };
-struct Set { s8 sel; Item items[10]; s32 flags[10]; s32 any; void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; } };
+struct Set {
+    s8 sel;
+    Item items[10];
+    s32 flags[10];
+    s32 any;
+    void copy(const Set &o) { sel = o.sel; for (s32 i = 0; i < 10; i++) { items[i] = o.items[i]; flags[i] = o.flags[i]; } any = o.any; }
+};
 #pragma pack(pop)
 #pragma pack(1)
 struct T {

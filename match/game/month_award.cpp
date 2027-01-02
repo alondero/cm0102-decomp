@@ -206,7 +206,7 @@ Club *MonthAward::add_award_news(s8 month_index_2)
 // fn_00767580 plays
 #pragma pack(1)
 namespace here {
-    s32 fn_0054d3b0(s32);
+    s32 get_month_name(s32);  // fn_0054d3b0
 }
 
 char *MonthAward::format_award_news(NewsObject *news, CompText *comp_text, s32 full)
@@ -257,7 +257,7 @@ char *MonthAward::format_award_news(NewsObject *news, CompText *comp_text, s32 f
                         s8 name_gender = this->competition->name_gender;
                         s8 short_name_gender = club->short_name_gender;
                         s32 name = (s32)this->competition->name;
-                        format_text(text_buffer, month_award_format_award_news_text_2, short_name_gender, short_name_gender, role_text, role_text, 100, 100, name_gender, name_gender, club->short_name, frame.out_text, frame.text, here::fn_0054d3b0(month), name);
+                        format_text(text_buffer, month_award_format_award_news_text_2, short_name_gender, short_name_gender, role_text, role_text, 100, 100, name_gender, name_gender, club->short_name, frame.out_text, frame.text, here::get_month_name(month), name);
                     }
                 } else {
                     {
@@ -271,7 +271,7 @@ char *MonthAward::format_award_news(NewsObject *news, CompText *comp_text, s32 f
                         s32 club_name = (s32)&club_table_2->short_name[club_offset];
                         s8 name_gender_2 = this->competition->name_gender;
                         s32 name_2 = (s32)this->competition->name;
-                        format_text(text_buffer, month_award_format_award_news_text_3, 100, 100, name_gender_2, name_gender_2, gender, gender, other_role_text, other_role_text, here::fn_0054d3b0(month), name_2, club_name, frame.out_text, frame.text);
+                        format_text(text_buffer, month_award_format_award_news_text_3, 100, 100, name_gender_2, name_gender_2, gender, gender, other_role_text, other_role_text, here::get_month_name(month), name_2, club_name, frame.out_text, frame.text);
                     }
                 }
             } else {
@@ -279,12 +279,12 @@ char *MonthAward::format_award_news(NewsObject *news, CompText *comp_text, s32 f
                 s8 name_gender_3 = award->name_gender;
                 winner_club = &clubs[club_id];
                 s8 short_name_gender_2 = winner_club->short_name_gender;
-                format_text(text_buffer, month_award_format_award_news_text_4, short_name_gender_2, short_name_gender_2, 100, name_gender_3, name_gender_3, 100, 100, winner_club->short_name, frame.text, award->name, here::fn_0054d3b0(month));
+                format_text(text_buffer, month_award_format_award_news_text_4, short_name_gender_2, short_name_gender_2, 100, name_gender_3, name_gender_3, 100, 100, winner_club->short_name, frame.text, award->name, here::get_month_name(month));
             }
         } else {
             only_award = this->competition;
             s8 name_gender_4 = only_award->name_gender;
-            format_text(text_buffer, month_award_format_award_news_text_5, 100, name_gender_4, name_gender_4, 100, 100, frame.text, only_award->name, here::fn_0054d3b0(month));
+            format_text(text_buffer, month_award_format_award_news_text_5, 100, name_gender_4, name_gender_4, 100, 100, frame.text, only_award->name, here::get_month_name(month));
         }
     } else {
         u32 headline_choice = person_id / (variant + 1) % 6;
@@ -302,7 +302,7 @@ char *MonthAward::format_award_news(NewsObject *news, CompText *comp_text, s32 f
             format_text(text_buffer, month_award_format_award_news_text_9, frame.arguments);
             break;
         case 4:
-            format_text(text_buffer, month_award_format_award_news_text_10, 100, 100, frame.arguments, here::fn_0054d3b0(month));
+            format_text(text_buffer, month_award_format_award_news_text_10, 100, 100, frame.arguments, here::get_month_name(month));
             break;
         default:
             format_text(text_buffer, month_award_format_award_news_text_11, this->competition->short_name_gender, this->competition->short_name_gender, this->competition->short_name);

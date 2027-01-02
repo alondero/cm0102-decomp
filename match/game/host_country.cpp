@@ -2,9 +2,9 @@
 #include "game.h"
 
 // fn_005f97c0 exact
-extern "C" u8 g_00967100[];
+extern "C" u8 get_drive_type_import[];  // g_00967100
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 HostCountry *HostCountry::construct_host_countries()
@@ -18,9 +18,9 @@ HostCountry *HostCountry::construct_host_countries()
     s8 text_step;
     s32 arguments;
     s32 api_function;
-    api_function = *(s32 *)g_00967100;
+    api_function = *(s32 *)get_drive_type_import;
     while (1) {
-        if ((*(s32 (__stdcall **)(s32, s32))g_009670f8)(200, (u32)text) != 0) {
+        if ((*(s32 (__stdcall **)(s32, s32))get_drive_strings_import)(200, (u32)text) != 0) {
             text_step = 0;
             if (text[0] != 0) {
                 arguments = (u32)text;
@@ -39,7 +39,7 @@ HostCountry *HostCountry::construct_host_countries()
                                     return self;
                                 }
                                 self->set_default_hosts();
-                                here::fn_00945333((s32)self->hosts, self->host_count, 34, (u32)compare_by_year_and_day);
+                                here::sort_array((s32)self->hosts, self->host_count, 34, (u32)compare_by_year_and_day);
                             }
                             return self;
                         }
@@ -477,8 +477,8 @@ struct Words2 {
 };
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 void before() {}
 
@@ -519,7 +519,7 @@ void HostCountry::update_host_bids(Date *date)
     hosts_base = (char *)this->hosts;
     *(s16 *)&frame.text_2[4] = date->year + 8;
     *(s16 *)&frame.text_2[31] = (*date).day;
-    *(s32 *)&found_future_entry = here::fn_00946464((u32)frame.text_2, (s32)hosts_base, this->host_count, 34, (u32)compare_by_year_and_day);
+    *(s32 *)&found_future_entry = here::search_sorted_array((u32)frame.text_2, (s32)hosts_base, this->host_count, 34, (u32)compare_by_year_and_day);
     if (*(s32 *)&found_future_entry != 0) {
         frame__26_3 = (char *)this->hosts;
         if (*(u32 *)&found_future_entry <= (u32)frame__26_3) {
@@ -574,7 +574,7 @@ void HostCountry::update_host_bids(Date *date)
     coming_hosts_base = (char *)this->hosts;
     s16 host_count = this->host_count;
     *(s16 *)&frame.text_2[4] = date->year + 5;
-    *(s32 *)&found_coming_entry = here::fn_00946464((u32)frame.text_2, (s32)coming_hosts_base, host_count, 34, (u32)compare_by_year_and_day);
+    *(s32 *)&found_coming_entry = here::search_sorted_array((u32)frame.text_2, (s32)coming_hosts_base, host_count, 34, (u32)compare_by_year_and_day);
     if (*(s32 *)&found_coming_entry != 0) {
         frame__0_3 = (char *)this->hosts;
         s32 wanted_day = *(s32 *)&frame.text_2[31];
@@ -642,7 +642,7 @@ void HostCountry::update_host_bids(Date *date)
                 count++;
             } while (count < this->host_count);
         }
-        here::fn_00945333((s32)this->hosts, this->host_count, 34, (u32)compare_by_year_and_day);
+        here::sort_array((s32)this->hosts, this->host_count, 34, (u32)compare_by_year_and_day);
     }
     announce_hosts((LinkedList *)&list);
 }

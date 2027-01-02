@@ -24,7 +24,7 @@ struct Screen {
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
 extern "C" Screen screens;  // g_00b74450
-s32 fn_004172f0(s32 row)
+s32 handle_vote_click(s32 row)  // fn_004172f0
 {
     s32 award = ((T *)(u32)&screens)->get_page_value(0);
     s32 value = screens.row_first_or_usual((s16)row);
@@ -51,10 +51,10 @@ s32 fn_004172f0(s32 row)
 struct R14 { s32 a, b, c; s16 d; };
 #pragma pack(pop)
 #pragma pack(push, 1)
-struct fn_00417440 { u8 gap_0[0x38]; Date m_38; fn_00417440(s32, s32); };
+struct AwardShortlistObject { u8 gap_0[0x38]; Date m_38; AwardShortlistObject(s32, s32); };  // fn_00417440
 #pragma pack(pop)
 
-fn_00417440::fn_00417440(s32 award_info, s32 load_file)
+AwardShortlistObject::AwardShortlistObject(s32 award_info, s32 load_file)
 {
     AwardShortlist2 *self = (AwardShortlist2 *)this;
     u8 frame[4];
@@ -237,7 +237,7 @@ u32 AwardShortlist2::add_nominee(Person *person, Club *club, float score)
 
 // fn_00417a20 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_slot)
@@ -275,7 +275,7 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
     Club *club_3;
     Competition *division;
     Club *club_4;
-    here::fn_00945333((s32)this->nominees, this->nominee_count, 14, (u32)compare_nominee_names);
+    here::sort_array((s32)this->nominees, this->nominee_count, 14, (u32)compare_nominee_names);
     this->field_36 = award_manager->add_shortlist(this);
     ((ClubRecords2 *)(this + 1))->copy_date(date);
     Message news(28, 0);
@@ -413,7 +413,7 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
 #include "match.h"
 #include "classes.h"
 
-Date Date::fn_00417c10(const Date &other)
+Date Date::copy_date(const Date &other)  // fn_00417c10
 {
     year = other.year;
     day = other.day;
@@ -423,7 +423,7 @@ Date Date::fn_00417c10(const Date &other)
 
 // fn_00417c50 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
@@ -451,7 +451,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
     if (result == 0) {
         return result;
     }
-    here::fn_00945333((s32)self->nominees, result, 14, (u32)compare_nominee_scores);
+    here::sort_array((s32)self->nominees, result, 14, (u32)compare_nominee_scores);
     s8 scope_code = self->scope;
     if (scope_code == 0) {
         clubs_4 = clubs;
@@ -561,7 +561,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
             }
         }
     }
-    here::fn_00945333((s32)self->nominees, self->nominee_count, 14, (u32)compare_nominee_votes);
+    here::sort_array((s32)self->nominees, self->nominee_count, 14, (u32)compare_nominee_votes);
     s32 count = 0;
     s16 count_2 = 0;
     if (winner_count > 0) {
@@ -746,7 +746,7 @@ s32 compare_nominee_votes(s32 first, s32 second)
 }
 
 // fn_00418440 exact
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 AwardShortlist *AwardShortlist::construct_awol_manager(char *save_file)
 {
@@ -775,14 +775,14 @@ AwardShortlist *AwardShortlist::construct_awol_manager(char *save_file)
             *self = 0;
         }
         self[3] = allocate_zeroed(person_count, 1);
-        *self = (s32)new fn_0068d020();
-        self[1] = (s32)new fn_0068d020();
-        linked_list = (LinkedList *)new fn_0068d020();
+        *self = (s32)new ListObject();
+        self[1] = (s32)new ListObject();
+        linked_list = (LinkedList *)new ListObject();
     } else {
         self[3] = allocate_zeroed(person_count, 1);
-        *self = (s32)new fn_0068d020();
-        self[1] = (s32)new fn_0068d020();
-        linked_list = (LinkedList *)new fn_0068d020();
+        *self = (s32)new ListObject();
+        self[1] = (s32)new ListObject();
+        linked_list = (LinkedList *)new ListObject();
     }
 L23_l:;
     ;

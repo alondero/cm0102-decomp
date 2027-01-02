@@ -36,7 +36,7 @@ char *read_quoted_field(char *text, s32 out_field)
 
 // fn_007a50f0 exact
 namespace here {
-    s32 fn_00946fa0(s32, s32, s32) throw();
+    s32 compare_text_prefix(s32, s32, s32) throw();  // fn_00946fa0
 }
 
 Person *find_person_by_names(char *first_name, char *common_name, char *second_name, Person *club_name, s8 search_squad)
@@ -56,7 +56,7 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
     s32 player;
     if (club_name != 0 && *(s8 *)club_name != 0) {
         for (i = 0; i < club_count; i++) {
-            if (here::fn_00946fa0((s32)get_club_name(&clubs[i]), (s32)club_name, 51) == 0) {
+            if (here::compare_text_prefix((s32)get_club_name(&clubs[i]), (s32)club_name, 51) == 0) {
                 club = &clubs[i];
                 if (club != 0) {
                     if (search_squad == 1) {
@@ -64,29 +64,29 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
                         entry = (s32 *)club->squad;
                         while (slot < 50) {
                             player = *entry;
-                            if (player != 0 && (*first_name == 0 || here::fn_00946fa0(*(s32 *)(player + 4), (s32)first_name, 26) == 0) && (*second_name == 0 || here::fn_00946fa0(*(s32 *)(*entry + 8), (s32)second_name, 26) == 0) && (*common_name == 0 || here::fn_00946fa0(*(s32 *)(*entry + 12), (s32)common_name, 26) == 0)) {
+                            if (player != 0 && (*first_name == 0 || here::compare_text_prefix(*(s32 *)(player + 4), (s32)first_name, 26) == 0) && (*second_name == 0 || here::compare_text_prefix(*(s32 *)(*entry + 8), (s32)second_name, 26) == 0) && (*common_name == 0 || here::compare_text_prefix(*(s32 *)(*entry + 12), (s32)common_name, 26) == 0)) {
                                 return club->squad[slot];
                             }
                             slot++;
                             entry++;
                         }
                         manager_2 = club->manager;
-                        if (manager_2 == 0 || *first_name != 0 && here::fn_00946fa0((s32)manager_2->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::fn_00946fa0((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
+                        if (manager_2 == 0 || *first_name != 0 && here::compare_text_prefix((s32)manager_2->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::compare_text_prefix((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
                             break;
                         }
                         if (*common_name == 0) {
                             goto done;
                         }
-                        value = here::fn_00946fa0((s32)club->manager->common_name, (s32)common_name, 26);
+                        value = here::compare_text_prefix((s32)club->manager->common_name, (s32)common_name, 26);
                     } else {
                         manager = club->manager;
-                        if (manager == 0 || *first_name != 0 && here::fn_00946fa0((s32)manager->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::fn_00946fa0((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
+                        if (manager == 0 || *first_name != 0 && here::compare_text_prefix((s32)manager->first_name, (s32)first_name, 26) != 0 || *second_name != 0 && here::compare_text_prefix((s32)club->manager->second_name, (s32)second_name, 26) != 0) {
                             break;
                         }
                         if (*common_name == 0) {
                             goto done;
                         }
-                        value = here::fn_00946fa0((s32)club->manager->common_name, (s32)common_name, 26);
+                        value = here::compare_text_prefix((s32)club->manager->common_name, (s32)common_name, 26);
                     }
                     if (value != 0) {
                         break;
@@ -104,13 +104,13 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
             for (; count < person_count; count++, person++) {
                 if (*first_name != 0) {
                     first_name_2 = person->first_name;
-                    if (first_name_2 != 0 && here::fn_00946fa0((s32)first_name_2, (s32)first_name, 26) != 0) {
+                    if (first_name_2 != 0 && here::compare_text_prefix((s32)first_name_2, (s32)first_name, 26) != 0) {
                         continue;
                     }
                 }
                 if (*second_name != 0) {
                     second_name_2 = person->second_name;
-                    if (second_name_2 != 0 && here::fn_00946fa0((s32)second_name_2, (s32)second_name, 26) != 0) {
+                    if (second_name_2 != 0 && here::compare_text_prefix((s32)second_name_2, (s32)second_name, 26) != 0) {
                         continue;
                     }
                 }
@@ -118,7 +118,7 @@ Person *find_person_by_names(char *first_name, char *common_name, char *second_n
                     return person;
                 }
                 common_name_2 = person->common_name;
-                if (common_name_2 == 0 || here::fn_00946fa0((s32)common_name_2, (s32)common_name, 26) == 0) {
+                if (common_name_2 == 0 || here::compare_text_prefix((s32)common_name_2, (s32)common_name, 26) == 0) {
                     return person;
                 }
             }
@@ -133,7 +133,7 @@ struct T {
     s32 set_up_player_regen(s32);  // fn_007a5380
 };
 #include "disc.h"
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 s32 T::set_up_player_regen(s32 save_file)
 {
@@ -168,26 +168,26 @@ s32 T::set_up_player_regen(s32 save_file)
     if (((PlayerRegen *)this)->retirements == 0) {
         REPORT_ERROR(player_regen_source, 127);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (((PlayerRegen *)this)->rebirth_queue == 0) {
         REPORT_ERROR(player_regen_source, 131);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (((PlayerRegen *)this)->staff_pool == 0) {
         REPORT_ERROR(player_regen_source, 135);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (((PlayerRegen *)this)->player_pool == 0) {
         REPORT_ERROR(player_regen_source, 139);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     return (s32)this;
 }
@@ -233,9 +233,16 @@ void PlayerRegen::free_lists()
 // fn_007a5790 plays alone
 #include "game.h"
 struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
-struct Held8x10t1c { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x4]; Held8x10t1c() {} ~Held8x10t1c() {} };
+struct Held8x10t1c {
+    u8 gap[0x8];
+    Date date;
+    Date date_10;
+    u8 rest[0x4];
+    Held8x10t1c() {}
+    ~Held8x10t1c() {}
+};
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -293,14 +300,21 @@ void PlayerRegen::collect_retiring_people()
             }
         }
     }
-    here::fn_00945333((s32)this->retirements, this->retirement_count, 26, (u32)compare_retirements);
+    here::sort_array((s32)this->retirements, this->retirement_count, 26, (u32)compare_retirements);
 }
 
 // fn_007a58f0 exact
 struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
-struct Held8x10t1c { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x4]; Held8x10t1c() {} ~Held8x10t1c() {} };
+struct Held8x10t1c {
+    u8 gap[0x8];
+    Date date;
+    Date date_10;
+    u8 rest[0x4];
+    Held8x10t1c() {}
+    ~Held8x10t1c() {}
+};
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void PlayerRegen::schedule_initial_retirements()
@@ -320,7 +334,7 @@ void PlayerRegen::schedule_initial_retirements()
             }
         }
     }
-    here::fn_00945333((s32)this->retirements, this->retirement_count, 26, (u32)compare_retirements);
+    here::sort_array((s32)this->retirements, this->retirement_count, 26, (u32)compare_retirements);
 }
 
 // fn_007a59e0 exact alone
@@ -354,7 +368,7 @@ void balance_staff_attributes(s32);  // fn_00539490
 s32 has_contract_status_flags(s32, s32);  // fn_00544520
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
 s32 random_below(s32);  // fn_0090cfc0
-extern "C" void fn_00945333(s32, s32, s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
 extern "C" double pow(double, double);
 void compare_queue_entries();  // fn_007ae240
 void compare_retirements();  // fn_007ae2a0
@@ -424,7 +438,7 @@ void T::process_due_retirements()
     s32 v69;
     s32 v70;
     Held4 o_frame;
-    fn_00945333(*(s32 *)(self + 4), *(s32 *)(self + 8), 26, (u32)compare_retirements);
+    sort_array(*(s32 *)(self + 4), *(s32 *)(self + 8), 26, (u32)compare_retirements);
     v1 = *(s32 *)(self + 8);
     v3 = *(s32 *)(self + 4);
     for (v2 = 0; v2 < v1; v2++) {
@@ -634,7 +648,7 @@ void T::process_due_retirements()
             v3 += 26;
         }
     }
-    fn_00945333(*(s32 *)(self + 16), *(s32 *)(self + 20), 12, (u32)compare_queue_entries);
+    sort_array(*(s32 *)(self + 16), *(s32 *)(self + 20), 12, (u32)compare_queue_entries);
 }
 
 // fn_007a65d0 plays alone
@@ -644,7 +658,7 @@ void T::process_due_retirements()
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 player_regen_source[];
-extern "C" u8 g_00a6bfcc[];
+extern "C" u8 reborn_staff_text_1[];  // g_00a6bfcc
 extern "C" u8 person_count[];
 extern "C" u8 persons[];
 extern "C" s32 non_players;
@@ -664,7 +678,7 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" double pow(double, double);
 struct T {
-    s32 fn_00456770(s32, s32);
+    s32 is_date_before(s32, s32);  // fn_00456770
     void create_reborn_staff();  // fn_007a65d0
     s32 find_best_new_staff(s32);  // fn_007a6e60
     void remove_pooled_staff(s32);  // fn_007a82b0
@@ -742,7 +756,7 @@ void T::create_reborn_staff()
     if (queue_count_at_start > 0) {
         made = 0;
         while (1) {
-            if (((T *)((s32)entry + 4))->fn_00456770(game_date, game_date_second_word) != 0 && self->player_pool_count != made) {
+            if (((T *)((s32)entry + 4))->is_date_before(game_date, game_date_second_word) != 0 && self->player_pool_count != made) {
                 person_id = entry->field_0;
                 if (person_id >= made && person_id <= *(s32 *)person_count) {
                     ((T *)(s32)self)->rebirth_as_new_player(*(s32 *)persons + person_id * 110);
@@ -765,7 +779,7 @@ void T::create_reborn_staff()
                         break;
                     }
                 } else {
-                    print_to_text((u32)text_buffer, (u32)g_00a6bfcc, entry->field_0);
+                    print_to_text((u32)text_buffer, (u32)reborn_staff_text_1, entry->field_0);
                     {
                         u8 file_name[256];
                         u8 file_type[256];
@@ -1068,7 +1082,7 @@ struct Bits0_4 {
     u8 field : 4;
 };
 namespace here {
-    void fn_00540980(s32, u8);
+    void set_playing_squad_status(s32, u8);  // fn_00540980
 }
 
 s8 PlayerRegen::place_player_at_club(Person *person, Club *club)
@@ -1090,7 +1104,7 @@ s8 PlayerRegen::place_player_at_club(Person *person, Club *club)
     person->club = club;
     person->wage = 0;
     person->value = contract_manager_2->calculate_player_value(person, club, 1, -1, 0);
-    here::fn_00540980((s32)person, 1);
+    here::set_playing_squad_status((s32)person, 1);
     if (random_below(4) == 0) {
         add_favourite_club(person, club, 0);
     }
@@ -1104,7 +1118,7 @@ s8 PlayerRegen::place_player_at_club(Person *person, Club *club)
     }
     contract_manager_2->add_staff_contract(person, person->value);
     if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-        contract_manager_2->recall_if_at_link_2(person, club);
+        contract_manager_2->recall_if_at_reserve_link(person, club);
         StaffContracts *contract = contract_manager_2->find_contract(person);
         contract->squad_status = ((Bits0_4 *)&contract->squad_status)->field | 96;
         s32 contract_2 = (s32)contract_manager_2->find_contract(person);
@@ -1735,14 +1749,25 @@ PendingRetirement *PlayerRegen::find_retirement(Person *person, s32 internationa
 #include "records.h"
 #include "classes.h"
 void before() {}
-struct Held8x10t1a { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x2]; Held8x10t1a() {} ~Held8x10t1a() {} };
+struct Held8x10t1a {
+    u8 gap[0x8];
+    Date date;
+    Date date_10;
+    u8 rest[0x2];
+    Held8x10t1a() {}
+    ~Held8x10t1a() {}
+};
 
 extern "C" u8 game_date[];
 s16 random_below(s32);  // fn_0090cfc0
-struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain add_days_to_date(s16);  // fn_0054c5b0
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
-    Date fn_0054c5b0(s16);  // add_days_to_date
+    Date add_days_to_date(s16);  // fn_0054c5b0
     void schedule_international_retirement(Person *, s16);  // fn_007a7f20
     void add_retirement(s32);  // fn_007a8510
     void remove_retirement(s32);  // fn_007a8690
@@ -1777,7 +1802,7 @@ void T::schedule_international_retirement(Person *person, s16 max_days)
     } else {
         *(s32 *)((u8 *)&held8x10t1a + 4) = -1;
     }
-    ((T *)(u32)((u8 *)&held8x10t1a + 8))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0((s16)(random_below(max_days / 2) + 1))));
+    ((T *)(u32)((u8 *)&held8x10t1a + 8))->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date((s16)(random_below(max_days / 2) + 1))));
     ((T *)(u32)((u8 *)&held8x10t1a + 16))->copy_date((u32)((u8 *)&held8x10t1a + 8));
     *(s8 *)((u8 *)&held8x10t1a + 24) = 8;
     *(s8 *)((u8 *)&held8x10t1a + 25) = 0;
@@ -1834,14 +1859,14 @@ u8 PlayerRegen::decide_unused_retirement(Person *person, PendingRetirement *out_
 struct T {
     void add_pooled_staff(s32, s32, s32);  // fn_007a81a0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::add_pooled_staff(s32 staff_index, s32 nation, s32 extra)
 {
     char file_type[256];
     char file_name[256];
     if (((PlayerRegen *)this)->player_pool_count == ((PlayerRegen *)this)->player_pool_capacity - 1) {
-        s32 grown = fn_00945667((s32)((PlayerRegen *)this)->staff_pool, ((PlayerRegen *)this)->staff_pool_capacity * 16 + 4000);
+        s32 grown = resize_memory_block((s32)((PlayerRegen *)this)->staff_pool, ((PlayerRegen *)this)->staff_pool_capacity * 16 + 4000);
         s32 value = ((PlayerRegen *)this)->staff_pool_capacity;
         ((PlayerRegen *)this)->staff_pool = (char *)grown;
         ((PlayerRegen *)this)->staff_pool_capacity = value + 250;
@@ -1851,8 +1876,8 @@ void T::add_pooled_staff(s32 staff_index, s32 nation, s32 extra)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
     }
     *(s32 *)(((PlayerRegen *)this)->staff_pool_count * 16 + (s32)((PlayerRegen *)this)->staff_pool) = staff_index;
@@ -1899,7 +1924,7 @@ void PlayerRegen::remove_pooled_staff(char *staff_index)
 struct T {
     void add_pooled_player(s32, s32, s32);  // fn_007a8350
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::add_pooled_player(s32 person_index, s32 nation, s32 extra)
 {
@@ -1907,7 +1932,7 @@ void T::add_pooled_player(s32 person_index, s32 nation, s32 extra)
     char file_name[256];
     s32 value = ((PlayerRegen *)this)->player_pool_capacity;
     if (((PlayerRegen *)this)->player_pool_count == value - 1) {
-        s32 grown = fn_00945667((s32)((PlayerRegen *)this)->player_pool, value * 16 + 4000);
+        s32 grown = resize_memory_block((s32)((PlayerRegen *)this)->player_pool, value * 16 + 4000);
         s32 player_pool_capacity_2 = ((PlayerRegen *)this)->player_pool_capacity;
         ((PlayerRegen *)this)->player_pool = (char *)grown;
         ((PlayerRegen *)this)->player_pool_capacity = player_pool_capacity_2 + 250;
@@ -1917,8 +1942,8 @@ void T::add_pooled_player(s32 person_index, s32 nation, s32 extra)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
     }
     *(s32 *)(((PlayerRegen *)this)->player_pool_count * 16 + (s32)((PlayerRegen *)this)->player_pool) = persons[person_index].player->id;
@@ -1965,7 +1990,7 @@ void PlayerRegen::remove_pooled_player(s32 player_index)
 struct T {
     void add_retirement(PendingRetirement *);  // fn_007a8510
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::add_retirement(PendingRetirement *record)
 {
@@ -1973,7 +1998,7 @@ void T::add_retirement(PendingRetirement *record)
     char file_name[256];
     s32 value = ((PlayerRegen *)this)->retirement_capacity;
     if (((PlayerRegen *)this)->retirement_count == value - 1) {
-        PendingRetirement *grown = (PendingRetirement *)fn_00945667((s32)((PlayerRegen *)this)->retirements, value * 26 + 0x1964);
+        PendingRetirement *grown = (PendingRetirement *)resize_memory_block((s32)((PlayerRegen *)this)->retirements, value * 26 + 0x1964);
         s32 retirement_capacity_2 = ((PlayerRegen *)this)->retirement_capacity;
         ((PlayerRegen *)this)->retirements = grown;
         ((PlayerRegen *)this)->retirement_capacity = retirement_capacity_2 + 250;
@@ -1983,8 +2008,8 @@ void T::add_retirement(PendingRetirement *record)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
     }
     ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].person_id = record->person_id;
@@ -2000,12 +2025,12 @@ void T::add_retirement(PendingRetirement *record)
 
 // fn_007a8690 exact
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 void PlayerRegen::remove_retirement(PendingRetirement *record)
 {
-    s32 found = here::fn_00946464((s32)record, (s32)this->retirements, this->retirement_count, 26, (u32)compare_retirements);
+    s32 found = here::search_sorted_array((s32)record, (s32)this->retirements, this->retirement_count, 26, (u32)compare_retirements);
     if (found != 0) {
         s32 index = (u32)(found - (s32)this->retirements) / 26;
         if (index < this->retirement_count - 1) {
@@ -2030,10 +2055,10 @@ void PlayerRegen::remove_retirement(PendingRetirement *record)
 
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
-    u32 fn_007a8780(PlayerRegen2 *);  // copy_record
+    u32 copy_record(PlayerRegen2 *);  // fn_007a8780
 };
 
-u32 T::fn_007a8780(PlayerRegen2 *source)
+u32 T::copy_record(PlayerRegen2 *source)  // fn_007a8780
 {
     u32 self = (u32)this;
     u32 scratch[2];
@@ -2054,7 +2079,7 @@ u32 T::fn_007a8780(PlayerRegen2 *source)
 struct T {
     void queue_person_for_rebirth(s32);  // fn_007a87d0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::queue_person_for_rebirth(s32 entry)
 {
@@ -2067,14 +2092,14 @@ void T::queue_person_for_rebirth(s32 entry)
         s32 person = (s32)&persons[person_id];
         s32 value = ((PlayerRegen *)this)->queue_capacity;
         if (((PlayerRegen *)this)->queue_count == value - 1) {
-            Row12_437 *drive = (Row12_437 *)fn_00945667((s32)((PlayerRegen *)this)->rebirth_queue, value * 12 + 3000);
+            Row12_437 *drive = (Row12_437 *)resize_memory_block((s32)((PlayerRegen *)this)->rebirth_queue, value * 12 + 3000);
             ((PlayerRegen *)this)->rebirth_queue = drive;
             ((PlayerRegen *)this)->queue_capacity += 250;
             if (drive == 0) {
                 REPORT_ERROR(player_regen_source, 2732);
                 shut_down_game();
-                do_nothing_finland_awards();
-                fn_00945934(-1);
+                do_nothing_at_all();
+                exit_program(-1);
             }
         }
         ((PlayerRegen *)this)->rebirth_queue[((PlayerRegen *)this)->queue_count].field_0 = *(s32 *)entry;
@@ -2084,14 +2109,14 @@ void T::queue_person_for_rebirth(s32 entry)
         if (*(s32 *)(person + 105) != 0) {
             s32 staff_pool_capacity_2 = ((PlayerRegen *)this)->staff_pool_capacity;
             if (((PlayerRegen *)this)->staff_pool_count == staff_pool_capacity_2 - 1) {
-                s32 staff_pool_2 = fn_00945667((s32)((PlayerRegen *)this)->staff_pool, staff_pool_capacity_2 * 16 + 4000);
+                s32 staff_pool_2 = resize_memory_block((s32)((PlayerRegen *)this)->staff_pool, staff_pool_capacity_2 * 16 + 4000);
                 ((PlayerRegen *)this)->staff_pool = (char *)staff_pool_2;
                 ((PlayerRegen *)this)->staff_pool_capacity += 250;
                 if (staff_pool_2 == 0) {
                     REPORT_ERROR(player_regen_source, 2757);
                     shut_down_game();
-                    do_nothing_finland_awards();
-                    fn_00945934(-1);
+                    do_nothing_at_all();
+                    exit_program(-1);
                 }
             }
             *(s32 *)(((PlayerRegen *)this)->staff_pool_count * 16 + (s32)((PlayerRegen *)this)->staff_pool) = *(s32 *)*(s32 *)(person + 105);
@@ -2108,14 +2133,14 @@ void T::queue_person_for_rebirth(s32 entry)
             s32 player_pool_capacity_2 = ((PlayerRegen *)this)->player_pool_capacity;
             s32 player_pool_count_2 = ((PlayerRegen *)this)->player_pool_count;
             if (player_pool_count_2 == player_pool_capacity_2 - 1) {
-                ((PlayerRegen *)this)->player_pool = (char *)fn_00945667((s32)((PlayerRegen *)this)->player_pool, player_pool_capacity_2 * 16 + 4000);
+                ((PlayerRegen *)this)->player_pool = (char *)resize_memory_block((s32)((PlayerRegen *)this)->player_pool, player_pool_capacity_2 * 16 + 4000);
                 player_pool_count_2 = ((PlayerRegen *)this)->player_pool_count;
                 ((PlayerRegen *)this)->player_pool_capacity += 250;
                 if (player_pool_count_2 == 0) {
                     REPORT_ERROR(player_regen_source, 2793);
                     shut_down_game();
-                    do_nothing_finland_awards();
-                    fn_00945934(-1);
+                    do_nothing_at_all();
+                    exit_program(-1);
                 }
             }
             *(s32 *)(player_pool_count_2 * 16 + (s32)((PlayerRegen *)this)->player_pool) = *(s32 *)*(s32 *)(person + 97);
@@ -2346,7 +2371,7 @@ void PlayerRegen::write_youth_signing_news(NewsObject *news_item, s32 part, Comp
 
 // fn_007a92e0 exact
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 
 void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected)
@@ -2380,7 +2405,7 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
             }
         }
         club_6 = person->club;
-        if (club_6 != 0 && ((T *)news_manager)->fn_007875e0((s32)club_6) != 0) {
+        if (club_6 != 0 && ((T *)news_manager)->does_club_have_human_manager((s32)club_6) != 0) {
             Message message(3002, 0);
             ((NewsObject *)&message)->set_value(0, person->id);
             ((NewsObject *)&message)->set_value(1, person->first_name->id);
@@ -3632,7 +3657,7 @@ void PlayerRegen::turn_player_into_staff(Person *person)
 
 // fn_007abac0 plays
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 struct Bits0_7 {
     u8 field : 7;
@@ -4464,7 +4489,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
             if (nation_2 != 0 && nation_2->league_selected != 0 && random_below(4) != 0) {
                 club = find_best_youth_club(person);
                 if (club != 0 && place_player_at_club(person, club) != 0) {
-                    if (((T *)news_manager)->fn_007875e0((s32)club) != 0) {
+                    if (((T *)news_manager)->does_club_have_human_manager((s32)club) != 0) {
                         send_youth_signing_news(person, club);
                     }
                     if (person->player->potential_ability > 80) {
@@ -4504,7 +4529,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
 }
 
 // fn_007acfc0 exact
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 u32 PlayerRegen::build_club_lists()
 {
@@ -4522,7 +4547,7 @@ u32 PlayerRegen::build_club_lists()
     i = 0;
     if (nation_count > 0) {
         do {
-            club_list = (LinkedList *)new fn_0068d020();
+            club_list = (LinkedList *)new ListObject();
             i++;
             ((s32 *)self->nation_club_lists)[i - 1] = (s32)club_list;
         } while (i < nation_count);
@@ -4532,7 +4557,7 @@ u32 PlayerRegen::build_club_lists()
     j = 0;
     if (club_count_2 > 0) {
         do {
-            if (is_human_club(club) == 0) {
+            if (is_national_team(club) == 0) {
                 nation = club->nation;
                 if (nation != 0 && nation->continent != 0) {
                     league_selected = nation->league_selected;
@@ -4603,7 +4628,7 @@ Club *PlayerRegen::find_best_youth_club(Person *person)
 #include "game.h"
 extern "C" s32 abs(s32);
 namespace here {
-    s8 fn_00544410(s32, s32);
+    s8 scale_staff_attribute(s32, s32);  // fn_00544410
 }
 
 s32 PlayerRegen::rate_youth_club(Person *person, Club *club, s8 squad_size)
@@ -4679,10 +4704,10 @@ s32 PlayerRegen::rate_youth_club(Person *person, Club *club, s8 squad_size)
     if (manager != 0 && manager->non_player != 0 && is_managed_by_human(club, 1, 1, 0, 0) == 0) {
         score = score + club->manager->non_player->youngsters * 30 - 300;
         if (person->player->potential_ability > random_below(75) + 100) {
-            judging_rating = here::fn_00544410((s32)club->manager->non_player, club->manager->non_player->judging_potential);
+            judging_rating = here::scale_staff_attribute((s32)club->manager->non_player, club->manager->non_player->judging_potential);
             score = score + judging_rating * 60 - 600;
         }
-        if (here::fn_00544410((s32)club->manager->non_player, club->manager->non_player->judging_potential) + club->manager->non_player->youngsters + club->training > 40) {
+        if (here::scale_staff_attribute((s32)club->manager->non_player, club->manager->non_player->judging_potential) + club->manager->non_player->youngsters + club->training > 40) {
             reputation_2 = club->reputation;
             if (reputation_2 > 0x109a && person->player->potential_ability > 80) {
                 if (score < reputation_2) {
@@ -4810,7 +4835,7 @@ struct S1 {
     u8 buffers[512];
 };
 namespace here {
-    void fn_00932b00(s32 *);
+    void close_buffered_file(s32 *);  // fn_00932b00
 }
 
 void PlayerRegen::save_retirements(char *save_file)
@@ -4837,7 +4862,7 @@ void PlayerRegen::save_retirements(char *save_file)
         print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a55u);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        here::fn_00932b00(&frame.stream);
+        here::close_buffered_file(&frame.stream);
     }
     if (pointer[2] != 0) {
         if (write_buffered((char *)pointer[1], 0x1a, pointer[2], (BufferedFile *)(u32)frame.stream) != pointer[2]) {
@@ -4845,7 +4870,7 @@ void PlayerRegen::save_retirements(char *save_file)
             print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a5cu);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            here::fn_00932b00(&frame.stream);
+            here::close_buffered_file(&frame.stream);
         }
     }
     if (write_buffered((char *)(pointer + 5), 4, 1, (BufferedFile *)(u32)frame.stream) != 1) {
@@ -4853,7 +4878,7 @@ void PlayerRegen::save_retirements(char *save_file)
         print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a63u);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        here::fn_00932b00(&frame.stream);
+        here::close_buffered_file(&frame.stream);
     }
     if (pointer[5] != 0) {
         if (write_buffered((char *)pointer[4], 0xc, pointer[5], (BufferedFile *)(u32)frame.stream) != pointer[5]) {
@@ -4861,7 +4886,7 @@ void PlayerRegen::save_retirements(char *save_file)
             print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a6au);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            here::fn_00932b00(&frame.stream);
+            here::close_buffered_file(&frame.stream);
         }
     }
     if (write_buffered((char *)(pointer + 8), 4, 1, (BufferedFile *)(u32)frame.stream) != 1) {
@@ -4869,7 +4894,7 @@ void PlayerRegen::save_retirements(char *save_file)
         print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a71u);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        here::fn_00932b00(&frame.stream);
+        here::close_buffered_file(&frame.stream);
     }
     if (pointer[8] != 0) {
         if (write_buffered((char *)pointer[7], 0x10, pointer[8], (BufferedFile *)(u32)frame.stream) != pointer[8]) {
@@ -4877,7 +4902,7 @@ void PlayerRegen::save_retirements(char *save_file)
             print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a78u);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            here::fn_00932b00(&frame.stream);
+            here::close_buffered_file(&frame.stream);
         }
     }
     if (write_buffered((char *)(pointer + 16), 4, 1, (BufferedFile *)(u32)frame.stream) != 1) {
@@ -4885,7 +4910,7 @@ void PlayerRegen::save_retirements(char *save_file)
         print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a7fu);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        here::fn_00932b00(&frame.stream);
+        here::close_buffered_file(&frame.stream);
     }
     if (pointer[16] != 0) {
         if (write_buffered((char *)pointer[15], 0x10, pointer[16], (BufferedFile *)(u32)frame.stream) != pointer[16]) {
@@ -4893,10 +4918,10 @@ void PlayerRegen::save_retirements(char *save_file)
             print_to_text(message_text, error_format, version_text(), (u32)frame.buffers, (u32)(frame.buffers + 256), 0x1a86u);
             show_message(error_title, message_text, 0);
             left_button_down = 0;
-            here::fn_00932b00(&frame.stream);
+            here::close_buffered_file(&frame.stream);
         }
     }
-    here::fn_00932b00(&frame.stream);
+    here::close_buffered_file(&frame.stream);
 }
 
 // fn_007adcd0 exact
@@ -4936,14 +4961,14 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_6[256];
                 REPORT_ERROR(player_regen_source, 0x1aac);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
     }
     s32 retirement_capacity = *(s32 *)out + 250;
     this->retirement_capacity = retirement_capacity;
-    retirements = (char *)fn_00945667((s32)this->retirements, retirement_capacity * 26);
+    retirements = (char *)resize_memory_block((s32)this->retirements, retirement_capacity * 26);
     this->retirements = (PendingRetirement *)retirements;
     if (retirements == 0) {
         {
@@ -4951,7 +4976,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_8[256];
                 REPORT_ERROR(player_regen_source, 0x1ab6);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -4963,7 +4988,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_10[256];
                 REPORT_ERROR(player_regen_source, 0x1abe);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -4975,14 +5000,14 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_12[256];
                 REPORT_ERROR(player_regen_source, 0x1ac7);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
     }
     s32 queue_capacity = *(s32 *)out_2 + 250;
     this->queue_capacity = queue_capacity;
-    rebirth_queue = (char *)fn_00945667((s32)this->rebirth_queue, queue_capacity * 12);
+    rebirth_queue = (char *)resize_memory_block((s32)this->rebirth_queue, queue_capacity * 12);
     this->rebirth_queue = (Row12_437 *)rebirth_queue;
     if (rebirth_queue == 0) {
         {
@@ -4990,7 +5015,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_14[256];
                 REPORT_ERROR(player_regen_source, 0x1ad1);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -5002,7 +5027,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_16[256];
                 REPORT_ERROR(player_regen_source, 0x1ad9);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -5014,14 +5039,14 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_18[256];
                 REPORT_ERROR(player_regen_source, 0x1ae2);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
     }
     s32 staff_pool_capacity = *(s32 *)out_3 + 250;
     this->staff_pool_capacity = staff_pool_capacity;
-    staff_pool = (char *)fn_00945667((s32)this->staff_pool, staff_pool_capacity * 16);
+    staff_pool = (char *)resize_memory_block((s32)this->staff_pool, staff_pool_capacity * 16);
     this->staff_pool = staff_pool;
     if (staff_pool == 0) {
         {
@@ -5029,7 +5054,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_20[256];
                 REPORT_ERROR(player_regen_source, 0x1aec);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -5041,7 +5066,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_22[256];
                 REPORT_ERROR(player_regen_source, 0x1af4);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -5053,14 +5078,14 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_24[256];
                 REPORT_ERROR(player_regen_source, 0x1afd);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
     }
     s32 player_pool_capacity = *(s32 *)out_4 + 250;
     this->player_pool_capacity = player_pool_capacity;
-    player_pool = (char *)fn_00945667((s32)this->player_pool, player_pool_capacity * 16);
+    player_pool = (char *)resize_memory_block((s32)this->player_pool, player_pool_capacity * 16);
     this->player_pool = player_pool;
     if (player_pool == 0) {
         {
@@ -5068,7 +5093,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_26[256];
                 REPORT_ERROR(player_regen_source, 0x1b07);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
@@ -5080,11 +5105,11 @@ u32 PlayerRegen::load_retirements(char *save_file)
             {
                 char unused_28[256];
                 REPORT_ERROR(player_regen_source, 0x1b0f);
-                flush_buffered((u32)&file_handle);
+                close_buffered_file((u32)&file_handle);
                 return 0;
             }
         }
     }
-    flush_buffered((u32)&file_handle);
+    close_buffered_file((u32)&file_handle);
     return 1;
 }

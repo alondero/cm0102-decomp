@@ -25,7 +25,7 @@ u8 UefaSeeding::get_nation_records(u32 destination)
 
 // fn_009035a0 exact
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
     s32 build_club_entries(s32);  // fn_00904040
     void announce_draw_dates();  // fn_009058e0
 };
@@ -49,7 +49,7 @@ void UefaSeeding::update_uefa_seeding(s32 is_daily)
                 if (*(s16 *)(cup + 62) > 0) {
                     do {
                         s32 offset = i * 59;
-                        if (((T *)news_manager)->fn_007875e0(*(s32 *)(*(s32 *)(cup + 177) + offset)) != 0) {
+                        if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)(*(s32 *)(cup + 177) + offset)) != 0) {
                             ((NewsObject *)&message)->set_value(1, *(s32 *)*(s32 *)(*(s32 *)(cup + 177) + offset));
                             news_manager->send_to_club((char *)&message, (Club *)*(s32 *)(*(s32 *)(cup + 177) + offset));
                         }
@@ -264,7 +264,7 @@ s32 T::pick_fair_play_club()
 // fn_00903b50 plays
 #pragma optimize("p", on)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void UefaSeeding::rank_nation_coefficients()
@@ -301,7 +301,7 @@ void UefaSeeding::rank_nation_coefficients()
         *(s8 *)(record + 17) = zero;
         *(s16 *)(record + 15) = zero;
     }
-    here::fn_00945333((s32)this, this->nation_count, 18, (u32)compare_scores_descending_uefa_seeding);
+    here::sort_array((s32)this, this->nation_count, 18, (u32)compare_scores_descending_uefa_seeding);
     if (this->nation_count > rank) {
         do {
             get_national_team((Nation *)*(s32 *)((s32)this + rank * 18 + 4))->euro_seeding = rank;
@@ -460,7 +460,7 @@ struct T {
     s32 apply_euro_config(s32, s16);  // fn_009059e0
 };
 namespace here {
-    s32 fn_00945333(s32, s32, s32, s32) throw();
+    s32 sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s16 UefaSeeding::build_club_entries(s32 out_list)
@@ -478,7 +478,7 @@ s16 UefaSeeding::build_club_entries(s32 out_list)
     }
     club = clubs;
     for (s16 i = 0; i < club_count; i++, club = club + 1) {
-        if (club->nation != 0 && is_human_club(club) == 0 && club->nation->continent != 0 && club->nation->continent->id == EUROPE) {
+        if (club->nation != 0 && is_national_team(club) == 0 && club->nation->continent != 0 && club->nation->continent->id == EUROPE) {
             club->euro_flag = -1;
             ((ClubEuropeanStatus *)club_season_states)[club->id].european_competition_id = -1;
             *(s32 *)((s32)list + count * 12) = (s32)club;
@@ -498,7 +498,7 @@ s16 UefaSeeding::build_club_entries(s32 out_list)
             count++;
         }
     }
-    s32 result = here::fn_00945333((s32)list, count, 12, (u32)compare_club_entries);
+    s32 result = here::sort_array((s32)list, count, 12, (u32)compare_club_entries);
     if ((s16)this->year == 2001) {
         result = ((T *)this)->apply_euro_config((s32)list, count);
     }
@@ -1025,7 +1025,7 @@ void UefaSeeding::assign_cup_places(char *list, s32 count)
                                 placed_club = find_nation_club(list, count, *row, 1, 1, 0);
                             } else {
                                 second_pick_slot = find_nation_slot_key_nation(second_pick_nation);
-                                competition = (Competition *)*(s32 *)((u32)g_00b63d82 + second_pick_slot * 72);
+                                competition = (Competition *)*(s32 *)((u32)nation_slot_second_competitions + second_pick_slot * 72);
                                 if (competition != 0) {
                                     placed_club = get_latest_placed_club(competition, 0);
                                     if (placed_club == 0 || placed_club->nation == 0 || placed_club->euro_flag != -1) {
@@ -1366,10 +1366,16 @@ void UefaSeeding::fill_intertoto_places(char *list, s32 count)
 #include "match.h"
 
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_club_entries();  // fn_00905ce0
 #pragma pack(push, 1)
-struct Item_ { s32 person; s32 id; s8 sub; s16 date; s8 part; };
+struct Item_ {
+    s32 person;
+    s32 id;
+    s8 sub;
+    s16 date;
+    s8 part;
+};
 #pragma pack(pop)
 inline s32 order_(const Item_ &a, const Item_ *b)
 {
@@ -1400,7 +1406,7 @@ u32 T::fn_009050d0(u32 list, s16 count, s32 nation_id, s8 position, s32 skip_ent
     Item_ *last = (Item_ *)list + count - 1;
     key.id = nation_id;
     key.sub = -1;
-    Item_ *found = (Item_ *)fn_00946464((u32)&key, list, count, 12, (u32)compare_club_entries);
+    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)compare_club_entries);
     if (found != 0) {
         while (found > (Item_ *)list) {
             found--;
@@ -1672,8 +1678,8 @@ void announce_draw_dates()
 // fn_009059e0 plays alone
 #include "game.h"
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
-    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
+    u32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 void UefaSeeding::apply_euro_config(char *list, s16 count)
@@ -1705,13 +1711,13 @@ void UefaSeeding::apply_euro_config(char *list, s16 count)
             do {
                 if (text_buffer[0] == 42) {
                     i = 0;
-                    while (i < this->nation_count && here::fn_00945a60((u32)text_buffer, (s32)get_nation_name((Nation *)*(s32 *)((s32)this + i * 18 + 4))) == 0) {
+                    while (i < this->nation_count && here::find_substring((u32)text_buffer, (s32)get_nation_name((Nation *)*(s32 *)((s32)this + i * 18 + 4))) == 0) {
                         i++;
                     }
                     if (i < this->nation_count && (nation = (Nation *)*(s32 *)((s32)this + i * 18 + 4)) != 0) {
                         *(s32 *)&search_key[4] = nation->id;
                         *(s8 *)&search_key[8] = -1;
-                        found = (Club **)here::fn_00946464((u32)search_key, (u32)list, count, 12, (u32)compare_club_entries);
+                        found = (Club **)here::search_sorted_array((u32)search_key, (u32)list, count, 12, (u32)compare_club_entries);
                         if (found == 0) {
                             has_line = read_text_line(config_file, text_buffer);
                         } else {
@@ -1747,7 +1753,7 @@ void UefaSeeding::apply_euro_config(char *list, s16 count)
                                 cursor = found;
                                 if ((u32)found < last_entry) {
                                     while (1) {
-                                        if (here::fn_00945a60((u32)text_buffer, (s32)get_club_name(*cursor)) == 0) {
+                                        if (here::find_substring((u32)text_buffer, (s32)get_club_name(*cursor)) == 0) {
                                             following_entry = (u32)(cursor + 3);
                                             if ((s32)cursor[3]->nation == (s32)nation) {
                                                 cursor = (Club **)following_entry;
@@ -1848,7 +1854,7 @@ s32 compare_club_entries(s32 first, s32 second)
 
 // fn_00905d40 plays
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 void check_euro_config()
@@ -1866,7 +1872,7 @@ void check_euro_config()
             do {
                 if (out_line[0] == 42) {
                     for (i = 0; i < nation_count; i++) {
-                        if (here::fn_00945a60((u32)out_line, (s32)get_nation_name(&nations[i])) != 0) {
+                        if (here::find_substring((u32)out_line, (s32)get_nation_name(&nations[i])) != 0) {
                             if (&nations[i] == 0) {
                                 break;
                             }
@@ -1877,7 +1883,7 @@ void check_euro_config()
                                     club = 0;
                                     if (club_count > 0) {
                                         do {
-                                            if (here::fn_00945a60((u32)out_line, (s32)get_club_name(&clubs[j])) != 0) {
+                                            if (here::find_substring((u32)out_line, (s32)get_club_name(&clubs[j])) != 0) {
                                                 club = &clubs[j];
                                                 break;
                                             }

@@ -64,7 +64,7 @@ void clear_scout_list()
 #include "match.h"
 #include "classes.h"
 void before() {}
-struct fn_007ae390_007ae4f0 { u8 body[0x2b0]; fn_007ae390_007ae4f0(); ~fn_007ae390_007ae4f0(); };
+struct ScoutSearchEntryObject { u8 body[0x2b0]; ScoutSearchEntryObject(); ~ScoutSearchEntryObject(); };  // fn_007ae390_007ae4f0
 
 extern "C" __declspec(dllimport) s32 __stdcall GetLogicalDriveStringsA(s32, s32);
 extern "C" __declspec(dllimport) s32 __stdcall GetDriveTypeA(s32);
@@ -82,7 +82,7 @@ extern "C" s32 save_version;
 extern "C" s32 abs(s32);
 s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
 void close_file_search(s32);  // fn_004c0c10
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void format_text(s32, s32, ...);  // fn_0066f4e0
@@ -94,7 +94,7 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
     void set_owner(s32);  // fn_007ae570
-    void fn_007ae640(s32);  // set_priority
+    void set_priority(s32);  // fn_007ae640
     void set_search_type(u8);  // fn_007ae6e0
     s32 construct_scout_manager(s32);  // fn_007f6760
     s32 load_scout_manager(s32);  // fn_007f7bb0
@@ -158,7 +158,7 @@ s32 T::construct_scout_manager(s32 file)
                                 *(s32 *)(self + 100) = 0;
                                 *(s32 *)(self + 96) = 0;
                                 *(s32 *)(self + 92) = 0;
-                                searches = (u32)new fn_007ae390_007ae4f0[160];
+                                searches = (u32)new ScoutSearchEntryObject[160];
                                 zero = 0;
                                 *(s32 *)self = searches;
                                 if (searches == zero) {
@@ -171,7 +171,7 @@ s32 T::construct_scout_manager(s32 file)
                                         *(s32 *)left_button_down = zero;
                                     }
                                     shut_down_game();
-                                    do_nothing_finland_awards();
+                                    do_nothing_at_all();
                                     exit_program(-1);
                                 }
                                 flag = self + 76;
@@ -181,7 +181,7 @@ s32 T::construct_scout_manager(s32 file)
                                     for (k = 0; k < 10; k++) {
                                         search = k * 688 + zero * 688 + *(s32 *)self;
                                         ((T *)search)->set_owner(person);
-                                        ((T *)search)->fn_007ae640(k);
+                                        ((T *)search)->set_priority(k);
                                         if (k == 0) {
                                             ((T *)search)->set_search_type(1);
                                         } else if (k == 1) {
@@ -215,11 +215,11 @@ s32 T::construct_scout_manager(s32 file)
 }
 
 // fn_007f6aa0 exact
-extern "C" void __stdcall fn_009462bb(u32, u32, u32, u32);
-void fn_007ae4f0();
+extern "C" void __stdcall destroy_object_array(u32, u32, u32, u32);  // fn_009462bb
+void destroy_scout_search_entry();  // fn_007ae4f0
 namespace here {
-    u32 fn_00944c94(u32) throw();
-    u32 fn_009452ca(u32) throw();
+    u32 delete_object(u32) throw();  // fn_00944c94
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 u32 ScoutManager::free_scout_manager()
@@ -228,13 +228,13 @@ u32 ScoutManager::free_scout_manager()
     u32 value = *self;
     if (value) {
         u32 count = *(u32 *)(value - 4u);
-        fn_009462bb(value, 0x2b0u, count, (u32)fn_007ae4f0);
-        here::fn_00944c94(value - 4u);
+        destroy_object_array(value, 0x2b0u, count, (u32)destroy_scout_search_entry);
+        here::delete_object(value - 4u);
         *self = 0;
     }
     value = self[23];
     if (value) {
-        value = here::fn_009452ca(value);
+        value = here::free_memory(value);
         self[23] = 0;
     }
     return value;
@@ -433,7 +433,7 @@ s32 ScoutManager::set_manager_flag(s8 flag, ManagerPerson *manager)
 
 // fn_007f7010 plays
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 struct Words2 {
     u32 at[2];
@@ -481,9 +481,9 @@ u32 ScoutManager::filter_live_competitions(LinkedList *list)
                         ((ClubRecords2 *)(u8 *)&date)->copy_date((Date *)(u32)&Date(dates->day_of_year, dates->year));
                         ((ClubRecords2 *)&date_2)->copy_date((Date *)(u32)&Date(dates[frame.match_date_count - 1].day_of_year, dates[frame.match_date_count - 1].year));
                         free_memory((s32)dates);
-                        *(Words2 *)(s32)frame.text = *(Words2 *)&((T *)(u8 *)&date)->fn_0054c8e0(7);
+                        *(Words2 *)(s32)frame.text = *(Words2 *)&((T *)(u8 *)&date)->subtract_days_from_date(7);
                         if (date_later((u32)frame.text, (u32)&game_date) == 0) {
-                            Date date_3 = ((T *)&date_2)->fn_0054c8e0(7);
+                            Date date_3 = ((T *)&date_2)->subtract_days_from_date(7);
                             end_date = (s32 *)&date_3;
                             end_part = end_date[1];
                             *(s32 *)(u8 (*)[8])(s32)&date_pair[8] = *end_date;
@@ -813,7 +813,7 @@ u32 ScoutManager::remove_from_search(Person *person, Person *manager)
     }
     session = (SearchEditSession *)this->search_sessions[index];
     if (session != 0) {
-        return session->add_person_to_session_2(person);
+        return session->remove_person_from_session(person);
     }
     s8 i = 0;
     while (i < 10) {
@@ -833,30 +833,30 @@ u32 ScoutManager::remove_from_search(Person *person, Person *manager)
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 scout_manager_source[];  // g_00a7b094
-extern "C" u8 g_00a7b0c4[];
+extern "C" u8 load_scout_manager_text_1[];  // g_00a7b0c4
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 s32 open_zip_entry(s32, s32, s32, s32, s32);  // fn_009326e0
-void flush_buffered(s32);  // fn_00932b00
+void close_buffered_file(s32);  // fn_00932b00
 s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" s32 allocate_object(s32);  // fn_00944cf1
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-struct fn_007ae390_007ae4f0 {
+struct ScoutSearchEntryObject {  // fn_007ae390_007ae4f0
     u8 b[688];
-    fn_007ae390_007ae4f0();
-    ~fn_007ae390_007ae4f0();
-    s32 fn_007b17e0(s32);  // load_search
+    ScoutSearchEntryObject();
+    ~ScoutSearchEntryObject();
+    s32 load_search(s32);  // fn_007b17e0
 };
 #pragma pack(1)
 struct T {
-    fn_007ae390_007ae4f0 *items;
+    ScoutSearchEntryObject *items;
     s32 x4;
     s32 count;
     u8 x12[64];
@@ -879,7 +879,7 @@ s32 T::load_scout_manager(s32 path)
         }
         return 0;
     }
-    s32 f = open_zip_entry(path, (u32)g_00a7b0c4, 0, 22, 4);
+    s32 f = open_zip_entry(path, (u32)load_scout_manager_text_1, 0, 22, 4);
     if (f == 0) {
         {
             u8 file_name[256];
@@ -900,11 +900,11 @@ s32 T::load_scout_manager(s32 path)
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
-        flush_buffered((u32)&f);
+        close_buffered_file((u32)&f);
         return 0;
     }
     if (count > 0) {
-        items = new fn_007ae390_007ae4f0[count];
+        items = new ScoutSearchEntryObject[count];
         if (items == 0) {
             {
                 u8 file_name[256];
@@ -914,10 +914,10 @@ s32 T::load_scout_manager(s32 path)
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
-            shut_down_game(); do_nothing_finland_awards(); exit_program(-1);
+            shut_down_game(); do_nothing_at_all(); exit_program(-1);
         }
         for (s32 i = 0; i < count; i++) {
-            if (items[i].fn_007b17e0(f) == 0) {
+            if (items[i].load_search(f) == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
@@ -926,7 +926,7 @@ s32 T::load_scout_manager(s32 path)
                     show_message((u32)error_title, (u32)message_text, 0);
                     *(s32 *)left_button_down = 0;
                 }
-                flush_buffered((u32)&f);
+                close_buffered_file((u32)&f);
                 return 0;
             }
         }
@@ -979,10 +979,10 @@ s32 T::load_scout_manager(s32 path)
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
-        flush_buffered((u32)&f);
+        close_buffered_file((u32)&f);
         return 0;
     }
-    flush_buffered((u32)&f);
+    close_buffered_file((u32)&f);
     return 1;
 }
 
@@ -1020,7 +1020,7 @@ u32 ScoutManager::save_scout_manager(char *path)
             do {
                 if (((PlayerSearch *)&this->field_0[i])->save_search((char *)frame.result) == 0) {
                     REPORT_ERROR(scout_manager_source, 1003);
-                    flush_buffered((u32)&frame.result);
+                    close_buffered_file((u32)&frame.result);
                     return 0;
                 }
                 i++;
@@ -1032,13 +1032,13 @@ u32 ScoutManager::save_scout_manager(char *path)
         write_buffered(this->interests, 17, *(s32 *)interest_count, (BufferedFile *)(char *)frame.result);
         if (write_buffered((char *)&this->search_sessions[16], 1, 16, (BufferedFile *)(char *)frame.result) != 16) {
             REPORT_ERROR(scout_manager_source, 1017);
-            flush_buffered((u32)&frame.result);
+            close_buffered_file((u32)&frame.result);
             return 0;
         }
-        flush_buffered((u32)&frame.result);
+        close_buffered_file((u32)&frame.result);
         return 1;
     }
-    flush_buffered((u32)&frame.result);
+    close_buffered_file((u32)&frame.result);
     return 0;
 }
 
@@ -1167,14 +1167,21 @@ struct T {
     s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
 #pragma pack(push, 1)
-struct Offer { Date date; u8 gap_8[0x27]; Date date_2f; u8 gap_37[0x10]; Date date_47; u8 gap_4f[0x18]; };
+struct Offer {
+    Date date;
+    u8 gap_8[0x27];
+    Date date_2f;
+    u8 gap_37[0x10];
+    Date date_47;
+    u8 gap_4f[0x18];
+};
 #pragma pack(pop)
 struct Words2 {
     u32 at[2];
 };
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -1310,7 +1317,7 @@ u32 ScoutManager::update_player_interest()
         offset -= 17;
     }
     send_scout_reports((LinkedList *)&scout_list);
-    here::fn_00945333((s32)this->interests, this->interest_count, 17, (u32)compare_interests);
+    here::sort_array((s32)this->interests, this->interest_count, 17, (u32)compare_interests);
     for (m = 0; m < 16; m++) {
         people = persons;
         member = &people[person_count - m - 1];
@@ -1369,12 +1376,18 @@ u32 ScoutManager::report_fixture_to_scouts(MatchFixture *fixture, char *text)
 }
 
 // fn_007f8d70 exact
-struct Held8t14 { u8 gap[0x8]; Date date; u8 rest[0x4]; Held8t14() {} ~Held8t14() {} };
+struct Held8t14 {
+    u8 gap[0x8];
+    Date date;
+    u8 rest[0x4];
+    Held8t14() {}
+    ~Held8t14() {}
+};
 struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 void before() {}
 
@@ -1400,7 +1413,7 @@ u32 ScoutManager::has_interest_in(Person *person, Club *club, s32 check_date)
         if (interests != 0) {
             *(s32 *)((u8 *)&interest_key + 4) = person->id;
             *(s32 *)&interest_key = club->id;
-            s32 found = here::fn_00946464((u32)&interest_key, (s32)interests, this->interest_count, 17, (u32)compare_interests);
+            s32 found = here::search_sorted_array((u32)&interest_key, (s32)interests, this->interest_count, 17, (u32)compare_interests);
             if (found != 0 && *(s8 *)(found + 16) < 3) {
                 if (check_date != 0) {
                     *(Words2 *)text = *(Words2 *)(found + 8);
@@ -1421,8 +1434,8 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 void ScoutManager::remove_interest(Person *person, Club *club)
@@ -1455,7 +1468,7 @@ void ScoutManager::remove_interest(Person *person, Club *club)
         } else {
             frame.list_c[0] = -1;
         }
-        s32 found = here::fn_00946464((u32)frame.list_c, (s32)this->interests, this->interest_count, 17, (u32)compare_interests);
+        s32 found = here::search_sorted_array((u32)frame.list_c, (s32)this->interests, this->interest_count, 17, (u32)compare_interests);
         if (found != 0) {
             s32 index = (u32)(found - (s32)this->interests) / 17;
             if (index < this->interest_count - 1) {
@@ -1474,7 +1487,7 @@ void ScoutManager::remove_interest(Person *person, Club *club)
             }
             s32 count = this->interest_count -= 1;
             if (count != 0) {
-                here::fn_00945333((s32)this->interests, count, 17, (u32)compare_interests);
+                here::sort_array((s32)this->interests, count, 17, (u32)compare_interests);
             }
         }
     }
@@ -1564,9 +1577,9 @@ struct T {
     void copy_date(s32, s32);  // fn_00417c10
     void add_interest(s32, s32);  // fn_007f9290
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void T::add_interest(s32 person, s32 club)
@@ -1617,14 +1630,14 @@ void T::add_interest(s32 person, s32 club)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         self[24] = 10;
     }
     s32 capacity = self[24];
     if (capacity == self[25]) {
-        s32 grown = fn_00945667(self[23], capacity * 17 + 170);
+        s32 grown = resize_memory_block(self[23], capacity * 17 + 170);
         self[23] = grown;
         if (grown == 0) {
             {
@@ -1638,8 +1651,8 @@ void T::add_interest(s32 person, s32 club)
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         self[24] += 10;
     }
@@ -1648,13 +1661,19 @@ void T::add_interest(s32 person, s32 club)
     ((T *)(self[25] * 17 + self[23] + 8))->copy_date((u32)text, (u32)&game_date);
     *(s8 *)(self[25] * 17 + self[23] + 16) = 0;
     s32 count = self[25] += 1;
-    here::fn_00945333(self[23], count, 17, (u32)compare_interests);
+    here::sort_array(self[23], count, 17, (u32)compare_interests);
 }
 
 // fn_007f9520 plays
-struct Held8t14 { u8 gap[0x8]; Date date; u8 rest[0x4]; Held8t14() {} ~Held8t14() {} };
+struct Held8t14 {
+    u8 gap[0x8];
+    Date date;
+    u8 rest[0x4];
+    Held8t14() {}
+    ~Held8t14() {}
+};
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 void before() {}
 
@@ -1677,7 +1696,7 @@ void ScoutManager::mark_interest_dismissed(Person *person, Club *club)
     *(s32 *)((u8 *)&interest_key + 4) = person->id;
     interests = this->interests;
     *(s32 *)&interest_key = club->id;
-    s32 found = here::fn_00946464((u32)&interest_key, (s32)interests, count, 17, (u32)compare_interests);
+    s32 found = here::search_sorted_array((u32)&interest_key, (s32)interests, count, 17, (u32)compare_interests);
     if (found != 0) {
         ((ClubRecords2 *)(found + 8))->copy_date((Date *)(u32)&Date(27, 4, 1969, -1));
         *(s8 *)(found + 16) += 1;
@@ -1735,7 +1754,7 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
     second_staff = (Club *)preferences_2->favourite_staff[1];
     first_staff = (s32)preferences_2->favourite_staff[0];
     if (preferences_2->id >= 0) {
-        g_00b74442 = g_00b7443a;
+        scout_report_list_cursor = scout_report_list_head;
         item = report_list.next_item();
         if (item != 0) {
             do {
@@ -1765,7 +1784,7 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
                             target = second_staff;
                         }
                     }
-                    human = is_human_club(target);
+                    human = is_national_team(target);
                     if ((human != 0 || all_transfers->is_work_permit_needed(person, target, human) == 0) && injury_manager->get_injury_state(person) != 2) {
                         refused = (char *)discipline_manager->check_player_suspended(person, (Competition *)preferences_2->disliked_clubs[1], 1, 0);
                         if (refused == 0 && competition_manager->get_international_duty_team(person, &game_date, target, refused, refused) == 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) == 0) {
@@ -1782,7 +1801,7 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
 // fn_007f9890 plays
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void ScoutManager::send_scout_reports(LinkedList *list)
@@ -1811,7 +1830,7 @@ void ScoutManager::send_scout_reports(LinkedList *list)
                 out = out_next;
             }
         }
-        here::fn_00945333(reports, count, 103, (u32)compare_scout_reports);
+        here::sort_array(reports, count, 103, (u32)compare_scout_reports);
         s32 i = 0;
         if (count > 0) {
             do {
@@ -1892,8 +1911,14 @@ Club *ScoutManager::send_scout_report_news(ScoutReport *report, s8 group_count)
 
 // fn_007f9d10 plays
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
-struct Held10t24 { u8 gap[0x10]; Date date; u8 rest[0xc]; Held10t24() {} ~Held10t24() {} };
-struct fn_00450d40_005a53c0 { u8 body[0x18]; fn_00450d40_005a53c0(); ~fn_00450d40_005a53c0() {} };
+struct Held10t24 {
+    u8 gap[0x10];
+    Date date;
+    u8 rest[0xc];
+    Held10t24() {}
+    ~Held10t24() {}
+};
+struct DatedPersonObject { u8 body[0x18]; DatedPersonObject(); ~DatedPersonObject() {} };  // fn_00450d40_005a53c0
 #pragma pack(1)
 void before() {}
 
@@ -2018,7 +2043,7 @@ void ScoutManager::write_scout_report_text(NewsObject *news, s32 wants_body, Com
     s8 next_argument_index;
     frame.text[0] = 0;
     Held10t24 o_frame_2c;
-    fn_00450d40_005a53c0 o_frame_a0[10];
+    DatedPersonObject o_frame_a0[10];
     Held0t1f held0t1f;
     count = news->get_value(frame.text[0]++);
     report_kind = news->get_value(frame.text[0]++);
@@ -2710,44 +2735,44 @@ void ScoutManager::reset_manager_searches(Person *record)
 
 // fn_007fc350 exact
 struct T {
-    void fn_007fc380();
+    void construct_screen_manager();  // fn_007fc380
 };
 
 void init_screens()
 {
-    ((T *)&screens)->fn_007fc380();
+    ((T *)&screens)->construct_screen_manager();
     at_exit((u32)shutdown_screens);
 }
 
 // fn_007fc370 exact
 struct T {
-    void fn_007fc530();
+    void destroy_screen_manager();  // fn_007fc530
 };
 
 void shutdown_screens()
 {
-    ((T *)&screens)->fn_007fc530();
+    ((T *)&screens)->destroy_screen_manager();
 }
 
 // fn_007fc380 exact
 extern "C" void *memset(void *, s32, u32);
 struct fn_0077b630_0077b6e0 { u8 body[0xc]; fn_0077b630_0077b6e0(s32 a); ~fn_0077b630_0077b6e0(); };
 #pragma pack(push, 1)
-struct fn_0055ef50_0055efe0 { u8 body[0x12f661]; fn_0055ef50_0055efe0(s32 a); ~fn_0055ef50_0055efe0(); };
-struct fn_007fc380 {
+struct DisplayObject { u8 body[0x12f661]; DisplayObject(s32 a); ~DisplayObject(); };  // fn_0055ef50_0055efe0
+struct ScreenManagerObject {  // fn_007fc380
     u8 gap_0[0x37fe];
     fn_0077b630_0077b6e0 m_37fe;
     s16 m_380a[16];
     u8 gap_382a[0x1a];
-    fn_0055ef50_0055efe0 m_3844;
-    fn_0055ef50_0055efe0 m_132ea5;
+    DisplayObject m_3844;
+    DisplayObject m_132ea5;
     u8 gap_262506[4];
     u8 m_26250a[16][0x28];
-    fn_007fc380();
+    ScreenManagerObject();
 };
 #pragma pack(pop)
 
-fn_007fc380::fn_007fc380() : m_37fe(0xc350), m_3844(0), m_132ea5(1)
+ScreenManagerObject::ScreenManagerObject() : m_37fe(0xc350), m_3844(0), m_132ea5(1)
 {
     Block89 *self = (Block89 *)this;
     self->field_3840 = 0;

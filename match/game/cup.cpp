@@ -60,7 +60,7 @@ s32 set_up_rules()
 }
 
 // fn_00518780 exact
-void Cup::start_new_season_2()
+void Cup::start_new_season()
 {
     *(s8 *)&this->table_entries = 0;
 }
@@ -75,13 +75,13 @@ extern "C" u8 error_message_format[];
 extern "C" u8 error_title_2[];
 extern "C" u8 error_format_2[];
 extern "C" u8 cup_source[];
-extern "C" u8 g_009b55d8[];
-extern "C" u8 g_009b5600[];
+extern "C" u8 map_fixture_tree_text_2[];  // g_009b55d8
+extern "C" u8 map_fixture_tree_text_1[];  // g_009b5600
 extern "C" u8 message_text[];
 extern "C" u8 message_body[];
 extern "C" u8 message_title[];
 extern "C" u8 left_button_down[];
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void format_text(s32, s32, ...);  // fn_0066f4e0
@@ -190,14 +190,14 @@ u32 T::map_fixture_tree()
             u8 file_name[256];
             u8 file_type[256];
             split_path((u32)cup_source, 0, 0, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name, file_type, 139, (u32)g_009b5600);
+            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name, file_type, 139, (u32)map_fixture_tree_text_1);
             format_text((u32)message_title, (u32)error_title_2);
             format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
             show_message((u32)message_title, (u32)message_body, 0);
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     tie_round = 0;
@@ -222,14 +222,14 @@ u32 T::map_fixture_tree()
                     u8 file_name_3[256];
                     u8 file_type_4[256];
                     split_path((u32)cup_source, 0, 0, (s32)file_name_3, (s32)file_type_4);
-                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_3, file_type_4, 158, (u32)g_009b55d8);
+                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_3, file_type_4, 158, (u32)map_fixture_tree_text_2);
                     format_text((u32)message_title, (u32)error_title_2);
                     format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
                     show_message((u32)message_title, (u32)message_body, 0);
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             } else {
                 tie_round++;
@@ -406,7 +406,7 @@ u32 T::map_fixture_tree()
                                         *(s32 *)left_button_down = 0;
                                     }
                                     shut_down_game();
-                                    do_nothing_finland_awards();
+                                    do_nothing_at_all();
                                     exit_program(-1);
                                 } else {
                                     later_first_tie = random_below(*(s16 *)(draw_round_offset + (s32)self->round_table + 234));
@@ -432,7 +432,7 @@ u32 T::map_fixture_tree()
                                                         *(s32 *)left_button_down = 0;
                                                     }
                                                     shut_down_game();
-                                                    do_nothing_finland_awards();
+                                                    do_nothing_at_all();
                                                     exit_program(-1);
                                                 } else {
                                                     later_tie_index = later_tie_cursor;
@@ -667,7 +667,7 @@ s32 Cup::send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, Fixtu
     s16 round_index_2;
     s32 prize;
     *(s8 *)&scope = -1;
-    if (friendly_manager->is_friendly_club_valid(this->competition) != 0) {
+    if (friendly_manager->is_any_friendly_competition(this->competition) != 0) {
         result = 0;
     } else {
         prize = ((V44_0 *)((s32 *)competition_objects)[this->competition->id])->call((s32)club, outcome, outcome_data, (u32)&scope, (s32)match, extra);
@@ -731,7 +731,7 @@ u32 Cup::record_club_cup_outcome(Club *club, s8 outcome, u32 value, u32 value_2,
                 nation = competition->nation;
                 if (nation != 0) {
                     continent = nation->continent;
-                    if (continent == 0 || continent->id != EUROPE || friendly_manager->is_friendly_club_valid(competition) != 0 || ((ClubEuropeanStatus *)club_season_states)[club->id].european_competition_id != -1 || get_competition_nation_slot(this->competition) == -1 || *(s32 *)((u32)nation_slot_competitions + get_competition_nation_slot(this->competition) * 72) != (s32)this->competition) {
+                    if (continent == 0 || continent->id != EUROPE || friendly_manager->is_any_friendly_competition(competition) != 0 || ((ClubEuropeanStatus *)club_season_states)[club->id].european_competition_id != -1 || get_competition_nation_slot(this->competition) == -1 || *(s32 *)((u32)nation_slot_competitions + get_competition_nation_slot(this->competition) * 72) != (s32)this->competition) {
                         return 0;
                     }
                 } else {
@@ -756,7 +756,7 @@ u32 Cup::record_club_cup_outcome(Club *club, s8 outcome, u32 value, u32 value_2,
             if (next_round < round_count) {
                 s16 round_name_id_2 = this->round_table[next_round].round_name_id;
                 if (round_name_id_2 != 140) {
-                    staff_records->record_individual_award(club, this->competition, match->field_32, round_name_id_2, (s8)(round_index_2 * 99 / (round_count - 1) + 1));
+                    staff_records->add_club_achievement(club, this->competition, match->field_32, round_name_id_2, (s8)(round_index_2 * 99 / (round_count - 1) + 1));
                     return 0;
                 }
             }
@@ -819,7 +819,7 @@ void Cup2::record_final_places()
         }
     }
     add_winner_history((s32)this, winner, runner_up, third_club, nation_club);
-    if (friendly_manager->is_friendly_club_valid(this->competition) == 0 && *(s32 *)((u32)nation_slot_competitions + get_competition_nation_slot(this->competition) * 72) == (s32)this->competition) {
+    if (friendly_manager->is_any_friendly_competition(this->competition) == 0 && *(s32 *)((u32)nation_slot_competitions + get_competition_nation_slot(this->competition) * 72) == (s32)this->competition) {
         record_beaten_semifinalists();
     }
 }
@@ -846,7 +846,7 @@ u32 Cup::find_match_tie(Fixture *match)
 
 // fn_00519d90 exact
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 
 MatchFixture *Cup2::find_tie_match(s32 a1, s32 a2)
@@ -879,7 +879,7 @@ MatchFixture *Cup2::find_tie_match(s32 a1, s32 a2)
         }
         if (search_period == 0) {
             Date o_frame_0(local_22c, local_228);
-            ((ClubRecords2 *)&o_frame_0)->copy_date(&((T *)&o_frame_0)->fn_0054c8e0(1));
+            ((ClubRecords2 *)&o_frame_0)->copy_date(&((T *)&o_frame_0)->subtract_days_from_date(1));
             local_22c = *(s32 *)&o_frame_0;
             local_228 = *(s32 *)&o_frame_0.year;
             search_period = 2;
@@ -993,8 +993,8 @@ void before() {}
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 cup_source[];
-extern "C" u8 g_009b5628[];
-extern "C" u8 g_009b5678[];
+extern "C" u8 cup_apply_match_result_text_2[];  // g_009b5628
+extern "C" u8 cup_apply_match_result_text_1[];  // g_009b5678
 extern "C" s32 competition_objects;
 extern "C" u8 message_text[];
 extern "C" s32 finance_manager;
@@ -1016,12 +1016,12 @@ struct T {
     Date copy_date(s32);  // fn_00417c10
     void add_match_to_stats(s32, s32, s32, s32);  // fn_0049f570
     s32 find_match_tie(s32);  // fn_00519c90
-    u32 fn_0051a150(Fixture *, s32);  // apply_match_result
+    u32 apply_match_result(Fixture *, s32);  // fn_0051a150
     void swap_home_and_away(s16, s16);  // fn_0051e870
     void report_entrant_round(s16, s16);  // fn_00521b30
     void set_tie_match_rules(s32, s32);  // fn_00521d60
     void pay_round_prize_money(s32, s32, s16, s32);  // fn_00522240
-    s16 fn_0054a3f0();  // weekday
+    s16 get_day_of_week();  // fn_0054a3f0
     Date add_days_to_date(s32);  // fn_0054c5b0
     void add_other_income(s32);  // fn_005999a0
     s32 get_club_finances(s32);  // fn_005a0590
@@ -1030,17 +1030,167 @@ struct T {
     s32 find_fixture_in_window(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_005ac920
     void set_value(s8, s32);  // fn_00785790
     void send_to_club(s32, s32);  // fn_007861e0
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
     void assign_match_stadium(s32, s32, s32);  // fn_0085c260
 };
 struct V4_0 { virtual void v0(); virtual s32 call(s32, s32); };
-struct V9c_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual s32 call(s32, s32); };
-struct V98_2 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual s32 call(s32); };
-struct V40_3 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void call(s32, s8, s8, s32, s32); };
-struct V40_4 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void call(s32, s32, s8, s32, s32); };
-struct V7c_5 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void call(s32); };
+struct V9c_1 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual s32 call(s32, s32);
+};
+struct V98_2 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual s32 call(s32);
+};
+struct V40_3 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void call(s32, s8, s8, s32, s32);
+};
+struct V40_4 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void call(s32, s32, s8, s32, s32);
+};
+struct V7c_5 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void call(s32);
+};
 
-u32 T::fn_0051a150(Fixture *match, s32 extra)
+u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
 {
     u8 whole_frame[672];
     Cup *self = (Cup *)((s32)this);
@@ -1448,7 +1598,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                         replay_limit_tie_address = tie_byte_offset + *(s32 *)((s32)self->round_ties + arguments_2 * 4);
                         if (*(s8 *)(replay_limit_tie_address + 50) >= replay_single_round->field_20) {
                             if (next_tie_index != -1) {
-                                print_to_text((u32)text_buffer, (u32)g_009b5678, arguments_2, (s32)self->competition + 4);
+                                print_to_text((u32)text_buffer, (u32)cup_apply_match_result_text_1, arguments_2, (s32)self->competition + 4);
                                 {
                                     u8 file_name_11[256];
                                     u8 file_type_12[256];
@@ -1502,7 +1652,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                     no_value = -1;
                 }
                 ((T *)fixture_manager)->reschedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 32)));
-                weekday_3 = ((T *)(u32)&(Date(*(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 42), *(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 40))))->fn_0054a3f0();
+                weekday_3 = ((T *)(u32)&(Date(*(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 42), *(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 40))))->get_day_of_week();
                 if (weekday_3 != 5) {
                     *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 63) = 2;
                     if (weekday_3 == 6) {
@@ -1562,7 +1712,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 56) = ((CupRound *)((s32)self->round_table + match->round_index * 104))->field_11;
                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) = *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) & 0xfbff;
                 } else {
-                    print_to_text((u32)text_buffer, (u32)g_009b5628, match->round_index, (s32)self->competition + 4);
+                    print_to_text((u32)text_buffer, (u32)cup_apply_match_result_text_2, match->round_index, (s32)self->competition + 4);
                     {
                         u8 file_name_13[256];
                         u8 file_type_14[256];
@@ -1598,7 +1748,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                         extra_limit_tie_address = tie_byte_offset + *(s32 *)((s32)self->round_ties + arguments * 4);
                         if (*(s8 *)(extra_limit_tie_address + 50) >= extra_single_round->field_20) {
                             if (next_tie_index != -1) {
-                                print_to_text((u32)text_buffer, (u32)g_009b5678, arguments, (s32)self->competition + 4);
+                                print_to_text((u32)text_buffer, (u32)cup_apply_match_result_text_1, arguments, (s32)self->competition + 4);
                                 {
                                     u8 file_name_15[256];
                                     u8 file_type_16[256];
@@ -1651,7 +1801,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                 *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42) = *(s16 *)&date;
                 *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 75) = -1;
                 *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 76) = -1;
-                weekday_2 = ((T *)(u32)(u8 *)&date)->fn_0054a3f0();
+                weekday_2 = ((T *)(u32)(u8 *)&date)->get_day_of_week();
                 if (weekday_2 != 5) {
                     *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 63) = 2;
                     if (weekday_2 == 6) {
@@ -2115,7 +2265,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                         }
                         ((T *)fixture_manager)->schedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 32)), 1);
                         if (*(s32 *)(competition_objects + *(s32 *)text * 4) != 0) {
-                            if (((T *)news_manager)->fn_007875e0(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 28)) != 0 || ((T *)news_manager)->fn_007875e0(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 32)) != 0) {
+                            if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 28)) != 0 || ((T *)news_manager)->does_club_have_human_manager(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 32)) != 0) {
                                 Message news(20, 0);
                                 ((T *)(u32)(u8 *)&news)->set_value(0, *(s32 *)(s32)self->competition);
                                 ((T *)(u32)(u8 *)&news)->set_value(1, self->field_3a);
@@ -2124,7 +2274,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                                 ((T *)(u32)(u8 *)&news)->set_value(6, *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 4));
                                 ((T *)(u32)(u8 *)&news)->set_value(7, *(u16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42));
                                 ((T *)(u32)(u8 *)&news)->set_value(8, *(u16 *)((*(u8 (*)[80])(whole_frame + 32)) + 40));
-                                if (((T *)news_manager)->fn_007875e0(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 28)) != 0) {
+                                if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 28)) != 0) {
                                     ((T *)(u32)(u8 *)&news)->set_value(3, *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 12));
                                     ((T *)(u32)(u8 *)&news)->set_value(4, *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 16));
                                 } else {
@@ -2157,7 +2307,7 @@ u32 T::fn_0051a150(Fixture *match, s32 extra)
                                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 40) = round_date_year;
                                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42) = *(s16 *)&result_5;
                                 }
-                                weekday = ((T *)(u32)&(Date(*(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 42), *(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 40))))->fn_0054a3f0();
+                                weekday = ((T *)(u32)&(Date(*(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 42), *(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 40))))->get_day_of_week();
                                 if (weekday != 5) {
                                     *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 63) = 2;
                                     if (weekday == 6) {
@@ -2371,7 +2521,11 @@ void before() {}
 extern "C" s32 friendly_manager;
 extern "C" s32 competition_manager;
 extern "C" s32 news_manager;
-struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain add_days_to_date(s16);  // fn_0054c5b0
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
     u32 draw_round(s32);  // fn_0051c410
@@ -2380,12 +2534,12 @@ struct T {
     void draw_round_randomly(s16);  // fn_0051e220
     void swap_home_and_away(s16, s16);  // fn_0051e870
     void separate_shared_ground_ties(s16);  // fn_00522610
-    Date fn_0054c5b0(s32);  // add_days_to_date
-    s32 is_friendly_club_valid(s32);  // fn_005c6710
-    s32 fn_0076d940(s32);
+    Date add_days_to_date(s32);  // fn_0054c5b0
+    s32 is_any_friendly_competition(s32);  // fn_005c6710
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     void set_value(s8, s32);  // fn_00785790
     void send_to_club(s32, s32);  // fn_007861e0
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 
 u32 T::draw_round(s32 round)
@@ -2432,7 +2586,7 @@ u32 T::draw_round(s32 round)
                     if ((first_entrant != -1 && *(s32 *)((s32)self->entrants + first_entrant * 6) == 0)
                         || ((second_entrant = *(s16 *)(tie + 2)) != -1 && *(s32 *)((s32)self->entrants + second_entrant * 6) == 0)) {
                         Date date(round_info->day, (s16)(round_info->year_offset + self->season_year));
-                        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
+                        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->add_days_to_date(1)));
                         ((CupRound *)((s32)self->round_table + round_offset))->day = *(s16 *)&date;
                         next_round = round + 1;
                         ((CupRound *)((s32)self->round_table + round_offset))->year_offset = *(s8 *)((u8 *)&date + 2) - *(s8 *)((s32)self + 64);
@@ -2475,9 +2629,9 @@ u32 T::draw_round(s32 round)
             drawn_round = (CupRound *)((s32)self->round_table + round_offset);
             if (drawn_round->tie_count >= 2 && (s16)(*(s16 *)((s32)drawn_round + 13) & 512) == 0) {
                 competition_manager_address = competition_manager;
-                if (competition_manager_address == 0 || ((T *)competition_manager_address)->fn_0076d940((s32)self->competition) == 0) {
+                if (competition_manager_address == 0 || ((T *)competition_manager_address)->is_major_international_tournament((s32)self->competition) == 0) {
                     friendly_manager_address = friendly_manager;
-                    if (friendly_manager_address == 0 || ((T *)friendly_manager_address)->is_friendly_club_valid((s32)self->competition) == 0) {
+                    if (friendly_manager_address == 0 || ((T *)friendly_manager_address)->is_any_friendly_competition((s32)self->competition) == 0) {
                         rounds_address = (s32)self->round_table;
                         if (((CupRound *)(rounds_address + round_offset))->round_name_id != 140) {
                             self->drawn_rounds += 1;
@@ -2514,7 +2668,7 @@ u32 T::draw_round(s32 round)
                                 entrant_address = entrant_offset + entrants_address;
                                 if (*(s8 *)(entrant_offset + entrants_address + 5) == 0) {
                                     entrant_club = *(s32 *)entrant_address;
-                                    if (entrant_club != 0 && ((T *)news_manager)->fn_007875e0(entrant_club) != 0) {
+                                    if (entrant_club != 0 && ((T *)news_manager)->does_club_have_human_manager(entrant_club) != 0) {
                                         ((T *)(u32)(u8 *)&message)->set_value(3, *(s32 *)*(s32 *)(entrant_offset + (s32)self->entrants));
                                         ((T *)news_manager)->send_to_club((u32)(u8 *)&message, *(s32 *)(entrant_offset + (s32)self->entrants));
                                     }
@@ -2549,14 +2703,18 @@ extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct fn_00549ef0 { u8 body[0x8]; fn_00549ef0(s16, s16); };
-struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain add_days_to_date(s16);  // fn_0054c5b0
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
     void draw_round(s32);  // fn_0051c410
     u32 advance_to_round(s32);  // fn_0051c800
     void schedule_tie_match(s16, s16, s32);  // fn_0051cb90
     void move_clashing_matches(s32, s32);  // fn_0051ebe0
-    Date fn_0054c5b0(s32);  // add_days_to_date
+    Date add_days_to_date(s32);  // fn_0054c5b0
 };
 
 u32 T::advance_to_round(s32 round)
@@ -2625,7 +2783,7 @@ u32 T::advance_to_round(s32 round)
             if (*&checked_tie_count < *&saved_tie_count) {
                 target_round_offset = round * 104;
                 Date date(((CupRound *)(target_round_offset + rounds))->day, (s16)(((CupRound *)(target_round_offset + rounds))->year_offset + self->season_year));
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->fn_0054c5b0(1)));
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->add_days_to_date(1)));
                 *(s16 *)(target_round_offset + (s32)self->round_table) = *(s16 *)&date;
                 later_round = round + 1;
                 *(s8 *)(target_round_offset + (s32)self->round_table + 2) = *(s8 *)((u8 *)&date + 2) - *(s8 *)((s32)self + 64);
@@ -2686,7 +2844,7 @@ u32 T::advance_to_round(s32 round)
 #include "game.h"
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 #include "never_set.h"
 SLOT(31, V7c_0, void, (s32));
@@ -2875,7 +3033,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 *(s16 *)&fixture[40] = next_day_date.year;
             }
             fixture_manager->schedule_fixture((MatchFixture *)fixture, 1);
-            if ((((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0 || ((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(table_offset + (s32)self->round_table + 13) & 256) == 0) {
+            if ((((T *)news_manager)->does_club_have_human_manager(*(s32 *)&fixture[28]) != 0 || ((T *)news_manager)->does_club_have_human_manager(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(table_offset + (s32)self->round_table + 13) & 256) == 0) {
                 Message news(20, 0);
                 ((NewsObject *)&news)->set_value(0, self->competition->id);
                 ((NewsObject *)&news)->set_value(1, self->field_3a);
@@ -2884,7 +3042,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 ((NewsObject *)&news)->set_value(6, *(s32 *)&fixture[4]);
                 ((NewsObject *)&news)->set_value(7, *(u16 *)&fixture[42]);
                 ((NewsObject *)&news)->set_value(8, *(u16 *)&fixture[40]);
-                if (((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0) {
+                if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)&fixture[28]) != 0) {
                     ((NewsObject *)&news)->set_value(3, *(s32 *)&fixture[12]);
                     ((NewsObject *)&news)->set_value(4, *(s32 *)&fixture[16]);
                 } else {
@@ -2952,9 +3110,9 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
 
 // fn_0051d2d0 plays alone
 #include "game.h"
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void Cup::draw_round_seeded(s16 round)
@@ -3021,8 +3179,8 @@ void Cup::draw_round_seeded(s16 round)
             left_button_down = team_list;
         }
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     round_table_2 = self->round_table;
     avoid_same_nation = (u8)(*(s8 *)(table_offset + (s32)round_table_2 + 11) & 4);
@@ -3066,7 +3224,7 @@ void Cup::draw_round_seeded(s16 round)
     } else {
         count_3 = 0;
     }
-    here::fn_00945333(team_list, team_count_3, 7, (u32)compare_draw_seed);
+    here::sort_array(team_list, team_count_3, 7, (u32)compare_draw_seed);
     count = 0;
     team_count_2 = team_count_3;
     if (team_count_3 > 0) {
@@ -3198,9 +3356,9 @@ void Cup::draw_round_seeded(s16 round)
 struct T {
     void draw_round_by_nation(s16);  // fn_0051d9f0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void T::draw_round_by_nation(s16 round)
@@ -3272,8 +3430,8 @@ void T::draw_round_by_nation(s16 round)
             left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     round_offset = round * 104;
     team_list = allocate(*(s16 *)((s32)((Cup *)this)->round_table + round_offset + 24) * 7);
@@ -3289,8 +3447,8 @@ void T::draw_round_by_nation(s16 round)
             left_button_down = team_list;
         }
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     tie_number = 0;
     if (((CupRound *)((s32)((Cup *)this)->round_table + round_offset))->tie_count > 0) {
@@ -3360,7 +3518,7 @@ void T::draw_round_by_nation(s16 round)
         } while (entries_left != 0);
     }
     free_memory(nation_counts);
-    here::fn_00945333(team_list, entry_total, 7, (u32)compare_draw_seed);
+    here::sort_array(team_list, entry_total, 7, (u32)compare_draw_seed);
     entry_index = 0;
     allow_part_filled = 0;
     if (entry_total > 0) {
@@ -3510,12 +3668,12 @@ extern "C" u8 error_message_format[];
 extern "C" u8 error_title_2[];
 extern "C" u8 error_format_2[];
 extern "C" u8 cup_source[];
-extern "C" u8 g_009b574c[];
+extern "C" u8 round_randomly_text_1[];  // g_009b574c
 extern "C" u8 message_text[];
 extern "C" u8 message_body[];
 extern "C" u8 message_title[];
 extern "C" u8 left_button_down[];
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void format_text(s32, s32, ...);  // fn_0066f4e0
@@ -3587,14 +3745,14 @@ void T::draw_round_randomly(s16 round)
             u8 file_name[256];
             u8 file_type[256];
             split_path((u32)cup_source, team_list, team_list, (s32)file_name, (s32)file_type);
-            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name, file_type, 3711, (u32)g_009b574c);
+            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name, file_type, 3711, (u32)round_randomly_text_1);
             format_text((u32)message_title, (u32)error_title_2);
             format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
             show_message((u32)message_title, (u32)message_body, team_list);
             *(s32 *)left_button_down = team_list;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     tie_index = 0;
@@ -3882,7 +4040,7 @@ s32 compare_draw_seed(s32 left, s32 right)
 
 // fn_0051ebe0 plays
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 struct fn_00549ef0 { u8 body[0x8]; fn_00549ef0(s16, s16); };
@@ -3975,8 +4133,8 @@ void Cup::move_clashing_matches(char *date, s32 round)
                                             break;
                                         }
                                     }
-                                    if (((T *)news_manager)->fn_007875e0(*(s32 *)&moved_fixture[28]) != 0 || ((T *)news_manager)->fn_007875e0(*(s32 *)&moved_fixture[32]) != 0) {
-                                        if (((T *)news_manager)->fn_007875e0(*(s32 *)&moved_fixture[28]) != 0) {
+                                    if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)&moved_fixture[28]) != 0 || ((T *)news_manager)->does_club_have_human_manager(*(s32 *)&moved_fixture[32]) != 0) {
+                                        if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)&moved_fixture[28]) != 0) {
                                             ((NewsObject *)&clash_news)->set_value(3, *(s32 *)&moved_fixture[12]);
                                             ((NewsObject *)&clash_news)->set_value(4, *(s32 *)&moved_fixture[16]);
                                         } else {
@@ -3994,8 +4152,8 @@ void Cup::move_clashing_matches(char *date, s32 round)
                                     goto go_on;
                                 }
                             }
-                            if (((T *)news_manager)->fn_007875e0((s32)item->home_club) != 0 || ((T *)news_manager)->fn_007875e0((s32)item->away_club) != 0) {
-                                if (((T *)news_manager)->fn_007875e0((s32)item->home_club) != 0) {
+                            if (((T *)news_manager)->does_club_have_human_manager((s32)item->home_club) != 0 || ((T *)news_manager)->does_club_have_human_manager((s32)item->away_club) != 0) {
+                                if (((T *)news_manager)->does_club_have_human_manager((s32)item->home_club) != 0) {
                                     ((NewsObject *)&clash_news)->set_value(3, (s32)item->field_c);
                                     ((NewsObject *)&clash_news)->set_value(4, (s32)item->field_10);
                                 } else {
@@ -4443,12 +4601,12 @@ extern "C" u8 error_message_format[];
 extern "C" u8 error_title_2[];
 extern "C" u8 error_format_2[];
 extern "C" u8 cup_source[];
-extern "C" u8 g_009b5784[];
-extern "C" u8 g_009b57c0[];
-extern "C" u8 g_009b57fc[];
-extern "C" u8 g_009b5834[];
-extern "C" u8 g_009b5874[];
-extern "C" u8 g_009b58a8[];
+extern "C" u8 cup2_load_from_disk_text_5[];  // g_009b5784
+extern "C" u8 cup2_load_from_disk_text_6[];  // g_009b57c0
+extern "C" u8 cup2_load_from_disk_text_4[];  // g_009b57fc
+extern "C" u8 cup2_load_from_disk_text_3[];  // g_009b5834
+extern "C" u8 cup2_load_from_disk_text_2[];  // g_009b5874
+extern "C" u8 cup2_load_from_disk_text_1[];  // g_009b58a8
 extern "C" u8 clubs[];
 extern "C" u8 competitions[];
 extern "C" u8 message_text[];
@@ -4457,7 +4615,7 @@ extern "C" u8 message_title[];
 extern "C" u8 left_button_down[];
 extern "C" u8 save_version[];
 extern "C" s32 abs(s32);
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void format_text(s32, s32, ...);  // fn_0066f4e0
@@ -4472,19 +4630,29 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" void close_file(s32);  // fn_00945a09
 extern "C" s32 open_file(s32, s32);  // fn_00945b00
 extern "C" s32 read_file(s32, s32, s32, s32);  // fn_00945bfe
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_005230e0 { u8 body[0xb2]; fn_005230e0(s32, s32, s32); };
-struct fn_0068b4f0 { u8 body[0xee]; fn_0068b4f0(s32, s32); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct UnfilledCupStageObject { u8 body[0xb2]; UnfilledCupStageObject(s32, s32, s32); };  // fn_005230e0
+struct EmptyLeagueStageObject { u8 body[0xee]; EmptyLeagueStageObject(s32, s32); };  // fn_0068b4f0
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
     void load_competition_stats(s32);  // fn_004ab890
-    u32 fn_0051fc00(s8);  // load_from_disk
+    u32 load_from_disk(s8);  // fn_0051fc00
     void load_stage(s32);  // fn_00523380
-    void fn_0068b720(s32);  // load_stored_league
+    void load_stored_league(s32);  // fn_0068b720
 };
-struct V20_0 { virtual void v0(); virtual void v1(); virtual void v47(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void call(s32); };
+struct V20_0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v47();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void call(s32);
+};
 
-u32 T::fn_0051fc00(s8 use_competition_id)
+u32 T::load_from_disk(s8 use_competition_id)  // fn_0051fc00
 {
     Cup2 *self = (Cup2 *)((s32)this);
     s8 arguments[50];
@@ -4554,14 +4722,14 @@ u32 T::fn_0051fc00(s8 use_competition_id)
     stats = (s32)self->statistics;
     if (flags_word != 0) {
         if (stats != 0) {
-            ((T *)stats)->fn_0049f450();
+            ((T *)stats)->destroy_competition_stats();
             delete_object(stats);
         }
-        stats = (u32)new fn_0049ee70((s32)self);
+        stats = (u32)new CompetitionStatsObject((s32)self);
         *(s32 *)((s32)self + 8) = stats;
         ((T *)stats)->load_competition_stats(file_2);
     } else if (stats != 0) {
-        ((T *)stats)->fn_0049f450();
+        ((T *)stats)->destroy_competition_stats();
         delete_object(stats);
     }
     ((V20_0 *)(s32)self)->call(file_2);
@@ -4607,7 +4775,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 74, 1, 1, file_2) != 1) {
@@ -4620,7 +4788,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (abs(*(s32 *)save_version) < 0x3e013) {
@@ -4660,7 +4828,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 60, 2, 1, file_2) != 1) {
@@ -4673,7 +4841,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 62, 2, 1, file_2) != 1) {
@@ -4686,7 +4854,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 64, 2, 1, file_2) != 1) {
@@ -4699,7 +4867,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 171, 1, 1, file_2) != 1) {
@@ -4712,7 +4880,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 172, 1, 1, file_2) == 0) {
@@ -4725,7 +4893,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 66, 1, 1, file_2) != 1) {
@@ -4738,7 +4906,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 58, 2, 1, file_2) != 1) {
@@ -4751,7 +4919,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 28, 4, 1, file_2) != 1) {
@@ -4764,7 +4932,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file((s32)self + 32, 4, 1, file_2) != 1) {
@@ -4777,7 +4945,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     value_13 = (s32)self + 24;
@@ -4794,14 +4962,14 @@ u32 T::fn_0051fc00(s8 use_competition_id)
                     u8 file_name_33[256];
                     u8 file_type_34[256];
                     split_path((u32)cup_source, memory_6, memory_6, (s32)file_name_33, (s32)file_type_34);
-                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_33, file_type_34, 0x1385, (u32)g_009b58a8);
+                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_33, file_type_34, 0x1385, (u32)cup2_load_from_disk_text_1);
                     format_text((u32)message_title, (u32)error_title_2);
                     format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
                     show_message((u32)message_title, (u32)message_body, 0);
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             }
             read_file(memory_6, 19, *(s16 *)value_12, file_2);
@@ -4812,14 +4980,14 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             u8 file_name_35[256];
             u8 file_type_36[256];
             split_path((u32)cup_source, 0, 0, (s32)file_name_35, (s32)file_type_36);
-            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_35, file_type_36, 0x138f, (u32)g_009b5874);
+            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_35, file_type_36, 0x138f, (u32)cup2_load_from_disk_text_2);
             format_text((u32)message_title, (u32)error_title_2);
             format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
             show_message((u32)message_title, (u32)message_body, 0);
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     value_11 = *&value_3;
@@ -4835,14 +5003,14 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             u8 file_name_37[256];
             u8 file_type_38[256];
             split_path((u32)cup_source, 0, 0, (s32)file_name_37, (s32)file_type_38);
-            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_37, file_type_38, 0x139f, (u32)g_009b5834);
+            print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_37, file_type_38, 0x139f, (u32)cup2_load_from_disk_text_3);
             format_text((u32)message_title, (u32)error_title_2);
             format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
             show_message((u32)message_title, (u32)message_body, 0);
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (read_file(memory_5, 104, self->round_count, file_2) != self->round_count) {
@@ -4855,7 +5023,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     memory_4 = allocate(self->team_count * 6);
@@ -4870,7 +5038,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     file = read_file(memory_4, 6, self->team_count, file_2);
@@ -4885,7 +5053,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     for (k = 0; k < self->team_count; k++) {
@@ -4908,7 +5076,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
     }
@@ -4923,7 +5091,7 @@ u32 T::fn_0051fc00(s8 use_competition_id)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
     }
@@ -4942,14 +5110,14 @@ u32 T::fn_0051fc00(s8 use_competition_id)
                     u8 file_name_49[256];
                     u8 file_type_50[256];
                     split_path((u32)cup_source, 0, 0, (s32)file_name_49, (s32)file_type_50);
-                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_49, file_type_50, 0x13e9, (u32)g_009b57fc);
+                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_49, file_type_50, 0x13e9, (u32)cup2_load_from_disk_text_4);
                     format_text((u32)message_title, (u32)error_title_2);
                     format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
                     show_message((u32)message_title, (u32)message_body, 0);
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             }
         }
@@ -4970,28 +5138,28 @@ u32 T::fn_0051fc00(s8 use_competition_id)
                     u8 file_name_51[256];
                     u8 file_type_52[256];
                     split_path((u32)cup_source, 0, 0, (s32)file_name_51, (s32)file_type_52);
-                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_51, file_type_52, 0x1405, (u32)g_009b5784);
+                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_51, file_type_52, 0x1405, (u32)cup2_load_from_disk_text_5);
                     format_text((u32)message_title, (u32)error_title_2);
                     format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
                     show_message((u32)message_title, (u32)message_body, 0);
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             }
             for (m = 0; m < *(s16 *)&value_15; m++) {
                 read_file((memory_2 + m * 2), 2, 1, file_2);
             }
-            *(s32 *)(self->stages + i * 4) = (s32)(u32)new fn_005230e0(*&count_word, *&value_15, memory_2);
+            *(s32 *)(self->stages + i * 4) = (s32)(u32)new UnfilledCupStageObject(*&count_word, *&value_15, memory_2);
             free_memory(memory_2);
             ((T *)*(s32 *)(self->stages + i * 4))->load_stage(file_2);
         } else if (value_6 == 2) {
             s32 value_16;
             read_file((u32)&value_16, 2, 1, file_2);
             read_file((u32)&value_2, 2, 1, file_2);
-            *(s32 *)(self->stages + i * 4) = (s32)(u32)new fn_0068b4f0(*&value_16, *&value_2);
-            ((T *)*(s32 *)(self->stages + i * 4))->fn_0068b720(file_2);
+            *(s32 *)(self->stages + i * 4) = (s32)(u32)new EmptyLeagueStageObject(*&value_16, *&value_2);
+            ((T *)*(s32 *)(self->stages + i * 4))->load_stored_league(file_2);
         }
     }
 loop_done:;
@@ -5007,14 +5175,14 @@ loop_done:;
                 u8 file_name_53[256];
                 u8 file_type_54[256];
                 split_path((u32)cup_source, 0, 0, (s32)file_name_53, (s32)file_type_54);
-                print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_53, file_type_54, 0x1431, (u32)g_009b57c0);
+                print_to_text((u32)message_text, (u32)error_format_2, version_text(), file_name_53, file_type_54, 0x1431, (u32)cup2_load_from_disk_text_6);
                 format_text((u32)message_title, (u32)error_title_2);
                 format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
                 show_message((u32)message_title, (u32)message_body, 0);
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         read_file(memory, 6, *(s16 *)value_5, file_2);
@@ -5239,7 +5407,7 @@ u32 Cup2::get_tie_side_teams(s32 round, s32 tie, s8 is_home, s32 out_teams)
         REPORT_ERROR(cup_source, 0x1554);
         return 0;
     }
-    *(s32 *)g_00ae1880 = 0;
+    *(s32 *)tie_possible_team_count = 0;
     round_ties_ptr = (s32)&this->round_ties;
     tie_offset = tie * 27;
     if (is_home != 0) {
@@ -5247,24 +5415,24 @@ u32 Cup2::get_tie_side_teams(s32 round, s32 tie, s8 is_home, s32 out_teams)
         first_team = *tie_entry;
         if (first_team != -1) {
             *(s16 *)out_teams = first_team;
-            *(s32 *)g_00ae1880 = 1;
-            return *(s32 *)g_00ae1880;
+            *(s32 *)tie_possible_team_count = 1;
+            return *(s32 *)tie_possible_team_count;
         }
-        collect_possible_teams(tie_entry[7], tie_entry[5], out_teams, (u32)g_00ae1880);
+        collect_possible_teams(tie_entry[7], tie_entry[5], out_teams, (u32)tie_possible_team_count);
     } else {
         pointer = (s16 *)(((s32 *)*(s32 *)round_ties_ptr)[round] + tie_offset * 2 - tie);
         first_team = pointer[1];
         if (first_team != -1) {
             *(s16 *)out_teams = first_team;
-            *(s32 *)g_00ae1880 = 1;
-            return *(s32 *)g_00ae1880;
+            *(s32 *)tie_possible_team_count = 1;
+            return *(s32 *)tie_possible_team_count;
         }
-        collect_possible_teams(pointer[8], pointer[6], out_teams, (u32)g_00ae1880);
+        collect_possible_teams(pointer[8], pointer[6], out_teams, (u32)tie_possible_team_count);
     }
-    if (*(s32 *)g_00ae1880 == 0) {
+    if (*(s32 *)tie_possible_team_count == 0) {
         REPORT_ERROR(cup_source, 0x157f);
     }
-    return *(s32 *)g_00ae1880;
+    return *(s32 *)tie_possible_team_count;
 }
 
 // fn_005219b0 exact
@@ -5485,7 +5653,7 @@ void set_round_dates_with_time(s32 rounds, s32 round, s32 day, s32 month, s32 ye
 }
 
 // fn_00521f10 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void set_round_broadcast_slot(s32 rounds, s16 round, s16 slot, s16 day_offset, s8 time_of_day, s8 channel, s32 broadcaster)
 {
@@ -5510,8 +5678,8 @@ void set_round_broadcast_slot(s32 rounds, s16 round, s16 slot, s16 day_offset, s
                 show_message(error_title, message_text, 0);
                 left_button_down = 0;
                 shut_down_game();
-                do_nothing_finland_awards();
-                fn_00945934(-1);
+                do_nothing_at_all();
+                exit_program(-1);
             }
             {
                 char file_name_2[256];
@@ -5524,8 +5692,8 @@ void set_round_broadcast_slot(s32 rounds, s16 round, s16 slot, s16 day_offset, s
             show_message(error_title, message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         {
             char file_name_3[256];
@@ -5538,8 +5706,8 @@ void set_round_broadcast_slot(s32 rounds, s16 round, s16 slot, s16 day_offset, s
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     {
         char file_name_4[256];
@@ -5552,8 +5720,8 @@ void set_round_broadcast_slot(s32 rounds, s16 round, s16 slot, s16 day_offset, s
     show_message(error_title, message_text, 0);
     left_button_down = 0;
     shut_down_game();
-    do_nothing_finland_awards();
-    fn_00945934(-1);
+    do_nothing_at_all();
+    exit_program(-1);
 }
 
 // fn_00522190 exact
@@ -5602,7 +5770,7 @@ s8 Cup3::get_match_leg_numbers(MatchSummary *match, s8 side, s32 out_goals_neede
 
 // fn_00522240 plays
 struct T {
-    void send_big_gate_news(s32, s32, s32, s32, s32, s32, s32);  // fn_0048e3e0
+    void send_prize_money_news(s32, s32, s32, s32, s32, s32, s32);  // fn_0048e3e0
 };
 
 void Cup::pay_round_prize_money(s32 winner, s32 loser, s16 round, Fixture *match)
@@ -5635,7 +5803,7 @@ void Cup::pay_round_prize_money(s32 winner, s32 loser, s16 round, Fixture *match
         }
     }
     if (winner_prize != 0) {
-        ((T *)this)->send_big_gate_news(*(s32 *)winner, winner_prize, winner_prize >> 31, -1, next_round_name, (s32)match, gate_code);
+        ((T *)this)->send_prize_money_news(*(s32 *)winner, winner_prize, winner_prize >> 31, -1, next_round_name, (s32)match, gate_code);
         ((Finance2 *)finance_manager->get_club_finances((Club *)*(s32 *)winner))->add_other_income(winner_prize);
         this->prize_fund -= winner_prize;
     }
@@ -5672,7 +5840,7 @@ s32 Cup::pick_lower_club(s32 first, s32 second)
 struct T {
     void rank_teams();  // fn_005223a0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::rank_teams()
 {
@@ -5697,8 +5865,8 @@ void T::rank_teams()
             left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 count_2 = 0;
     if (((Cup2 *)this)->team_count > 0) {

@@ -3,10 +3,10 @@
 
 // fn_005ed200 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 namespace here {
-    s32 fn_00946540(s32, s32) throw();
+    s32 find_character_in_text(s32, s32) throw();  // fn_00946540
 }
 
 u32 draw_text_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, u32 style, u32 window_colour, u32 font, u16 text_colour, u32 text_object)
@@ -14,10 +14,10 @@ u32 draw_text_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, u32 sty
     CompText *comp_text;
     char *columns;
     columns = (char *)*(s32 *)(&style + 1);
-    s32 result = ((T *)page_displays[current_page].display)->draw_text(left, top, right, bottom, 1, 0, (s32)columns, 0, colour, (s32)style, -1);
+    s32 result = ((T *)page_displays[current_page].display)->create_area(left, top, right, bottom, 1, 0, (s32)columns, 0, colour, (s32)style, -1);
     comp_text = (CompText *)*(s32 *)(&style + 4);
     if (comp_text != 0) {
-        if (get_text_width(*(s32 *)(&style + 2), comp_text->text) <= right - left - 9 && here::fn_00946540((s32)comp_text->text, 10) == 0) {
+        if (get_text_width(*(s32 *)(&style + 2), comp_text->text) <= right - left - 9 && here::find_character_in_text((s32)comp_text->text, 10) == 0) {
             style = (s32)(columns - 1) / 2;
             comp_text->draw_wrapped_text(result, left + 5, right - 5, (u32)&style, *(s32 *)(&style + 2), *(s32 *)(&style + 3), 1, 0);
             return 1;
@@ -30,9 +30,9 @@ u32 draw_text_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, u32 sty
 
 // fn_005ed300 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
-struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
+struct PageTabObject { u8 body[0xd4]; PageTabObject(); ~PageTabObject() {} };  // fn_004568f0_005a53c0
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 void before() {}
 
@@ -71,7 +71,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
         REPORT_ERROR(gui_utils_source, 193);
         result = 0;
     } else {
-        button_items = (ClubScreens *)new fn_004568f0_005a53c0[count];
+        button_items = (ClubScreens *)new PageTabObject[count];
         button_items_base = button_items;
         if (count > 0) {
             copies_left = count;
@@ -94,7 +94,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
                 if (next_row < count) {
                     do {
                         if (strcmp((char *)(following_item_address - 208), (char *)(other_item_address + 4)) > 0) {
-                            copy_page_row(following_item_address - 212, other_item_address, 212);
+                            swap_bytes(following_item_address - 212, other_item_address, 212);
                             current_bit = 1 << row_index_or_button_right;
                             current_selected = current_bit & selected_mask;
                             if (current_selected != 0 && (selected_mask & (other_bit = 1 << other_index)) == 0) {
@@ -115,7 +115,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
             } while (next_row < count - 1);
             row_index_or_button_right = 0;
         }
-        grid_widget = ((T *)page_displays[current_page].display)->draw_text(left, top, right, bottom, columns, row_index_or_button_right, window_style, row_index_or_button_right, 1, row_index_or_button_right, -1);
+        grid_widget = ((T *)page_displays[current_page].display)->create_area(left, top, right, bottom, columns, row_index_or_button_right, window_style, row_index_or_button_right, 1, row_index_or_button_right, -1);
         value = 0;
         button_left = 0;
         if (count > 0) {
@@ -168,7 +168,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
             } while (item_index < count);
             value = 0;
         }
-        delete[] (fn_004568f0_005a53c0 *)button_items;
+        delete[] (PageTabObject *)button_items;
         result = 1;
     }
     return result;
@@ -177,16 +177,24 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
 // fn_005ed780 exact
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, s8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, s8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
-struct fn_004568f0_005a53c0 { s16 id; s16 colour; u8 name[200]; s32 x204; s32 x208; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
-typedef fn_004568f0_005a53c0 Row;
+struct PageTabObject {  // fn_004568f0_005a53c0
+    s16 id;
+    s16 colour;
+    u8 name[200];
+    s32 x204;
+    s32 x208;
+    PageTabObject();
+    ~PageTabObject() {}
+};
+typedef PageTabObject Row;
 void before() {}
 
-u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom_y, s8 round_up)
+u32 draw_two_row_page_tabs(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom_y, s8 round_up)  // fn_005ed780
 {
     // guard 0x00b0be34
-    static s16 g_00b0be36 = make_pixel_colour(32, 0, 96, 0);
+    static s16 list_violet_colour = make_pixel_colour(32, 0, 96, 0);  // g_00b0be36
     if (entries == 0) {
         REPORT_ERROR(gui_utils_source, 350);
         return 0;
@@ -230,14 +238,14 @@ u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom
     s32 win;
     for (n = 0; n < count; n++) {
         if (n == 0) {
-            ((Display *)page_displays[current_page].display)->draw_text(100, *top_y, 790, *top_y + 35, 1, 0, 1, 0, 2, 0, -1);
+            ((Display *)page_displays[current_page].display)->create_area(100, *top_y, 790, *top_y + 35, 1, 0, 1, 0, 2, 0, -1);
             row = *top_y + 35;
-            win = ((T *)page_displays[current_page].display)->draw_text(100, *top_y, 790, row, per, 0, 1, 0, 1, 0, -1);
+            win = ((T *)page_displays[current_page].display)->create_area(100, *top_y, 790, row, per, 0, 1, 0, 1, 0, -1);
             *top_y += 45;
             row = 0;
         } else if (n == per) {
-            ((Display *)page_displays[current_page].display)->draw_text(100, *bottom_y - 35, 790, *bottom_y, 1, 0, 1, 0, 2, 0, -1);
-            win = ((T *)page_displays[current_page].display)->draw_text(100, row = *bottom_y - 35, 790, *bottom_y, (s8)(count - per), 0, 1, 0, 1, 0, -1);
+            ((Display *)page_displays[current_page].display)->create_area(100, *bottom_y - 35, 790, *bottom_y, 1, 0, 1, 0, 2, 0, -1);
+            win = ((T *)page_displays[current_page].display)->create_area(100, row = *bottom_y - 35, 790, *bottom_y, (s8)(count - per), 0, 1, 0, 1, 0, -1);
             *bottom_y -= 45;
             row = 0;
         }
@@ -257,9 +265,9 @@ u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom
         s16 id = item->id;
         if (id == -1) id = 1;
         if (item->x204 != 0 && item->x204 != key) {
-            ((T *)page_displays[current_page].display)->draw_text_box(0x4002, 0, 0, 0, 0, row, 0, flags | 48, g_00b0be36, g_00b0be36, 12, id, colour, (s32)item->name, 0, item->x204, item->x208, win);
+            ((T *)page_displays[current_page].display)->draw_text_box(0x4002, 0, 0, 0, 0, row, 0, flags | 48, list_violet_colour, list_violet_colour, 12, id, colour, (s32)item->name, 0, item->x204, item->x208, win);
         } else {
-            ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, row, 0, flags | 48, g_00b0be36, g_00b0be36, 12, id, colour, (s32)item->name, 0, item->x204, item->x208, win);
+            ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, row, 0, flags | 48, list_violet_colour, list_violet_colour, 12, id, colour, (s32)item->name, 0, item->x204, item->x208, win);
         }
         row++;
     }
@@ -269,7 +277,7 @@ u32 fn_005ed780(Row *entries, s32 count, s32 current_id, s32 *top_y, s32 *bottom
 
 // fn_005edcc0 exact
 struct T {
-    u32 draw_text(u32, u32, u32, u32, u8, u32, u8, u32, u32, s16, s16);  // fn_0055fba0
+    u32 create_area(u32, u32, u32, u32, u8, u32, u8, u32, u32, s16, s16);  // fn_0055fba0
 };
 
 u32 add_back_next_buttons(s32 has_back, s32 has_next)
@@ -279,7 +287,7 @@ u32 add_back_next_buttons(s32 has_back, s32 has_next)
     frame[1] = 1;
     frame[2] = 3;
     frame[3] = 1;
-    u32 h = ((T *)page_displays[(u32)(s32)current_page].display)->draw_text(0x64u, 0x22bu, 0x316u, 0x24eu, 2u, (u32)&frame[2], 1u, 0u, 1u, 0u, 0xffffffffu);
+    u32 h = ((T *)page_displays[(u32)(s32)current_page].display)->create_area(0x64u, 0x22bu, 0x316u, 0x24eu, 2u, (u32)&frame[2], 1u, 0u, 1u, 0u, 0xffffffffu);
     format_text(&frame[4], back_label);
     if (has_back != 0) {
         ((SearchEditSession *)&screens)->add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (char *)&frame[4], 0xfffffffeu, 0u);
@@ -389,10 +397,10 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
     self->field_4 = widget_table;
     self->field_184 = 0;
     if (given_left > given_right && ((widget_flags & 1024) == 0 || (widget_flags & 0x4000) != 0)) {
-        copy_page_row((u32)&left, (u32)&right, 4);
+        swap_bytes((u32)&left, (u32)&right, 4);
     }
     if ((s32)top > (s32)bottom && ((widget_flags & 1024) == 0 || (widget_flags & 0x4000) != 0)) {
-        copy_page_row((u32)&top, (u32)&bottom, 4);
+        swap_bytes((u32)&top, (u32)&bottom, 4);
     }
     left = (s32)left > 0 ? (s32)left : 0;
     clipped_top = (s32)top > 0 ? (s32)top : 0;

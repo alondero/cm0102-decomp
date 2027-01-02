@@ -3,36 +3,36 @@
 
 // fn_007daa70 exact
 namespace here {
-    s32 fn_00946fa0(s8 *, s8 *, u32) throw();
+    s32 compare_text_prefix(s8 *, s8 *, u32) throw();  // fn_00946fa0
 }
 
-u8 __stdcall fn_007daa70(s8 *pointer)
+u8 __stdcall get_pundit_line_type(s8 *pointer)  // fn_007daa70
 {
-    s32 r = here::fn_00946fa0(pointer, (s8 *)g_00a794a8, 0x64u);
+    s32 r = here::compare_text_prefix(pointer, (s8 *)media_type_name_national_daily, 0x64u);
     if (r == 0) {
         return 1;
     }
-    r = here::fn_00946fa0(pointer, (s8 *)g_00a79498, 0x64u);
+    r = here::compare_text_prefix(pointer, (s8 *)media_type_name_national_sunday, 0x64u);
     if (r == 0) {
         return 7;
     }
-    r = here::fn_00946fa0(pointer, (s8 *)g_00a79490, 0x64u);
+    r = here::compare_text_prefix(pointer, (s8 *)media_type_name_website, 0x64u);
     if (r == 0) {
         return 0;
     }
-    r = here::fn_00946fa0(pointer, (s8 *)g_00a79488, 0x64u);
+    r = here::compare_text_prefix(pointer, (s8 *)media_type_name_radio, 0x64u);
     if (r == 0) {
         return 3;
     }
-    r = here::fn_00946fa0(pointer, (s8 *)g_00a7947c, 0x64u);
+    r = here::compare_text_prefix(pointer, (s8 *)media_type_name_magazine, 0x64u);
     if (r == 0) {
         return 5;
     }
-    r = here::fn_00946fa0(pointer, (s8 *)g_00a79470, 0x64u);
+    r = here::compare_text_prefix(pointer, (s8 *)media_type_name_local_radio, 0x64u);
     if (r == 0) {
         return 4;
     }
-    r = here::fn_00946fa0(pointer, (s8 *)g_00a79464, 0x64u);
+    r = here::compare_text_prefix(pointer, (s8 *)media_type_name_local_daily, 0x64u);
     if (r != 0) {
         return (u8)0xffu;
     }
@@ -309,14 +309,28 @@ struct Flags_ { u8 pad[11]; u8 low : 6; u8 on : 1; };
 struct Type_ { u8 pad[0x50]; s8 kind; };
 struct Sub_ { u8 pad[0x57]; s32 d57; };
 struct Club_ { s32 id; u8 pad[0x35]; Sub_ *p39; };
-struct Item_ { s32 id; u8 pad[0x10]; s32 d14; s32 d18; s32 d1c; s32 d20; };
+struct Item_ {
+    s32 id;
+    u8 pad[0x10];
+    s32 d14;
+    s32 d18;
+    s32 d1c;
+    s32 d20;
+};
 #pragma pack(pop)
 extern "C" Type_ **competition_objects;  // g_00adadfc
 extern "C" u8 *person_contract_index;  // g_00ae2d0c
-struct Today_ : Date { Today_(const Date &d) : Date(d) {} Date fn_0054c5b0(s16 n); };
-struct Check_ { s32 fn_005c6710(s32); };
+struct Today_ : Date {
+    Today_(const Date &d) : Date(d) {}
+    Date add_days_to_date(s16 n);  // fn_0054c5b0
+};
+struct Check_ {
+    s32 is_any_friendly_competition(s32);  // fn_005c6710
+};
 extern "C" Check_ *friendly_manager;  // g_00ae2c74
-struct Log_ { void fn_007570b0(Club_ *, void *, Item_ *); };
+struct Log_ {
+    void add_match_incident_news(Club_ *, void *, Item_ *);  // fn_007570b0
+};
 extern "C" Log_ *media_manager;  // g_00b6b7c8
 void add_club_disliked_person(s32, Club_ *, s32);  // fn_00547940
 struct T {
@@ -326,15 +340,15 @@ struct T {
 };
 extern "C" T *discipline_manager;  // g_00ae28f0
 
-void fn_007daf50(Club_ *person, void *club, Item_ *offence)
+void ban_player_for_incident(Club_ *person, void *club, Item_ *offence)  // fn_007daf50
 {
     News news;
-    if (person && person->p39 && person->p39->d57 && club && offence && offence->id >= 0 && !friendly_manager->fn_005c6710(offence->d14)
+    if (person && person->p39 && person->p39->d57 && club && offence && offence->id >= 0 && !friendly_manager->is_any_friendly_competition(offence->d14)
         && person->id < person_count && competition_objects[offence->id] && (person_contract_index[person->id * 79 + 11] & 0x40)) {
         news.count = 1;
         news.f2 = -1;
         news.f1 = 0;
-        news.date.fn_00417c10(((Today_ *)&game_date)->fn_0054c5b0(14));
+        news.date.copy_date(((Today_ *)&game_date)->add_days_to_date(14));
         news.b1 = 0;
         news.reason = 5;
         news.amount = 1;
@@ -348,7 +362,7 @@ void fn_007daf50(Club_ *person, void *club, Item_ *offence)
             news.b0 = 0;
         }
         news.b1 = 0;
-        media_manager->fn_007570b0(person, club, offence);
+        media_manager->add_match_incident_news(person, club, offence);
         discipline_manager->add_ban(person->id, &news);
         add_club_disliked_person(offence->d1c == (s32)club ? offence->d20 : offence->d1c, person, 1);
     }
@@ -415,7 +429,7 @@ void T::record_argentina_cards(u8 *card, MatchFixture *match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.b1 = 0;
             news.amount = amount;
@@ -472,11 +486,11 @@ struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
-    void fn_007db3b0(u8 *, s32);  // record_asia_cards
+    void record_asia_cards(u8 *, s32);  // fn_007db3b0
 };
 extern "C" T *discipline_manager;
 
-void T::fn_007db3b0(u8 *card, s32 match)
+void T::record_asia_cards(u8 *card, s32 match)  // fn_007db3b0
 {
     u8 count = 0;
     s8 reason = -1;
@@ -501,7 +515,7 @@ void T::fn_007db3b0(u8 *card, s32 match)
             news.count = count;
             news.f2 = -1;
             news.f1 = 0;
-            news.date.fn_00417c10(game_date);
+            news.date.copy_date(game_date);
             news.reason = reason;
             news.amount = amount;
             news.b1 = 0;

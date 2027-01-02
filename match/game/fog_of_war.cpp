@@ -43,7 +43,7 @@ struct T {
     u32 load_fog_of_war(s32);  // fn_005af6e0
 };
 extern "C" s32 abs(s32);
-struct fn_005aff00 { u8 body[0x8]; fn_005aff00(s32); };
+struct FogTableObject { u8 body[0x8]; FogTableObject(s32); };  // fn_005aff00
 void before() {}
 
 u32 T::load_fog_of_war(s32 file_name)
@@ -65,7 +65,7 @@ u32 T::load_fog_of_war(s32 file_name)
             person = person_2;
             if (person_2->classification == 1 && person != 0) {
                 s32 fog_index = person_count - person->id - 1;
-                person_fog = (FogOfWar *)new fn_005aff00((s32)person);
+                person_fog = (FogOfWar *)new FogTableObject((s32)person);
                 self[fog_index] = (s32)person_fog;
             }
         }
@@ -87,7 +87,7 @@ u32 T::load_fog_of_war(s32 file_name)
             return result;
         }
         if (is_fog_enabled == 0) {
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
         } else {
             s32 count = 0;
             person_record = (FogOfWar *)self;
@@ -100,7 +100,7 @@ u32 T::load_fog_of_war(s32 file_name)
                 if (frame[0] == 0) {
                     person_record->fog_table = 0;
                 } else {
-                    new_fog = (FogOfWar *)new fn_005aff00(0);
+                    new_fog = (FogOfWar *)new FogTableObject(0);
                     person_record->fog_table = (char *)new_fog;
                     if (new_fog == 0) {
                         REPORT_ERROR(fog_of_war_source, 196);
@@ -133,7 +133,7 @@ u32 T::load_fog_of_war(s32 file_name)
                             }
                             self++;
                         }
-                        flush_buffered((u32)&file);
+                        close_buffered_file((u32)&file);
                         result = 0;
                         return result;
                     }
@@ -141,7 +141,7 @@ u32 T::load_fog_of_war(s32 file_name)
                 count++;
                 person_record = (FogOfWar *)&person_record->person_record;
             }
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
         }
     }
     ;
@@ -171,7 +171,7 @@ void FogOfWar::save_fog_of_war(char *file_name)
         return;
     }
     if (is_fog_enabled == 0) {
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return;
     }
     s32 index = 0;
@@ -193,7 +193,7 @@ void FogOfWar::save_fog_of_war(char *file_name)
         }
         index++;
     }
-    flush_buffered((u32)&file);
+    close_buffered_file((u32)&file);
 }
 
 // fn_005afce0 exact
@@ -250,7 +250,7 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_005aff00 { u8 body[0x8]; fn_005aff00(u32); };
+struct FogTableObject { u8 body[0x8]; FogTableObject(u32); };  // fn_005aff00
 
 void T::add_fog_for_person(u32 input)
 {
@@ -259,7 +259,7 @@ void T::add_fog_for_person(u32 input)
     if (input) {
         u32 index = person_count;
         index = index - (u32)((Person *)input)->id - 1;
-        result = (FogOfWar *)new fn_005aff00(input);
+        result = (FogOfWar *)new FogTableObject(input);
         ((u32 *)self)[index] = (u32)result;
     }
     result;
@@ -862,7 +862,7 @@ struct T {
     void copy_date(s32, s32);  // fn_00417c10
 };
 namespace here {
-    s8 fn_00544410(s32, s8);
+    s8 scale_staff_attribute(s32, s8);  // fn_00544410
 }
 
 void Person::update_fog_by_scout(Person *person, Person *scout)
@@ -872,7 +872,7 @@ void Person::update_fog_by_scout(Person *person, Person *scout)
         ((T *)(person->id * 9 + this->id + 1))->copy_date((u32)text, (u32)&game_date);
         if (scout != 0 && scout->non_player != 0) {
             if (*(s8 *)(person->id * 9 + this->id) != 3) {
-                s8 level = here::fn_00544410((s32)scout->non_player, scout->non_player->judgement);
+                s8 level = here::scale_staff_attribute((s32)scout->non_player, scout->non_player->judgement);
                 s8 roll = random_below(level);
                 if (level < 15 && roll == 0) {
                     *(s8 *)(person->id * 9 + this->id) += 1;
@@ -894,14 +894,14 @@ void Person::update_fog_by_scout(Person *person, Person *scout)
 // fn_005b0ab0 exact
 extern "C" s32 *memset(s32 *, s32, u32);
 namespace here {
-    s32 fn_0090bde0(s32, s32);
-    void fn_009466d0(s32, s32, s32) throw();
+    s32 build_file_path(s32, s32);  // fn_0090bde0
+    void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
-    if (v == 0) v = here::fn_0090bde0((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    s32 v = here::build_file_path((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    if (v == 0) v = here::build_file_path((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
     if (v != 0) {
-        here::fn_009466d0((u32)((((((u8 *)&font_folder))))), v, 260);
+        here::copy_text_padded((u32)((((((u8 *)&font_folder))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -936,10 +936,10 @@ char *FogOfWar::free_fog_storage()
 #include "game.h"
 #pragma pack(1)
 namespace here {
-    s32 fn_00946aae(s32) throw();
+    s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
-u32 FogOfWar::load_font_2(s32 size)
+u32 FogOfWar::load_font_for_size(s32 size)
 {
     struct Frame {
         s32 out_error;
@@ -989,13 +989,13 @@ u32 FogOfWar::load_font_2(s32 size)
     }
     if (current_font_2 >= 0 && size != 3) {
         {
-            fn_00945b13(frame.text, 0, font_folder, font_file_name, 0);
+            join_path_parts(frame.text, 0, font_folder, font_file_name, 0);
         }
     } else {
         font_file_path = build_file_path(video_folder, font_file_name);
         {
             char font_path[264];
-            fn_009466d0(font_path, font_file_path, 260);
+            copy_text_padded(font_path, font_file_path, 260);
             font_path[259] = 0;
         }
     }
@@ -1005,13 +1005,13 @@ u32 FogOfWar::load_font_2(s32 size)
         if ((string_length_checked(frame.file_type, load_font_2_text_5) == 0 || string_length_checked(frame.file_type, load_font_2_text_6) == 0 || string_length_checked(frame.file_type, load_font_2_text_7) == 0) && value_3 <= 0) {
             result = open_file(path, binary_read_mode);
             if (result != 0) {
-                if (fn_00946a22((s32)result, 0, 2) == 0) {
-                    s32 length = here::fn_00946aae((s32)result);
+                if (seek_in_file((s32)result, 0, 2) == 0) {
+                    s32 length = here::get_file_offset((s32)result);
                     if (length != 0) {
                         object = allocate_object(length);
                         font_handle[1] = (s32)object;
                         if (result != 0) {
-                            if (fn_00946a22((s32)result, 0, 0) != 0) {
+                            if (seek_in_file((s32)result, 0, 0) != 0) {
                                 read_ok = 0;
                             } else {
                                 read_ok = read_file((s32)object, length, 1, result) - 1 == 0;

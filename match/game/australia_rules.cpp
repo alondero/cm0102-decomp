@@ -6,7 +6,7 @@ struct Words2 {
     u32 at[2];
 };
 namespace here {
-    s8 fn_00669340(s32);
+    s8 find_nation_slot_key_nation(s32);  // fn_00669340
 }
 
 void NationAwards::run_daily_awards_australia_rules(Date *date)
@@ -22,7 +22,7 @@ void NationAwards::run_daily_awards_australia_rules(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 32), AUSTRALIAN_NATIONAL_SOCCER_LEAGUE);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::fn_00669340((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
         ((MonthAward *)*(s32 *)(this->awards + 4))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 8))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 12))->start_new_year(date->year);
@@ -47,13 +47,31 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_00412c80 : fn_008e84a0_008e8540 { fn_00412c80(u32, u32, u32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_008e8800(); virtual void fn_008e8560(); virtual void fn_0040a5f0(); virtual void fn_0066e770(); virtual void fn_00412db0(); virtual void fn_00412dd0(); virtual void fn_0040a610(); virtual void fn_0090f1a0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct AustraliaTransferRulesObject : TransferRulesObject {  // fn_00412c80
+    AustraliaTransferRulesObject(u32, u32, u32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void can_complete_offer();  // fn_008e8800
+    virtual void can_register_signing();  // fn_008e8560
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_cup_tied_korea_rules();  // fn_0066e770
+    virtual void clear_info_block();  // fn_00412db0
+    virtual void check_loan_deadline();  // fn_00412dd0
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_release_date();  // fn_0090f1a0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_00412c80::fn_00412c80(u32 a, u32 b, u32 c, u32 d, u32 e)
-    : fn_008e84a0_008e8540(a, (s32)b, (s32)c, d, e)
+AustraliaTransferRulesObject::AustraliaTransferRulesObject(u32 a, u32 b, u32 c, u32 d, u32 e)
+    : TransferRulesObject(a, (s32)b, (s32)c, d, e)
 {
     u32 self = (u32)this;
     char work__104[256];
@@ -63,7 +81,7 @@ fn_00412c80::fn_00412c80(u32 a, u32 b, u32 c, u32 d, u32 e)
     allocation = (u8 *)allocate(12);
     *(u32 *)(self + 4u) = (u32)allocation;
     if (allocation == 0) {
-        split_path(g_00987cfc, 0, 0, (char *)&work__104, (char *)&work__4);
+        split_path(australia_rules_source_path, 0, 0, (char *)&work__104, (char *)&work__4);
         print_to_text(message_text, error_format, version_text(), (u8 *)&work__104, (u8 *)&work__4, 0x51u);
         show_message(error_title, message_text, 0);
         left_button_down = 0;
@@ -308,14 +326,14 @@ u32 raise_person_reputation(Person *person, Club *club, s32 reputation, s16 worl
 void before() {}
 #include "disc.h"
 
-extern "C" u8 g_00987d88[];
+extern "C" u8 construct_award_manager_text_2[];  // g_00987d88
 extern "C" u8 data_folder[];  // g_00987da0
-extern "C" u8 g_00987dac[];
+extern "C" u8 construct_award_manager_text_1[];  // g_00987dac
 void free_city_table_database();  // fn_00527f20
 s32 build_file_path(s32, s32);  // fn_0090bde0
 extern "C" s32 *memset(s32 *, s32, u32);
-struct fn_0058e280 { u8 body[0x8]; fn_0058e280(s32, s32); };
-struct fn_00931360 { u8 body[0xe]; fn_00931360(u16, s32); };
+struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
+struct YearRatingsObject { u8 body[0xe]; YearRatingsObject(u16, s32); };  // fn_00931360
 inline s16 year_day(const Date &d) { return d.day; }
 struct T {
     s32 construct_award_manager(s32);  // fn_00413180
@@ -331,16 +349,16 @@ L9_l:;
     ;
     memset((s32 *)(self + 28), 0, 64);
     *(s32 *)(self + 220) = 0;
-    *(s32 *)self = (s32)(u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_00987dac), 74);
-    *(s32 *)(self + 4) = (s32)(u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_00987d88), 517);
+    *(s32 *)self = (s32)(u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_award_manager_text_1), 74);
+    *(s32 *)(self + 4) = (s32)(u32)new FileListObject(build_file_path((u32)data_folder, (u32)construct_award_manager_text_2), 517);
     *(s32 *)(self + 20) = 0;
     *(s16 *)(self + 24) = 0;
     *(s16 *)(self + 26) = 0;
     if (load_path == 0 || ((T *)self)->load_awards(load_path) == 0) {
         ((T *)self)->create_nation_awards(0);
         free_city_table_database();
-        *(s32 *)(self + 16) = (s32)(u32)new fn_00931360(year_day(Date(20, 5, 2001, -1)), 0);
-        *(s32 *)(self + 12) = (s32)(u32)new fn_00931360(364, 0);
+        *(s32 *)(self + 16) = (s32)(u32)new YearRatingsObject(year_day(Date(20, 5, 2001, -1)), 0);
+        *(s32 *)(self + 12) = (s32)(u32)new YearRatingsObject(364, 0);
     }
     return self;
 }
@@ -469,40 +487,40 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_0040a350 { u8 body[0x17]; fn_0040a350(u32); };
-struct fn_00412540 { u8 body[0x17]; fn_00412540(u32); };
-struct fn_00424480 { u8 body[0x17]; fn_00424480(u32); };
-struct fn_0043d2b0 { u8 body[0x17]; fn_0043d2b0(u32); };
-struct fn_00517f10 { u8 body[0x17]; fn_00517f10(u32); };
-struct fn_00554dc0 { u8 body[0x17]; fn_00554dc0(u32); };
-struct fn_00578780 { u8 body[0x17]; fn_00578780(u32); };
-struct fn_00583400 { u8 body[0x17]; fn_00583400(u32); };
-struct fn_005a8f70 { u8 body[0x17]; fn_005a8f70(u32); };
-struct fn_005c0980 { u8 body[0x17]; fn_005c0980(u32); };
-struct fn_005df650 { u8 body[0x17]; fn_005df650(u32); };
-struct fn_005ec850 { u8 body[0x17]; fn_005ec850(u32); };
-struct fn_005f8fe0 { u8 body[0x17]; fn_005f8fe0(u32); };
-struct fn_00632ac0 { u8 body[0x17]; fn_00632ac0(u32); };
-struct fn_0063b640 { u8 body[0x17]; fn_0063b640(u32); };
-struct fn_0065fe30 { u8 body[0x17]; fn_0065fe30(u32); };
-struct fn_00666690 { u8 body[0x17]; fn_00666690(u32); };
-struct fn_0066e030 { u8 body[0x17]; fn_0066e030(u32); };
-struct fn_00792d80 { u8 body[0x17]; fn_00792d80(u32); };
-struct fn_00793940 { u8 body[0x17]; fn_00793940(u32); };
-struct fn_0079d540 { u8 body[0x17]; fn_0079d540(u32); };
-struct fn_0079dcf0 { u8 body[0x17]; fn_0079dcf0(u32); };
-struct fn_0079e580 { u8 body[0x17]; fn_0079e580(u32); };
-struct fn_0079ea00 { u8 body[0x17]; fn_0079ea00(u32); };
-struct fn_007cd130 { u8 body[0x17]; fn_007cd130(u32); };
-struct fn_007d3630 { u8 body[0x17]; fn_007d3630(u32); };
-struct fn_007ec210 { u8 body[0x17]; fn_007ec210(u32); };
-struct fn_007f5170 { u8 body[0x17]; fn_007f5170(u32); };
-struct fn_00858ea0 { u8 body[0x17]; fn_00858ea0(u32); };
-struct fn_00893720 { u8 body[0x17]; fn_00893720(u32); };
-struct fn_00901c70 { u8 body[0x17]; fn_00901c70(u32); };
-struct fn_00906980 { u8 body[0x17]; fn_00906980(u32); };
-struct fn_0090ead0 { u8 body[0x17]; fn_0090ead0(u32); };
-struct fn_0092fc10 { u8 body[0x17]; fn_0092fc10(u32); };
+struct ArgentinaAwardsObject { u8 body[0x17]; ArgentinaAwardsObject(u32); };  // fn_0040a350
+struct AustraliaAwardsObject { u8 body[0x17]; AustraliaAwardsObject(u32); };  // fn_00412540
+struct BelgiumAwardsObject { u8 body[0x17]; BelgiumAwardsObject(u32); };  // fn_00424480
+struct BrazilAwardsObject { u8 body[0x17]; BrazilAwardsObject(u32); };  // fn_0043d2b0
+struct CroatianAwardsObject { u8 body[0x17]; CroatianAwardsObject(u32); };  // fn_00517f10
+struct DanishAwardsObject { u8 body[0x17]; DanishAwardsObject(u32); };  // fn_00554dc0
+struct EnglishAwardsObject { u8 body[0x17]; EnglishAwardsObject(u32); };  // fn_00578780
+struct EuropeanAwardsObject { u8 body[0x17]; EuropeanAwardsObject(u32); };  // fn_00583400
+struct FinnishAwardsObject { u8 body[0x17]; FinnishAwardsObject(u32); };  // fn_005a8f70
+struct FranceAwardsObject { u8 body[0x17]; FranceAwardsObject(u32); };  // fn_005c0980
+struct GermanyAwardsObject { u8 body[0x17]; GermanyAwardsObject(u32); };  // fn_005df650
+struct GreeceAwardsObject { u8 body[0x17]; GreeceAwardsObject(u32); };  // fn_005ec850
+struct HollandAwardsObject { u8 body[0x17]; HollandAwardsObject(u32); };  // fn_005f8fe0
+struct InternationalAwardsObject { u8 body[0x17]; InternationalAwardsObject(u32); };  // fn_00632ac0
+struct IrelandAwardsObject { u8 body[0x17]; IrelandAwardsObject(u32); };  // fn_0063b640
+struct ItalyAwardsObject { u8 body[0x17]; ItalyAwardsObject(u32); };  // fn_0065fe30
+struct JapaneseAwardsObject { u8 body[0x17]; JapaneseAwardsObject(u32); };  // fn_00666690
+struct SouthKoreanAwardsObject { u8 body[0x17]; SouthKoreanAwardsObject(u32); };  // fn_0066e030
+struct NorthernIrishAwardsObject { u8 body[0x17]; NorthernIrishAwardsObject(u32); };  // fn_00792d80
+struct NorwegianAwardsObject { u8 body[0x17]; NorwegianAwardsObject(u32); };  // fn_00793940
+struct OldFinnishAwardsObject { u8 body[0x17]; OldFinnishAwardsObject(u32); };  // fn_0079d540
+struct OldFrenchAwardsObject { u8 body[0x17]; OldFrenchAwardsObject(u32); };  // fn_0079dcf0
+struct OldInternationalAwardsObject { u8 body[0x17]; OldInternationalAwardsObject(u32); };  // fn_0079e580
+struct OldIrishAwardsObject { u8 body[0x17]; OldIrishAwardsObject(u32); };  // fn_0079ea00
+struct PolishAwardsObject { u8 body[0x17]; PolishAwardsObject(u32); };  // fn_007cd130
+struct PortugalAwardsObject { u8 body[0x17]; PortugalAwardsObject(u32); };  // fn_007d3630
+struct RussiaAwardsObject { u8 body[0x17]; RussiaAwardsObject(u32); };  // fn_007ec210
+struct ScotlandAwardsObject { u8 body[0x17]; ScotlandAwardsObject(u32); };  // fn_007f5170
+struct SpainAwardsObject { u8 body[0x17]; SpainAwardsObject(u32); };  // fn_00858ea0
+struct SwedenAwardsObject { u8 body[0x17]; SwedenAwardsObject(u32); };  // fn_00893720
+struct TurkeyAwardsObject { u8 body[0x17]; TurkeyAwardsObject(u32); };  // fn_00901c70
+struct UsaAwardsObject { u8 body[0x17]; UsaAwardsObject(u32); };  // fn_00906980
+struct WalesAwardsObject { u8 body[0x17]; WalesAwardsObject(u32); };  // fn_0090ead0
+struct WorldCupAwardsObject { u8 body[0x17]; WorldCupAwardsObject(u32); };  // fn_0092fc10
 
 void AwardManager2::create_nation_awards(char *input)
 {
@@ -510,106 +528,106 @@ void AwardManager2::create_nation_awards(char *input)
     char *stream;
     self->nation_awards = (char *)allocate_zeroed(0x1eu, 4u);
     stream = input;
-    *(u32 *)self->nation_awards = (u32)new fn_0092fc10((u32)stream);
+    *(u32 *)self->nation_awards = (u32)new WorldCupAwardsObject((u32)stream);
     if (IRISH_PLAYER_OF_THE_MONTH != 0xffffffffu) {
-        *(u32 *)((u32)self->nation_awards + 0x04u) = (u32)new fn_00632ac0((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x04u) = (u32)new InternationalAwardsObject((u32)stream);
     } else {
-        *(u32 *)((u32)self->nation_awards + 0x04u) = (u32)new fn_0079e580((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x04u) = (u32)new OldInternationalAwardsObject((u32)stream);
     }
     if (is_continent_selected(&continents[(u32)EUROPE]) != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x08u) = (u32)new fn_00583400((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x08u) = (u32)new EuropeanAwardsObject((u32)stream);
     }
     if (nations[(u32)ARGENTINA].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x0cu) = (u32)new fn_0040a350((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x0cu) = (u32)new ArgentinaAwardsObject((u32)stream);
     }
     if (nations[(u32)BELGIUM].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x10u) = (u32)new fn_00424480((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x10u) = (u32)new BelgiumAwardsObject((u32)stream);
     }
     if (nations[(u32)BRAZIL].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x14u) = (u32)new fn_0043d2b0((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x14u) = (u32)new BrazilAwardsObject((u32)stream);
     }
     if (nations[(u32)DENMARK].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x18u) = (u32)new fn_00554dc0((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x18u) = (u32)new DanishAwardsObject((u32)stream);
     }
     if (nations[(u32)ENGLAND].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x1cu) = (u32)new fn_00578780((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x1cu) = (u32)new EnglishAwardsObject((u32)stream);
     }
     if (nations[(u32)FINLAND].league_selected != 0) {
         if (FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH != 0xffffffffu) {
-            *(u32 *)((u32)self->nation_awards + 0x20u) = (u32)new fn_005a8f70((u32)stream);
+            *(u32 *)((u32)self->nation_awards + 0x20u) = (u32)new FinnishAwardsObject((u32)stream);
         } else {
-            *(u32 *)((u32)self->nation_awards + 0x20u) = (u32)new fn_0079d540((u32)stream);
+            *(u32 *)((u32)self->nation_awards + 0x20u) = (u32)new OldFinnishAwardsObject((u32)stream);
         }
     }
     if (nations[(u32)FRANCE].league_selected != 0) {
         if (FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR != 0xffffffffu) {
-            *(u32 *)((u32)self->nation_awards + 0x24u) = (u32)new fn_005c0980((u32)stream);
+            *(u32 *)((u32)self->nation_awards + 0x24u) = (u32)new FranceAwardsObject((u32)stream);
         } else {
-            *(u32 *)((u32)self->nation_awards + 0x24u) = (u32)new fn_0079dcf0((u32)stream);
+            *(u32 *)((u32)self->nation_awards + 0x24u) = (u32)new OldFrenchAwardsObject((u32)stream);
         }
     }
     if (nations[(u32)GERMANY].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x28u) = (u32)new fn_005df650((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x28u) = (u32)new GermanyAwardsObject((u32)stream);
     }
     if (nations[(u32)HOLLAND].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x2cu) = (u32)new fn_005f8fe0((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x2cu) = (u32)new HollandAwardsObject((u32)stream);
     }
     if (nations[(u32)REPUBLIC_OF_IRELAND].league_selected != 0) {
         if (IRISH_PLAYER_OF_THE_MONTH != 0xffffffffu) {
-            *(u32 *)((u32)self->nation_awards + 0x30u) = (u32)new fn_0063b640((u32)stream);
+            *(u32 *)((u32)self->nation_awards + 0x30u) = (u32)new IrelandAwardsObject((u32)stream);
         } else {
-            *(u32 *)((u32)self->nation_awards + 0x30u) = (u32)new fn_0079ea00((u32)stream);
+            *(u32 *)((u32)self->nation_awards + 0x30u) = (u32)new OldIrishAwardsObject((u32)stream);
         }
     }
     if (nations[(u32)ITALY].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x34u) = (u32)new fn_0065fe30((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x34u) = (u32)new ItalyAwardsObject((u32)stream);
     }
     if (nations[(u32)JAPAN].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x38u) = (u32)new fn_00666690((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x38u) = (u32)new JapaneseAwardsObject((u32)stream);
     }
     if (nations[(u32)NORWAY].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x3cu) = (u32)new fn_00793940((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x3cu) = (u32)new NorwegianAwardsObject((u32)stream);
     }
     if (nations[(u32)PORTUGAL].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x40u) = (u32)new fn_007d3630((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x40u) = (u32)new PortugalAwardsObject((u32)stream);
     }
     if (nations[(u32)SCOTLAND].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x44u) = (u32)new fn_007f5170((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x44u) = (u32)new ScotlandAwardsObject((u32)stream);
     }
     if (nations[(u32)SPAIN].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x48u) = (u32)new fn_00858ea0((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x48u) = (u32)new SpainAwardsObject((u32)stream);
     }
     if (nations[(u32)SWEDEN].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x4cu) = (u32)new fn_00893720((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x4cu) = (u32)new SwedenAwardsObject((u32)stream);
     }
     if (nations[(u32)UNITED_STATES].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x50u) = (u32)new fn_00906980((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x50u) = (u32)new UsaAwardsObject((u32)stream);
     }
     if (nations[(u32)POLAND].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x54u) = (u32)new fn_007cd130((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x54u) = (u32)new PolishAwardsObject((u32)stream);
     }
     if (nations[(u32)GREECE].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x58u) = (u32)new fn_005ec850((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x58u) = (u32)new GreeceAwardsObject((u32)stream);
     }
     if (nations[(u32)CROATIA].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x5cu) = (u32)new fn_00517f10((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x5cu) = (u32)new CroatianAwardsObject((u32)stream);
     }
     if (nations[(u32)AUSTRALIA].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x60u) = (u32)new fn_00412540((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x60u) = (u32)new AustraliaAwardsObject((u32)stream);
     }
     if (nations[(u32)NORTHERN_IRELAND].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x64u) = (u32)new fn_00792d80((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x64u) = (u32)new NorthernIrishAwardsObject((u32)stream);
     }
     if (nations[(u32)TURKEY].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x68u) = (u32)new fn_00901c70((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x68u) = (u32)new TurkeyAwardsObject((u32)stream);
     }
     if (nations[(u32)RUSSIA].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x6cu) = (u32)new fn_007ec210((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x6cu) = (u32)new RussiaAwardsObject((u32)stream);
     }
     if (nations[(u32)WALES].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x70u) = (u32)new fn_0090ead0((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x70u) = (u32)new WalesAwardsObject((u32)stream);
     }
     if (nations[(u32)SOUTH_KOREA].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x74u) = (u32)new fn_0066e030((u32)stream);
+        *(u32 *)((u32)self->nation_awards + 0x74u) = (u32)new SouthKoreanAwardsObject((u32)stream);
     }
 }

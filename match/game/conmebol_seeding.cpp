@@ -55,17 +55,17 @@ s32 T::init_conmebol_seeding()
 
 // fn_004c61b0 exact
 namespace here {
-    void fn_005e8290(s32, s32, s32);
-    s32 fn_0090d130();
-    void fn_00944c9f(s32, s32, s32, s32, s32, s32) throw();
-    void fn_00944cff(s32, s32, s32, s32, s32) throw();
-    void fn_009452ca(s32) throw();
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 version_text();  // fn_0090d130
+    void print_to_text(s32, s32, s32, s32, s32, s32) throw();  // fn_00944c9f
+    void split_path(s32, s32, s32, s32, s32) throw();  // fn_00944cff
+    void free_memory(s32) throw();  // fn_009452ca
 }
 struct T {
     void assign_libertadores_places(s32, s32);  // fn_004c6430
     void refresh_conmebol_seeding(s32);  // fn_004c61b0
 };
-s32 __stdcall fn_004c6280(s32);
+s32 __stdcall list_south_american_clubs(s32);  // fn_004c6280
 
 void T::refresh_conmebol_seeding(s32 skip_update)
 {
@@ -79,23 +79,23 @@ void T::refresh_conmebol_seeding(s32 skip_update)
         year = game_year;
         if (year != self->seeding_year) {
             self->seeding_year = year;
-            club_count_listed = fn_004c6280((u32)&value);
+            club_count_listed = list_south_american_clubs((u32)&value);
             if ((s16)club_count_listed == 0) {
-                here::fn_00944cff((u32)&conmebol_seeding_source, 0, 0, (u32)message_buffer, (u32)text);
-                here::fn_00944c9f((u32)&message_text, (u32)&error_format, here::fn_0090d130(), (u32)message_buffer, (u32)text, 155);
-                here::fn_005e8290((u32)&error_title, (u32)&message_text, 0);
+                here::split_path((u32)&conmebol_seeding_source, 0, 0, (u32)message_buffer, (u32)text);
+                here::print_to_text((u32)&message_text, (u32)&error_format, here::version_text(), (u32)message_buffer, (u32)text, 155);
+                here::show_message((u32)&error_title, (u32)&message_text, 0);
                 left_button_down = 0;
                 return;
             }
             self->assign_libertadores_places((char *)value, club_count_listed);
-            here::fn_009452ca(value);
+            here::free_memory(value);
         }
     }
 }
 
 // fn_004c6280 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s16 ContractManager2::list_south_american_clubs(s32 out_list)
@@ -114,7 +114,7 @@ s16 ContractManager2::list_south_american_clubs(s32 out_list)
     clubs_2 = clubs;
     if (club_count > 0) {
         do {
-            if (clubs_2->nation != 0 && is_human_club(clubs_2) == 0 && (clubs_2->nation->id == MEXICO || clubs_2->nation->continent != 0 && clubs_2->nation->continent->id == SOUTH_AMERICA)) {
+            if (clubs_2->nation != 0 && is_national_team(clubs_2) == 0 && (clubs_2->nation->id == MEXICO || clubs_2->nation->continent != 0 && clubs_2->nation->continent->id == SOUTH_AMERICA)) {
                 clubs_2->euro_flag = -1;
                 *(s32 *)(list + count * 12) = (s32)clubs_2;
                 *(s32 *)(list + count * 12 + 4) = clubs_2->nation->id;
@@ -138,7 +138,7 @@ s16 ContractManager2::list_south_american_clubs(s32 out_list)
     } else {
         count = 0;
     }
-    here::fn_00945333(list, count, 12, (u32)compare_club_entries);
+    here::sort_array(list, count, 12, (u32)compare_club_entries);
     return count;
 }
 
@@ -246,10 +246,16 @@ u32 ContractManager2::assign_libertadores_places(char *clubs_2, s32 count)
 #include "match.h"
 
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
-extern "C" u32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" u32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_club_entries();  // fn_00905ce0
 #pragma pack(push, 1)
-struct Item_ { s32 person; s32 id; s8 sub; s16 date; s8 part; };
+struct Item_ {
+    s32 person;
+    s32 id;
+    s8 sub;
+    s16 date;
+    s8 part;
+};
 #pragma pack(pop)
 inline s32 order_(const Item_ &a, const Item_ *b)
 {
@@ -280,7 +286,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
     Item_ *last = (Item_ *)list + count - 1;
     key.id = nation;
     key.sub = -1;
-    Item_ *found = (Item_ *)fn_00946464((u32)&key, list, count, 12, (u32)compare_club_entries);
+    Item_ *found = (Item_ *)search_sorted_array((u32)&key, list, count, 12, (u32)compare_club_entries);
     if (found != 0) {
         while (found > (Item_ *)list) {
             found--;
@@ -313,7 +319,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
 }
 
 // fn_004c6890 exact
-u32 __stdcall fn_004c6890(u32 *arg)
+u32 __stdcall is_leading_south_american_club(u32 *arg)  // fn_004c6890
 {
     if (arg == 0) {
         return 0;

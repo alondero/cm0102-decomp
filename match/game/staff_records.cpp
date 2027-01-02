@@ -12,14 +12,18 @@ extern "C" u8 fifa_transfer_rules_mode[];  // g_00ae233c
 extern "C" u8 persons[];  // g_00ae23bc
 extern "C" u8 game_date[];  // g_00ae2c90
 s8 get_age_on_date(s32, s32);  // fn_0053ab90
-struct Plain { s16 day, year; s32 leap; Plain fn_0054cc30(s32, s32); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain get_span_between_dates(s32, s32);  // fn_0054cc30
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
-    Date fn_0054cc30(s32, s32);
-    u32 is_recently_joined(u32, s32, s32);  // fn_00868210
+    Date get_span_between_dates(s32, s32);  // fn_0054cc30
+    u32 is_contract_protected(u32, s32, s32);  // fn_00868210
 };
 
-u32 T::is_recently_joined(u32 value, s32 is_anniversary, s32 years)
+u32 T::is_contract_protected(u32 value, s32 is_anniversary, s32 years)
 {
     s32 self = (s32)this;
     u8 frame__8[8];
@@ -36,12 +40,12 @@ u32 T::is_recently_joined(u32 value, s32 is_anniversary, s32 years)
     if ((*(Date *)((u32)current_date) > *(Date *)joined) != 0) {
         return 1;
     }
-    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)joined, *(s32 *)(joined + 4))));
+    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)joined, *(s32 *)(joined + 4))));
     s8 required = get_age_on_date(*(s32 *)persons + *(s32 *)self * 110, joined) < 28 ? 3 : 2;
     if (years != 0) {
         *(s8 *)years = required;
     }
-    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)joined, *(s32 *)(joined + 4))));
+    ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)joined, *(s32 *)(joined + 4))));
     s32 value_2 = required;
     s32 years_served = (u16)*(s32 *)((u8 *)&date + 2);
     if (years_served < value_2) {
@@ -64,8 +68,8 @@ extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 data_folder[];
 extern "C" u8 staff_records_source[];
-extern "C" u8 g_00a83ba8[];
-extern "C" u8 g_00a83bbc[];
+extern "C" u8 staff_records_construct_text_2[];  // g_00a83ba8
+extern "C" u8 staff_records_construct_text_1[];  // g_00a83bbc
 extern "C" u8 club_count[];
 extern "C" u8 person_count[];
 extern "C" u8 non_player_count[];
@@ -80,14 +84,14 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
 extern "C" s32 *memset(s32 *, s32, u32);
-struct fn_0058e280 { u8 body[0x8]; fn_0058e280(s32, s32); };
+struct FileListObject { u8 body[0x8]; FileListObject(s32, s32); };  // fn_0058e280
 struct E210 { u8 b[210]; };
 struct T {
-    s32 fn_00868390(s32);  // construct
-    s32 fn_0086fce0(s32);  // load
+    s32 construct(s32);  // fn_00868390
+    s32 load(s32);  // fn_0086fce0
 };
 
-s32 T::fn_00868390(s32 file_name_2)
+s32 T::construct(s32 file_name_2)  // fn_00868390
 {
     s32 self = (s32)this;
     Date unused(13, 11, 1975, -1);
@@ -95,8 +99,8 @@ s32 T::fn_00868390(s32 file_name_2)
     ;
     *(s16 *)(self + 22) = 0;
     *(s16 *)(self + 20) = 0;
-    *(s32 *)self = (s32)(u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_00a83bbc), 53);
-    *(s32 *)(self + 4) = (s32)(u32)new fn_0058e280(build_file_path((u32)data_folder, (u32)g_00a83ba8), 49);
+    *(s32 *)self = (s32)(u32)new FileListObject(build_file_path((u32)data_folder, (u32)staff_records_construct_text_1), 53);
+    *(s32 *)(self + 4) = (s32)(u32)new FileListObject(build_file_path((u32)data_folder, (u32)staff_records_construct_text_2), 49);
     s32 records = allocate_zeroed(*(s32 *)non_player_count + 16, 210);
     *(s32 *)(self + 8) = records;
     if (records == 0) {
@@ -136,7 +140,7 @@ s32 T::fn_00868390(s32 file_name_2)
         }
         return self;
     }
-    if (file_name_2 != 0 && ((T *)self)->fn_0086fce0(file_name_2) != 0) {
+    if (file_name_2 != 0 && ((T *)self)->load(file_name_2) != 0) {
         return self;
     }
     s32 rows = *(s32 *)(self + 8);
@@ -178,7 +182,7 @@ s32 T::fn_00868390(s32 file_name_2)
 
 // fn_008687c0 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 char *StaffRecords::release_memory()
@@ -197,15 +201,15 @@ char *StaffRecords::release_memory()
     }
     eax = (char *)self[2];
     if (eax) {
-        eax = (char *)here::fn_009452ca((u32)eax);
+        eax = (char *)here::free_memory((u32)eax);
     }
     eax = (char *)self[3];
     if (eax) {
-        eax = (char *)here::fn_009452ca((u32)eax);
+        eax = (char *)here::free_memory((u32)eax);
     }
     p = (FileLlist *)self[4];
     if (p) {
-        eax = (char *)here::fn_009452ca((u32)p);
+        eax = (char *)here::free_memory((u32)p);
     }
     return eax;
 }
@@ -215,7 +219,7 @@ char *StaffRecords::release_memory()
 
 extern "C" u8 competition_objects[];  // g_00adadfc
 struct Team;
-s32 is_human_club(Team *);  // fn_0053b900
+s32 is_national_team(Team *);  // fn_0053b900
 
 #pragma pack(push, 1)
 struct Entry;
@@ -281,11 +285,11 @@ struct Ratings {
 #pragma pack(pop)
 struct T {
     s8 forward_to_match_stage(Result *, s32, s8 *);  // fn_0048e190
-    void fn_00868830(Result *result, Ratings *ratings);
+    void record_manager_match_result(Result *result, Ratings *ratings);  // fn_00868830
     Record *get_staff_record(Entry *, s32);  // fn_0086f5b0
 };
 
-void T::fn_00868830(Result *result, Ratings *ratings)
+void T::record_manager_match_result(Result *result, Ratings *ratings)  // fn_00868830
 {
     Record *home = 0;
     Record *away = 0;
@@ -366,7 +370,7 @@ void T::fn_00868830(Result *result, Ratings *ratings)
         home->season += home_points;
         if (result->comp == result->home->first || result->comp == result->home->second)
         home->own += home_points;
-        if (is_human_club(result->home) != 0)
+        if (is_national_team(result->home) != 0)
         home->special += home_points;
         else
         home->other += home_points;
@@ -379,7 +383,7 @@ void T::fn_00868830(Result *result, Ratings *ratings)
         away->season += away_points;
         if (result->comp == result->away->first || result->comp == result->away->second)
         away->own += away_points;
-        if (is_human_club(result->away) != 0)
+        if (is_national_team(result->away) != 0)
         away->special += home_points;
         else
         away->other += home_points;
@@ -927,7 +931,7 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
         REPORT_ERROR(staff_records_source, 945);
         return;
     }
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         record = (ManagerHistory *)((StaffRecords *)self)->get_staff_record(person, 1);
         if (record != 0) {
             start_date_second_word = game_start_date_second_word;
@@ -1059,19 +1063,19 @@ struct T {
 };
 struct Held0t38 { Date date; u8 rest[0x30]; Held0t38() {} ~Held0t38() {} };
 namespace here {
-    s32 fn_005e8290(s32, s32, s32);
-    s32 fn_0090d130();
-    void fn_00944c9f(s32, s32, ...) throw();
-    void fn_00944cff(s32, s32, s32, s32, s32) throw();
+    s32 show_message(s32, s32, s32);  // fn_005e8290
+    s32 version_text();  // fn_0090d130
+    void print_to_text(s32, s32, ...) throw();  // fn_00944c9f
+    void split_path(s32, s32, s32, s32, s32) throw();  // fn_00944cff
 }
 __forceinline void add(T *self, s32 record, s32 message)
 {
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::fn_0090d130(), file_name, file_type, 4112);
-        here::fn_005e8290((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 4112);
+        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
         *(s32 *)&left_button_down = 0;
         return;
     }
@@ -1119,7 +1123,7 @@ extern "C" u8 message_text[];
 extern "C" u8 game_date[];
 extern "C" u8 left_button_down[];
 extern "C" u8 all_transfers[];
-s32 fn_0053d980(s32, s32, s32);  // is_foreign_player
+s32 is_foreign_player(s32, s32, s32);  // fn_0053d980
 void adjust_player_morale(s32, s32, s32);  // fn_00544710
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
@@ -1209,8 +1213,8 @@ void T::record_relegation(Club *club, Competition *competition)
         Person *manager = (Person *)((s32)club->manager);
         if (manager != 0) {
             if ((s32)manager->non_player != 0) {
-                s32 is_foreign_player = fn_0053d980((s32)manager, (s32)club->nation, 1);
-                s32 choice_1 = is_foreign_player != 0 ? -8 : -16;
+                s32 foreign_player = is_foreign_player((s32)manager, (s32)club->nation, 1);
+                s32 choice_1 = foreign_player != 0 ? -8 : -16;
                 club->manager->non_player->current_reputation += competition->reputation * 0xfff0;
                 NonPlayer *value_20 = (NonPlayer *)((s32)club->manager->non_player);
                 s16 value_21 = value_20->current_reputation;
@@ -1349,7 +1353,7 @@ extern "C" u8 left_button_down[];
 extern "C" u8 media_manager[];
 extern "C" u8 competition_manager[];
 extern "C" u8 all_transfers[];
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s32 is_foreign_player(s32, s32, s32);  // fn_0053d980
 void adjust_player_morale(s32, s32, s32);  // fn_00544710
 s32 show_message(s32, s32, s32);  // fn_005e8290
@@ -1368,7 +1372,7 @@ struct T {
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     s32 append_file_record(s32, s32, s32);  // fn_0058e340
     s32 add_trophy_win_news(s32, s32, s8);  // fn_0075c390
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     void expire_team_entries(s32);  // fn_00774f30
     s32 find_shortlist_slot(s32, s32, s32, s32);  // fn_00849ce0
     void record_cup_win(Club *, MatchFixture *, s32);  // fn_0086a800
@@ -1506,7 +1510,7 @@ void T::record_cup_win(Club *club, MatchFixture *match, s32 stats)
                 s32 points = (s32)(pow(number, 4.0) * 0.5);
                 *(s32 *)(record + 182) += points;
                 *(s32 *)(record + 202) += points;
-                if (is_human_club((s32)club) != 0) {
+                if (is_national_team((s32)club) != 0) {
                     *(s32 *)(record + 190) += points;
                 } else {
                     *(s32 *)(record + 186) += points;
@@ -1561,7 +1565,7 @@ void T::record_cup_win(Club *club, MatchFixture *match, s32 stats)
             i++;
             player_slot += 4;
         }
-        if (((T *)*(s32 *)competition_manager)->fn_0076d940(*(s32 *)((s32)match + 20)) != 0) {
+        if (((T *)*(s32 *)competition_manager)->is_major_international_tournament(*(s32 *)((s32)match + 20)) != 0) {
             ((T *)*(s32 *)competition_manager)->expire_team_entries(*(s32 *)((s32)match + 20));
         }
         Rec_1 rec_1;
@@ -1607,7 +1611,7 @@ struct T {
     void add_(s32, s32);
     Date copy_date(s32);  // fn_00417c10
     void append_file_record(s32, s32, s32);  // fn_0058e340
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     void expire_competition_entry(s32, s32);  // fn_00774f90
     void record_cup_runner_up(Club *, MatchFixture *, s32);  // fn_0086b0b0
 };
@@ -1799,7 +1803,7 @@ struct T {
     void add_(s32, s32);
     Date copy_date(s32);  // fn_00417c10
     void append_file_record(s32, s32, s32);  // fn_0058e340
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     void expire_competition_entry(s32, s32);  // fn_00774f90
     void record_cup_third_place(Club *, MatchFixture *, s32);  // fn_0086b710
 };
@@ -1954,7 +1958,7 @@ void T::record_cup_third_place(Club *club, MatchFixture *match, s32 stats)
             }
             player_entry += 73;
         }
-        if (((T *)*(s32 *)competition_manager)->fn_0076d940(*(s32 *)((s32)match + 20)) != 0) {
+        if (((T *)*(s32 *)competition_manager)->is_major_international_tournament(*(s32 *)((s32)match + 20)) != 0) {
             ((T *)*(s32 *)competition_manager)->expire_competition_entry(*(s32 *)((s32)match + 28), *(s32 *)((s32)match + 20));
             ((T *)*(s32 *)competition_manager)->expire_competition_entry(*(s32 *)((s32)match + 32), *(s32 *)((s32)match + 20));
         }
@@ -1980,7 +1984,7 @@ extern "C" u8 message_text[];
 extern "C" u8 game_date[];
 extern "C" u8 left_button_down[];
 s16 strip_stage_code_digit(u16);  // fn_004b0870
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s8 show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
@@ -1989,7 +1993,7 @@ extern "C" double pow(double, double);
 struct T {
     Date copy_date(s32);  // fn_00417c10
     void append_file_record(s32, s32, s32);  // fn_0058e340
-    void record_individual_award(Club *, Competition *, s16, s16, s8);  // fn_0086bdd0
+    void add_club_achievement(Club *, Competition *, s16, s16, s8);  // fn_0086bdd0
     s32 get_staff_record(s32, s32);  // fn_0086f5b0
 };
 
@@ -2007,7 +2011,7 @@ __forceinline void add(T *self, s32 record, s32 message)
         ((T *)*(s32 *)self)->append_file_record(*(s32 *)((s32)self + 12) + *(s32 *)record * 8, *(s32 *)((s32)self + 12) + *(s32 *)record * 8 + 4, message);
 }
 
-void T::record_individual_award(Club *club, Competition *competition, s16 award, s16 value, s8 weight)
+void T::add_club_achievement(Club *club, Competition *competition, s16 award, s16 value, s8 weight)
 {
     s32 self = (s32)this;
     s32 value_2;
@@ -2042,7 +2046,7 @@ void T::record_individual_award(Club *club, Competition *competition, s16 award,
                 s32 points = (s32)(pow((float)*&value_2, 2.0) * (double)*&value_3);
                 *(s32 *)(record_2 + 182) += points;
                 *(s32 *)(record_2 + 202) += points;
-                if (is_human_club((s32)club) != 0) {
+                if (is_national_team((s32)club) != 0) {
                     *(s32 *)(record_2 + 190) += points;
                 } else {
                     *(s32 *)(record_2 + 186) += points;
@@ -2074,7 +2078,7 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     Date copy_date(s32);  // fn_00417c10
     void append_file_record(s32, s32, s32);  // fn_0058e340
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     void expire_competition_entry(s32, s32);  // fn_00774f90
     void record_monthly_award(Club *, s32, s16, s16, u32);  // fn_0086c000
 };
@@ -2120,7 +2124,7 @@ void T::record_monthly_award(Club *club, s32 competition, s16 award, s16 value, 
         if ((s32)club->manager != 0) {
             add((T *)(s32)self, (s32)club->manager, (u32)(u8 *)&held0t38);
         }
-        if (((T *)*(s32 *)competition_manager)->fn_0076d940(competition) != 0) {
+        if (((T *)*(s32 *)competition_manager)->is_major_international_tournament(competition) != 0) {
             ((T *)*(s32 *)competition_manager)->expire_competition_entry((s32)club, competition);
         }
     }
@@ -2147,7 +2151,7 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 struct T {
     Date copy_date(s32);  // fn_00417c10
     void append_file_record(s32, s32, s32);  // fn_0058e340
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     void expire_competition_entry(s32, s32);  // fn_00774f90
     void record_yearly_award(Club *, s32, s16, u32);  // fn_0086c1d0
 };
@@ -2192,7 +2196,7 @@ void T::record_yearly_award(Club *club, s32 competition, s16 award, u32 value)
         if ((s32)club->manager != 0) {
             add((T *)(s32)self, (s32)club->manager, (u32)(u8 *)&held0t38);
         }
-        if (((T *)*(s32 *)competition_manager)->fn_0076d940(competition) != 0) {
+        if (((T *)*(s32 *)competition_manager)->is_major_international_tournament(competition) != 0) {
             ((T *)*(s32 *)competition_manager)->expire_competition_entry((s32)club, competition);
         }
     }
@@ -2433,7 +2437,7 @@ struct Bits0_6 {
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 staff_records_source[];
-extern "C" u8 g_00ae23b4[];
+extern "C" u8 clubs[];  // g_00ae23b4
 extern "C" u8 persons[];
 extern "C" u8 message_text[];
 extern "C" u8 game_date[];
@@ -2478,7 +2482,7 @@ void T::record_transfer_history(s32 transfer)
     s32 value_2;
     Person *person = (Person *)(*(s32 *)persons + ((ClubTransferEntry *)transfer)->field_c * 110);
     s32 old_club = club_unless_5((s32)person);
-    s32 new_club = *(s32 *)g_00ae23b4 + ((ClubTransferEntry *)transfer)->club_id * 581;
+    s32 new_club = *(s32 *)clubs + ((ClubTransferEntry *)transfer)->club_id * 581;
     Rec_0 rec_0;
     s32 fee = ((T *)transfer)->get_total_value(1, 0, 0, 1);
     if (new_club != 0) {
@@ -2730,19 +2734,19 @@ struct T {
 };
 struct Held0t38 { Date date; u8 rest[0x30]; Held0t38() {} ~Held0t38() {} };
 namespace here {
-    void fn_005e8290(s32, s32, s32);
-    s32 fn_0090d130();
-    void fn_00944c9f(s32, s32, ...) throw();
-    void fn_00944cff(s32, s32, s32, s32, s32) throw();
+    void show_message(s32, s32, s32);  // fn_005e8290
+    s32 version_text();  // fn_0090d130
+    void print_to_text(s32, s32, ...) throw();  // fn_00944c9f
+    void split_path(s32, s32, s32, s32, s32) throw();  // fn_00944cff
 }
 __forceinline void add(T *self, s32 record, s32 message)
 {
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::fn_00944cff((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::fn_00944c9f((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::fn_0090d130(), file_name, file_type, 4112);
-        here::fn_005e8290((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 4112);
+        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
         *(s32 *)&left_button_down = 0;
         return;
     }
@@ -3758,7 +3762,7 @@ struct Words2 {
 };
 #pragma pack(1)
 struct T {
-    s32 fn_0054cab0(s32, s32);
+    s32 subtract_weeks_from_date(s32, s32);  // fn_0054cab0
 };
 
 u32 StaffRecords::find_manager_of_month(s32 competition_id)
@@ -3785,7 +3789,7 @@ u32 StaffRecords::find_manager_of_month(s32 competition_id)
             Club *club = league->table_entries[offset].club;
             Person *manager = club->manager;
             if ((s32)manager != no_manager && (s32)manager->club != no_manager) {
-                s32 cutoff_date_address = ((T *)&game_date)->fn_0054cab0((u32)frame.text_2, 2);
+                s32 cutoff_date_address = ((T *)&game_date)->subtract_weeks_from_date((u32)frame.text_2, 2);
                 person = club->manager;
                 *(Words2 *)(s32)frame.text = *(Words2 *)cutoff_date_address;
                 if (date_earlier((u32)frame.text, (s32)&person->joined_club) == 0) {
@@ -3811,10 +3815,10 @@ u32 StaffRecords::find_manager_of_month(s32 competition_id)
 
 // fn_0086fab0 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 struct T {
-    Date fn_0054cab0(s32);
+    Date subtract_weeks_from_date(s32);  // fn_0054cab0
 };
 
 u8 StaffRecords::pick_top_managers(s32 clubs_2, s16 club_total)
@@ -3822,8 +3826,8 @@ u8 StaffRecords::pick_top_managers(s32 clubs_2, s16 club_total)
     Person *manager;
     s8 picked = 0;
     picked = 0;
-    Date date = ((T *)&game_date)->fn_0054cab0(28);
-    here::fn_00945333(clubs_2, club_total, 4, (u32)compare_staff_record_values);
+    Date date = ((T *)&game_date)->subtract_weeks_from_date(28);
+    here::sort_array(clubs_2, club_total, 4, (u32)compare_staff_record_values);
     for (s32 i = 0; i < club_total && picked < 3; i++) {
         manager = (Person *)*(s32 *)(((s32 *)clubs_2)[i] + 207);
         if (manager != 0 && date_later((u32)&date, (s32)&manager->joined_club) != 0) {
@@ -3838,10 +3842,10 @@ u8 StaffRecords::pick_top_managers(s32 clubs_2, s16 club_total)
 
 // fn_0086fb80 exact
 struct T {
-    void fn_0058f110(s32, s32);
+    void reset_file_record_index(s32, s32);  // fn_0058f110
     void delete_person_history(Person *);  // fn_0086fb80
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 void T::delete_person_history(Person *person)
 {
@@ -3853,10 +3857,10 @@ void T::delete_person_history(Person *person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
-    ((T *)((StaffRecords *)this)->person_history_file)->fn_0058f110((s32)((StaffRecords *)this)->person_history + person->id * 8, (s32)((StaffRecords *)this)->person_history + person->id * 8 + 4);
+    ((T *)((StaffRecords *)this)->person_history_file)->reset_file_record_index((s32)((StaffRecords *)this)->person_history + person->id * 8, (s32)((StaffRecords *)this)->person_history + person->id * 8 + 4);
 }
 
 // fn_0086fc20 exact
@@ -3984,7 +3988,7 @@ u32 StaffRecords::load(char *file_name)
             }
         }
     }
-    flush_buffered((u32)&file_handle);
+    close_buffered_file((u32)&file_handle);
     return 1;
 }
 
@@ -4072,5 +4076,5 @@ void StaffRecords::save(char *file_name)
         left_button_down = 0;
         return;
     }
-    flush_buffered((u32)&out_file);
+    close_buffered_file((u32)&out_file);
 }

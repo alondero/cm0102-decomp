@@ -2,7 +2,7 @@
 #include "game.h"
 
 // fn_00413fe0 exact
-struct fn_00931360 { u8 body[0xe]; fn_00931360(u16, s32); };
+struct YearRatingsObject { u8 body[0xe]; YearRatingsObject(u16, s32); };  // fn_00931360
 inline s16 day_of(const Date *d) { return d->day; }
 inline s16 year_day(const Date &d) { return d.day; }
 
@@ -21,9 +21,9 @@ u32 AwardManager2::load_awards(char *save_file)
             return 0;
         } else {
             create_nation_awards(file_stream_2);
-            this->field_10 = (char *)new fn_00931360(day_of(&Date(20, 5, 2001, -1)), file_stream);
-            this->field_c = (char *)new fn_00931360(364, file_stream);
-            flush_buffered((u32)&file_stream);
+            this->field_10 = (char *)new YearRatingsObject(day_of(&Date(20, 5, 2001, -1)), file_stream);
+            this->field_c = (char *)new YearRatingsObject(364, file_stream);
+            close_buffered_file((u32)&file_stream);
             return 1;
         }
     }
@@ -81,7 +81,7 @@ void AwardManager::save_awards(char *save_file)
     if (year_ratings != 0) {
         year_ratings->save_ratings(result);
     }
-    flush_buffered((u32)&value);
+    close_buffered_file((u32)&value);
 }
 
 // fn_004142c0 exact
@@ -262,7 +262,7 @@ s16 AwardManager::add_shortlist(AwardShortlist2 *shortlist)
         if (old_list == 0) {
             list = allocate(new_capacity * 4);
         } else {
-            list = fn_00945667(old_list, new_capacity * 4);
+            list = resize_memory_block(old_list, new_capacity * 4);
         }
         this->shortlists = list;
         if (list == 0) {

@@ -4,7 +4,7 @@
 // fn_005eef80 plays
 #pragma pack(1)
 namespace here {
-    s32 fn_005e49f0(s32, s32, s32, s32, s32);
+    s32 split_pixel_colour(s32, s32, s32, s32, s32);  // fn_005e49f0
 }
 
 u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
@@ -26,15 +26,15 @@ u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
     frame.values[6] = 31;
     s16 first_colour_flag = value & 1;
     if (first_colour_flag != 0) {
-        pixel_colour = here::fn_005e49f0(this->field_72, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+        pixel_colour = here::split_pixel_colour(this->field_72, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
     s16 second_colour_flag = value & 2;
     if (second_colour_flag != 0) {
-        pixel_colour = here::fn_005e49f0(this->field_74, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+        pixel_colour = here::split_pixel_colour(this->field_74, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
     s16 third_colour_flag = value & 4;
     if (third_colour_flag != 0) {
-        pixel_colour = here::fn_005e49f0(this->field_78, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+        pixel_colour = here::split_pixel_colour(this->field_78, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
     if (first_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
@@ -53,13 +53,13 @@ u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
 }
 
 // fn_005ef0b0 exact
-struct fn_005ef120_005a53c0 { u8 body[0x78]; fn_005ef120_005a53c0(); ~fn_005ef120_005a53c0() {} };
+struct EntryObject { u8 body[0x78]; EntryObject(); ~EntryObject() {} };  // fn_005ef120_005a53c0
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(push, 1)
-struct fn_005ef0b0 { fn_005ef120_005a53c0 m_0[2800]; fn_005ef0b0(); };
+struct HallOfFameObject { EntryObject m_0[2800]; HallOfFameObject(); };  // fn_005ef0b0
 #pragma pack(pop)
 
-fn_005ef0b0::fn_005ef0b0()
+HallOfFameObject::HallOfFameObject()
 {
     HallOfFame *self = (HallOfFame *)this;
     u8 frame[4];
@@ -255,12 +255,21 @@ s32 HallOfFame::add_nation_entry(Person *person, s32 nation, s32 score)
 struct T {
     u32 add_category_entry(s8, Person *, u32);  // fn_005ef5e0
 };
-struct Held70 { s8 name[50]; s8 other[50]; s32 time; u32 stamp; s32 key; Date date; Held70() {} ~Held70() {} };
+struct Held70 {
+    s8 name[50];
+    s8 other[50];
+    s32 time;
+    u32 stamp;
+    s32 key;
+    Date date;
+    Held70() {}
+    ~Held70() {}
+};
 struct Half { s8 text[50]; };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -284,7 +293,7 @@ u32 T::add_category_entry(s8 category, Person *person, u32 score)
         s32 last_entry = table + 0x2e68;
         if (score > 0 && score > *(u32 *)(last_entry + 104)) {
             format_person_name(person, frame.out, 200, 1);
-            fn_009466d0((char *)&category_record, frame.out, 50);
+            copy_text_padded((char *)&category_record, frame.out, 50);
             club = person->club;
             *(s8 *)((u8 *)&category_record + 49) = 0;
             if (club != 0) {
@@ -311,9 +320,9 @@ u32 T::add_category_entry(s8 category, Person *person, u32 score)
             } else {
                 format_text(frame.out, category_entry_text_1);
             }
-            fn_009466d0((char *)(u32)category_record.other, frame.out, 50);
+            copy_text_padded((char *)(u32)category_record.other, frame.out, 50);
             category_record.other[49] = 0;
-            category_record.time = fn_00946ebb(0);
+            category_record.time = get_current_time_seconds(0);
             category_record.key = random_seed;
             category_record.stamp = score;
             ((ClubRecords2 *)((u8 *)&category_record + 112))->copy_date(&game_date);
@@ -329,7 +338,7 @@ u32 T::add_category_entry(s8 category, Person *person, u32 score)
                     *(u32 *)(last_entry + 104) = category_record.stamp;
                     *(s32 *)(last_entry + 108) = category_record.key;
                     ((ClubRecords2 *)(last_entry + 112))->copy_date((Date *)((u8 *)&category_record + 112));
-                    here::fn_00945333(table, 100, 120, (u32)compare_fame_entries);
+                    here::sort_array(table, 100, 120, (u32)compare_fame_entries);
                     result = 1;
                     return result;
                 }
@@ -343,7 +352,7 @@ u32 T::add_category_entry(s8 category, Person *person, u32 score)
 // fn_005ef970 plays
 extern "C" s32 memcmp(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 HallOfFame::merge_entry(s8 category, s32 entry)
@@ -364,7 +373,7 @@ u32 HallOfFame::merge_entry(s8 category, s32 entry)
                     u32 entry_score = *(u32 *)(entry + 104);
                     if (entry_score > 0 && entry_score > (u32)last_record->field_68) {
                         last_record->copy_entry(entry);
-                        here::fn_00945333(category_list, 100, 120, (u32)compare_fame_entries);
+                        here::sort_array(category_list, 100, 120, (u32)compare_fame_entries);
                         return 1;
                     }
                     break;
@@ -429,25 +438,25 @@ u32 HallOfFame::load_hall_of_fame()
 }
 
 // fn_005efd00 exact
-extern "C" void __stdcall fn_009463af(s32, s32, s32, s32, s32);
+extern "C" void __stdcall construct_object_array(s32, s32, s32, s32, s32);  // fn_009463af
 void do_nothing();  // fn_005a53c0
 namespace here {
-    void fn_005ef120();
+    void construct_entry();  // fn_005ef120
 }
 
 void init_static_entries()
 {
-    fn_009463af((u32)hall_of_fame_entries, 120, 2800, (u32)here::fn_005ef120, (u32)do_nothing);
+    construct_object_array((u32)hall_of_fame_entries, 120, 2800, (u32)here::construct_entry, (u32)do_nothing);
     at_exit((u32)destroy_static_entries);
 }
 
 // fn_005efd30 exact
-extern "C" void __stdcall fn_009462bb(s32, s32, s32, s32);
+extern "C" void __stdcall destroy_object_array(s32, s32, s32, s32);  // fn_009462bb
 void do_nothing();  // fn_005a53c0
 
 void destroy_static_entries()
 {
-    fn_009462bb((u32)hall_of_fame_entries, 120, 2800, (u32)do_nothing);
+    destroy_object_array((u32)hall_of_fame_entries, 120, 2800, (u32)do_nothing);
 }
 
 // fn_005efd50 plays
@@ -636,7 +645,7 @@ u32 HallOfFame::save_hall_of_fame()
 // fn_005f0430 plays
 #pragma pack(1)
 namespace here {
-    void fn_005f07c0(s32, s32, s32, s32);
+    void get_fame_category_name(s32, s32, s32, s32);  // fn_005f07c0
 }
 void before() {}
 
@@ -660,14 +669,14 @@ u32 HallOfFame::export_hall_of_fame(char *path)
         print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
         s32 score_address = (s32)&this->field_68;
         for (s8 category = 0; category < 28; category++) {
-            here::fn_005f07c0(category, (u32)frame.text_c, 200, 0);
+            here::get_fame_category_name(category, (u32)frame.text_c, 200, 0);
             print_to_file((s32)file, export_hall_of_fame_text_1, frame.text_c);
             s32 count = 1;
             s32 count_2 = 100;
             do {
                 if (*(u32 *)score_address > 0) {
                     frame.entry_time = *(s32 *)(score_address - 4);
-                    s32 local_time = fn_00946c40((u32)&frame.entry_time);
+                    s32 local_time = convert_to_local_time((u32)&frame.entry_time);
                     date.set_day_month_year(*(s16 *)(local_time + 12), *(s8 *)(local_time + 16), (s16)(*(s16 *)(local_time + 20) + 1900), -1);
                     date.format_short_weekday_date(frame.text_c, 200, 255);
                     s32 entry_score = *(s32 *)score_address;

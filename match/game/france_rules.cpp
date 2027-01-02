@@ -58,13 +58,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_005c1710(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void reset_nation_transfer_counts();  // fn_005c1710
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_005c1570 : fn_008e84a0_008e8540 { fn_005c1570(u32, s32, s32, u32, u32); virtual void fn_005c17d0(); virtual void fn_00583470(); virtual void fn_005c1930(); virtual void fn_005c1830(); virtual void fn_0040a5f0(); virtual void fn_008e8a60(); virtual void fn_005c1a30(); virtual void fn_00412dd0(); virtual void fn_005c1ed0(); virtual void fn_0090f1a0(); virtual void fn_005c1a70(); virtual void fn_005c1b90(); };
+struct FranceTransferRulesObject : TransferRulesObject {  // fn_005c1570
+    FranceTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void count_nation_transfer();  // fn_005c17d0
+    virtual void ignore_value();  // fn_00583470
+    virtual void check_italy_loan();  // fn_005c1930
+    virtual void check_italy_transfer();  // fn_005c1830
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void get_signing_block_reason();  // fn_008e8a60
+    virtual void set_france_foreign_limits();  // fn_005c1a30
+    virtual void check_loan_deadline();  // fn_00412dd0
+    virtual void is_loan_return_allowed();  // fn_005c1ed0
+    virtual void get_release_date();  // fn_0090f1a0
+    virtual void post_france_transfer_news();  // fn_005c1a70
+    virtual void fill_transfer_restriction_text();  // fn_005c1b90
+};
 #pragma pack(pop)
 
-fn_005c1570::fn_005c1570(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+FranceTransferRulesObject::FranceTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     FranceRules *self = (FranceRules *)this;
     self->create_france_transfer_windows();
@@ -113,7 +131,7 @@ u32 FranceRules::create_france_transfer_windows()
 
 // fn_005c1710 exact
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 struct Words2 {
     u32 at[2];
@@ -127,7 +145,7 @@ void FranceRules::reset_nation_transfer_counts(s32 record)
     s16 early_1 = *(s16 *)(record + 2);
     s32 transfer_windows = this->transfer_windows;
     ;
-    *(Words2 *)&window_date = *(Words2 *)&((T *)&((ArgentinaRules *)(transfer_windows + 12))->get_date_in_year(early_1))->fn_0054c8e0(1);
+    *(Words2 *)&window_date = *(Words2 *)&((T *)&((ArgentinaRules *)(transfer_windows + 12))->get_date_in_year(early_1))->subtract_days_from_date(1);
     if (*(s16 *)((u8 *)&window_date + 2) == *(s16 *)(record + 2) && (s16)window_date == *(s16 *)record) {
         clubs_2 = clubs;
         for (s32 i = 0; i < club_count; i = i + 1, clubs_2 = clubs_2 + 1) {

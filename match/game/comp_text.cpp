@@ -259,7 +259,7 @@ u32 CompText::append_text(char *drive)
 }
 
 // fn_004ae8a0 plays
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
 char *CompText::add_replacement(char *text, s32 kind, s32 id)
@@ -279,7 +279,7 @@ char *CompText::add_replacement(char *text, s32 kind, s32 id)
         return (char *)result;
     }
     if (this->replacements == 0) {
-        linked_list = (LinkedList *)new fn_0068d020();
+        linked_list = (LinkedList *)new ListObject();
         this->replacements = linked_list;
         if (linked_list == 0) {
             REPORT_ERROR(comp_text_source, 247);
@@ -318,9 +318,9 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5ad0(s32, s32);
-    s32 fn_00945a60(s32, s32) throw();
-    s32 fn_00946540(s32, s32) throw();
+    s32 get_text_width(s32, s32);  // fn_005e5ad0
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
+    s32 find_character_in_text(s32, s32) throw();  // fn_00946540
 }
 
 s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 colour, s16 flags, u8 max_lines)
@@ -373,7 +373,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
     layout_pass = 1;
     while (1) {
         line_count = 0;
-        if (here::fn_005e5ad0(font, *self) <= right - left + 1 && here::fn_00946540(*self, 10) == 0) {
+        if (here::get_text_width(font, *self) <= right - left + 1 && here::find_character_in_text(*self, 10) == 0) {
             break;
         }
         build_line = 0;
@@ -412,13 +412,13 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                     print_to_text(frame.character_text, character_format, character);
                 }
                 strcat((char *)((u32)text_lines + build_line * 501), frame.character_text);
-                if (here::fn_005e5ad0(font, (u32)text_lines + build_line * 501) > right - left + 1) {
+                if (here::get_text_width(font, (u32)text_lines + build_line * 501) > right - left + 1) {
                     seeking_break = 1;
                     at_line_end = 1;
                     wrap_index = strlen((char *)((u32)text_lines + build_line * 501)) - 1;
                     while (1) {
                         if (wrap_index > 0 && seeking_break != 0) {
-                            if (*(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) == 35 && wrap_index > 5 && *(s8 *)((u32)g_00adae17 + (build_line * 501 + wrap_index)) == 35) {
+                            if (*(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) == 35 && wrap_index > 5 && *(s8 *)((u32)text_lines_five_characters_back + (build_line * 501 + wrap_index)) == 35) {
                                 if (at_line_end != 0) {
                                     wrap_index -= 5;
                                 } else {
@@ -428,7 +428,7 @@ s32 T::draw_wrapped_text(s16 list, s32 left, s32 right, s32 row, s16 font, s16 c
                                 *(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) = 0;
                                 seeking_break = 0;
                             } else if (*(s8 *)((u32)text_lines + (build_line * 501 + wrap_index)) == 32) {
-                                break_text = (char *)((u32)g_00adae1d + (build_line * 501 + wrap_index));
+                                break_text = (char *)((u32)text_lines_one_character_ahead + (build_line * 501 + wrap_index));
                                 strcpy(frame.carry_text, break_text);
                                 *break_text = 0;
                                 seeking_break = 0;
@@ -471,7 +471,7 @@ go_on:;
     while (1) {
         if (draw_line_2 < line_count) {
             if ((s8)(flags & 1) != 0) {
-                line_width = here::fn_005e5ad0(font, (u32)text_lines + draw_line_2 * 501);
+                line_width = here::get_text_width(font, (u32)text_lines + draw_line_2 * 501);
                 frame.line_lefts[draw_line_2] = left + (right - left - line_width + 1) / 2;
                 frame.line_rights[draw_line_2] = frame.line_lefts[draw_line_2] + line_width - 1;
             } else {
@@ -493,7 +493,7 @@ go_on:;
             if (highlight != 0) {
                 search_offset = 0;
                 while (search_offset + strlen((char *)highlight) - 1 <= strlen((char *)*self)) {
-                    found_text = (char *)here::fn_00945a60(*self + search_offset, (s32)highlight);
+                    found_text = (char *)here::find_substring(*self + search_offset, (s32)highlight);
                     if (found_text == 0) {
                         break;
                     }
@@ -525,14 +525,14 @@ go_on:;
                     }
                     strcpy((char *)&frame.prefix_buffer, (char *)((u32)text_lines + start_line * 501));
                     *(s8 *)((u32)&frame.prefix_buffer + match_start) = 0;
-                    highlight_left = frame.line_lefts[start_line] + here::fn_005e5ad0(font, (u32)&frame.prefix_buffer);
+                    highlight_left = frame.line_lefts[start_line] + here::get_text_width(font, (u32)&frame.prefix_buffer);
                     if (end_line == -1) {
                         REPORT_ERROR(comp_text_source, 582);
                         break;
                     }
                     strcpy((char *)&frame.prefix_buffer, (char *)((u32)text_lines + end_line * 501));
                     *(s8 *)((u32)frame.prefix_after_first + match_end) = 0;
-                    highlight_right = frame.line_lefts[end_line] + here::fn_005e5ad0(font, (u32)&frame.prefix_buffer);
+                    highlight_right = frame.line_lefts[end_line] + here::get_text_width(font, (u32)&frame.prefix_buffer);
                     if (start_line == end_line) {
                         if (start_line == 0 || (s8)(flags & 2) == 0) {
                             ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, highlight_left, 0, highlight_right, 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);

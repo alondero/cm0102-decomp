@@ -512,7 +512,7 @@ s32 format_time_length(s32 days, char *out, s32 size, s32 approximate)
 void open_send_player_screen(Person *person, s8 forced_choice)
 {
     s8 choice;
-    if (person != 0 && person->club != 0 && screens.open_page((u32)draw_send_player_screen, (char *)(u32)click_send_player_screen, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+    if (person != 0 && person->club != 0 && screens.open_page((u32)draw_send_player_screen, (char *)(u32)click_send_player_screen, 1, (char *)(u32)do_nothing_at_all, 0) != 0) {
         if (forced_choice != 0) {
             choice = 81;
         } else {
@@ -600,7 +600,7 @@ void draw_send_player_screen()
         ;
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)pair, 1, 0, 1, 0, -1);
+    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)pair, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
     format_text(text_buffer, yes_label);
@@ -638,7 +638,7 @@ s32 click_send_player_screen(s32 widget)
                     cost = 0x57e4;
                     break;
                 }
-                balance->add_expense_4(cost);
+                balance->add_medical_expense(cost);
             }
         }
         injury_manager->injure_player(choice, 0, person, 0, 1, -1, 0, 0);
@@ -668,13 +668,51 @@ extern "C" u8 competitions[];  // g_00ae23d0
 struct T {
 };
 
-struct fn_0048c580_0048c650 { virtual ~fn_0048c580_0048c650(); fn_0048c580_0048c650(); };
+struct CompetitionObject { virtual ~CompetitionObject(); CompetitionObject(); };  // fn_0048c580_0048c650
 #pragma pack(push, 1)
-struct fn_007e5fc0_007e6150 : fn_0048c580_0048c650 { fn_007e5fc0_007e6150(s32); virtual ~fn_007e5fc0_007e6150(); virtual void fn_007e6f70(); virtual void fn_005a8f60(); virtual void fn_0048ce10(); virtual void fn_005b9420(); virtual void fn_005b9420_5(); virtual void fn_005bb550(); virtual void fn_00583470(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60_10(); virtual void fn_0048ce70(); virtual void fn_005a8f60_12(); virtual void fn_00583470_13(); virtual void fn_0048cab0(); virtual void fn_0048c6a0(); virtual void fn_0048c6b0(); virtual void fn_0048c6c0(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0048c5f0(); virtual void fn_0048e1c0(); virtual void fn_005a53c0(); virtual void fn_0048e360(); virtual void fn_005bb550_25(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_005b9430(); virtual void fn_005b9430_33(); virtual void fn_005dce00_34(); virtual void fn_0048ce90(); };
+struct ReserveFixtureManagerObject : CompetitionObject {  // fn_007e5fc0_007e6150
+    ReserveFixtureManagerObject(s32);
+    virtual ~ReserveFixtureManagerObject();
+    virtual void record_match_result();  // fn_007e6f70
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void default_zero();  // fn_005b9420
+    virtual void default_zero_5();  // fn_005b9420_5
+    virtual void always_true_b();  // fn_005bb550
+    virtual void ignore_value();  // fn_00583470
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value_2();  // fn_0048cea0
+    virtual void do_nothing_at_all_10();  // fn_005a8f60_10
+    virtual void return_zero();  // fn_0048ce70
+    virtual void do_nothing_at_all_12();  // fn_005a8f60_12
+    virtual void ignore_value_13();  // fn_00583470_13
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void return_zero_four_args();  // fn_0048c6a0
+    virtual void return_zero_five_args();  // fn_0048c6b0
+    virtual void return_zero_six_args();  // fn_0048c6c0
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_default_value_twenty();  // fn_0048c5f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b_25();  // fn_005bb550_25
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void default_zero_b();  // fn_005b9430
+    virtual void default_zero_b_33();  // fn_005b9430_33
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void return_true();  // fn_0048ce90
+};
 #pragma pack(pop)
 
-fn_007e5fc0_007e6150::fn_007e5fc0_007e6150(s32 date)
-    : fn_0048c580_0048c650()
+ReserveFixtureManagerObject::ReserveFixtureManagerObject(s32 date)
+    : CompetitionObject()
 {
     s32 self = (s32)this;
     u8 frame[4];
@@ -700,10 +738,47 @@ RecordUtils *RecordUtils::delete_this(s8 flags)
 struct V0_0 {  virtual void call(s32); };
 struct fn_0048c650 { virtual ~fn_0048c650(); };
 #pragma pack(push, 1)
-struct fn_007e6150 : fn_0048c650 { virtual ~fn_007e6150(); virtual void fn_007e6f70(); virtual void fn_005a8f60(); virtual void fn_0048ce10(); virtual void fn_005b9420(); virtual void fn_005b9420_5(); virtual void fn_005bb550(); virtual void fn_00583470(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60_10(); virtual void fn_0048ce70(); virtual void fn_005a8f60_12(); virtual void fn_00583470_13(); virtual void fn_0048cab0(); virtual void fn_0048c6a0(); virtual void fn_0048c6b0(); virtual void fn_0048c6c0(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0048c5f0(); virtual void fn_0048e1c0(); virtual void fn_005a53c0(); virtual void fn_0048e360(); virtual void fn_005bb550_25(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_005b9430(); virtual void fn_005b9430_33(); virtual void fn_005dce00_34(); virtual void fn_0048ce90(); };
+struct ExtraCompetitionBase : fn_0048c650 {  // fn_007e6150
+    virtual ~ExtraCompetitionBase();
+    virtual void record_match_result();  // fn_007e6f70
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void default_zero();  // fn_005b9420
+    virtual void default_zero_5();  // fn_005b9420_5
+    virtual void always_true_b();  // fn_005bb550
+    virtual void ignore_value();  // fn_00583470
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value_2();  // fn_0048cea0
+    virtual void do_nothing_at_all_10();  // fn_005a8f60_10
+    virtual void return_zero();  // fn_0048ce70
+    virtual void do_nothing_at_all_12();  // fn_005a8f60_12
+    virtual void ignore_value_13();  // fn_00583470_13
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void return_zero_four_args();  // fn_0048c6a0
+    virtual void return_zero_five_args();  // fn_0048c6b0
+    virtual void return_zero_six_args();  // fn_0048c6c0
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_default_value_twenty();  // fn_0048c5f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b_25();  // fn_005bb550_25
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void default_zero_b();  // fn_005b9430
+    virtual void default_zero_b_33();  // fn_005b9430_33
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void return_true();  // fn_0048ce90
+};
 #pragma pack(pop)
 
-fn_007e6150::~fn_007e6150()
+ExtraCompetitionBase::~ExtraCompetitionBase()
 {
     Club *self = (Club *)this;
     char frame[12];
@@ -725,8 +800,8 @@ fn_007e6150::~fn_007e6150()
 #include "classes.h"
 void before() {}
 
-extern "C" u8 g_0096efe4[];
-extern "C" u8 g_0096f074[];
+extern "C" u8 destroy_french_first_division_text_1[];  // g_0096efe4
+extern "C" u8 destroy_french_division_text_1[];  // g_0096f074
 extern "C" u8 FRENCH_LOWER_DIVISION[];
 extern "C" u8 FRENCH_FIRST_DIVISION[];
 extern "C" u8 FRENCH_CFA[];
@@ -749,14 +824,14 @@ struct T {
 static __forceinline void make__a3__0(u32 v5)
 {
     ((T *)v5)->init_competition();
-    *(s32 *)v5 = (u32)g_0096f074;
+    *(s32 *)v5 = (u32)destroy_french_division_text_1;
     *(s32 *)(v5 + 4) = *(s32 *)_B_INTERNATIONAL * 107 + *(s32 *)competitions;
 }
 
 static __forceinline void make__a3__2(u32 v4)
 {
     ((T *)v4)->init_competition();
-    *(s32 *)v4 = (u32)g_0096efe4;
+    *(s32 *)v4 = (u32)destroy_french_first_division_text_1;
     *(s32 *)(v4 + 4) = *(s32 *)UNDER_21_INTERNATIONAL * 107 + *(s32 *)competitions;
 }
 
@@ -804,7 +879,7 @@ s32 FraFirst::destroy_french_first_division()
 }
 
 // fn_007e6350 exact
-FraFirst *FraFirst::delete_this_4(s8 flags)
+FraFirst *FraFirst::delete_french_division(s8 flags)
 {
     destroy_french_division();
     if ((s8)(flags & 1) != 0) {
@@ -825,7 +900,7 @@ s32 FraFirst::destroy_french_division()
 struct T {
     s16 weekday();  // fn_0054a3f0
     Date add_days_to_date(s32);  // fn_0054c5b0
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
     s32 get_fixtures_on_date(s32, s32, s8);  // fn_005ae6a0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -862,7 +937,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
     if (((T *)date)->weekday() == 4) {
         ((ClubRecords2 *)&date_2)->copy_date(&((T *)date)->add_days_to_date(2));
     } else {
-        ((ClubRecords2 *)&date_2)->copy_date(&((T *)date)->fn_0054c8e0(2));
+        ((ClubRecords2 *)&date_2)->copy_date(&((T *)date)->subtract_days_from_date(2));
     }
     nation_entry = nation_season_table;
     nation_season_table_2 = nation_season_table;
@@ -961,7 +1036,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
 // fn_007e6720 plays alone
 #include "game.h"
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 void before() {}
@@ -988,7 +1063,7 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
         memcpy((s32 *)fixture_2, (s32 *)fixture, 79);
         ;
         ;
-        Date date = ((T *)(u32)&Date(fixture->match_day, fixture->match_year))->fn_0054c8e0(1);
+        Date date = ((T *)(u32)&Date(fixture->match_day, fixture->match_year))->subtract_days_from_date(1);
         competition = fixture->competition;
         *(s16 *)&fixture_2[77] = *(s16 *)&fixture_2[77] & 0xfbff;
         *(s16 *)&fixture_2[40] = date.year;
@@ -1000,7 +1075,7 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
         *(s16 *)&fixture_2[52] = 0;
         *(s16 *)&fixture_2[50] = 0;
         *(s16 *)&fixture_2[48] = 0;
-        if (friendlies->is_friendly_club_valid(competition) != 0 && (u16)*(s32 *)&date.year % 2 == 0 && date.day <= *(s16 *)(u32)&Date(20, 5, 1998, -1)) {
+        if (friendlies->is_any_friendly_competition(competition) != 0 && (u16)*(s32 *)&date.year % 2 == 0 && date.day <= *(s16 *)(u32)&Date(20, 5, 1998, -1)) {
             home = fixture->home_club;
             if (home->nation->number_of_staff >= 70 && fixture->away_club->nation->number_of_staff >= 70 && has_internal_reserves(home) != 0 && has_internal_reserves(fixture->away_club) != 0) {
                 existing = fixture_manager->find_fixture(fixture);
@@ -1025,8 +1100,8 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
             if (other != 0) {
                 fixture = other;
             }
-            *(s32 *)&fixture_2[28] = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)&fixture_2[28] + 83));
-            *(s32 *)&fixture_2[32] = (s32)get_national_team_database((Nation *)*(s32 *)(*(s32 *)&fixture_2[32] + 83));
+            *(s32 *)&fixture_2[28] = (s32)get_youth_national_team((Nation *)*(s32 *)(*(s32 *)&fixture_2[28] + 83));
+            *(s32 *)&fixture_2[32] = (s32)get_youth_national_team((Nation *)*(s32 *)(*(s32 *)&fixture_2[32] + 83));
             *(s32 *)&fixture_2[12] = *(s32 *)*(s32 *)&fixture_2[28];
             *(s32 *)&fixture_2[16] = *(s32 *)*(s32 *)&fixture_2[32];
             competition_kind = UNDER_21_INTERNATIONAL;

@@ -7,13 +7,23 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_005f9070(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_005f9070
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_005f8fe0 : fn_00768290_007682b0 { fn_005f8fe0(u32); virtual void fn_005f94c0(); virtual void fn_007683a0(); virtual void fn_005a53c0(); virtual void fn_005f9670(); };
+struct HollandAwardsObject : NationAwardsObject {  // fn_005f8fe0
+    HollandAwardsObject(u32);
+    virtual void give_awards_on_date_holland_rules();  // fn_005f94c0
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void award_team_if_listed_holland_rules();  // fn_005f9670
+};
 #pragma pack(pop)
 
-fn_005f8fe0::fn_005f8fe0(u32 save_file)
-    : fn_00768290_007682b0()
+HollandAwardsObject::HollandAwardsObject(u32 save_file)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     Nation *field_value;
@@ -28,8 +38,8 @@ fn_005f8fe0::fn_005f8fe0(u32 save_file)
 }
 
 // fn_005f9070 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 MonthAward *HollandAwards::create_awards(char *save_file)
 {
@@ -50,16 +60,16 @@ MonthAward *HollandAwards::create_awards(char *save_file)
             left_button_down = 0;
         }
     } else {
-        this->awards[0] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_MANAGER_OF_THE_YEAR, 0x1770, 1500, -1, 1, 0, 0, (s32)save_file, 0);
-        this->awards[1] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_GOALKEEPER_OF_THE_YEAR, 0x1388, 1500, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_YOUNG_PLAYER_OF_THE_YEAR, 0x1770, 2500, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[3] = (s32)new fn_008af520(nation_key, award_id++, DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DUTCH_KPN_TELECOMPETITION, 1, 0, (s32)save_file, 1);
-        this->awards[4] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 1, 0, 0, (s32)save_file, 1);
-        this->awards[5] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_PREMIER_DIVISION_TOP_GOALSCORER, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 1, 0, 1, (s32)save_file, 1);
-        this->awards[6] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_PREMIER_DIVISION_GOLDEN_BOOT, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 0, 0, 0, (s32)save_file, 1);
-        this->awards[7] = (s32)new fn_008af520(nation_key, award_id++, DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DUTCH_TOTO_DIVISION, 1, 0, (s32)save_file, 1);
-        this->awards[8] = (s32)new fn_0092fe80(nation_key, award_id++, DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 4000, 1000, DUTCH_TOTO_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        result = (MonthAward *)new fn_0092fe80(nation_key, award_id, DUTCH_FIRST_DIVISION_GOLDEN_BOOT, 4000, 1000, DUTCH_TOTO_DIVISION, 0, 0, 0, (s32)save_file, 1);
+        this->awards[0] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_MANAGER_OF_THE_YEAR, 0x1770, 1500, -1, 1, 0, 0, (s32)save_file, 0);
+        this->awards[1] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_GOALKEEPER_OF_THE_YEAR, 0x1388, 1500, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_YOUNG_PLAYER_OF_THE_YEAR, 0x1770, 2500, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[3] = (s32)new TeamSelectionAwardObject(nation_key, award_id++, DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DUTCH_KPN_TELECOMPETITION, 1, 0, (s32)save_file, 1);
+        this->awards[4] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 1, 0, 0, (s32)save_file, 1);
+        this->awards[5] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_PREMIER_DIVISION_TOP_GOALSCORER, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 1, 0, 1, (s32)save_file, 1);
+        this->awards[6] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_PREMIER_DIVISION_GOLDEN_BOOT, 0x1770, 2500, DUTCH_KPN_TELECOMPETITION, 0, 0, 0, (s32)save_file, 1);
+        this->awards[7] = (s32)new TeamSelectionAwardObject(nation_key, award_id++, DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, DUTCH_TOTO_DIVISION, 1, 0, (s32)save_file, 1);
+        this->awards[8] = (s32)new YearlyAwardObject(nation_key, award_id++, DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR, 4000, 1000, DUTCH_TOTO_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        result = (MonthAward *)new YearlyAwardObject(nation_key, award_id, DUTCH_FIRST_DIVISION_GOLDEN_BOOT, 4000, 1000, DUTCH_TOTO_DIVISION, 0, 0, 0, (s32)save_file, 1);
         this->awards[9] = (s32)result;
     }
     return result;

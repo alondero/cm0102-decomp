@@ -7,13 +7,23 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_005ec8e0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_005ec8e0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_005ec850 : fn_00768290_007682b0 { fn_005ec850(u32); virtual void fn_005ecd30(); virtual void fn_007683a0(); virtual void fn_005a53c0(); virtual void fn_005ece90(); };
+struct GreeceAwardsObject : NationAwardsObject {  // fn_005ec850
+    GreeceAwardsObject(u32);
+    virtual void give_awards_on_date_greece_rules();  // fn_005ecd30
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void award_team_if_listed_greece_rules();  // fn_005ece90
+};
 #pragma pack(pop)
 
-fn_005ec850::fn_005ec850(u32 save_file)
-    : fn_00768290_007682b0()
+GreeceAwardsObject::GreeceAwardsObject(u32 save_file)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     Nation *field_value;
@@ -28,8 +38,8 @@ fn_005ec850::fn_005ec850(u32 save_file)
 }
 
 // fn_005ec8e0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 MonthAward *GreeceAwards::create_awards(char *save_file)
 {
@@ -50,16 +60,16 @@ MonthAward *GreeceAwards::create_awards(char *save_file)
             left_button_down = 0;
         }
     } else {
-        this->awards[0] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_PLAYER_OF_THE_YEAR, 4000, 2000, -1, 1, 0, 0, (s32)save_file, 1);
-        this->awards[1] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_FOREIGN_PLAYER_OF_THE_YEAR, 4000, 2000, -1, 1, 0, 0, (s32)save_file, 1);
-        this->awards[2] = (s32)new fn_008af520(nation_key, award_id++, GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, GREEK_PREMIER_DIVISION, 1, 0, (s32)save_file, 1);
-        this->awards[3] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        this->awards[4] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0);
-        this->awards[5] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_PREMIER_DIVISION_TOP_GOALSCORER, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1);
-        this->awards[6] = (s32)new fn_008af520(nation_key, award_id++, GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, GREEK_SECOND_DIVISION, 1, 0, (s32)save_file, 1);
-        this->awards[7] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1);
-        this->awards[8] = (s32)new fn_0092fe80(nation_key, award_id++, GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 0);
-        result = (MonthAward *)new fn_0092fe80(nation_key, award_id, GREEK_SECOND_DIVISION_TOP_GOALSCORER, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 1, (s32)save_file, 1);
+        this->awards[0] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_PLAYER_OF_THE_YEAR, 4000, 2000, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards[1] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_FOREIGN_PLAYER_OF_THE_YEAR, 4000, 2000, -1, 1, 0, 0, (s32)save_file, 1);
+        this->awards[2] = (s32)new TeamSelectionAwardObject(nation_key, award_id++, GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, GREEK_PREMIER_DIVISION, 1, 0, (s32)save_file, 1);
+        this->awards[3] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        this->awards[4] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 0, (s32)save_file, 0);
+        this->awards[5] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_PREMIER_DIVISION_TOP_GOALSCORER, 2000, 1000, GREEK_PREMIER_DIVISION, 1, 0, 1, (s32)save_file, 1);
+        this->awards[6] = (s32)new TeamSelectionAwardObject(nation_key, award_id++, GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, GREEK_SECOND_DIVISION, 1, 0, (s32)save_file, 1);
+        this->awards[7] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 1);
+        this->awards[8] = (s32)new YearlyAwardObject(nation_key, award_id++, GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 0, (s32)save_file, 0);
+        result = (MonthAward *)new YearlyAwardObject(nation_key, award_id, GREEK_SECOND_DIVISION_TOP_GOALSCORER, 1000, 500, GREEK_SECOND_DIVISION, 1, 0, 1, (s32)save_file, 1);
         this->awards[9] = (s32)result;
     }
     return result;

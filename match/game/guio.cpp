@@ -31,8 +31,8 @@ void Guio::get_widget_properties(s32 flags_out, s32 left_out, s32 top_out, s32 r
 
 // fn_005ee590 plays
 namespace here {
-    void fn_005e5df0(s32, s32, s32, s32, s32, u16, s16);
-    void fn_005e6d80(s32, s32, s32, s32, s32, u16, u16, s32, s32);
+    void draw_panel(s32, s32, s32, s32, s32, u16, s16);  // fn_005e5df0
+    void draw_text_in_box(s32, s32, s32, s32, s32, u16, u16, s32, s32);  // fn_005e6d80
 }
 
 s32 Guio::draw_widget(s32 reload)
@@ -87,18 +87,18 @@ s32 Guio::draw_widget(s32 reload)
     }
     if ((self->flags & 1024) != 0 && self->text == 0) {
         picture_path = (char *)&self->image_path;
-        if (strcmp(loaded_image_path, picture_path) == 0 && (cached_image = g_00ae2a24) != 0) {
+        if (strcmp(loaded_image_path, picture_path) == 0 && (cached_image = shared_widget_picture) != 0) {
             self->text = cached_image;
             widget_image_use_count++;
         } else {
             loaded_image = load_image_file(picture_path, 0);
             self->text = loaded_image;
             if (loaded_image != 0 && widget_image_use_count == 0) {
-                previous_cached_image = g_00ae2a24;
+                previous_cached_image = shared_widget_picture;
                 if (previous_cached_image != 0) {
                     free_image(previous_cached_image);
                 }
-                g_00ae2a24 = self->text;
+                shared_widget_picture = self->text;
                 strcpy(loaded_image_path, picture_path);
                 widget_image_use_count = 1;
             }
@@ -120,7 +120,7 @@ s32 Guio::draw_widget(s32 reload)
     if ((s8)(draw_style & 64) != 0) {
         pressed_offset = 2;
     }
-    here::fn_005e5df0(self->left, self->top, self->right, self->bottom, draw_style, fill_colour, self->field_78);
+    here::draw_panel(self->left, self->top, self->right, self->bottom, draw_style, fill_colour, self->field_78);
     area_index = self->field_7c;
     if (area_index != -1 && (s8)(*(s8 *)&self->flags & 128) == 0) {
         ((Area *)(area_index * 3057 + self->area_table))->get_popup_position((u32)&popup_x, (u32)&popup_y);
@@ -144,11 +144,11 @@ s32 Guio::draw_widget(s32 reload)
         } else if (anchor_y > self->bottom) {
             down_label = (char *)&self->image_path;
             if (down_label != 0 && strlen(down_label) != 0) {
-                down_arrow_x = (Block42 *)(self->right + pressed_offset - g_009cd6dc[0] - 4);
+                down_arrow_x = (Block42 *)(self->right + pressed_offset - down_triangle_mask[0] - 4);
             } else {
-                down_arrow_x = (Block42 *)((self->right - g_009cd6dc[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                down_arrow_x = (Block42 *)((self->right - down_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
             }
-            draw_mask(down_arrow_x, (self->bottom - g_009cd6dd - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)g_009cd6dc);
+            draw_mask(down_arrow_x, (self->bottom - down_triangle_mask_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)down_triangle_mask);
         } else {
             anchor_x = popup_x;
             if (area_rectangle[2] + anchor_x - *area_rectangle < self->left) {
@@ -156,19 +156,19 @@ s32 Guio::draw_widget(s32 reload)
                 if (left_label != 0 && strlen(left_label) != 0) {
                     left_arrow_x = (Block42 *)(self->left + pressed_offset + 4);
                 } else {
-                    left_arrow_x = (Block42 *)((self->right - g_009cd67c[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                    left_arrow_x = (Block42 *)((self->right - left_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
                 }
-                draw_mask(left_arrow_x, (self->bottom - g_009cd67d - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)g_009cd67c);
+                draw_mask(left_arrow_x, (self->bottom - left_triangle_mask_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)left_triangle_mask);
             } else {
                 right_edge = self->right;
                 if (anchor_x > right_edge) {
                     right_label = (char *)&self->image_path;
                     if (right_label != 0 && strlen(right_label) != 0) {
-                        right_arrow_x = (Block42 *)(right_edge + pressed_offset - g_009cd69c[0] - 4);
+                        right_arrow_x = (Block42 *)(right_edge + pressed_offset - right_triangle_mask[0] - 4);
                     } else {
-                        right_arrow_x = (Block42 *)((right_edge - g_009cd69c[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                        right_arrow_x = (Block42 *)((right_edge - right_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
                     }
-                    draw_mask(right_arrow_x, (self->bottom - g_009cd69d - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)g_009cd69c);
+                    draw_mask(right_arrow_x, (self->bottom - right_triangle_mask_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)right_triangle_mask);
                 }
             }
         }
@@ -176,19 +176,19 @@ s32 Guio::draw_widget(s32 reload)
     if ((self->flags & 0x2000) != 0) {
         icon_x = (Block42 *)(self->left + pressed_offset + 4);
         icon_colour = black_colour;
-        icon_y = (self->bottom - g_009cd6fd - self->top + 1) / 2 + self->top + pressed_offset;
+        icon_y = (self->bottom - tick_mark_mask_height - self->top + 1) / 2 + self->top + pressed_offset;
         if (self->field_72 == icon_colour) {
             icon_colour = light_grey_colour;
         }
-        draw_mask(icon_x, icon_y, icon_colour, (u32)g_009cd6fc);
+        draw_mask(icon_x, icon_y, icon_colour, (u32)tick_mark_mask);
     }
     if ((self->flags & 0x4000) != 0) {
         minus_one = -1;
         if (current_font != -1) {
             print_to_text((char *)&reload, character_format, 43);
-            here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, -1);
+            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, -1);
         } else {
-            draw_mask((Block42 *)(self->right + pressed_offset - g_009cd730[0] - 4), (self->bottom - g_009cd731 - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)g_009cd730);
+            draw_mask((Block42 *)(self->right + pressed_offset - right_chevron_mask[0] - 4), (self->bottom - right_chevron_mask_height - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)right_chevron_mask);
         }
     } else {
         minus_one = -1;
@@ -196,17 +196,17 @@ s32 Guio::draw_widget(s32 reload)
     if ((self->flags & 0x20000) != 0) {
         if (current_font != minus_one) {
             print_to_text((char *)&reload, character_format, 44);
-            here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
+            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
         } else {
-            draw_mask((Block42 *)(self->right + pressed_offset - g_009cd774[0] - 4), (self->bottom - g_009cd775 - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)g_009cd774);
+            draw_mask((Block42 *)(self->right + pressed_offset - up_arrow_mask[0] - 4), (self->bottom - up_arrow_mask_height - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)up_arrow_mask);
         }
     }
     if ((self->flags & 0x40000) != 0) {
         if (current_font != minus_one) {
             print_to_text((char *)&reload, character_format, 45);
-            here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
+            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
         } else {
-            draw_mask((Block42 *)(self->right + pressed_offset - g_009cd7bc[0] - 4), (self->bottom - g_009cd7bd - self->top + 1) / 2 + self->top + pressed_offset, red_colour, (u32)g_009cd7bc);
+            draw_mask((Block42 *)(self->right + pressed_offset - down_arrow_mask[0] - 4), (self->bottom - down_arrow_mask_height - self->top + 1) / 2 + self->top + pressed_offset, red_colour, (u32)down_arrow_mask);
         }
     }
     widget_flags = self->flags;
@@ -231,7 +231,7 @@ s32 Guio::draw_widget(s32 reload)
                 marker_position = -1;
             }
         }
-        here::fn_005e6d80(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset, self->bottom + pressed_offset, self->field_3c, self->field_76, self->field_78, (s32)&self->image_path, self->field_44);
+        here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset, self->bottom + pressed_offset, self->field_3c, self->field_76, self->field_78, (s32)&self->image_path, self->field_44);
         if (marker_position != minus_one) {
             *(s8 *)(marker_position + (s32)self + 128) = 1;
         }

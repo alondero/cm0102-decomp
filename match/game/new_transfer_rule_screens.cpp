@@ -7,13 +7,13 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_008ae180_0077a870 { u8 body[4]; fn_008ae180_0077a870(u16); ~fn_008ae180_0077a870(); };
+struct TcpipObject { u8 body[4]; TcpipObject(u16); ~TcpipObject(); };  // fn_008ae180_0077a870
 #pragma pack(push, 1)
-struct fn_0077a7d0 : fn_008ae180_0077a870 { fn_0077a7d0(u32, u32, u32); };
+struct NetworkConnectionObject : TcpipObject { NetworkConnectionObject(u32, u32, u32); };  // fn_0077a7d0
 #pragma pack(pop)
 
-fn_0077a7d0::fn_0077a7d0(u32 is_ok, u32 on_join, u32 on_leave)
-    : fn_008ae180_0077a870(0x10)
+NetworkConnectionObject::NetworkConnectionObject(u32 is_ok, u32 on_join, u32 on_leave)
+    : TcpipObject(0x10)
 {
     u32 self = (u32)this;
     *(u16 *)(self + 0xc3a6au) = 0;
@@ -58,29 +58,29 @@ extern "C" u8 packet_signature[];  // g_00a64980
 extern "C" void delete_object(void *p);  // fn_00944c94
 struct fn_0077a870 {
     void *p;
-    void fn_008ae2a0();  // close_all_sockets
+    void close_all_sockets();  // fn_008ae2a0
     ~fn_0077a870()
     {
-        fn_008ae2a0();
+        close_all_sockets();
         if (p != 0) {
             delete_object(p);
         }
     }
 };
-struct fn_0077a890 : fn_0077a870 {
-    void fn_008aec90(u8 *text, s32 size, s32 kind, s32 a, s32 b, s32 c);  // send_datagram
-    ~fn_0077a890();
+struct NetworkConnectionBase : fn_0077a870 {  // fn_0077a890
+    void send_datagram(u8 *text, s32 size, s32 kind, s32 a, s32 b, s32 c);  // fn_008aec90
+    ~NetworkConnectionBase();
 };
 
-fn_0077a890::~fn_0077a890()
+NetworkConnectionBase::~NetworkConnectionBase()
 {
     if (*(s32 *)((u8 *)this + 0xc3a5e) != 0) {
         u8 text[2000];
         memcpy(text, packet_signature, strlen((char *)packet_signature));
         memcpy(text + strlen((char *)packet_signature), (u8 *)this + 0xc3c60, 50);
-        fn_008aec90(text, strlen((char *)packet_signature) + 100, 0x1a0b, 0, 0, 0);
+        send_datagram(text, strlen((char *)packet_signature) + 100, 0x1a0b, 0, 0, 0);
     }
-    fn_008ae2a0();
+    close_all_sockets();
 }
 
 // fn_0077a980 exact alone
@@ -88,7 +88,7 @@ fn_0077a890::~fn_0077a890()
 
 struct T {
     s32 receive_address_list(u32);  // fn_0077a980
-    u32 fn_008ae140(u32, u32);
+    u32 format_socket_ip_address(u32, u32);  // fn_008ae140
     void list_network_adapters(s32, s16 *);  // fn_008aee20
 };
 
@@ -110,7 +110,7 @@ s32 T::receive_address_list(u32 output)
     if (count > 0) {
         do {
             u32 idx = (u32)(s32)(s16)i;
-            ((T *)self)->fn_008ae140((u32)(buf + 32u * idx), output + 20u * idx);
+            ((T *)self)->format_socket_ip_address((u32)(buf + 32u * idx), output + 20u * idx);
             count = *count_slot;
             i = (u16)(i + 1);
         } while ((s16)i < count);
@@ -122,8 +122,8 @@ s32 T::receive_address_list(u32 output)
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma pack(1)
 struct T {
-    void fn_008ae0d0(s32, s32);
-    void fn_00944c28(s32, s32);
+    void build_socket_address(s32, s32);  // fn_008ae0d0
+    void get_local_host_name(s32, s32);  // fn_00944c28
 };
 
 u32 Tcpip::start_list_server(s32 is_client, char *server_name)
@@ -146,7 +146,7 @@ u32 Tcpip::start_list_server(s32 is_client, char *server_name)
         }
         own_name = (char *)(this + 1);
         strcpy(own_name, server_name);
-        ((T *)0)->fn_00944c28((s32)this + 0xc3c60, 50);
+        ((T *)0)->get_local_host_name((s32)this + 0xc3c60, 50);
         memcpy((s32 *)frame.text, (s32 *)packet_signature_2, strlen(packet_signature_2));
         memcpy((s32 *)((u32)frame.text + strlen(packet_signature_2)), (s32 *)((s32)this + 0xc3c60), 50);
         memcpy((s32 *)((u32)frame.text_2 + strlen(packet_signature_2)), (s32 *)own_name, 50);
@@ -154,7 +154,7 @@ u32 Tcpip::start_list_server(s32 is_client, char *server_name)
         return this->is_list_server_started;
     }
     s16 i = 0;
-    g_00b77c88 = 1;
+    is_server_name_unmatched = 1;
     chosen_address = server_name;
     if (this->server_count > 0) {
         do {
@@ -162,7 +162,7 @@ u32 Tcpip::start_list_server(s32 is_client, char *server_name)
             s32 difference = strcmp(server_name, (char *)(record + 0xc3a6c));
             if (difference == 0) {
                 chosen_address = (char *)(record + 0xc3c60);
-                g_00b77c88 = difference;
+                is_server_name_unmatched = difference;
             }
             i++;
         } while (i < this->server_count);
@@ -170,7 +170,7 @@ u32 Tcpip::start_list_server(s32 is_client, char *server_name)
     }
     this->field_c3a5e = 0;
     this->message_sizes[0] = -4;
-    ((T *)this)->fn_008ae0d0((u32)frame.address, (s32)server_name);
+    ((T *)this)->build_socket_address((u32)frame.address, (s32)server_name);
     s16 socket_id = connect_to_peer(0x1a0b, (u32)frame.address);
     this->peer_sockets[0] = socket_id;
     if (socket_id != -1) {
@@ -285,12 +285,12 @@ u32 T::send_packet(s32 payload, s32 size, s32 client_number)
 
 // fn_0077af20 plays
 struct T {
-    void fn_008ae140(s32, s32);
-    s32 fn_008aee00(s32);
+    void format_socket_ip_address(s32, s32);  // fn_008ae140
+    s32 is_host_address_resolvable(s32);  // fn_008aee00
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    s32 fn_00946fa0(s32, s32, s32) throw();
+    s32 compare_text_prefix(s32, s32, s32) throw();  // fn_00946fa0
 }
 
 u32 Tcpip::receive_packet(s32 value, s32 sender)
@@ -368,10 +368,10 @@ u32 Tcpip::receive_packet(s32 value, s32 sender)
         {
             {
                 if (receive_datagram((s8 *)(u32)*(u8 (*)[50])(s32)&whole_frame[20], 2000, (void *)(u32)*(u8 (*)[16])(s32)&whole_frame[3], whole_frame, (u16 *)&whole_frame[1]) > 0) {
-                    if (here::fn_00946fa0((u32)*(u8 (*)[50])(s32)&whole_frame[20], (u32)packet_signature_2, strlen(packet_signature_2)) == 0) {
+                    if (here::compare_text_prefix((u32)*(u8 (*)[50])(s32)&whole_frame[20], (u32)packet_signature_2, strlen(packet_signature_2)) == 0) {
                         server_count = this->server_count;
                         if (server_count < 9) {
-                            ((T *)this)->fn_008ae140((u32)*(u8 (*)[16])(s32)&whole_frame[3], (s32)this + server_count * 50 + 0xc3c60);
+                            ((T *)this)->format_socket_ip_address((u32)*(u8 (*)[16])(s32)&whole_frame[3], (s32)this + server_count * 50 + 0xc3c60);
                             {
                                 memcpy((s32 *)((s32)this + this->server_count * 50 + 0xc3a6c), (s32 *)((u32)*(u8 (*)[1950])((s32)whole_frame + 130) + strlen(packet_signature_2)), 50);
                             }
@@ -384,7 +384,7 @@ u32 Tcpip::receive_packet(s32 value, s32 sender)
                                 }
                                 other_server = (Tcpip *)((s32)other_server + 50);
                             }
-                            if (j == found_count && ((T *)this)->fn_008aee00((u32)*(u8 (*)[16])(s32)&whole_frame[3]) != 0) {
+                            if (j == found_count && ((T *)this)->is_host_address_resolvable((u32)*(u8 (*)[16])(s32)&whole_frame[3]) != 0) {
                                 this->server_count++;
                                 do {
                                     k = 1;
@@ -413,8 +413,8 @@ u32 Tcpip::receive_packet(s32 value, s32 sender)
                             goto go_on;
                         }
                     }
-                    if (here::fn_00946fa0((u32)*(u8 (*)[50])(s32)&whole_frame[20], (u32)packet_signature, strlen(packet_signature)) == 0) {
-                        ((T *)this)->fn_008ae140((u32)*(u8 (*)[16])(s32)&whole_frame[3], (u32)*(u8 (*)[52])(s32)&whole_frame[7]);
+                    if (here::compare_text_prefix((u32)*(u8 (*)[50])(s32)&whole_frame[20], (u32)packet_signature, strlen(packet_signature)) == 0) {
+                        ((T *)this)->format_socket_ip_address((u32)*(u8 (*)[16])(s32)&whole_frame[3], (u32)*(u8 (*)[52])(s32)&whole_frame[7]);
                         known_count = this->server_count;
                         if (known_count > 0) {
                             m = 0;
@@ -512,7 +512,7 @@ go_on:;
 }
 
 // fn_0077b630 exact
-extern "C" __declspec(noreturn) void fn_00945934(u32);
+extern "C" __declspec(noreturn) void exit_program(u32);  // fn_00945934
 
 NewTransferRuleScreens *NewTransferRuleScreens::allocate_network_buffer(s32 input)
 {
@@ -528,8 +528,8 @@ NewTransferRuleScreens *NewTransferRuleScreens::allocate_network_buffer(s32 inpu
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(0xffffffffu);
+        do_nothing_at_all();
+        exit_program(0xffffffffu);
     }
     return (NewTransferRuleScreens *)self;
 }
@@ -579,9 +579,9 @@ void open_transfer_rules_screen(Person *first, u32 second)
 }
 
 // fn_0077b850 exact
-struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
+struct PageTabObject { u8 body[0xd4]; PageTabObject(); ~PageTabObject() {} };  // fn_004568f0_005a53c0
 namespace here {
-    void fn_005ed780(s32, s32, s32, s32, s32, s32);
+    void draw_two_row_page_tabs(s32, s32, s32, s32, s32, s32);  // fn_005ed780
 }
 
 void draw_transfer_rules_screen()
@@ -594,7 +594,7 @@ void draw_transfer_rules_screen()
     s32 is_current;
     Club *team;
     s32 human;
-    fn_004568f0_005a53c0 tabs[4];
+    PageTabObject tabs[4];
     tab = screens.get_page_value(0);
     is_current = screens.get_page_value(1);
     human = page_managers[current_page].field_0;
@@ -626,7 +626,7 @@ void draw_transfer_rules_screen()
     format_text((char *)((u8 *)&tabs + 640), transfer_rules_screen_text_7);
     *(s32 *)((u8 *)&tabs + 840) = 1;
     *(s32 *)((u8 *)&tabs + 844) = 4;
-    here::fn_005ed780((u32)&tabs, 4, tab, (u32)&top, (u32)&bottom, 1);
+    here::draw_two_row_page_tabs((u32)&tabs, 4, tab, (u32)&top, (u32)&bottom, 1);
     if (tab == 1) {
         if (is_current != 0) {
             format_text(text_buffer, transfer_rules_screen_text_8);

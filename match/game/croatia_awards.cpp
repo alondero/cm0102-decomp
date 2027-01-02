@@ -7,13 +7,23 @@ struct seh_registration {
     u32 handler;
     u32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_00517fa0(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_00517fa0
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00517f10 : fn_00768290_007682b0 { fn_00517f10(u32); virtual void fn_005183a0(); virtual void fn_007683a0(); virtual void fn_005a53c0(); virtual void fn_005184d0(); };
+struct CroatianAwardsObject : NationAwardsObject {  // fn_00517f10
+    CroatianAwardsObject(u32);
+    virtual void update_on_date();  // fn_005183a0
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void forward_award_winner();  // fn_005184d0
+};
 #pragma pack(pop)
 
-fn_00517f10::fn_00517f10(u32 arg)
-    : fn_00768290_007682b0()
+CroatianAwardsObject::CroatianAwardsObject(u32 arg)
+    : NationAwardsObject()
 {
     u32 *self = (u32 *)this;
     char *input;
@@ -27,8 +37,8 @@ fn_00517f10::fn_00517f10(u32 arg)
 }
 
 // fn_00517fa0 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 MonthAward *CroatiaAwards::create_awards(char *file)
 {
@@ -49,15 +59,15 @@ MonthAward *CroatiaAwards::create_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        this->awards[0] = (s32)new fn_008af520(nation, award_index++, CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A1_DIVISION, 1, 2, (s32)file, 1);
-        this->awards[1] = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR, 1500, 800, CROATIAN_A1_DIVISION, 1, 0, 0, (s32)file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A1_DIVISION_TOP_GOALSCORER, 1200, 600, CROATIAN_A1_DIVISION, 1, 0, 1, (s32)file, 1);
-        this->awards[3] = (s32)new fn_008af520(nation, award_index++, CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_A_DIVISION, 1, 2, (s32)file, 1);
-        this->awards[4] = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 0, (s32)file, 1);
-        this->awards[5] = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A2A_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 1, (s32)file, 1);
-        this->awards[6] = (s32)new fn_008af520(nation, award_index++, CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_B_DIVISION, 1, 2, (s32)file, 1);
-        this->awards[7] = (s32)new fn_0092fe80(nation, award_index++, CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 0, (s32)file, 1);
-        result = (MonthAward *)new fn_0092fe80(nation, award_index, CROATIAN_A2B_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 1, (s32)file, 1);
+        this->awards[0] = (s32)new TeamSelectionAwardObject(nation, award_index++, CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A1_DIVISION, 1, 2, (s32)file, 1);
+        this->awards[1] = (s32)new YearlyAwardObject(nation, award_index++, CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR, 1500, 800, CROATIAN_A1_DIVISION, 1, 0, 0, (s32)file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(nation, award_index++, CROATIAN_A1_DIVISION_TOP_GOALSCORER, 1200, 600, CROATIAN_A1_DIVISION, 1, 0, 1, (s32)file, 1);
+        this->awards[3] = (s32)new TeamSelectionAwardObject(nation, award_index++, CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_A_DIVISION, 1, 2, (s32)file, 1);
+        this->awards[4] = (s32)new YearlyAwardObject(nation, award_index++, CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 0, (s32)file, 1);
+        this->awards[5] = (s32)new YearlyAwardObject(nation, award_index++, CROATIAN_A2A_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_A_DIVISION, 1, 0, 1, (s32)file, 1);
+        this->awards[6] = (s32)new TeamSelectionAwardObject(nation, award_index++, CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK, 0, 0, CROATIAN_A2_B_DIVISION, 1, 2, (s32)file, 1);
+        this->awards[7] = (s32)new YearlyAwardObject(nation, award_index++, CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 0, (s32)file, 1);
+        result = (MonthAward *)new YearlyAwardObject(nation, award_index, CROATIAN_A2B_DIVISION_TOP_GOALSCORER, 700, 400, CROATIAN_A2_B_DIVISION, 1, 0, 1, (s32)file, 1);
         this->awards[8] = (s32)result;
     }
     return result;

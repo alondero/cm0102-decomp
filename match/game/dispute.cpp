@@ -35,7 +35,7 @@ void T::write_sized_block(s32 value, s16 size)
 
 // fn_00569610 exact
 namespace here {
-    u32 fn_0090c510();
+    u32 get_tick_count();  // fn_0090c510
 }
 
 void Display::animate_widgets()
@@ -45,19 +45,19 @@ void Display::animate_widgets()
     s32 fast_tick;
     char *arguments;
     s32 slow_tick;
-    u32 now = here::fn_0090c510();
-    u32 slow_start = g_00ae2a28;
+    u32 now = here::get_tick_count();
+    u32 slow_start = slow_blink_start_tick;
     if (now >= slow_start && now < slow_start + 1000) {
         slow_tick = 0;
     } else {
-        g_00ae2a28 = now;
+        slow_blink_start_tick = now;
         slow_tick = 1;
     }
-    u32 fast_start = g_00ae2a2c;
+    u32 fast_start = fast_blink_start_tick;
     if (now >= fast_start && now < fast_start + 100) {
         fast_tick = 0;
     } else {
-        g_00ae2a2c = now;
+        fast_blink_start_tick = now;
         fast_tick = 1;
     }
     if (slow_tick != 0 || fast_tick != 0) {
@@ -104,7 +104,7 @@ void Display::animate_widgets()
 }
 
 // fn_005697e0 exact
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 Dispute *Dispute::construct_dispute_list(char *save_name)
 {
@@ -131,10 +131,10 @@ Dispute *Dispute::construct_dispute_list(char *save_name)
             *self = 0;
         }
         self[1] = allocate_zeroed(person_count, 1);
-        linked_list = (LinkedList *)new fn_0068d020();
+        linked_list = (LinkedList *)new ListObject();
     } else {
         self[1] = allocate_zeroed(person_count, 1);
-        linked_list = (LinkedList *)new fn_0068d020();
+        linked_list = (LinkedList *)new ListObject();
     }
 L11_l:;
     ;
@@ -163,9 +163,15 @@ void Dispute::free_dispute_data()
 
 // fn_00569910 plays alone
 #include "game.h"
-struct Held8t11 { u8 gap[0x8]; Date date; u8 rest[0x1]; Held8t11() {} ~Held8t11() {} };
+struct Held8t11 {
+    u8 gap[0x8];
+    Date date;
+    u8 rest[0x1];
+    Held8t11() {}
+    ~Held8t11() {}
+};
 extern "C" s32 abs(s32);
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
 u8 Dispute::load_dispute_file(char *save_name)
@@ -185,7 +191,7 @@ u8 Dispute::load_dispute_file(char *save_name)
             if (read_buffered((char *)&frame__0, 4, 1, result) == 1) {
                 frame__0_2 = *(s32 *)&frame__0;
                 if (frame__0_2 == 0) {
-                    flush_buffered((u32)&result);
+                    close_buffered_file((u32)&result);
                     return 0;
                 }
                 allocate_2 = (char *)allocate(frame__0_2);
@@ -193,23 +199,23 @@ u8 Dispute::load_dispute_file(char *save_name)
                 if (allocate_2 != 0) {
                     read_count = read_buffered(allocate_2, 1, *(s32 *)&frame__0, result);
                     if (read_count == *(s32 *)&frame__0 && read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, result) == 1) {
-                        linked_list = (LinkedList *)new fn_0068d020();
+                        linked_list = (LinkedList *)new ListObject();
                         *self = (s32)linked_list;
                         for (index = 0; index < *(s32 *)((u8 *)&frame__0 + 4); index++) {
                             if (read_buffered((char *)&dispute_record, 17, 1, result) != 1) {
-                                flush_buffered((u32)&result);
+                                close_buffered_file((u32)&result);
                                 return 0;
                             }
                             ((LinkedList *)*self)->append_item((u32)&dispute_record, 17);
                         }
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         return 1;
                     }
                 }
-                flush_buffered((u32)&result);
+                close_buffered_file((u32)&result);
                 return 0;
             }
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 0;
         }
     }
@@ -233,18 +239,18 @@ u8 Dispute::save_dispute_file(char *save_name)
     }
     if (write_buffered((char *)&person_count, 4, 1, file) != 1) {
         REPORT_ERROR(dispute_source, 248);
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return 0;
     }
     if (write_buffered(this->dispute_flags, 1, person_count, file) != person_count) {
         REPORT_ERROR(dispute_source, 255);
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return 0;
     }
     s32 entry_count = this->disputes->item_count;
     if (write_buffered((char *)&entry_count, 4, 1, file) != 1) {
         REPORT_ERROR(dispute_source, 264);
-        flush_buffered((u32)&file);
+        close_buffered_file((u32)&file);
         return 0;
     }
     this->disputes->current_node = this->disputes->head_node;
@@ -252,16 +258,16 @@ u8 Dispute::save_dispute_file(char *save_name)
         item = (char *)this->disputes->next_item();
         if (item == 0) {
             REPORT_ERROR(dispute_source, 273);
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
             return 0;
         }
         if (write_buffered(item, 17, 1, file) != 1) {
             REPORT_ERROR(dispute_source, 279);
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
             return 0;
         }
     }
-    flush_buffered((u32)&file);
+    close_buffered_file((u32)&file);
     return 1;
 }
 
@@ -296,7 +302,7 @@ u8 Dispute::is_in_dispute(Person *person, s32 ignore_club)
 
 // fn_00569ed0 exact
 struct T {
-    s32 fn_00456770(s32, s32);
+    s32 is_date_before(s32, s32);  // fn_00456770
 };
 
 void Dispute::resolve_due_disputes()
@@ -315,7 +321,7 @@ void Dispute::resolve_due_disputes()
             if (entry == 0) {
                 break;
             }
-            if (((T *)(entry + 8))->fn_00456770(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
+            if (((T *)(entry + 8))->is_date_before(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
                 s32 person_index = *(s32 *)entry;
                 if (person_index > -1 && person_index < person_count - 1) {
                     person_2 = persons;

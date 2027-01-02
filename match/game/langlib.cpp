@@ -3,17 +3,17 @@
 
 // fn_0066e9c0 exact
 namespace here {
-    void fn_0066ea10();
+    void free_language_strings();  // fn_0066ea10
 }
 struct T {
-    void fn_009462bb(s32, s32, s32, s32);
+    void destroy_object_array(s32, s32, s32, s32);  // fn_009462bb
 };
 
 void free_language_table()
 {
     s32 table = (s32)language_strings;
     if (table != 0) {
-        ((T *)*(s32 *)(table - 4))->fn_009462bb(table, 52, *(s32 *)(table - 4), (u32)here::fn_0066ea10);
+        ((T *)*(s32 *)(table - 4))->destroy_object_array(table, 52, *(s32 *)(table - 4), (u32)here::free_language_strings);
         delete_object(table - 4);
         language_strings = 0;
         current_language_2 = -1;
@@ -70,9 +70,9 @@ u32 has_language(s32 language)
 
 // fn_0066eb40 plays alone
 #include "game.h"
-struct fn_0066f4c0_0066ea10 { u8 body[0x34]; fn_0066f4c0_0066ea10(); ~fn_0066f4c0_0066ea10(); };
+struct LanguageEntryObject { u8 body[0x34]; LanguageEntryObject(); ~LanguageEntryObject(); };  // fn_0066f4c0_0066ea10
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -154,7 +154,7 @@ u32 load_language(s32 language, s32 show_progress)
         }
         old_string_table = language_strings;
         if (old_string_table != 0) {
-            delete[] (fn_0066f4c0_0066ea10 *)old_string_table;
+            delete[] (LanguageEntryObject *)old_string_table;
             language_strings = 0;
         }
         current_language_2 = -1;
@@ -230,7 +230,7 @@ u32 load_language(s32 language, s32 show_progress)
                             new_string_table = 0;
                             if (language != 0) {
                                 entry_total = translation_count;
-                                new_string_table = (char *)new fn_0066f4c0_0066ea10[entry_total];
+                                new_string_table = (char *)new LanguageEntryObject[entry_total];
                                 entry_offset = 0;
                                 language_strings = new_string_table;
                                 if (new_string_table == 0) {
@@ -247,7 +247,7 @@ u32 load_language(s32 language, s32 show_progress)
                                     strcpy(language_name, no_memory_message);
                                     failed_string_table = language_strings;
                                     if (failed_string_table != 0) {
-                                        delete[] (fn_0066f4c0_0066ea10 *)failed_string_table;
+                                        delete[] (LanguageEntryObject *)failed_string_table;
                                         language_strings = 0;
                                     }
                                     current_language_2 = -1;
@@ -365,7 +365,7 @@ u32 load_language(s32 language, s32 show_progress)
                                     entry_offset += 52;
                                     strcpy(cleaned_string, translation_buffer);
                                 }
-                                here::fn_00945333((s32)language_strings, translation_count, 52, (u32)compare_text_descending);
+                                here::sort_array((s32)language_strings, translation_count, 52, (u32)compare_text_descending);
                             }
                         }
                         close_file((s32)language_file);
@@ -424,7 +424,7 @@ struct OwnSearch {
     u8 b[79];
 };
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 char *format_text(char *out, char *format, s32 arguments)
@@ -527,7 +527,7 @@ char *format_text(char *out, char *format, s32 arguments)
     result = (char *)(leading_spaces + (s32)out);
     language = current_language_2;
     if (language != -1 && language != 0 && find_translation((TranslationEntry *)(u32)frame, format_start, 0) != 0 && *frame[2] != 0) {
-        no_arguments = g_00b679f4;
+        no_arguments = is_format_arguments_ignored;
         argument_list = (u32)&arguments;
         if (no_arguments != 0) {
             argument_list = 0;
@@ -578,12 +578,12 @@ char *format_text(char *out, char *format, s32 arguments)
             }
             *(s8 *)((u32)translation_buffer + blank_pos) = 0;
         } else {
-            fn_009470ce(translation_buffer, frame[1], argument_list);
+            format_arguments_into_buffer(translation_buffer, frame[1], argument_list);
         }
         *(s32 *)translation_pointers = (u32)translation_buffer;
         if (translation_buffer[0] != 0) {
             split_cursor = translation_buffer;
-            argument_slot = (s32 *)g_00b66178;
+            argument_slot = (s32 *)translation_later_segment_pointers;
             while (1) {
                 if (*split_cursor == 126) {
                     *split_cursor = 0;
@@ -687,7 +687,7 @@ char *format_text(char *out, char *format, s32 arguments)
         }
         *(s8 *)((s32)result + output_length) = 0;
     } else {
-        without_arguments = g_00b679f4;
+        without_arguments = is_format_arguments_ignored;
         argument_cursor = 0;
         if (without_arguments == 0) {
             argument_cursor = (u32)&arguments;
@@ -776,8 +776,8 @@ char *format_text(char *out, char *format, s32 arguments)
         }
         *(s8 *)((u32)translation_buffer + stripped_length) = 0;
         if (without_arguments == 0) {
-            fn_009470ce(result, translation_buffer, argument_cursor);
-            if ((here::fn_00945a60((s32)result, (u32)format_text_text_1) != 0 || here::fn_00945a60((s32)result, (u32)format_text_text_2) != 0) && strlen(result) < 1000) {
+            format_arguments_into_buffer(result, translation_buffer, argument_cursor);
+            if ((here::find_substring((s32)result, (u32)format_text_text_1) != 0 || here::find_substring((s32)result, (u32)format_text_text_2) != 0) && strlen(result) < 1000) {
                 strcpy((char *)&whole_frame[372], result);
                 read_pos = 0;
                 if (*(s8 *)&whole_frame[372] != 0) {
@@ -963,7 +963,7 @@ struct OwnSearch {
     u8 b[79];
 };
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
@@ -1055,7 +1055,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
         s32 unused = strlen((char *)(s8 *)*(u8 (*)[2048])(s32)&whole_frame[4]) + 1;
         frame[0] = key_copy;
         strcpy(frame[0], (char *)(u32)*(u8 (*)[2048])(s32)&whole_frame[4]);
-        pointer = (char **)here::fn_00946464((u32)frame, (s32)language_strings, translation_count, 52, (u32)compare_text_descending);
+        pointer = (char **)here::search_sorted_array((u32)frame, (s32)language_strings, translation_count, 52, (u32)compare_text_descending);
         result = 0;
         if (pointer != 0) {
             found_original_text = *pointer;
@@ -1122,7 +1122,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
             strcpy(language_name, fallback_name);
             return result;
         }
-        fn_00946a22((s32)database_file_3, language_count * 4 + 12, 0);
+        seek_in_file((s32)database_file_3, language_count * 4 + 12, 0);
         result = 0;
         if (translation_count > 0) {
             result = 0;
@@ -1198,7 +1198,7 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                     }
                     result = 1;
                 } else {
-                    fn_00946a22((s32)database_file_3, language_count * 2088 - 2058, 1);
+                    seek_in_file((s32)database_file_3, language_count * 2088 - 2058, 1);
                 }
                 entry_index++;
             } while (entry_index < translation_count);
@@ -1213,7 +1213,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(1)
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8 value)
@@ -1379,7 +1379,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     current_language_2_2 = current_language_2;
     if (current_language_2_2 == 0) {
         if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
-            frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+            frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
         }
         if (strcmp((char *)suffix_form, letter_s_suffix) == 0 || strcmp((char *)suffix_form, capital_s_suffix) == 0) {
             value_82 = 0;
@@ -1504,7 +1504,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             if (value_74 != 0) {
                                 count_14 = (s8 *)frame.word_2;
                                 do {
-                                    *count_14 = fn_009465fc(value_74);
+                                    *count_14 = convert_to_lower_case(value_74);
                                     value_74 = count_14[1];
                                     count_14++;
                                 } while (value_74 != 0);
@@ -1526,7 +1526,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     pointer_7 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_23, frame.word_2) == 0) {
-                            strcpy(frame.word_2, (char *)((s32 *)g_009eb5c0)[first_form_index]);
+                            strcpy(frame.word_2, (char *)((s32 *)swedish_plain_adjective_word_forms)[first_form_index]);
                             break;
                         }
                         text_23 = (char *)pointer_7[3];
@@ -1534,7 +1534,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         first_form_index += 3;
                     } while (*text_23 != 0);
                 }
-                frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                 goto otherwise_60;
             }
             if (strcmp((char *)prefix_form, apply_word_grammar_text_11) == 0) {
@@ -1544,7 +1544,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     pointer_6 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_22, frame.word_2) == 0) {
-                            strcpy(frame.word_2, (char *)((s32 *)g_009eb5c4)[second_form_index]);
+                            strcpy(frame.word_2, (char *)((s32 *)swedish_definite_article_word_forms)[second_form_index]);
                             break;
                         }
                         text_22 = (char *)pointer_6[3];
@@ -1552,7 +1552,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         second_form_index += 3;
                     } while (*text_22 != 0);
                 }
-                frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                 goto otherwise_60;
             }
             if (strcmp((char *)prefix_form, apply_word_grammar_text_12) == 0) {
@@ -1562,7 +1562,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     pointer_5 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_21, frame.word_2) == 0) {
-                            text_19 = (char *)((s32 *)g_009eb5c0)[third_form_index];
+                            text_19 = (char *)((s32 *)swedish_plain_adjective_word_forms)[third_form_index];
                             text_20 = frame.word_2;
                             strcpy(text_20, text_19);
                             break;
@@ -1581,7 +1581,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     pointer_4 = (s32 *)apply_word_grammar_text_10;
                     do {
                         if (strcmp(text_17, frame.word_2) == 0) {
-                            text_19 = (char *)((s32 *)g_009eb5c4)[fourth_form_index];
+                            text_19 = (char *)((s32 *)swedish_definite_article_word_forms)[fourth_form_index];
                             text_20 = frame.word_2;
                             strcpy(text_20, text_19);
                             break;
@@ -1686,7 +1686,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 return 0;
             }
         } else {
-            frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+            frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
             goto otherwise_60;
         }
     } else {
@@ -1700,7 +1700,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                 if (middle_lowercase_letter != 0) {
                                     count_11 = (s8 *)frame.word_2;
                                     do {
-                                        *count_11 = fn_009465fc(middle_lowercase_letter);
+                                        *count_11 = convert_to_lower_case(middle_lowercase_letter);
                                         middle_lowercase_letter = count_11[1];
                                         count_11++;
                                     } while (middle_lowercase_letter != 0);
@@ -1749,7 +1749,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (first_article_lowercase_letter != 0) {
                         count_10 = (s8 *)frame.word_2;
                         do {
-                            *count_10 = fn_009465fc(first_article_lowercase_letter);
+                            *count_10 = convert_to_lower_case(first_article_lowercase_letter);
                             first_article_lowercase_letter = count_10[1];
                             count_10++;
                         } while (first_article_lowercase_letter != 0);
@@ -1771,7 +1771,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     if (second_article_lowercase_letter != 0) {
                         count_9 = (s8 *)frame.word_2;
                         do {
-                            *count_9 = fn_009465fc(second_article_lowercase_letter);
+                            *count_9 = convert_to_lower_case(second_article_lowercase_letter);
                             second_article_lowercase_letter = count_9[1];
                             count_9++;
                         } while (second_article_lowercase_letter != 0);
@@ -1790,7 +1790,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         word_form_table_7 = (s32 *)word_form_table;
                         do {
                             if (strcmp(word_form_table_6, frame.word_2) == 0) {
-                                strcpy(frame.word_2, (char *)((s32 *)g_009eb32c)[first_table_index]);
+                                strcpy(frame.word_2, (char *)((s32 *)word_forms_indefinite)[first_table_index]);
                                 break;
                             }
                             word_form_table_6 = (char *)word_form_table_7[4];
@@ -1798,7 +1798,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             first_table_index += 4;
                         } while (*word_form_table_6 != 0);
                     }
-                    frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                     goto otherwise_60;
                 }
                 if (strcmp((char *)prefix_form, apply_word_grammar_text_11) == 0) {
@@ -1808,7 +1808,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         word_form_table_5 = (s32 *)word_form_table;
                         do {
                             if (strcmp(word_form_table_4, frame.word_2) == 0) {
-                                strcpy(frame.word_2, (char *)((s32 *)g_009eb330)[second_table_index]);
+                                strcpy(frame.word_2, (char *)((s32 *)word_forms_definite)[second_table_index]);
                                 break;
                             }
                             word_form_table_4 = (char *)word_form_table_5[4];
@@ -1816,7 +1816,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             second_table_index += 4;
                         } while (*word_form_table_4 != 0);
                     }
-                    frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                     goto otherwise_60;
                 }
                 if (strcmp((char *)prefix_form, apply_word_grammar_text_21) == 0) {
@@ -1826,7 +1826,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         word_form_table_3 = (s32 *)word_form_table;
                         do {
                             if (strcmp(word_form_table_2, frame.word_2) == 0) {
-                                strcpy(frame.word_2, (char *)((s32 *)g_009eb334)[third_table_index]);
+                                strcpy(frame.word_2, (char *)((s32 *)norwegian_definite_article_word_forms)[third_table_index]);
                                 break;
                             }
                             word_form_table_2 = (char *)word_form_table_3[4];
@@ -1834,7 +1834,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             third_table_index += 4;
                         } while (*word_form_table_2 != 0);
                     }
-                    frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                     goto otherwise_60;
                 }
                 if (strcmp((char *)prefix_form, apply_word_grammar_text_12) == 0) {
@@ -1959,12 +1959,12 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                 }
                 goto otherwise_59;
             }
-            frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+            frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
             goto otherwise_60;
         }
         if (current_language_2_2 == 6) {
             if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
-                frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                 goto otherwise_60;
             }
             if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
@@ -1975,7 +1975,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             if (later_lowercase_letter != 0) {
                                 count_7 = (s8 *)frame.word_2;
                                 do {
-                                    *count_7 = fn_009465fc(later_lowercase_letter);
+                                    *count_7 = convert_to_lower_case(later_lowercase_letter);
                                     later_lowercase_letter = count_7[1];
                                     count_7++;
                                 } while (later_lowercase_letter != 0);
@@ -2085,13 +2085,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
         }
         if (current_language_2_2 == 2) {
             if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
-                frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
             } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
                 keyword_lowercase_letter = frame.word_2[0];
                 if (keyword_lowercase_letter != 0) {
                     count_5 = (s8 *)frame.word_2;
                     do {
-                        *count_5 = fn_009465fc(keyword_lowercase_letter);
+                        *count_5 = convert_to_lower_case(keyword_lowercase_letter);
                         keyword_lowercase_letter = count_5[1];
                         count_5++;
                     } while (keyword_lowercase_letter != 0);
@@ -2123,7 +2123,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     print_to_text(frame.out_2, article_le_padded);
                 }
             } else if (strcmp((char *)prefix_form, apply_word_grammar_text_31) == 0) {
-                frame.word_2[0] = fn_009465fc(frame.word_2[0]);
+                frame.word_2[0] = convert_to_lower_case(frame.word_2[0]);
                 lowered_article_vowel_offset = frame.word_2[0] - 97;
                 switch ((s32)lowered_article_vowel_offset) {
                 case 0:
@@ -2172,7 +2172,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                             }
                         }
                         if (strcmp((char *)prefix_form, apply_word_grammar_text_36) == 0) {
-                            if (here::fn_00945a60(word, (u32)apply_word_grammar_text_37) != word && here::fn_00945a60(word, (u32)apply_word_grammar_text_38) != word) {
+                            if (here::find_substring(word, (u32)apply_word_grammar_text_37) != word && here::find_substring(word, (u32)apply_word_grammar_text_38) != word) {
                                 empty_text_9 = apply_word_grammar_text_39;
                                 out_8 = (u32)frame.out_2;
                                 string_size_6 = strlen(empty_text_9) + 1;
@@ -2550,20 +2550,20 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         out_8 = (u32)frame.out_2;
                         goto go_on_8;
                         otherwise_9:;
-                        if (here::fn_00945a60(word, (u32)apply_word_grammar_text_72) != word && here::fn_00945a60(word, (u32)apply_word_grammar_text_73) != word && here::fn_00945a60(word, (u32)apply_word_grammar_text_74) != word) {
-                            if (here::fn_00945a60(word, (u32)apply_word_grammar_text_75) == word) {
+                        if (here::find_substring(word, (u32)apply_word_grammar_text_72) != word && here::find_substring(word, (u32)apply_word_grammar_text_73) != word && here::find_substring(word, (u32)apply_word_grammar_text_74) != word) {
+                            if (here::find_substring(word, (u32)apply_word_grammar_text_75) == word) {
                                 print_to_text(grammar_text, apply_word_grammar_text_76, word + 4);
                                 goto go_on_10;
                             }
-                            if (here::fn_00945a60(word, (u32)apply_word_grammar_text_35) == word) {
+                            if (here::find_substring(word, (u32)apply_word_grammar_text_35) == word) {
                                 print_to_text(grammar_text, apply_word_grammar_text_77, word + 4);
                                 goto go_on_10;
                             }
-                            if (here::fn_00945a60(word, (u32)article_le_padded) == word) {
+                            if (here::find_substring(word, (u32)article_le_padded) == word) {
                                 print_to_text(grammar_text, apply_word_grammar_text_78, word + 3);
                                 goto go_on_10;
                             }
-                            if (here::fn_00945a60(word, (u32)article_le_capital_padded) == word) {
+                            if (here::find_substring(word, (u32)article_le_capital_padded) == word) {
                                 print_to_text(grammar_text, apply_word_grammar_text_79, word + 3);
                                 goto go_on_10;
                             }
@@ -3349,13 +3349,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
         } else {
             if (current_language_2_2 == 4) {
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
-                    frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                 } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
                     second_keyword_lowercase_letter = frame.word_2[0];
                     if (second_keyword_lowercase_letter != 0) {
                         count_4 = (s8 *)frame.word_2;
                         do {
-                            *count_4 = fn_009465fc(second_keyword_lowercase_letter);
+                            *count_4 = convert_to_lower_case(second_keyword_lowercase_letter);
                             second_keyword_lowercase_letter = count_4[1];
                             count_4++;
                         } while (second_keyword_lowercase_letter != 0);
@@ -4353,7 +4353,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
             if (current_language_2_2 == 3) {
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0 || strcmp((char *)prefix_form, apply_word_grammar_text_325) == 0) {
-                    capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                    capitalised_first_letter = convert_to_upper_case(frame.word_2[0]);
                     frame.word_2[0] = capitalised_first_letter;
                 } else {
                     if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
@@ -4361,7 +4361,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                         if (third_keyword_lowercase_letter != 0) {
                             count_3 = (s8 *)frame.word_2;
                             do {
-                                *count_3 = fn_009465fc(third_keyword_lowercase_letter);
+                                *count_3 = convert_to_lower_case(third_keyword_lowercase_letter);
                                 third_keyword_lowercase_letter = count_3[1];
                                 count_3++;
                             } while (third_keyword_lowercase_letter != 0);
@@ -4370,15 +4370,15 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     }
                     if (strcmp((char *)prefix_form, apply_word_grammar_text_326) == 0) {
                         replace_word_form_league(frame.word_2, 1);
-                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                        capitalised_first_letter = convert_to_upper_case(frame.word_2[0]);
                         frame.word_2[0] = capitalised_first_letter;
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_327) == 0) {
                         replace_word_form_league(frame.word_2, 2);
-                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                        capitalised_first_letter = convert_to_upper_case(frame.word_2[0]);
                         frame.word_2[0] = capitalised_first_letter;
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_328) == 0) {
                         replace_word_form_league(frame.word_2, 3);
-                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                        capitalised_first_letter = convert_to_upper_case(frame.word_2[0]);
                         frame.word_2[0] = capitalised_first_letter;
                     } else if (strcmp((char *)prefix_form, apply_word_grammar_text_329) == 0) {
                         replace_word_form_league(frame.word_2, 1);
@@ -4882,7 +4882,7 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                                                                                         goto go_on_26;
                                                                                     case 4:
                                                                                         strcpy(frame.out_2, empty_text);
-                                                                                        capitalised_first_letter = fn_009471cd(frame.word_2[0]);
+                                                                                        capitalised_first_letter = convert_to_upper_case(frame.word_2[0]);
                                                                                         frame.word_2[0] = capitalised_first_letter;
                                                                                         goto go_on_29;
                                                                                     default:
@@ -8878,13 +8878,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
             }
             if (current_language_2_2 == 9) {
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
-                    frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                 } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
                     fourth_keyword_lowercase_letter = frame.word_2[0];
                     if (fourth_keyword_lowercase_letter != 0) {
                         count_2 = (s8 *)frame.word_2;
                         do {
-                            *count_2 = fn_009465fc(fourth_keyword_lowercase_letter);
+                            *count_2 = convert_to_lower_case(fourth_keyword_lowercase_letter);
                             fourth_keyword_lowercase_letter = count_2[1];
                             count_2++;
                         } while (fourth_keyword_lowercase_letter != 0);
@@ -9468,13 +9468,13 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
                     goto otherwise_59;
                 }
                 if (strcmp((char *)prefix_form, upper_case_keyword) == 0) {
-                    frame.word_2[0] = fn_009471cd(frame.word_2[0]);
+                    frame.word_2[0] = convert_to_upper_case(frame.word_2[0]);
                 } else if (strcmp((char *)prefix_form, lower_case_keyword) == 0) {
                     fifth_keyword_lowercase_letter = frame.word_2[0];
                     if (fifth_keyword_lowercase_letter != 0) {
                         count = (s8 *)frame.word_2;
                         do {
-                            *count = fn_009465fc(fifth_keyword_lowercase_letter);
+                            *count = convert_to_lower_case(fifth_keyword_lowercase_letter);
                             fifth_keyword_lowercase_letter = count[1];
                             count++;
                         } while (fifth_keyword_lowercase_letter != 0);
@@ -12255,14 +12255,14 @@ s32 apply_word_grammar(s32 word, s32 prefix_form, s32 suffix_form, s8 gender, s8
     again:;
     if (current_language_2 == 2) {
         removed_length = 3;
-        text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1390);
+        text_18 = (char *)here::find_substring((u32)grammar_text, (u32)apply_word_grammar_text_1390);
         if (text_18 == 0) {
-            text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1391);
+            text_18 = (char *)here::find_substring((u32)grammar_text, (u32)apply_word_grammar_text_1391);
             removed_length = 3;
             if (text_18 == 0) {
-                text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1392);
+                text_18 = (char *)here::find_substring((u32)grammar_text, (u32)apply_word_grammar_text_1392);
                 if (text_18 == 0) {
-                    text_18 = (char *)here::fn_00945a60((u32)grammar_text, (u32)apply_word_grammar_text_1393);
+                    text_18 = (char *)here::find_substring((u32)grammar_text, (u32)apply_word_grammar_text_1393);
                     if (text_18 == 0) {
                         return (u32)grammar_text;
                     }

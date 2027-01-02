@@ -15,7 +15,7 @@ s32 get_physical_memory_megabytes()
 // fn_007a1710 plays
 extern "C" __declspec(dllimport) void __stdcall GlobalMemoryStatus(s32);
 
-u32 get_total_memory_megabytes()
+u32 get_available_memory_megabytes()
 {
     s32 values[8];
     values[0] = 32;
@@ -40,7 +40,7 @@ s8 get_processor_speed_class()
     print_to_text(text_buffer, string_format, build_file_path(extra_data_folder, get_processor_speed_class_text_1));
     library = LoadLibraryA((u32)text_buffer);
     if (library != 0) {
-        R16 *(*f)(R16 *, s32) = (R16 *(*)(R16 *, s32))GetProcAddress(library, (u32)g_00a6a3c0);
+        R16 *(*f)(R16 *, s32) = (R16 *(*)(R16 *, s32))GetProcAddress(library, (u32)cpu_speed_export_name);
         r = *f(&t, 0);
         FreeLibrary(library);
     }
@@ -98,12 +98,12 @@ s32 get_free_disk_megabytes(char *drive_path)
             return 0;
         }
     }
-    s32 library = LoadLibraryA((u32)g_00a6a3f0);
+    s32 library = LoadLibraryA((u32)disk_free_space_kernel_library_name);
     if (library == 0) {
         REPORT_ERROR(os_source, 317);
         return 150;
     }
-    s32 function = GetProcAddress(library, (u32)g_00a6a3dc);
+    s32 function = GetProcAddress(library, (u32)disk_free_space_export_name);
     if (function == 0) {
         REPORT_ERROR(os_source, 331);
         FreeLibrary(library);

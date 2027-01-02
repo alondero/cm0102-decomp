@@ -97,7 +97,7 @@ u32 Plot::add_plot_series(s32 point_count, s16 colour, char *name)
     series[1] = point_count;
     this->series[this->series_count].point_count = 0;
     this->series[this->series_count].colour = colour;
-    this->series[this->series_count].name = (s32)fn_00952f5b(name);
+    this->series[this->series_count].name = (s32)duplicate_text(name);
     s32 new_series_count = this->series_count += 1;
     return new_series_count;
 }
@@ -268,7 +268,7 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
             this->min_y = widen_min_y + 1;
         }
     }
-    ((Display *)page_displays[current_page].display)->draw_text(left, top, right, bottom, abs(this->max_x - this->min_x), 0, abs(this->max_y - this->min_y), 0, 0x80000, 0, -1);
+    ((Display *)page_displays[current_page].display)->create_area(left, top, right, bottom, abs(this->max_x - this->min_x), 0, abs(this->max_y - this->min_y), 0, 0x80000, 0, -1);
     if (is_bar_chart == 1) {
         restore_min_y = this->min_y;
         this->max_x--;

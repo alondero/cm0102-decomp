@@ -91,7 +91,7 @@ void destroy_scaler(s32, s32);  // fn_0093fa90
 s32 open_font(s32, s32, s32, s32, s32, s32);  // fn_00942ff0
 void close_font(s32, s32);  // fn_00943f30
 extern "C" double sin(double);
-extern "C" double g_0096a798[];
+extern "C" double circle_pi[];  // g_0096a798
 void widen_advance_widths();  // fn_0093d820
 void embolden_glyph();  // fn_0093d870
 struct T {
@@ -148,9 +148,9 @@ void T::update_text_style(s16 style, u8 scale)
     result = *(s8 *)(value_3 + 24) ^ value_2;
     if ((s8)(result & 12) != 0 || scale != (u8)*(s8 *)(value_3 + 26)) {
         if ((s8)(value_2 & 4) != 0) {
-            number = g_0096a798[0] * (1.0 / 12.0);
+            number = circle_pi[0] * (1.0 / 12.0);
         } else if ((s8)(value_2 & 8) != 0) {
-            number = g_0096a798[0] * (1.0 / 6.0);
+            number = circle_pi[0] * (1.0 / 6.0);
         } else {
             number = 0.0;
         }
@@ -213,7 +213,7 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
         s32 glyph_array_address = (s32)&table->glyphs;
         s32 new_count = cached_count + 1;
         table->glyph_count = new_count;
-        table->glyphs = fn_00945667(*(s32 *)glyph_array_address, new_count * 4);
+        table->glyphs = resize_memory_block(*(s32 *)glyph_array_address, new_count * 4);
         glyph = (CachedGlyph *)allocate_object(33);
     }
     s16 last_slot = *(s16 *)((s32)table + 31) - 1;
@@ -326,14 +326,14 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
 
 // fn_005b1f30 exact
 namespace here {
-    s32 fn_0090bde0(s32, s32);
-    void fn_009466d0(s32, s32, s32) throw();
+    s32 build_file_path(s32, s32);  // fn_0090bde0
+    void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
-    if (v == 0) v = here::fn_0090bde0((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    s32 v = here::build_file_path((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    if (v == 0) v = here::build_file_path((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
     if (v != 0) {
-        here::fn_009466d0((u32)((((((u8 *)&font_folder))))), v, 260);
+        here::copy_text_padded((u32)((((((u8 *)&font_folder))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -356,14 +356,14 @@ void set_current_font(Person *font)
 
 // fn_005b1fc0 exact
 namespace here {
-    s32 fn_0090bde0(s32, s32);
-    void fn_009466d0(s32, s32, s32) throw();
+    s32 build_file_path(s32, s32);  // fn_0090bde0
+    void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::fn_0090bde0((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
-    if (v == 0) v = here::fn_0090bde0((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    s32 v = here::build_file_path((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    if (v == 0) v = here::build_file_path((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
     if (v != 0) {
-        here::fn_009466d0((u32)((((((u8 *)&font_folder))))), v, 260);
+        here::copy_text_padded((u32)((((((u8 *)&font_folder))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -396,7 +396,7 @@ void get_font_name(Person *font, char *text, s32 size)
         if (result == 0) {
             font_folder[0] = 0;
         } else {
-            fn_009466d0(font_folder, result, 260);
+            copy_text_padded(font_folder, result, 260);
             font_folder_last_char = 0;
             if (load_font_list() != 0) {
                 is_font_list_loaded = 1;
@@ -410,11 +410,11 @@ void get_font_name(Person *font, char *text, s32 size)
                 font_entry = (char **)((s32)font_table_2 + (s32)font * 10);
                 name = font_entry[1];
                 if (name != 0) {
-                    fn_009466d0(text, name, size);
+                    copy_text_padded(text, name, size);
                     *(s8 *)((s32)text + size - 1) = 0;
                     return;
                 }
-                fn_009466d0(text, *font_entry, size);
+                copy_text_padded(text, *font_entry, size);
                 *(s8 *)((s32)text + size - 1) = 0;
                 return;
             }
@@ -422,10 +422,10 @@ void get_font_name(Person *font, char *text, s32 size)
             return;
         }
         format_text(text_buffer, get_font_name_text_1, empty_text);
-        fn_009466d0(text, text_buffer, size);
+        copy_text_padded(text, text_buffer, size);
     } else {
         format_text(text_buffer, get_font_name_text_2, empty_text);
-        fn_009466d0(text, text_buffer, size);
+        copy_text_padded(text, text_buffer, size);
     }
     *(s8 *)((s32)text + size - 1) = 0;
 }
@@ -449,13 +449,13 @@ u32 load_font_list()
     u16 count_3;
     s32 font_offset;
     char *text;
-    fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, load_font_list_text_1, 0);
+    join_path_parts((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, load_font_list_text_1, 0);
     if (find_first_matching_file((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], (FileSearch *)(u32)*(u8 (*)[276])(s32)&whole_frame[147], 0) == 0) {
         do {
-            text = fn_00952f5b((char *)(*(u8 (*)[276])(s32)&whole_frame[147] + 16));
+            text = duplicate_text((char *)(*(u8 (*)[276])(s32)&whole_frame[147] + 16));
             if (text != 0) {
                 count_3 = 0;
-                fn_00945b13((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, text, 0);
+                join_path_parts((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, font_folder, text, 0);
                 while (1) {
                     split_path((char *)(u32)*(u8 (*)[264])(s32)&whole_frame[16], 0, 0, 0, (char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82]);
                     if ((string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], load_font_2_text_5) == 0 || string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], load_font_2_text_6) == 0 || string_length_checked((char *)(u32)*(u8 (*)[260])(s32)&whole_frame[82], load_font_2_text_7) == 0) && count_3 <= 0) {
@@ -467,7 +467,7 @@ u32 load_font_list()
                             *(s32 *)((u32)&whole_frame[280] + font_offset) = (s32)text;
                             *(s16 *)((u32)*(u8 (*)[992])(s32)&whole_frame[282] + font_offset) = count_3;
                             if (whole_frame_2 != 0) {
-                                if (fn_00946a22((s32)whole_frame_2, 0, 0) == 0) {
+                                if (seek_in_file((s32)whole_frame_2, 0, 0) == 0) {
                                     read_error = read_file((u32)*(u8 (*)[16])(s32)&whole_frame[1], 12, 1, (char *)*whole_frame) - 1;
                                     *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12) = read_error == 0;
                                     if (read_error == 0) {
@@ -489,7 +489,7 @@ u32 load_font_list()
                                                     if (*(u16 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 2) > 0) {
                                                         do {
                                                             if (read_bytes_at((u32)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((Formation2 *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((u32)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
-                                                                *(s32 *)((u32)&whole_frame[281] + (u16)font_count * 10) = (s32)fn_00952f5b((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216]);
+                                                                *(s32 *)((u32)&whole_frame[281] + (u16)font_count * 10) = (s32)duplicate_text((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216]);
                                                                 whole_frame_2 = (char *)*whole_frame;
                                                                 goto go_on;
                                                             }
@@ -586,7 +586,7 @@ u32 read_name_string(s32 file, s32 record, s16 platform, s32 offset, char *text,
         if (length > 0) {
             s32 position = *(u16 *)(record + 10) + offset;
             file_ptr = (char *)*(s32 *)file;
-            if (file_ptr != 0 && fn_00946a22((s32)file_ptr, position, 0) == 0) {
+            if (file_ptr != 0 && seek_in_file((s32)file_ptr, position, 0) == 0) {
                 switch (read_file((s32)text, length, 1, (char *)*(s32 *)file)) {
                 case 1:
                     *(s8 *)(length + (s32)text) = 0;
@@ -609,7 +609,7 @@ s32 read_bytes_at(s32 file, s32 offset, char *text, s32 length)
     if (result == 0) {
         return (s32)result;
     }
-    if (fn_00946a22((s32)result, offset, 0) != 0) {
+    if (seek_in_file((s32)result, offset, 0) != 0) {
         return 0;
     }
     return read_file((s32)text, length, 1, (char *)*(s32 *)file) - 1 == 0;
@@ -631,17 +631,17 @@ Formation *Formation::reset_formation()
     rating_tally->division_id = 0;
     rating_tally->rating_total = 0;
     rating_tally->appearance_count = 0;
-    set_slot_player(0, 1, 0);
-    set_slot_player(1, 2052, 0);
-    set_slot_player(2, 132, 0);
-    set_slot_player(3, 260, 0);
-    set_slot_player(4, 1028, 0);
-    set_slot_player(5, 272, 0);
-    set_slot_player(6, 2064, 0);
-    set_slot_player(7, 1040, 0);
-    set_slot_player(8, 320, 0);
-    set_slot_player(9, 1088, 0);
-    set_slot_player(10, 144, 0);
+    set_slot_position(0, 1, 0);
+    set_slot_position(1, 2052, 0);
+    set_slot_position(2, 132, 0);
+    set_slot_position(3, 260, 0);
+    set_slot_position(4, 1028, 0);
+    set_slot_position(5, 272, 0);
+    set_slot_position(6, 2064, 0);
+    set_slot_position(7, 1040, 0);
+    set_slot_position(8, 320, 0);
+    set_slot_position(9, 1088, 0);
+    set_slot_position(10, 144, 0);
     pointer = (s32 *)(this + 1);
     this->tactic_flags = 0x22a91;
     *pointer = 0x15552221;
@@ -690,8 +690,8 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
     s32 slot_base = (s32)match + side * 1573;
     slot_pair = (s16 *)(slot_base + 362);
     do {
-        this->set_slot_player(slot, slot_pair[-11], 0);
-        this->set_slot_player(slot, *slot_pair, 1);
+        this->set_slot_position(slot, slot_pair[-11], 0);
+        this->set_slot_position(slot, *slot_pair, 1);
         slot++;
         slot_pair++;
     } while (slot < 11);
@@ -713,7 +713,7 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
 }
 
 // fn_005b2ae0 exact
-s16 Formation::get_slot_player(s8 slot, s32 use_pending)
+s16 Formation::get_slot_position(s8 slot, s32 use_pending)
 {
     char file_type[256];
     char file_name[256];
@@ -733,10 +733,10 @@ s16 Formation::get_slot_player(s8 slot, s32 use_pending)
 // fn_005b2ba0 plays
 #pragma pack(1)
 namespace here {
-    void fn_005b7e60(s32, s32, s32, s32);
+    void get_point_for_position(s32, s32, s32, s32);  // fn_005b7e60
 }
 
-s32 Formation::set_slot_player(s8 slot, s16 position_mask, s32 immediate)
+s32 Formation::set_slot_position(s8 slot, s16 position_mask, s32 immediate)
 {
     struct Frame {
         u8 unused[4];
@@ -788,28 +788,28 @@ s32 Formation::set_slot_player(s8 slot, s16 position_mask, s32 immediate)
             s16 stored_mask = ((s16 *)this)[slot + 167];
             *(s16 *)&frame.text[6] = *(s16 *)&frame.text[12];
             if (slot_mask == stored_mask) {
-                here::fn_005b7e60(slot_mask, 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                here::get_point_for_position(slot_mask, 0, *(s32 *)&frame.text[4], (u32)frame.text);
                 s32 table_index = step + round * 4 + slot * 24;
                 s32 round_number = *(s32 *)&frame.text[4];
                 ((s32 *)this)[table_index + 89] = *(s32 *)frame.text;
-                here::fn_005b7e60(this->slot_positions[slot], 1, round_number, (u32)frame.text);
+                here::get_point_for_position(this->slot_positions[slot], 1, round_number, (u32)frame.text);
                 ((s32 *)this)[table_index + 101] = *(s32 *)frame.text;
             } else {
                 split_position_mask(slot_mask, (u32)&frame.value, (u32)&frame.value_2);
                 split_position_mask(((s16 *)this)[slot + 167], (u32)frame.row_code, (u32)&frame.value_2);
                 if (*(s16 *)frame.row_code >= frame.value) {
-                    here::fn_005b7e60(this->slot_positions[slot], 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                    here::get_point_for_position(this->slot_positions[slot], 0, *(s32 *)&frame.text[4], (u32)frame.text);
                     s32 higher_table_index = step + round * 4 + slot * 24;
                     s32 value_6 = *(s32 *)&frame.text[4];
                     ((s32 *)this)[higher_table_index + 89] = *(s32 *)frame.text;
-                    here::fn_005b7e60(((s16 *)this)[slot + 167], 1, value_6, (u32)frame.text);
+                    here::get_point_for_position(((s16 *)this)[slot + 167], 1, value_6, (u32)frame.text);
                     ((s32 *)this)[higher_table_index + 101] = *(s32 *)frame.text;
                 } else {
-                    here::fn_005b7e60(((s16 *)this)[slot + 167], 0, *(s32 *)&frame.text[4], (u32)frame.text);
+                    here::get_point_for_position(((s16 *)this)[slot + 167], 0, *(s32 *)&frame.text[4], (u32)frame.text);
                     s32 lower_table_index = step + round * 4 + slot * 24;
                     s32 value_8 = *(s32 *)&frame.text[4];
                     ((s32 *)this)[lower_table_index + 89] = *(s32 *)frame.text;
-                    here::fn_005b7e60(this->slot_positions[slot], 1, value_8, (u32)frame.text);
+                    here::get_point_for_position(this->slot_positions[slot], 1, value_8, (u32)frame.text);
                     ((s32 *)this)[lower_table_index + 101] = *(s32 *)frame.text;
                 }
             }
@@ -924,22 +924,22 @@ u32 Formation::swap_formation_slots(s8 slot_a, s8 slot_b)
             slot_position++;
         } while (count_2 < 11);
     }
-    copy_page_row((s32)this + slot_a * 2 + 334, (s32)this + slot_b * 2 + 334, 2);
+    swap_bytes((s32)this + slot_a * 2 + 334, (s32)this + slot_b * 2 + 334, 2);
     s32 second = slot_b * 96 + (s32)this + 404;
     s32 first = slot_a * 96 + (s32)this + 404;
     for (s32 left = 3; left != 0; left--) {
         s32 count_3 = 4;
         do {
-            copy_page_row(first - 48, second - 48, 4);
-            copy_page_row(first, second, 4);
+            swap_bytes(first - 48, second - 48, 4);
+            swap_bytes(first, second, 4);
             second += 4;
             first += 4;
             count_3--;
         } while (count_3 != 0);
     }
-    copy_page_row((s32)this + slot_a * 8 + 0x188b, (s32)this + slot_b * 8 + 0x188b, 8);
-    copy_page_row(slot_a + (s32)this + 1460, slot_b + (s32)this + 1460, 1);
-    copy_page_row((s32)&this->slot_person_ids[slot_a], (s32)&this->slot_person_ids[slot_b], 4);
+    swap_bytes((s32)this + slot_a * 8 + 0x188b, (s32)this + slot_b * 8 + 0x188b, 8);
+    swap_bytes(slot_a + (s32)this + 1460, slot_b + (s32)this + 1460, 1);
+    swap_bytes((s32)&this->slot_person_ids[slot_a], (s32)&this->slot_person_ids[slot_b], 4);
     this->is_side_loaded = 0;
     return 1;
 }
@@ -1107,12 +1107,12 @@ struct T {
     Point places[11][2][3][4];
     u8 between[0x12fb];
     s32 valid;
-    s32 fn_005b3560(s8, s8, Point, Point);
+    s32 set_man_zone_position(s8, s8, Point, Point);  // fn_005b3560
     void update_formation_shape();  // fn_005b59a0
 };
 #pragma pack(pop)
 
-s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
+s32 T::set_man_zone_position(s8 man, s8 half, Point from, Point to)  // fn_005b3560
 {
     s32 best[2];
     s8 count[2];
@@ -1262,10 +1262,10 @@ s32 T::fn_005b3560(s8 man, s8 half, Point from, Point to)
 // fn_005b3c70 exact
 struct P { s16 x; s16 y; };
 struct T {
-    u32 fn_005b3c70(s8, s8, P, s32);
+    u32 get_man_zone_position(s8, s8, P, s32);  // fn_005b3c70
 };
 
-u32 T::fn_005b3c70(s8 man, s8 half, P point, s32 out)
+u32 T::get_man_zone_position(s8 man, s8 half, P point, s32 out)  // fn_005b3c70
 {
     char unused[256];
     char unused_2[256];
@@ -1289,7 +1289,7 @@ u32 T::fn_005b3c70(s8 man, s8 half, P point, s32 out)
 
 // fn_005b3de0 plays
 struct T {
-    void fn_005b3560(s32, s32, s32, s32);
+    void set_man_zone_position(s32, s32, s32, s32);  // fn_005b3560
 };
 
 u32 Formation::set_places_from_array(s8 half, u32 point, s32 codes)
@@ -1308,7 +1308,7 @@ u32 Formation::set_places_from_array(s8 half, u32 point, s32 codes)
                 return 0;
             }
             do {
-                ((T *)this)->fn_005b3560(count, half, point, *(s32 *)codes);
+                ((T *)this)->set_man_zone_position(count, half, point, *(s32 *)codes);
                 count++;
                 codes += 4;
             } while (count < 11);
@@ -1323,11 +1323,11 @@ u32 Formation::set_places_from_array(s8 half, u32 point, s32 codes)
 // fn_005b3f90 exact
 struct P { s16 x; s16 y; };
 struct T {
-    void fn_005b3c70(s32, s8, P, s32);
-    u32 fn_005b3f90(s8, P, s32);
+    void get_man_zone_position(s32, s8, P, s32);  // fn_005b3c70
+    u32 get_team_zone_positions(s8, P, s32);  // fn_005b3f90
 };
 
-u32 T::fn_005b3f90(s8 half, P point, s32 out)
+u32 T::get_team_zone_positions(s8 half, P point, s32 out)  // fn_005b3f90
 {
     char unused[256];
     char unused_2[256];
@@ -1343,7 +1343,7 @@ u32 T::fn_005b3f90(s8 half, P point, s32 out)
                 return 0;
             }
             do {
-                this->fn_005b3c70(count, half, point, out + count * 4);
+                this->get_man_zone_position(count, half, point, out + count * 4);
                 count++;
             } while (count < 11);
             return 1;
@@ -1356,7 +1356,7 @@ u32 T::fn_005b3f90(s8 half, P point, s32 out)
 // fn_005b4120 plays
 #pragma pack(1)
 struct T {
-    void fn_005b3560(s32, s32, s32, s32);
+    void set_man_zone_position(s32, s32, s32, s32);  // fn_005b3560
 };
 
 u32 Formation::set_all_places(s8 half, s32 codes)
@@ -1382,7 +1382,7 @@ u32 Formation::set_all_places(s8 half, s32 codes)
             s32 packed_point = frame.packed_point_storage;
             s32 count_2 = 0;
             do {
-                ((T *)this)->fn_005b3560(count_2, half, packed_point, *(s32 *)codes);
+                ((T *)this)->set_man_zone_position(count_2, half, packed_point, *(s32 *)codes);
                 count_2++;
                 codes += 4;
             } while (count_2 < 11);
@@ -1396,7 +1396,7 @@ u32 Formation::set_all_places(s8 half, s32 codes)
 // fn_005b42a0 plays
 #pragma pack(1)
 struct T {
-    void fn_005b3c70(s32, s32, s32, s32);
+    void get_man_zone_position(s32, s32, s32, s32);  // fn_005b3c70
 };
 
 u32 Formation::get_all_places(s8 half, s32 out)
@@ -1421,7 +1421,7 @@ u32 Formation::get_all_places(s8 half, s32 out)
             s32 packed_point = frame.packed_point_storage;
             s32 count_2 = 0;
             do {
-                ((T *)this)->fn_005b3c70(count_2, half, packed_point, out);
+                ((T *)this)->get_man_zone_position(count_2, half, packed_point, out);
                 count_2++;
                 out += 4;
             } while (count_2 < 11);
@@ -1434,7 +1434,7 @@ u32 Formation::get_all_places(s8 half, s32 out)
 // fn_005b4410 plays
 #pragma pack(1)
 struct T {
-    s32 fn_005b3c70(s32, s32, s32, s32);
+    s32 get_man_zone_position(s32, s32, s32, s32);  // fn_005b3c70
 };
 
 u32 Formation::find_man_at_place(s8 half, u32 point, u32 place)
@@ -1464,7 +1464,7 @@ u32 Formation::find_man_at_place(s8 half, u32 point, u32 place)
                 s32 place_high = place >> 16;
                 if ((s16)place_high >= 0 && (s16)place_high <= 35) {
                     do {
-                        ((T *)this)->fn_005b3c70(index, half, point, (u32)&frame.found_place);
+                        ((T *)this)->get_man_zone_position(index, half, point, (u32)&frame.found_place);
                         if (*(s16 *)&frame.found_place == (s16)place && *(s16 *)((u8 *)&frame.found_place + 2) == (s16)(place >> 16)) {
                             return (u8)index;
                         }
@@ -1497,8 +1497,8 @@ u32 Formation::find_man_at_place(s8 half, u32 point, u32 place)
 
 // fn_005b45b0 exact
 struct T {
-    void fn_005b3560(s32, u8, s32, s32);
-    void fn_005b3c70(s32, s8, s32, s32);
+    void set_man_zone_position(s32, u8, s32, s32);  // fn_005b3560
+    void get_man_zone_position(s32, s8, s32, s32);  // fn_005b3c70
 };
 
 u32 Formation::swap_places(s32 man_a, s32 man_b, s8 half, u32 point)
@@ -1520,10 +1520,10 @@ u32 Formation::swap_places(s32 man_a, s32 man_b, s8 half, u32 point)
         return 0;
     }
     if ((s16)point >= 0 && (s16)point <= 2 && *(s16 *)((u8 *)&point + 2) >= 0 && *(s16 *)((u8 *)&point + 2) <= 3) {
-        ((T *)this)->fn_005b3c70(man_a, half, point, (u32)&first_place_code);
-        ((T *)this)->fn_005b3c70(man_b, half, point, (u32)&second_place_code);
-        ((T *)this)->fn_005b3560(man_a, half, point, second_place_code);
-        ((T *)this)->fn_005b3560(man_b, half, point, first_place_code);
+        ((T *)this)->get_man_zone_position(man_a, half, point, (u32)&first_place_code);
+        ((T *)this)->get_man_zone_position(man_b, half, point, (u32)&second_place_code);
+        ((T *)this)->set_man_zone_position(man_a, half, point, second_place_code);
+        ((T *)this)->set_man_zone_position(man_b, half, point, first_place_code);
         this->is_side_loaded = 0;
         return 1;
     }
@@ -1534,8 +1534,8 @@ u32 Formation::swap_places(s32 man_a, s32 man_b, s8 half, u32 point)
 // fn_005b47a0 plays
 extern "C" s32 *memset(s32 *, s32, u32);
 struct T {
-    void fn_005b3560(s32, u8, s16, s32);
-    void fn_005b3c70(s32, s8, s32, s32);
+    void set_man_zone_position(s32, u8, s16, s32);  // fn_005b3560
+    void get_man_zone_position(s32, s8, s32, s32);  // fn_005b3c70
 };
 
 u32 Formation::assign_places_by_role(s8 half, u32 point)
@@ -1569,7 +1569,7 @@ u32 Formation::assign_places_by_role(s8 half, u32 point)
         if ((s16)role_code >= 0 && (s16)role_code <= 3) {
             role_pair = (s16 *)role_table;
             do {
-                ((T *)this)->fn_005b3c70(player_index, half, point, (s32)role_pair);
+                ((T *)this)->get_man_zone_position(player_index, half, point, (s32)role_pair);
                 player_index++;
                 *role_pair = 26 - *role_pair;
                 role_pair += 2;
@@ -1601,7 +1601,7 @@ u32 Formation::assign_places_by_role(s8 half, u32 point)
                 if (lowest_role_value < 27 && highest_role_value > -1) {
                     s32 lowest_slot = *(s32 *)&position_masks[16];
                     if (lowest_slot != highest_slot) {
-                        copy_page_row((u32)role_table + lowest_slot * 4, (u32)role_table + highest_slot * 4, 4);
+                        swap_bytes((u32)role_table + lowest_slot * 4, (u32)role_table + highest_slot * 4, 4);
                         place_taken[lowest_slot] = 1;
                         place_taken[highest_slot] = 1;
                         continue;
@@ -1615,7 +1615,7 @@ u32 Formation::assign_places_by_role(s8 half, u32 point)
             s32 write_index = 0;
             role_entry = (s32 *)role_table;
             do {
-                ((T *)this)->fn_005b3560(write_index, half, (s16)(2 - point), *role_entry);
+                ((T *)this)->set_man_zone_position(write_index, half, (s16)(2 - point), *role_entry);
                 write_index++;
                 role_entry++;
             } while (write_index < 11);
@@ -1657,7 +1657,7 @@ u32 Formation::find_place_for_man(s8 man)
 #include "game.h"
 #pragma pack(1)
 namespace here {
-    void fn_005b7e60(s32, s32, s32, s32);
+    void get_point_for_position(s32, s32, s32, s32);  // fn_005b7e60
 }
 
 u32 Formation::check_place_for_man(s8 man, s8 half, u32 point)
@@ -1685,26 +1685,26 @@ u32 Formation::check_place_for_man(s8 man, s8 half, u32 point)
         if ((s16)point_row >= 0 && (s16)point_row <= 11) {
             slot_position = this->slot_positions[man];
             if (slot_position == ((s16 *)this)[man + 167]) {
-                here::fn_005b7e60(slot_position, 0, point, (u32)frame.text);
+                here::get_point_for_position(slot_position, 0, point, (u32)frame.text);
                 if (half == 0 && *(s32 *)((s32)this + (s16)(point >> 16) * 4 + (s16)point * 16 + man * 96 + 356) != *(s32 *)frame.text) {
                     return 1;
                 }
-                here::fn_005b7e60(this->slot_positions[man], 1, point, (u32)frame.text);
+                here::get_point_for_position(this->slot_positions[man], 1, point, (u32)frame.text);
             } else {
                 split_position_mask(slot_position, (u32)&frame.part_a, (u32)&frame.part_e);
                 split_position_mask(((s16 *)this)[man + 167], (u32)&frame.part_c, (u32)&frame.part_e);
                 if (frame.part_c >= frame.part_a) {
-                    here::fn_005b7e60(this->slot_positions[man], 0, point, (u32)frame.text);
+                    here::get_point_for_position(this->slot_positions[man], 0, point, (u32)frame.text);
                     if (half == 0 && *(s32 *)((s32)this + (s16)(point >> 16) * 4 + (s16)point * 16 + man * 96 + 356) != *(s32 *)frame.text) {
                         return 1;
                     }
-                    here::fn_005b7e60(((s16 *)this)[man + 167], 1, point, (u32)frame.text);
+                    here::get_point_for_position(((s16 *)this)[man + 167], 1, point, (u32)frame.text);
                 } else {
-                    here::fn_005b7e60(((s16 *)this)[man + 167], 0, point, (u32)frame.text);
+                    here::get_point_for_position(((s16 *)this)[man + 167], 0, point, (u32)frame.text);
                     if (half == 0 && *(s32 *)((s32)this + (s16)(point >> 16) * 4 + (s16)point * 16 + man * 96 + 356) != *(s32 *)frame.text) {
                         return 1;
                     }
-                    here::fn_005b7e60(this->slot_positions[man], 1, point, (u32)frame.text);
+                    here::get_point_for_position(this->slot_positions[man], 1, point, (u32)frame.text);
                     if (half == 1 && *(s32 *)((s32)this + (s16)(point >> 16) * 4 + (s16)point * 16 + man * 96 + 404) != *(s32 *)frame.text) {
                         return 1;
                     }
@@ -1812,10 +1812,10 @@ u32 Formation::set_tactic_flag(s32 flag)
 
 // fn_005b5270 exact
 struct T {
-    __int64 fn_005b5270(s8);
+    __int64 get_slot_instructions(s8);  // fn_005b5270
 };
 
-__int64 T::fn_005b5270(s8 slot)
+__int64 T::get_slot_instructions(s8 slot)  // fn_005b5270
 {
     return *(__int64 *)((s32)this + slot * 8 + 0x188b);
 }
@@ -2139,8 +2139,8 @@ struct Point {
     s16 y;
 };
 struct T {
-    void fn_005b3560(s32, s32, Point, Point);
-    void fn_005b3c70(s32, s32, Point, Point *);
+    void set_man_zone_position(s32, s32, Point, Point);  // fn_005b3560
+    void get_man_zone_position(s32, s32, Point, Point *);  // fn_005b3c70
     void update_formation_shape();  // fn_005b59a0
     void rebuild_position_grid();  // fn_005b7160
     s32 load_formation(s32, s32, s32);  // fn_005b5d10
@@ -2362,8 +2362,8 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         to.y = 0;
         from = to;
         for (s32 i = 0; i < 11; i++) {
-            fn_005b3c70(i, 0, from, &to);
-            fn_005b3560(i, 0, from, to);
+            get_man_zone_position(i, 0, from, &to);
+            set_man_zone_position(i, 0, from, to);
         }
     }
     split_path((char *)path, 0, 0, (char *)self, 0);
@@ -3403,7 +3403,7 @@ s16 check_formation_owner(char *path)
 }
 
 // fn_005b88a0 exact
-s16 check_formation_owner_2(char *path)
+s16 check_encoded_formation_owner(char *path)
 {
     char formation_name[52];
     char description[200];
@@ -3416,10 +3416,10 @@ s16 check_formation_owner_2(char *path)
 
 // fn_005b8960 exact
 struct T {
-    bool fn_005b8960();
+    bool lacks_wide_advanced_players();  // fn_005b8960
 };
 
-bool T::fn_005b8960()
+bool T::lacks_wide_advanced_players()  // fn_005b8960
 {
     char unused[256];
     char unused_2[256];
@@ -3503,26 +3503,26 @@ bool T::fn_005b8960()
             slot_flags = ((s16 *)this)[slot + 167];
         }
         if ((s16)(slot_flags & 2176) != 0) {
-            slot_player = ((Formation *)this)->get_slot_player(slot, 1);
+            slot_player = ((Formation *)this)->get_slot_position(slot, 1);
             if ((s8)(slot_player & 32) != 0) {
                 return 0;
             }
         }
-        if ((s16)(((Formation *)this)->get_slot_player(slot, use_pending) & 2176) != 0) {
-            slot_player = ((Formation *)this)->get_slot_player(slot, use_pending);
+        if ((s16)(((Formation *)this)->get_slot_position(slot, use_pending) & 2176) != 0) {
+            slot_player = ((Formation *)this)->get_slot_position(slot, use_pending);
             if ((s8)(slot_player & 8) != 0) {
                 return 0;
             }
         }
-        if ((s16)(((Formation *)this)->get_slot_player(slot, use_pending) & 2176) != 0) {
-            slot_player = ((Formation *)this)->get_slot_player(slot, use_pending);
+        if ((s16)(((Formation *)this)->get_slot_position(slot, use_pending) & 2176) != 0) {
+            slot_player = ((Formation *)this)->get_slot_position(slot, use_pending);
             if ((s8)(slot_player & 16) != 0) {
                 return 0;
             }
         }
-        slot_player = ((Formation *)this)->get_slot_player(slot, 1) & 2176;
+        slot_player = ((Formation *)this)->get_slot_position(slot, 1) & 2176;
         if (slot_player != 0) {
-            slot_player = ((Formation *)this)->get_slot_player(slot, 1);
+            slot_player = ((Formation *)this)->get_slot_position(slot, 1);
             if ((s8)(slot_player & 16) != 0) {
                 return 0;
             }
@@ -3535,10 +3535,10 @@ bool T::fn_005b8960()
 
 // fn_005b8dc0 exact
 struct T {
-    bool fn_005b8dc0();
+    bool lacks_wide_deep_players();  // fn_005b8dc0
 };
 
-bool T::fn_005b8dc0()
+bool T::lacks_wide_deep_players()  // fn_005b8dc0
 {
     char unused[256];
     char unused_2[256];
@@ -3622,7 +3622,7 @@ bool T::fn_005b8dc0()
         }
         slot_player = slot_player_id & 2176;
         if (slot_player != 0) {
-            slot_player = ((Formation *)this)->get_slot_player(i, 1);
+            slot_player = ((Formation *)this)->get_slot_position(i, 1);
             if ((s8)(slot_player & 8) != 0) {
                 return 0;
             }

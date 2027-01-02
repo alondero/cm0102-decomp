@@ -2,14 +2,61 @@
 #include "game.h"
 
 // fn_0064aa70 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_0064aa70_0064acc0 : fn_00682200_00682300 { fn_0064aa70_0064acc0(s16, s32); virtual ~fn_0064aa70_0064acc0(); virtual void fn_00685d30(); virtual void fn_0064b820(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0064b9e0(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0064ad80(); virtual void fn_00686670(); virtual void fn_00654180(); virtual void fn_00654390(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0064bd80(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0064b770(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_00650050(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct ItalianSerieCOneAObject : LeagueObject {  // fn_0064aa70_0064acc0
+    ItalianSerieCOneAObject(s16, s32);
+    virtual ~ItalianSerieCOneAObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_ita_ser_c1a();  // fn_0064b820
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_0064b9e0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_0064ad80
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_00654180
+    virtual void write_outcome_news_ita_ser_c2a();  // fn_00654390
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants_2();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_0064bd80
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules_2();  // fn_0064b770
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_00650050
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_0064aa70_0064acc0::fn_0064aa70_0064acc0(s16 year, s32 competition)
-    : fn_00682200_00682300()
+ItalianSerieCOneAObject::ItalianSerieCOneAObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     self->year = year;
@@ -20,7 +67,7 @@ fn_0064aa70_0064acc0::fn_0064aa70_0064acc0(s16 year, s32 competition)
         self->current_stage = (Club *)-1;
         self->stage = (char *)2;
         self->child_stages = (char *)allocate(8);
-        if (((ItaSerC1a *)self)->set_up_rules_2() == 0) {
+        if (((ItaSerC1a *)self)->set_up_rules() == 0) {
             REPORT_ERROR(ita_ser_c1a_source, 73);
         } else {
             if (self->fill_entrant_clubs_ita_ser_c1a() == 0) {
@@ -30,10 +77,10 @@ fn_0064aa70_0064acc0::fn_0064aa70_0064acc0(s16 year, s32 competition)
                 if (self->make_fixture_list() == 0) {
                     REPORT_ERROR(ita_ser_c1a_source, 90);
                 } else {
-                    if (self->clear_table(0) == 0) {
+                    if (self->sort_table(0) == 0) {
                         REPORT_ERROR(ita_ser_c1a_source, 99);
                     } else {
-                        CompStats *new_stats = (CompStats *)new fn_0049ee70((s32)self);
+                        CompStats *new_stats = (CompStats *)new CompetitionStatsObject((s32)self);
                         self->stats = new_stats;
                         if (new_stats == 0) {
                             REPORT_ERROR(ita_ser_c1a_source, 106);
@@ -51,7 +98,7 @@ fn_0064aa70_0064acc0::fn_0064aa70_0064acc0(s16 year, s32 competition)
 ItaSerC1a *ItaSerC1a::delete_this(u32 flags)
 {
     ItaSerC1a *self = this;
-    self->destroy_2();
+    self->destroy();
     if ((u8)flags & 1u) {
         delete_object((u32)self);
     }
@@ -65,12 +112,58 @@ struct A1 {
     s32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_0064acc0 : fn_00682300 { virtual ~fn_0064acc0(); virtual void fn_00685d30(); virtual void fn_0064b820(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_006847c0(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_0064b9e0(); virtual void fn_0048ce70(); virtual void fn_00684640(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_0064ad80(); virtual void fn_00686670(); virtual void fn_00654180(); virtual void fn_00654390(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_0068a850(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0064bd80(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_0064b770(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_00650050(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct fn_0064acc0 : LeagueBase {
+    virtual ~fn_0064acc0();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_ita_ser_c1a();  // fn_0064b820
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_league_for_date();  // fn_006847c0
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_0064b9e0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season_league();  // fn_00684640
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_0064ad80
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_00654180
+    virtual void write_outcome_news_ita_ser_c2a();  // fn_00654390
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_0068a850
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_0064bd80
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_0064b770
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_00650050
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
 fn_0064acc0::~fn_0064acc0()
@@ -96,7 +189,7 @@ fn_0064acc0::~fn_0064acc0()
     free_memory((s32)self->child_stages);
     extra = self->stats;
     if (extra != 0) {
-        ((T *)extra)->fn_0049f450();
+        ((T *)extra)->destroy_competition_stats();
         delete_object((s32)extra);
     }
 }
@@ -310,7 +403,7 @@ u32 League::fill_entrant_clubs_ita_ser_c1a()
 // fn_0064b770 exact
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
-u32 ItaSerC1a::set_up_rules_2()
+u32 ItaSerC1a::set_up_rules()
 {
     this->field_3c = 2;
     this->points_for_win = 3;
@@ -377,7 +470,7 @@ void League::start_new_season_ita_ser_c1a()
         REPORT_ERROR(ita_ser_c1a_source, 557);
         return;
     }
-    if (clear_table(0) == 0) {
+    if (sort_table(0) == 0) {
         REPORT_ERROR(ita_ser_c1a_source, 564);
         return;
     }
@@ -404,7 +497,7 @@ void ItaSerC1a::advance_stage()
 }
 
 // fn_0064ba70 exact
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, s32, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, s32, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 #pragma pack(push,1)
 struct LL { s32 head; u8 pad[2]; s32 next; };
@@ -442,7 +535,7 @@ void ItaSerC1a::start_playoffs()
     playoff_clubs[2] = *(s32 *)(this->table + 177);
     playoff_clubs[3] = *(s32 *)(this->table + 118);
     s32 rounds_list = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
-    *(s32 *)this->stages = (s32)new fn_00522e00((s32)this, this->playoff_club_count, (s32)playoff_clubs, value_2, this->competition, rounds_list, this->year, 0, 1, value, 20, 0, 0, 0, (u32)&seeds);
+    *(s32 *)this->stages = (s32)new CupStageObject((s32)this, this->playoff_club_count, (s32)playoff_clubs, value_2, this->competition, rounds_list, this->year, 0, 1, value, 20, 0, 0, 0, (u32)&seeds);
     if (*(s32 *)this->stages == 0) {
         REPORT_ERROR(ita_ser_c1a_source, 656);
         return;
@@ -458,7 +551,7 @@ void ItaSerC1a::start_playoffs()
     *(s8 *)((u8 *)&seeds + 1) = 13;
     *(s8 *)((u8 *)&seeds + 2) = 15;
     *(s8 *)((u8 *)&seeds + 3) = 14;
-    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, this->playoff_club_count, (s32)playoff_clubs, value_2, this->competition, second_rounds_list, this->year, 1, 1, value, 20, 0, 0, 0, (u32)&seeds);
+    *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, this->playoff_club_count, (s32)playoff_clubs, value_2, this->competition, second_rounds_list, this->year, 1, 1, value, 20, 0, 0, 0, (u32)&seeds);
     free_memory((s32)playoff_clubs);
     free_memory(second_rounds_list);
     if (*(s32 *)(this->stages + 4) == 0) {
@@ -532,13 +625,13 @@ void ItaSerC1a::set_club_status(Club *club, s8 mode, s8 code_a, u8 code_b, u8 co
 }
 
 // fn_0064be90 exact
-struct fn_00645800_005a53c0 { u8 body[0x10]; fn_00645800_005a53c0(); ~fn_00645800_005a53c0() {} };
+struct FixtureDateObject { u8 body[0x10]; FixtureDateObject(); ~FixtureDateObject() {} };  // fn_00645800_005a53c0
 void before() {}
 
 void ItaSerC1a::load_real_fixtures()
 {
     u8 frame[4];
-    Date *fixtures = (Date *)new fn_00645800_005a53c0[this->team_count / 2 * this->round_count];
+    Date *fixtures = (Date *)new FixtureDateObject[this->team_count / 2 * this->round_count];
     this->real_fixtures = (s32)fixtures;
     if (fixtures == 0) {
         REPORT_ERROR(ita_ser_c1a_source, 1021);
@@ -852,7 +945,7 @@ void ItaSerC1a::load_real_fixtures()
         ((Date *)(this->real_fixtures + index_1++ * 16))->find_club_ids_by_name((s32)this, 5, 4, 2002, carrarese_club_name, varese_club_name);
         for (s32 index = 0; index < this->team_count / 2 * this->round_count; index++) {
             if (*(s32 *)(this->real_fixtures + index * 16 + 8) == -1 || *(s32 *)(this->real_fixtures + index * 16 + 12) == -1) {
-                delete[] (fn_00645800_005a53c0 *)this->real_fixtures;
+                delete[] (FixtureDateObject *)this->real_fixtures;
                 this->real_fixtures = 0;
                 break;
             }

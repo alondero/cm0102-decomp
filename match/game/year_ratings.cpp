@@ -149,7 +149,7 @@ struct Line {
 struct T {
     Line *list;
     s32 count, room;
-    void fn_00931690(s32, StaffContracts *, Club *);  // add_player_rating
+    void add_player_rating(s32, StaffContracts *, Club *);  // fn_00931690
 };
 #pragma pack(pop)
 extern "C" u8 source_file_path_8[];
@@ -160,13 +160,13 @@ extern "C" s32 competition_objects;
 extern "C" s32 persons;
 extern "C" s32 left_button_down;
 extern "C" Line *allocate(s32);  // fn_00944e46
-extern "C" Line *fn_00945667(Line *, s32);
+extern "C" Line *resize_memory_block(Line *, s32);  // fn_00945667
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 print_to_text(s32, s32, ...);  // fn_00944c9f
 s32 version_text();  // fn_0090d130
 void show_message(s32, s32, s32);  // fn_005e8290
 
-void T::fn_00931690(s32 played, StaffContracts *competition, Club *club)
+void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  // fn_00931690
 {
     char name[256], ending[256];
     s32 nation = 0;
@@ -185,7 +185,7 @@ void T::fn_00931690(s32 played, StaffContracts *competition, Club *club)
     if (i >= count) {
         if (count == room) {
             room += 400;
-            list = list == 0 ? allocate(room * sizeof(Line)) : fn_00945667(list, room * sizeof(Line));
+            list = list == 0 ? allocate(room * sizeof(Line)) : resize_memory_block(list, room * sizeof(Line));
             if (list == 0) {
                 split_path((s32)source_file_path_8, 0, 0, (s32)name, (s32)ending);
                 print_to_text((s32)message_text, (s32)error_format, version_text(), (s32)name, (s32)ending, 0x113);
@@ -250,7 +250,7 @@ void T::fn_00931690(s32 played, StaffContracts *competition, Club *club)
 
 // fn_00931aa0 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 char *YearRatings::reset_for_year(s16 *key)
@@ -263,7 +263,7 @@ char *YearRatings::reset_for_year(s16 *key)
     }
     result = self->ratings;
     if (result) {
-        result = (char *)here::fn_009452ca((u32)result);
+        result = (char *)here::free_memory((u32)result);
         self->ratings = 0;
     }
     self->rating_count = 0;
@@ -273,7 +273,7 @@ char *YearRatings::reset_for_year(s16 *key)
 
 // fn_00931ae0 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nation, s32 excluded_nation, s32 home_nation, s32 club_division, s8 sort_mode, s8 max_age)
@@ -308,17 +308,17 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
     }
     games_limit = min_games;
     if (sort_mode == 0) {
-        here::fn_00945333(this->candidates, this->candidate_count, 21, (u32)compare_attacking_rating);
+        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_attacking_rating);
     } else if (sort_mode == 1) {
-        here::fn_00945333(this->candidates, this->candidate_count, 21, (u32)compare_attacking_rating_zipdir);
+        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_attacking_rating_zipdir);
     } else if (sort_mode == 2) {
-        here::fn_00945333(this->candidates, this->candidate_count, 21, (u32)compare_ability_rating);
+        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_ability_rating);
     } else if (sort_mode == 3) {
-        here::fn_00945333(this->candidates, this->candidate_count, 21, (u32)compare_reputation_rating);
+        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_reputation_rating);
     } else if (sort_mode == 4) {
-        here::fn_00945333(this->candidates, this->candidate_count, 21, (u32)compare_average_ratings_zipdir);
+        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_average_ratings_zipdir);
     } else if (sort_mode == 5) {
-        here::fn_00945333(this->candidates, this->candidate_count, 21, (u32)compare_character_rating);
+        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_character_rating);
     }
     if ((s16)min_games > 0) {
         count = 0;
@@ -442,7 +442,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
 // fn_00931d50 plays alone
 #include "game.h"
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s32 sort_mode, LinkedList *excluded)
@@ -467,17 +467,17 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
     count = 0;
     min_games = 25;
     if (sort_mode == 0) {
-        here::fn_00945333(this->rated_players, this->rated_player_count, 21, (u32)compare_attacking_rating);
+        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_attacking_rating);
     } else if (sort_mode == 1) {
-        here::fn_00945333(this->rated_players, this->rated_player_count, 21, (u32)compare_attacking_rating_zipdir);
+        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_attacking_rating_zipdir);
     } else if (sort_mode == 2) {
-        here::fn_00945333(this->rated_players, this->rated_player_count, 21, (u32)compare_ability_rating);
+        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_ability_rating);
     } else if (sort_mode == 3) {
-        here::fn_00945333(this->rated_players, this->rated_player_count, 21, (u32)compare_reputation_rating);
+        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_reputation_rating);
     } else if (sort_mode == 4) {
-        here::fn_00945333(this->rated_players, this->rated_player_count, 21, (u32)compare_average_ratings_zipdir);
+        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_average_ratings_zipdir);
     } else if (sort_mode == 5) {
-        here::fn_00945333(this->rated_players, this->rated_player_count, 21, (u32)compare_character_rating);
+        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_character_rating);
     }
     found = 0;
     do {

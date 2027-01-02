@@ -140,13 +140,29 @@ fn_007ae390::fn_007ae390()
 // fn_007ae4f0 exact
 struct Blank { u8 body[1]; Blank() {} ~Blank() {} };
 #pragma pack(push, 1)
-struct fn_007ae4f0 { u8 gap_0[0x174]; Blank m_174; u8 gap_175[0x30]; Blank m_1a5; u8 gap_1a6[0x7]; Blank m_1ad; u8 gap_1ae[0x8]; Blank m_1b6; u8 gap_1b7[0x7]; Blank m_1be; u8 gap_1bf[0x3b]; Blank m_1fa; u8 gap_1fb[0x98]; Blank m_293; ~fn_007ae4f0(); };
+struct ScoutSearchEntryBase {  // fn_007ae4f0
+    u8 gap_0[0x174];
+    Blank m_174;
+    u8 gap_175[0x30];
+    Blank m_1a5;
+    u8 gap_1a6[0x7];
+    Blank m_1ad;
+    u8 gap_1ae[0x8];
+    Blank m_1b6;
+    u8 gap_1b7[0x7];
+    Blank m_1be;
+    u8 gap_1bf[0x3b];
+    Blank m_1fa;
+    u8 gap_1fb[0x98];
+    Blank m_293;
+    ~ScoutSearchEntryBase();
+};
 #pragma pack(pop)
 namespace here {
-    s32 fn_009452ca(s32) throw();
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
-fn_007ae4f0::~fn_007ae4f0()
+ScoutSearchEntryBase::~ScoutSearchEntryBase()
 {
     s32 self = (s32)this;
     u8 frame[4];
@@ -154,7 +170,7 @@ fn_007ae4f0::~fn_007ae4f0()
     char *report;
     block = (char *)*(s32 *)(self + 494);
     if (block != 0) {
-        block = (char *)here::fn_009452ca((s32)block);
+        block = (char *)here::free_memory((s32)block);
         *(s32 *)(self + 494) = 0;
     }
     report = (char *)*(s32 *)(self + 368);
@@ -304,7 +320,7 @@ Person *PlayerSearch::get_scout()
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s32 init_year_day(s16, s16);  // fn_00549ef0
-    s32 fn_0054c8e0(s32, s32);
+    s32 subtract_days_from_date(s32, s32);  // fn_0054c8e0
     u32 start_scouting(s32, s8, s32, s32, s32);  // fn_007ae9c0
 };
 struct Words2 {
@@ -371,9 +387,9 @@ u32 T::start_scouting(s32 nation_index, s8 region, s32 competition_index, s32 yo
                 free_memory((s32)fixtures);
                 club_records2 = (ClubRecords2 *)&self->next_report_date;
                 ((T *)club_records2)->copy_date((u32)frame.values, (s32)game_date.add_days_to_date((u32)text, (s16)(random_below(3) + 1)));
-                *(Words2 *)(s32)frame.values = *(Words2 *)((T *)date_slot)->fn_0054c8e0((u32)text, 2);
+                *(Words2 *)(s32)frame.values = *(Words2 *)((T *)date_slot)->subtract_days_from_date((u32)text, 2);
                 if (date_later((u32)frame.values, (s32)club_records2) != 0) {
-                    ((T *)club_records2)->copy_date((u32)frame.values, ((T *)date_slot)->fn_0054c8e0((u32)text, 2));
+                    ((T *)club_records2)->copy_date((u32)frame.values, ((T *)date_slot)->subtract_days_from_date((u32)text, 2));
                     self->field_1b5 = 0;
                     self->build_search_results();
                     ((SearchFilters *)&self->filters)->construct_search_filters();
@@ -485,7 +501,7 @@ extern "C" s32 game_date_second_word;
 extern "C" u8 left_button_down[];
 extern "C" s32 staff_note_manager;
 s8 get_player_status(s32, s32, s32);  // fn_004849f0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
@@ -493,12 +509,12 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" void fn_00945333(s32, s32, s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 void compare_by_marked_score();  // fn_008189f0
 void compare_by_second_score_setup();  // fn_00819870
 struct T {
-    s32 fn_004a7f20(s32, s32);
+    s32 is_same_date(s32, s32);  // fn_004a7f20
     void clear_list();  // fn_0068d080
     void append_item(s32, s32);  // fn_0068d0d0
     s32 find_staff_note(s32, s32);  // fn_00795750
@@ -558,7 +574,7 @@ s32 T::build_result_list(s32 list, s32 out_has_new, s32 compare)
     }
     ((T *)list)->clear_list();
     search_kind = self->search_type;
-    if ((search_kind == 2 || search_kind == 3) && (self->result_count == 0 || ((T *)((s32)self->results + 24))->fn_004a7f20(game_date, game_date_second_word) == 0)) {
+    if ((search_kind == 2 || search_kind == 3) && (self->result_count == 0 || ((T *)((s32)self->results + 24))->is_same_date(game_date, game_date_second_word) == 0)) {
         ((T *)(s32)self)->rebuild_shortlist_results();
     }
     if (self->club_index > -1) {
@@ -616,7 +632,7 @@ s32 T::build_result_list(s32 list, s32 out_has_new, s32 compare)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         ((T *)(s32)self)->prune_results(0);
@@ -672,7 +688,7 @@ s32 T::build_result_list(s32 list, s32 out_has_new, s32 compare)
                     } while (notes_left != 0);
                 }
                 zero_value = 0;
-                fn_00945333(result_copies, kept_count, 45, compare);
+                sort_array(result_copies, kept_count, 45, compare);
             }
             if (kept_count > zero_value) {
                 append_cursor = result_copies;
@@ -720,12 +736,18 @@ u32 T::copy_result(PlayerSearch *src)
 
 // fn_007af600 exact
 struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
-struct Held10n18t30 { Held10 part; Date date_18; u8 rest[0x10]; Held10n18t30() {} ~Held10n18t30() {} };
+struct Held10n18t30 {
+    Held10 part;
+    Date date_18;
+    u8 rest[0x10];
+    Held10n18t30() {}
+    ~Held10n18t30() {}
+};
 struct Bits0_1 {
     u8 field : 1;
 };
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 void before() {}
 
@@ -737,7 +759,7 @@ u32 PlayerSearch::is_in_results(Person *person)
     } else {
         if (this->result_count != 0) {
             fill_person_record(person, (s32 *)&held10n18t30);
-            s32 entry = here::fn_00946464((u32)&held10n18t30, (s32)this->results, this->result_count, 45, (u32)compare_entry_ids);
+            s32 entry = here::search_sorted_array((u32)&held10n18t30, (s32)this->results, this->result_count, 45, (u32)compare_entry_ids);
             if (entry != 0 && ((Bits0_1 *)(entry + 32))->field == 0) {
                 return 1;
             }
@@ -789,16 +811,16 @@ extern "C" u8 persons[];
 extern "C" u8 message_text[];
 extern "C" u8 left_button_down[];
 extern "C" s32 staff_note_manager;
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
+extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" s32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_entry_ids();  // fn_007bce50
 struct T {
     s32 find_staff_note(s32, s32);  // fn_00795750
@@ -830,14 +852,14 @@ u32 T::insert_or_update_result(SearchResultEntry *entry)
         return 0;
     }
     count = self->result_count;
-    if (count != 0 && (existing_result = fn_00946464((s32)entry, (s32)self->results, count, 45, (u32)compare_entry_ids)) != 0) {
+    if (count != 0 && (existing_result = search_sorted_array((s32)entry, (s32)self->results, count, 45, (u32)compare_entry_ids)) != 0) {
         ((T *)existing_result)->copy_result((s32)entry);
     } else {
         old_capacity = self->result_capacity;
         if (self->result_count == old_capacity) {
             grown_capacity = old_capacity + 250;
             self->result_capacity = grown_capacity;
-            grown_results = fn_00945667((s32)self->results, grown_capacity * 45);
+            grown_results = resize_memory_block((s32)self->results, grown_capacity * 45);
             *(s32 *)((s32)self + 494) = grown_results;
             if (grown_results == 0) {
                 {
@@ -849,7 +871,7 @@ u32 T::insert_or_update_result(SearchResultEntry *entry)
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             }
         }
@@ -858,7 +880,7 @@ u32 T::insert_or_update_result(SearchResultEntry *entry)
         }
         ((T *)(self->result_count * 45 + (s32)self->results))->copy_result((s32)entry);
         new_result_count = self->result_count += 1;
-        fn_00945333((s32)self->results, new_result_count, 45, (u32)compare_entry_ids);
+        sort_array((s32)self->results, new_result_count, 45, (u32)compare_entry_ids);
     }
     *(s32 *)((s32)self + 676) = 0;
     return 1;
@@ -885,9 +907,9 @@ extern "C" s32 competition_manager;
 extern "C" s32 staff_note_manager;
 extern "C" s32 scout_manager;
 s16 get_reputation_seen_by(s32, s32, s32);  // fn_005407e0
-s32 fn_00544520(s32, s32);  // has_contract_status_flags
+s32 has_contract_status_flags(s32, s32);  // fn_00544520
 s32 has_contract_status_flags_database(s32, s32);  // fn_00544590
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void fill_person_record(s32, s32);  // fn_007e4920
@@ -895,14 +917,14 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
+extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 void compare_entry_ids();  // fn_007bce50
 struct T {
     Date copy_date(s32);  // fn_00417c10
     s32 find_contract(s32);  // fn_004cf5a0
-    s32 fn_0076d9b0(s32, s32);
+    s32 can_manager_select_for_team(s32, s32);  // fn_0076d9b0
     s32 find_staff_note(s32, s32);  // fn_00795750
     s32 is_in_results(s32);  // fn_007af600
     void insert_or_update_result(s32);  // fn_007af870
@@ -938,7 +960,7 @@ u32 T::rebuild_shortlist_results()
     s32 person;
     s32 person_offset;
     s32 wanted;
-    s32 has_contract_status_flags;
+    s32 contract_status_flags;
     s32 own_nation;
     s32 owner_national_team;
     s32 person_nation;
@@ -1023,8 +1045,8 @@ u32 T::rebuild_shortlist_results()
                         continue;
                     }
                     ((T *)*(s32 *)contract_manager_2)->find_contract(person);
-                    has_contract_status_flags = fn_00544520(person, 0);
-                    if (!(has_contract_status_flags == 0 && has_contract_status_flags_database(person, has_contract_status_flags) == 0 && ((T *)competition_manager)->fn_0076d9b0(person, owner) == 0)) {
+                    contract_status_flags = has_contract_status_flags(person, 0);
+                    if (!(contract_status_flags == 0 && has_contract_status_flags_database(person, contract_status_flags) == 0 && ((T *)competition_manager)->can_manager_select_for_team(person, owner) == 0)) {
                         wanted = 1;
                     }
                 } else {
@@ -1054,7 +1076,7 @@ u32 T::rebuild_shortlist_results()
                 if (self->result_count == current_capacity) {
                     grown_capacity = current_capacity + 250;
                     self->result_capacity = grown_capacity;
-                    grown_results = fn_00945667((s32)self->results, grown_capacity * 45);
+                    grown_results = resize_memory_block((s32)self->results, grown_capacity * 45);
                     *(s32 *)((s32)self + 494) = grown_results;
                     if (grown_results == 0) {
                         {
@@ -1066,7 +1088,7 @@ u32 T::rebuild_shortlist_results()
                             *(s32 *)left_button_down = 0;
                         }
                         shut_down_game();
-                        do_nothing_finland_awards();
+                        do_nothing_at_all();
                         exit_program(-1);
                     }
                 }
@@ -1088,7 +1110,7 @@ u32 T::rebuild_shortlist_results()
             }
         }
     }
-    fn_00945333((s32)self->results, self->result_count, 45, (u32)compare_entry_ids);
+    sort_array((s32)self->results, self->result_count, 45, (u32)compare_entry_ids);
     search_session = ((T *)scout_manager)->get_search_session(owner);
     for (i = 0; i < 10; i++) {
         if ((s8)i == -1) {
@@ -1111,7 +1133,7 @@ u32 T::rebuild_shortlist_results()
     }
     final_result_count = self->result_count;
     if (final_result_count != 0) {
-        fn_00945333((s32)self->results, final_result_count, 45, (u32)compare_entry_ids);
+        sort_array((s32)self->results, final_result_count, 45, (u32)compare_entry_ids);
     }
     result = 1;
     return result;
@@ -1141,7 +1163,7 @@ extern "C" s32 player_regen;
 extern "C" s32 all_transfers;
 s32 matches_person_identity(s32, s32, s32, s32, s32);  // fn_0053e990
 s16 get_reputation_seen_by(s32, s32, s32);  // fn_005407e0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 rate_player_for_position(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006e2f20
@@ -1152,16 +1174,16 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
+extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 void compare_entry_ids();  // fn_007bce50
 void compare_entry_ids_player_search();  // fn_007bce80
-void compare_entry_ids_2();  // fn_007bceb0
+void compare_by_potential_rating();  // fn_007bceb0
 struct T {
     Date copy_date(s32);  // fn_00417c10
     Date add_days_to_date(s32);  // fn_0054c5b0
-    Date fn_0054c770(s32);
+    Date add_weeks_to_date(s32);  // fn_0054c770
     void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     s32 next_item();  // fn_0068d1b0
     s32 find_staff_note(s32, s32);  // fn_00795750
@@ -1304,9 +1326,9 @@ u32 T::build_search_results()
                     {
                         List list;
                         Date tomorrow = ((T *)(u32)game_date)->add_days_to_date(1);
-                        end_year = *(s16 *)((u32)&(((T *)(u32)game_date)->fn_0054c770(8)) + 2);
+                        end_year = *(s16 *)((u32)&(((T *)(u32)game_date)->add_weeks_to_date(8)) + 2);
                         {
-                            Date eight_weeks_ahead = ((T *)(u32)game_date)->fn_0054c770(8);
+                            Date eight_weeks_ahead = ((T *)(u32)game_date)->add_weeks_to_date(8);
                             ahead_date_address = (u32)&eight_weeks_ahead;
                             ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&tomorrow, *(s32 *)((u8 *)&tomorrow + 2), *(s16 *)ahead_date_address, end_year, club->id, (u32)(u8 *)&list, -1, -2, 1);
                             if (*(s16 *)&list != 0) {
@@ -1481,7 +1503,7 @@ u32 T::build_search_results()
                                 if (self->result_count == old_capacity) {
                                     new_capacity = old_capacity + 250;
                                     self->result_capacity = new_capacity;
-                                    new_results = fn_00945667((s32)self->results, new_capacity * 45);
+                                    new_results = resize_memory_block((s32)self->results, new_capacity * 45);
                                     *(s32 *)((s32)self + 494) = new_results;
                                     if (new_results == 0) {
                                         {
@@ -1493,7 +1515,7 @@ u32 T::build_search_results()
                                             *(s32 *)left_button_down = 0;
                                         }
                                         shut_down_game();
-                                        do_nothing_finland_awards();
+                                        do_nothing_at_all();
                                         exit_program(-1);
                                     }
                                 }
@@ -1522,8 +1544,8 @@ u32 T::build_search_results()
                 }
                 found_count = self->result_count;
                 if (found_count != zero) {
-                    fn_00945333((s32)self->results, found_count, 45, (u32)compare_entry_ids_player_search);
-                    fn_00945333((s32)self->results, self->result_count, 45, (u32)compare_entry_ids_2);
+                    sort_array((s32)self->results, found_count, 45, (u32)compare_entry_ids_player_search);
+                    sort_array((s32)self->results, self->result_count, 45, (u32)compare_by_potential_rating);
                     entry_offset = 0;
                     for (result_index = 0; result_index < self->result_count; result_index = result_index + 1, entry_offset = entry_offset + 45) {
                         result_entry = entry_offset + (s32)self->results;
@@ -1617,7 +1639,7 @@ u32 T::build_search_results()
                     }
                     final_count = self->result_count;
                     if (final_count != 0) {
-                        fn_00945333((s32)self->results, final_count, 45, (u32)compare_entry_ids);
+                        sort_array((s32)self->results, final_count, 45, (u32)compare_entry_ids);
                     } else {
                         free_memory((s32)self->results);
                         *(s32 *)((s32)self + 494) = 0;
@@ -1663,17 +1685,17 @@ extern "C" s32 staff_note_manager;
 s32 get_linked_club(s32, s32, s32);  // fn_00540a50
 void get_combined_squad(s32, s32, s32);  // fn_00541f90
 s32 has_internal_reserves(s32);  // fn_00542740
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void fill_person_record(s32, s32);  // fn_007e4920
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
+extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" s32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_entry_ids();  // fn_007bce50
 struct T {
     Date copy_date(s32);  // fn_00417c10
@@ -1741,12 +1763,12 @@ u32 T::add_club_squad_results()
                         note_byte = 255;
                     }
                     existing_count = self->result_count;
-                    if (existing_count == 0 || fn_00946464((u32)(u8 *)&new_entry, (s32)self->results, existing_count, 45, (u32)compare_entry_ids) == 0) {
+                    if (existing_count == 0 || search_sorted_array((u32)(u8 *)&new_entry, (s32)self->results, existing_count, 45, (u32)compare_entry_ids) == 0) {
                         old_capacity = self->result_capacity;
                         if (self->result_count == old_capacity) {
                             new_capacity = old_capacity + 250;
                             self->result_capacity = new_capacity;
-                            grown_results = fn_00945667((s32)self->results, new_capacity * 45);
+                            grown_results = resize_memory_block((s32)self->results, new_capacity * 45);
                             *(s32 *)((s32)self + 494) = grown_results;
                             if (grown_results == 0) {
                                 {
@@ -1758,7 +1780,7 @@ u32 T::add_club_squad_results()
                                     *(s32 *)left_button_down = 0;
                                 }
                                 shut_down_game();
-                                do_nothing_finland_awards();
+                                do_nothing_at_all();
                                 exit_program(-1);
                             }
                         }
@@ -1777,7 +1799,7 @@ u32 T::add_club_squad_results()
                         *(s8 *)(result_entry + 43) = unset8;
                         *(s8 *)(result_entry + 44) = note_byte;
                         new_result_count = self->result_count += 1;
-                        fn_00945333((s32)self->results, new_result_count, 45, (u32)compare_entry_ids);
+                        sort_array((s32)self->results, new_result_count, 45, (u32)compare_entry_ids);
                     }
                 }
             }
@@ -1792,13 +1814,18 @@ u32 T::add_club_squad_results()
 #include "records.h"
 
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" void fn_00945333(s32, s32, s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
 void compare_entry_ids();  // fn_007bce50
 #pragma pack(push, 1)
-struct R { u8 p[32]; u8 flags; u8 q[12]; void fn_007af580(s32); };
+struct R {
+    u8 p[32];
+    u8 flags;
+    u8 q[12];
+    void copy_result(s32);  // fn_007af580
+};
 #pragma pack(pop)
 struct T {
-    void fn_007af580(s32);  // copy_result
+    void copy_result(s32);  // fn_007af580
     u32 remove_squad_results();  // fn_007b11b0
 };
 
@@ -1809,13 +1836,13 @@ u32 T::remove_squad_results()
     if (value != 0) {
         for (s32 i = 0; i < self->result_count; i++) {
             if (((*(R **)((s32)self + 494))[i].flags & 2) != 0) {
-                (*(R **)((s32)self + 494))[i].fn_007af580((s32)&(*(R **)((s32)self + 494))[self->result_count - 1]);
+                (*(R **)((s32)self + 494))[i].copy_result((s32)&(*(R **)((s32)self + 494))[self->result_count - 1]);
                 --self->result_count; i--;
             }
         }
         s32 value_2 = self->result_count;
         if (value_2 != 0) {
-            fn_00945333((s32)self->results, value_2, 45, (u32)compare_entry_ids);
+            sort_array((s32)self->results, value_2, 45, (u32)compare_entry_ids);
             return 1;
         }
         free_memory((s32)self->results);
@@ -1843,21 +1870,30 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
+extern "C" s32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_entry_ids();  // fn_007bce50
 struct T {
-    Date fn_00417c10(s32);  // copy_date
+    Date copy_date(s32);  // fn_00417c10
     u32 remove_result(s32);  // fn_007b1260
 };
 
 #pragma pack(push, 1)
-struct DateM : Date { DateM &operator=(const DateM &o) { ((Date *)this)->fn_00417c10(o); return *this; } };
+struct DateM : Date { DateM &operator=(const DateM &o) { ((Date *)this)->copy_date(o); return *this; } };
 struct Held10n18 { Held10 part; Date date_18; Held10n18() {} ~Held10n18() {} };
 #pragma pack(push, 1)
 struct Key { Held10n18 head; u8 pad[13]; };
 #pragma pack(pop)
-struct R45 { s32 a, b, c, d; DateM x; DateM y; s8 e; s32 f, g; s8 h, i, j, k; R45() {} ~R45() {} };
+struct R45 {
+    s32 a, b, c, d;
+    DateM x;
+    DateM y;
+    s8 e;
+    s32 f, g;
+    s8 h, i, j, k;
+    R45() {}
+    ~R45() {}
+};
 #pragma pack(pop)
 
 u32 T::remove_result(s32 a1)
@@ -1893,7 +1929,7 @@ u32 T::remove_result(s32 a1)
         v1 = 0;
         return v1;
     }
-    v5 = fn_00946464((u32)(u8 *)&o_frame_8, (s32)self->results, self->result_count, 45, (u32)compare_entry_ids);
+    v5 = search_sorted_array((u32)(u8 *)&o_frame_8, (s32)self->results, self->result_count, 45, (u32)compare_entry_ids);
     if (v5 == 0) {
         {
             u8 file_name_3[256];
@@ -1910,7 +1946,7 @@ u32 T::remove_result(s32 a1)
     v3 = (s32)self->results;
     *(R45 *)v5 = ((R45 *)v3)[v4 - 1];
     if (--self->result_count != 0) {
-        fn_00945333((s32)self->results, self->result_count, 45, (u32)compare_entry_ids);
+        sort_array((s32)self->results, self->result_count, 45, (u32)compare_entry_ids);
     } else {
         free_memory((s32)self->results);
         *(s32 *)((s32)self + 494) = 0;
@@ -1955,7 +1991,7 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 PlayerSearch::prune_results(s32 reset_dates)
@@ -2060,7 +2096,7 @@ u32 PlayerSearch::prune_results(s32 reset_dates)
         }
         result_count = this->result_count;
         if (result_count != 0) {
-            here::fn_00945333((s32)this->results, result_count, 45, (u32)compare_entry_ids);
+            here::sort_array((s32)this->results, result_count, 45, (u32)compare_entry_ids);
             return 1;
         }
         free_memory((s32)this->results);
@@ -2101,7 +2137,7 @@ extern "C" u8 left_button_down[];
 extern "C" u8 report_list[];
 extern "C" s32 save_version;
 extern "C" s32 abs(s32);
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
@@ -2389,7 +2425,7 @@ u32 T::load_search(s32 file)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         if (*(s32 *)entry_count_address > 0) {
@@ -2923,7 +2959,7 @@ extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 binary_read_mode[];
 extern "C" u8 player_search_source[];
-extern "C" u8 g_00a70260[];
+extern "C" u8 player_search_load_search_file_text_1[];  // g_00a70260
 extern "C" u8 nation_count[];
 extern "C" s32 nations;
 extern "C" u8 clubs[];
@@ -2932,7 +2968,7 @@ extern "C" u8 left_button_down[];
 extern "C" u8 report_list[];
 extern "C" s32 scout_manager;
 extern "C" s32 random_seed;
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 read_file_signature(s32);  // fn_0090c140
@@ -2953,14 +2989,14 @@ struct T {
     void append_item(s32, s32);  // fn_0068d0d0
     void remove_matching_item(s32);  // fn_0068d1f0
     void prune_results(s32);  // fn_007b1520
-    s32 fn_007b2bf0(s32, s32);  // load_search_file
+    s32 load_search_file(s32, s32);  // fn_007b2bf0
     s32 is_club_searched(s32);  // fn_007f8500
     void set_nationality_filter(s32);  // fn_00806ff0
     void set_work_nation_filter(s32);  // fn_008071d0
 };
 #pragma pack(1)
 
-s32 T::fn_007b2bf0(s32 file_name_2, s32 is_silent)
+s32 T::load_search_file(s32 file_name_2, s32 is_silent)  // fn_007b2bf0
 {
     struct Frame {
         s32 part_0;
@@ -3026,7 +3062,7 @@ s32 T::fn_007b2bf0(s32 file_name_2, s32 is_silent)
         } else {
             if (read_file_signature(file) == -0xe00000f) {
                 if (is_silent == 0) {
-                    show_message((u32)error_title, (u32)g_00a70260, 0);
+                    show_message((u32)error_title, (u32)player_search_load_search_file_text_1, 0);
                 }
                 close_file(file);
                 result = 0;
@@ -3110,7 +3146,7 @@ s32 T::fn_007b2bf0(s32 file_name_2, s32 is_silent)
                                 *(s32 *)left_button_down = 0;
                             }
                             shut_down_game();
-                            do_nothing_finland_awards();
+                            do_nothing_at_all();
                             exit_program(-1);
                         }
                         stored_result_count = *(s32 *)stored_count_address;
@@ -3639,18 +3675,22 @@ extern "C" void delete_object(s32);  // fn_00944c94
 extern "C" s32 allocate_object(s32);  // fn_00944cf1
 #pragma pack(push, 1)
 struct Big;
-struct Reg { void fn_0068d0d0(s32, s16); void fn_0068d0d0(Big *, s16); void fn_0068d1f0(s32); };
+struct Reg {
+    void append_item(s32, s16);  // fn_0068d0d0
+    void append_item(Big *, s16);  // fn_0068d0d0
+    void remove_matching_item(s32);  // fn_0068d1f0
+};
 struct Rec { s32 v; u8 pad[414]; };
 struct Big {
     s32 id; Rec r[50];
-    Big(s32 a) { id = a; for (s32 i = 0; i < 50; i++) { r[i].v = -1; } ((Reg *)report_list)->fn_0068d0d0((s32)this, 4); }
-    ~Big() { ((Reg *)report_list)->fn_0068d1f0((s32)this); }
+    Big(s32 a) { id = a; for (s32 i = 0; i < 50; i++) { r[i].v = -1; } ((Reg *)report_list)->append_item((s32)this, 4); }
+    ~Big() { ((Reg *)report_list)->remove_matching_item((s32)this); }
 };
 #pragma pack(pop)
 struct T {
     u8 pad0[368]; Big *item; u8 pad1[28]; s32 key;
-    void fn_0068d0d0(s32, s16);  // append_item
-    void fn_0068d1f0(s32);  // remove_matching_item
+    void append_item(s32, s16);  // fn_0068d0d0
+    void remove_matching_item(s32);  // fn_0068d1f0
     void set_report_club(s32);  // fn_007b3d50
 };
 
@@ -3699,17 +3739,17 @@ extern "C" s32 all_transfers;
 s32 matches_person_identity(s32, s32, s32, s32, s32);  // fn_0053e990
 s16 get_reputation_seen_by(s32, s32, s32);  // fn_005407e0
 s32 get_player_strength_flags(s32, s32);  // fn_00546ab0
-s8 fn_00549100(s32);  // has_enough_defenders
-s8 fn_00549200(s32);  // has_enough_midfielders
-s8 fn_005492c0(s32);  // has_enough_attackers
-s8 fn_005493c0(s32);  // has_hard_working_squad
-s8 fn_00549470(s32);  // has_fit_goalkeeper
+s8 has_enough_defenders(s32);  // fn_00549100
+s8 has_enough_midfielders(s32);  // fn_00549200
+s8 has_enough_attackers(s32);  // fn_005492c0
+s8 has_hard_working_squad(s32);  // fn_005493c0
+s8 has_fit_goalkeeper(s32);  // fn_00549470
 s8 lacks_aerial_attackers(s32);  // fn_005494d0
 s8 lacks_aerial_defenders(s32);  // fn_005495b0
 s8 lacks_fast_defenders(s32);  // fn_00549690
-s8 fn_00549770(s32);  // has_fast_attacker
-s8 fn_00549850(s32);  // has_ball_winning_midfield
-s8 fn_00549940(s32);  // has_creative_midfield
+s8 has_fast_attacker(s32);  // fn_00549770
+s8 has_ball_winning_midfield(s32);  // fn_00549850
+s8 has_creative_midfield(s32);  // fn_00549940
 s8 get_squad_strength_level(s32, s32);  // fn_00549a30
 s16 get_player_position_mask(s32);  // fn_005b7d20
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -3722,14 +3762,18 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" void fn_00945333(s32, s32, s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
 void compare_entry_ids();  // fn_007bce50
 void compare_two_keys();  // fn_007be640
-struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain add_days_to_date(s16);  // fn_0054c5b0
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
     s32 find_contract(s32);  // fn_004cf5a0
-    Date fn_0054c5b0(s32);  // add_days_to_date
+    Date add_days_to_date(s32);  // fn_0054c5b0
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     s32 get_fog_entry(s32);  // fn_005afde0
     void update_fog_by_scout(s32, s32);  // fn_005b09d0
@@ -3743,8 +3787,8 @@ struct T {
     u32 update_scouting();  // fn_007b3e20
     s8 get_recent_form_rating(s32);  // fn_007c1950
     double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
-    s32 fn_008c7560(s32, s32, s32);  // is_work_permit_needed
-    s32 fn_008c7950(s32, s32, s32, s32, s32);  // is_work_permit_refused
+    s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
+    s32 is_work_permit_refused(s32, s32, s32, s32, s32);  // fn_008c7950
 };
 
 #pragma optimize("p", on)
@@ -3776,17 +3820,17 @@ u32 T::update_scouting()
     s32 person;
     s32 owner_offset_part;
     s32 people_table;
-    s8 has_hard_working_squad;
-    s8 has_ball_winning_midfield;
-    s8 has_creative_midfield;
-    s8 has_fast_attacker;
+    s8 hard_working_squad;
+    s8 ball_winning_midfield;
+    s8 creative_midfield;
+    s8 fast_attacker;
     s8 result;
     s8 result_2;
     s8 result_3;
-    s8 has_fit_goalkeeper;
-    s8 has_enough_midfielders;
-    s8 has_enough_attackers;
-    s8 has_enough_defenders;
+    s8 fit_goalkeeper;
+    s8 enough_midfielders;
+    s8 enough_attackers;
+    s8 enough_defenders;
     s32 memory;
     s32 count_2;
     s32 i;
@@ -3839,9 +3883,9 @@ u32 T::update_scouting()
     s32 clubmate_offset;
     s8 o_frame_0_plain_2;
     Person *scout;
-    s32 is_work_permit_refused;
+    s32 work_permit_refused;
     Nation *clubmate_second_nation;
-    s32 is_work_permit_needed;
+    s32 work_permit_needed;
     s32 clubmate_youth_search;
     s8 clubmate_region;
     s32 clubmate_club_id;
@@ -4014,7 +4058,7 @@ u32 T::update_scouting()
                         }
                         remaining_result_count = self->result_count;
                         if (remaining_result_count != 0) {
-                            fn_00945333((s32)self->results, remaining_result_count, 45, (u32)compare_entry_ids);
+                            sort_array((s32)self->results, remaining_result_count, 45, (u32)compare_entry_ids);
                         } else {
                             free_memory((s32)self->results);
                             *(s32 *)((s32)self + 494) = 0;
@@ -4056,9 +4100,9 @@ u32 T::update_scouting()
                                 picked_result->field_20 = picked_result->field_20 & 254;
                                 memory--;
                                 count++;
-                                is_work_permit_needed_2 = ((T *)all_transfers)->fn_008c7560(person_5, (s32)scout->club, 1);
+                                is_work_permit_needed_2 = ((T *)all_transfers)->is_work_permit_needed(person_5, (s32)scout->club, 1);
                                 if (is_work_permit_needed_2 != contract) {
-                                    is_work_permit_refused_2 = ((T *)all_transfers)->fn_008c7950(person_5, (s32)scout->club->nation, contract, contract, 1);
+                                    is_work_permit_refused_2 = ((T *)all_transfers)->is_work_permit_refused(person_5, (s32)scout->club->nation, contract, contract, 1);
                                     if (is_work_permit_refused_2 != 0) {
                                         is_work_permit_refused_2 = 1;
                                     }
@@ -4158,17 +4202,17 @@ u32 T::update_scouting()
                                                     clubmate_result->field_20 = clubmate_result->field_20 & 254;
                                                     memory--;
                                                     count++;
-                                                    is_work_permit_needed = ((T *)all_transfers)->fn_008c7560(person_4, (s32)scout->club, 1);
-                                                    if (is_work_permit_needed != contract) {
-                                                        is_work_permit_refused = ((T *)all_transfers)->fn_008c7950(person_4, (s32)scout->club->nation, contract, contract, 1);
-                                                        if (is_work_permit_refused != 0) {
-                                                            is_work_permit_refused = 1;
+                                                    work_permit_needed = ((T *)all_transfers)->is_work_permit_needed(person_4, (s32)scout->club, 1);
+                                                    if (work_permit_needed != contract) {
+                                                        work_permit_refused = ((T *)all_transfers)->is_work_permit_refused(person_4, (s32)scout->club->nation, contract, contract, 1);
+                                                        if (work_permit_refused != 0) {
+                                                            work_permit_refused = 1;
                                                         }
                                                     } else {
-                                                        is_work_permit_refused = 1;
+                                                        work_permit_refused = 1;
                                                     }
                                                     if ((s32)self->opposition_club == contract) {
-                                                        if (is_work_permit_refused != contract || clubmate_result->field_29 < 5) {
+                                                        if (work_permit_refused != contract || clubmate_result->field_29 < 5) {
                                                             clubmate_potential_grade = clubmate_result->field_2a;
                                                             if (clubmate_potential_grade < 5 && clubmate_result->field_29 < 4 && clubmate_potential_grade < 4) {
                                                                 goto go_on_9;
@@ -4202,9 +4246,9 @@ u32 T::update_scouting()
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 0);
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 0);
                                                         ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 0);
-                                                        if (is_work_permit_needed != 0) {
+                                                        if (work_permit_needed != 0) {
                                                             ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, 1);
-                                                            ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, is_work_permit_refused);
+                                                            ((T *)(u32)(u8 *)&o_frame_3f8)->set_value((*&(*(s8 *)(whole_frame + 6)))++, work_permit_refused);
                                                         } else {
                                                             if (((Person *)person_4)->nation->group_membership != 2) {
                                                                 clubmate_second_nation = (Nation *)((s32)((Person *)person_4)->second_nation);
@@ -4278,7 +4322,7 @@ u32 T::update_scouting()
                                     person_3 = *(s32 *)persons + counted_result->person_id * 110;
                                     if (person_3 != 0) {
                                         counted_player = (Player *)((s32)((Person *)person_3)->player);
-                                        if (counted_player != 0 && (counted_player->current_reputation > 0x1a5e && counted_result->field_29 == 3 || counted_result->field_29 > 3) && ((T *)all_transfers)->fn_008c7560(person_3, club, 0) == 0) {
+                                        if (counted_player != 0 && (counted_player->current_reputation > 0x1a5e && counted_result->field_29 == 3 || counted_result->field_29 > 3) && ((T *)all_transfers)->is_work_permit_needed(person_3, club, 0) == 0) {
                                             count_2++;
                                         }
                                     }
@@ -4310,7 +4354,7 @@ u32 T::update_scouting()
                                             person_2 = (Person *)(*(s32 *)persons + shortlisted_result->person_id * 110);
                                             if (person_2 != 0) {
                                                 shortlisted_player = (Player *)((s32)person_2->player);
-                                                if (shortlisted_player != 0 && (shortlisted_player->current_reputation > 0x1a5e && shortlisted_result->field_29 == 3 || shortlisted_result->field_29 > 3) && ((T *)all_transfers)->fn_008c7560((s32)person_2, club, 0) == 0) {
+                                                if (shortlisted_player != 0 && (shortlisted_player->current_reputation > 0x1a5e && shortlisted_result->field_29 == 3 || shortlisted_result->field_29 > 3) && ((T *)all_transfers)->is_work_permit_needed((s32)person_2, club, 0) == 0) {
                                                     *(s32 *)(shortlist_cursor - 20) = ((SearchResultEntry *)((s32)self->results + count_4 * 45))->field_21;
                                                     contract_2 = (StaffContracts *)(((T *)*(s32 *)contract_manager_2)->find_contract((s32)person_2));
                                                     if (contract_2 != 0 && contract_2->happiness < 25) {
@@ -4465,7 +4509,7 @@ u32 T::update_scouting()
                                             *(s32 *)left_button_down = 0;
                                         }
                                     }
-                                    fn_00945333(memory, count_2, 26, (u32)compare_two_keys);
+                                    sort_array(memory, count_2, 26, (u32)compare_two_keys);
                                 }
                                 if (count_2 > 2) {
                                     count_2 = 2;
@@ -4492,28 +4536,28 @@ u32 T::update_scouting()
                             }
                         }
                         if (self->field_1a1 != -1 && opponent != 0) {
-                            has_enough_defenders = fn_00549100(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_enough_defenders);
-                            has_enough_attackers = fn_005492c0(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_enough_attackers);
-                            has_enough_midfielders = fn_00549200(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_enough_midfielders);
-                            has_fit_goalkeeper = fn_00549470(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_fit_goalkeeper);
+                            enough_defenders = has_enough_defenders(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, enough_defenders);
+                            enough_attackers = has_enough_attackers(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, enough_attackers);
+                            enough_midfielders = has_enough_midfielders(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, enough_midfielders);
+                            fit_goalkeeper = has_fit_goalkeeper(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, fit_goalkeeper);
                             result_3 = lacks_aerial_defenders(club_2);
                             ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, result_3);
                             result_2 = lacks_aerial_attackers(club_2);
                             ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, result_2);
                             result = lacks_fast_defenders(club_2);
                             ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, result);
-                            has_fast_attacker = fn_00549770(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_fast_attacker);
-                            has_creative_midfield = fn_00549940(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_creative_midfield);
-                            has_ball_winning_midfield = fn_00549850(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_ball_winning_midfield);
-                            has_hard_working_squad = fn_005493c0(club_2);
-                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, has_hard_working_squad);
+                            fast_attacker = has_fast_attacker(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, fast_attacker);
+                            creative_midfield = has_creative_midfield(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, creative_midfield);
+                            ball_winning_midfield = has_ball_winning_midfield(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, ball_winning_midfield);
+                            hard_working_squad = has_hard_working_squad(club_2);
+                            ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, hard_working_squad);
                             ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, *(s32 *)opponent);
                             ((T *)(u32)(u8 *)&news_3)->set_value((*&(*(s8 *)(whole_frame + 6)))++, ((Club *)club_2)->reputation);
                             squad_strength_level = get_squad_strength_level(club_2, opponent);
@@ -4565,9 +4609,9 @@ u32 T::update_scouting()
                     }
                 }
                 if (self->competition_index > -1) {
-                    ((T *)((s32)self + 429))->copy_date((u32)&(((Plain *)((s32)self + 446))->fn_0054c5b0(2)));
+                    ((T *)((s32)self + 429))->copy_date((u32)&(((Plain *)((s32)self + 446))->add_days_to_date(2)));
                 } else {
-                    ((T *)((s32)self + 429))->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0((s16)(random_below(7) + 2))));
+                    ((T *)((s32)self + 429))->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date((s16)(random_below(7) + 2))));
                 }
                 self->field_1b5 += 1;
             }
@@ -4583,7 +4627,11 @@ u32 T::update_scouting()
 
 /* A scout who watches one person: after a match, a report on each of its players who plays like that person. */
 #pragma pack(push, 1)
-struct Two { u8 rest[24]; Two *fn_00450d40(); Two() { fn_00450d40(); } };
+struct Two {
+    u8 rest[24];
+    Two *construct_dated_person();  // fn_00450d40
+    Two() { construct_dated_person(); }
+};
 struct Report {
     Date date;
     u8 a[0x17];
@@ -4591,12 +4639,27 @@ struct Report {
     u8 d[0x17];
     s8 mark;
 };
-struct Clock { Date fn_0054c5b0(s32); };
-struct Reports { s32 fn_0068d0d0(s32, s16); s32 fn_0068d1b0(); };
-struct Staff { void fn_007f9690(s32, s32); s32 fn_007f8d70(s32, s32, s32); };
-struct Clubs { s32 fn_004cf5a0(s32); };
-struct Views { s32 fn_005afde0(s32); void fn_005b09d0(s32, s32); };
-struct Post { void fn_007bd310(s32, s32); };
+struct Clock {
+    Date add_days_to_date(s32);  // fn_0054c5b0
+};
+struct Reports {
+    s32 append_item(s32, s16);  // fn_0068d0d0
+    s32 next_item();  // fn_0068d1b0
+};
+struct Staff {
+    void find_interested_clubs(s32, s32);  // fn_007f9690
+    s32 has_interest_in(s32, s32, s32);  // fn_007f8d70
+};
+struct Clubs {
+    s32 find_contract(s32);  // fn_004cf5a0
+};
+struct Views {
+    s32 get_fog_entry(s32);  // fn_005afde0
+    void update_fog_by_scout(s32, s32);  // fn_005b09d0
+};
+struct Post {
+    void record_match_appearances(s32, s32);  // fn_007bd310
+};
 struct T {
     s32 covers_nation(s32);  // fn_007b7490
     void report_on_player(s32, s32, s32, s8, s32, s32, s8);  // fn_007b62a0
@@ -4662,7 +4725,7 @@ s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
         return 0;
     }
     if (AT(this, 0x190) > -1 && AT(this, 0x170) != 0 && (AT(played, 12) == AT(this, 0x190) || AT(played, 16) == AT(this, 0x190))) {
-        ((Post *)AT(this, 0x170))->fn_007bd310(played, sheet);
+        ((Post *)AT(this, 0x170))->record_match_appearances(played, sheet);
     }
     Date today = *(Date *)game_date;
     if (before(&today, (Date *)((s32)this + 0x1a5))) {
@@ -4675,14 +4738,14 @@ s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
         if (covers_nation(nation) == 0) {
             return 0;
         }
-        ((Staff *)scout_manager)->fn_007f9690(AT(model, 0x39), (s32)&found);
+        ((Staff *)scout_manager)->find_interested_clubs(AT(model, 0x39), (s32)&found);
         s16 *count = (s16 *)&found;
         if (*count == 0) {
             return 0;
         }
         AT(&found, 10) = AT(&found, 2);
         for (i = 0; i < *count; i++) {
-            s32 one = ((Reports *)&found)->fn_0068d1b0();
+            s32 one = ((Reports *)&found)->next_item();
             if (one == 0) {
                 continue;
             }
@@ -4693,7 +4756,7 @@ s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
             for (side = 0; side < 2 && free; side++) {
                 for (i = 0; free && i < 20; i++) {              /* the game counts with the same variable as the loop outside */
                     s32 id = AT(sheet, 0x190 + side * 0x625 + i * 0x49);
-                    if (id != -1 && ((Staff *)scout_manager)->fn_007f8d70(PERSON(id), AT(model, 0x39), 1)) {
+                    if (id != -1 && ((Staff *)scout_manager)->has_interest_in(PERSON(id), AT(model, 0x39), 1)) {
                         free = 0;
                     }
                 }
@@ -4703,7 +4766,7 @@ s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
             return 0;
         }
     }
-    ((Date *)((s32)this + 0x1a5))->fn_00417c10(((Clock *)game_date)->fn_0054c5b0(1));
+    ((Date *)((s32)this + 0x1a5))->copy_date(((Clock *)game_date)->add_days_to_date(1));
     for (side = 0; side < 2; side++) {
         s32 line = sheet + 0x190 + side * 0x625;
         for (s32 k = 0; k < 20; k++, line += 0x49) {
@@ -4714,18 +4777,18 @@ s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
             if (person != 0 && AT(person, 0) >= person_count) {
                 continue;
             }
-            (*(s32 *)g_00ae1080) = (*(Clubs **)g_00ae1050)->fn_004cf5a0(person);
-            s32 club = (*(s32 *)g_00ae1080) != 0 ? *(s32 *)g_00ae23b4 + AT((*(s32 *)g_00ae1080), 4) * 581 : 0;
+            (*(s32 *)found_contract) = (*(Clubs **)contract_manager_2)->find_contract(person);
+            s32 club = (*(s32 *)found_contract) != 0 ? *(s32 *)clubs + AT((*(s32 *)found_contract), 4) * 581 : 0;
             if (club == AT(model, 0x39) || AT(person, 0x61) == 0) {
                 continue;
             }
             if (is_fog_enabled) {
-                s32 view = ((Views *)fog_of_war)->fn_005afde0(scout);
+                s32 view = ((Views *)fog_of_war)->get_fog_entry(scout);
                 if (view != 0) {
-                    ((Views *)view)->fn_005b09d0(person, model);
+                    ((Views *)view)->update_fog_by_scout(person, model);
                 }
             }
-            s32 known = ((Staff *)scout_manager)->fn_007f8d70(person, AT(model, 0x39), 0);
+            s32 known = ((Staff *)scout_manager)->has_interest_in(person, AT(model, 0x39), 0);
             if (known == 0 && (AT(this, 0x195) == -1 || AT(played, 0) != AT(this, 0x195)) && get_reputation_seen_by(person, model, 0) >= 4000) {
                 continue;
             }
@@ -4764,7 +4827,7 @@ s32 T::watch_match_players(s32 played, s32 sheet, s32 reports)
             }
             report_on_player(person, (s32)&report, worth, why, played, sheet, side);
             if (report.mark > -1) {
-                ((Reports *)reports)->fn_0068d0d0((s32)&report, sizeof(Report));
+                ((Reports *)reports)->append_item((s32)&report, sizeof(Report));
             }
         }
     }
@@ -4779,7 +4842,13 @@ void before() {}
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
 struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
 struct Held10n18 { Held10 part; Date date_18; Held10n18() {} ~Held10n18() {} };
-struct Held1bt28 { u8 gap[0x1b]; Date date; u8 rest[0x5]; Held1bt28() {} ~Held1bt28() {} };
+struct Held1bt28 {
+    u8 gap[0x1b];
+    Date date;
+    u8 rest[0x5];
+    Held1bt28() {}
+    ~Held1bt28() {}
+};
 
 struct Bits0_6 {
     u8 field : 6;
@@ -4803,10 +4872,10 @@ extern "C" s32 news_manager;
 extern "C" s32 staff_note_manager;
 extern "C" s32 scout_manager;
 extern "C" s32 all_transfers;
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s32 matches_person_identity(s32, s32, s32, s32, s32);  // fn_0053e990
 s32 get_player_strength_flags(s32, s32);  // fn_00546ab0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 s32 get_player_position_mask(s32);  // fn_005b7d20
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -4822,10 +4891,10 @@ s32 random_below(s32);  // fn_0090cfc0
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-extern "C" void fn_00945333(s32, s32, s32, s32);
-extern "C" s32 fn_00945667(s32, s32);
+extern "C" void sort_array(s32, s32, s32, s32);  // fn_00945333
+extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00946464(s32, s32, s32, s32, s32);
+extern "C" s32 search_sorted_array(s32, s32, s32, s32, s32);  // fn_00946464
 void compare_entry_ids();  // fn_007bce50
 struct T {
     Date copy_date(s32);  // fn_00417c10
@@ -4844,9 +4913,9 @@ struct T {
     void report_on_player(Person *, MatchRecordSummary *, s32, s8, MatchFixture *, s32, s8);  // fn_007b62a0
     void mark_interest_dismissed(s32, s32);  // fn_007f9520
     double rate_player_interest(s32, s32, s32, s32, s32, s32);  // fn_00846920
-    s32 fn_0084b6f0(s32, s32, s32, s32);  // can_afford_to_approach
+    s32 can_afford_to_approach(s32, s32, s32, s32);  // fn_0084b6f0
     s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
-    s32 fn_008c7950(s32, s32, s32, s32, s32);  // is_work_permit_refused
+    s32 is_work_permit_refused(s32, s32, s32, s32, s32);  // fn_008c7950
 };
 #pragma pack(1)
 
@@ -4883,13 +4952,13 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
     Nation *second_nationality;
     s32 permit_refused_flag;
     s32 report_club_index;
-    s32 is_work_permit_refused;
+    s32 work_permit_refused;
     s32 scout_club;
     s32 asking_price;
     s32 bidding_club;
     double required_funds;
     s32 finances_address;
-    s32 can_afford_to_approach;
+    s32 afford_to_approach;
     s32 contract;
     s32 interested_club;
     s32 person_club;
@@ -5109,7 +5178,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                 entry_count = self->result_count;
                 *(s32 *)(frame.cash_balance_copy_2 + 1) = 0;
                 if (entry_count != 0) {
-                    existing_entry = fn_00946464((u32)(u8 *)&built_entry, (s32)self->results, entry_count, 45, (u32)compare_entry_ids);
+                    existing_entry = search_sorted_array((u32)(u8 *)&built_entry, (s32)self->results, entry_count, 45, (u32)compare_entry_ids);
                     if (existing_entry != 0) {
                         if (*(s8 *)(existing_entry + 41) == 5 || *(s8 *)(existing_entry + 42) == 5) {
                             *(s32 *)(frame.cash_balance_copy_2 + 1) = 1;
@@ -5132,7 +5201,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                     if (self->result_count == old_capacity) {
                         grown_capacity = old_capacity + 250;
                         self->result_capacity = grown_capacity;
-                        resized_results = fn_00945667((s32)self->results, grown_capacity * 45);
+                        resized_results = resize_memory_block((s32)self->results, grown_capacity * 45);
                         *(s32 *)((s32)self + 494) = resized_results;
                         if (resized_results == 0) {
                             {
@@ -5144,7 +5213,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                                 *(s32 *)left_button_down = 0;
                             }
                             shut_down_game();
-                            do_nothing_finland_awards();
+                            do_nothing_at_all();
                             exit_program(-1);
                         }
                     }
@@ -5164,7 +5233,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                     *(s8 *)(new_entry + 43) = unset8;
                     *(s8 *)(new_entry + 44) = value_17;
                     new_result_count = self->result_count += 1;
-                    fn_00945333((s32)self->results, new_result_count, 45, (u32)compare_entry_ids);
+                    sort_array((s32)self->results, new_result_count, 45, (u32)compare_entry_ids);
                 }
                 go_on_7:;
                 if (!((s8)ability_grade > 2)) {
@@ -5175,7 +5244,7 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                 }
                 interested_club = *(s32 *)(frame.cash_balance_copy_2 + 17);
                 *(s32 *)(frame.cash_balance_copy_2 + 9) = ((T *)finance_manager)->get_club_finances(interested_club);
-                if (*(s32 *)(frame.cash_balance_copy_2 + 9) != 0 && is_human_club(interested_club) == 0 && random_below(-(person->player->current_reputation / 300) + 37) == 0) {
+                if (*(s32 *)(frame.cash_balance_copy_2 + 9) != 0 && is_national_team(interested_club) == 0 && random_below(-(person->player->current_reputation / 300) + 37) == 0) {
                     if (person->player->current_reputation <= random_below(2000) + 0x1388) {
                         person_club = (s32)person->club;
                         if (person_club == 0 || is_managed_by_human(person_club, 0, 1, 0, 0) == 0) {
@@ -5190,9 +5259,9 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                         if (((T *)*(s32 *)(frame.cash_balance_copy_2 + 9))->get_transfer_funds((s32)person, 1, 0, 1, 0) <= 0 || *(s64 *)*(s32 *)(frame.cash_balance_copy_2 + 9) <= 0) {
                             *(s32 *)((u8 *)&approach_offer + 11) = -0x2710;
                         }
-                        can_afford_to_approach = ((T *)(s32)((TransferManager *)all_transfers)->player_search)->fn_0084b6f0((u32)(u8 *)&approach_offer, contract, *(s32 *)(frame.cash_balance_copy_2 + 17), (u32)&frame.part_70);
-                        if (club != 0 && can_afford_to_approach == 0) {
-                            if (is_managed_by_human(club, can_afford_to_approach, 1, can_afford_to_approach, can_afford_to_approach) != 0) {
+                        afford_to_approach = ((T *)(s32)((TransferManager *)all_transfers)->player_search)->can_afford_to_approach((u32)(u8 *)&approach_offer, contract, *(s32 *)(frame.cash_balance_copy_2 + 17), (u32)&frame.part_70);
+                        if (club != 0 && afford_to_approach == 0) {
+                            if (is_managed_by_human(club, afford_to_approach, 1, afford_to_approach, afford_to_approach) != 0) {
                                 asking_price = ((T *)*(s32 *)contract_manager_2)->get_asking_price(club, *(s32 *)(frame.cash_balance_copy_2 + 17), (s32)person);
                             } else {
                                 asking_price = ((T *)*(s32 *)contract_manager_2)->calculate_asking_price(club, *(s32 *)(frame.cash_balance_copy_2 + 17), (s32)person, 0, 1, 1);
@@ -5220,9 +5289,9 @@ void T::report_on_player(Person *person, MatchRecordSummary *out_report, s32 bon
                 scout_club = *(s32 *)(frame.cash_balance_copy_2 + 17);
                 *(s32 *)(frame.cash_balance_copy_2 + 17) = ((T *)all_transfers)->is_work_permit_needed((s32)person, scout_club, 1);
                 if (*(s32 *)(frame.cash_balance_copy_2 + 17) != 0) {
-                    is_work_permit_refused = ((T *)all_transfers)->fn_008c7950((s32)person, *(s32 *)(scout_club + 83), 0, 0, 1);
+                    work_permit_refused = ((T *)all_transfers)->is_work_permit_refused((s32)person, *(s32 *)(scout_club + 83), 0, 0, 1);
                     *(s32 *)(frame.cash_balance_copy_2 + 21) = 0;
-                    if (is_work_permit_refused != 0) {
+                    if (work_permit_refused != 0) {
                         *(s32 *)(frame.cash_balance_copy_2 + 21) = 1;
                     }
                 } else {
@@ -5429,7 +5498,7 @@ extern "C" u8 player_search_source[];  // g_00a701b0
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
 extern "C" u8 report_list[];  // g_00b74438
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
@@ -5442,18 +5511,21 @@ extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 struct Big;
-struct Reg { void fn_0068d0d0(Big *, s16); void fn_0068d1f0(Big *); };
+struct Reg {
+    void append_item(Big *, s16);  // fn_0068d0d0
+    void remove_matching_item(Big *);  // fn_0068d1f0
+};
 struct Big {
     u8 data[0x51a8];
-    Big(const Big &o) { *this2() = *o.c(); ((Reg *)report_list)->fn_0068d0d0(this, 4); }
-    ~Big() { ((Reg *)report_list)->fn_0068d1f0(this); }
+    Big(const Big &o) { *this2() = *o.c(); ((Reg *)report_list)->append_item(this, 4); }
+    ~Big() { ((Reg *)report_list)->remove_matching_item(this); }
     struct Raw { u8 d[0x51a8]; };
     Raw *this2() { return (Raw *)data; }
     const Raw *c() const { return (const Raw *)data; }
 };
 struct T {
-    void fn_0068d0d0(s32, s16);  // append_item
-    void fn_0068d1f0(s32);  // remove_matching_item
+    void append_item(s32, s16);  // fn_0068d0d0
+    void remove_matching_item(s32);  // fn_0068d1f0
     void copy_search(s32);  // fn_007b7690
 };
 
@@ -5481,7 +5553,7 @@ void T::copy_search(s32 source)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         if (*(s32 *)(self + 502) > 0) {
@@ -5722,7 +5794,7 @@ u32 write_search_started_news(NewsObject *news_item, s32 part, s32 value)
 #include "game.h"
 struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
 namespace here {
-    void fn_00616f20(u8, s32, s32, u8);
+    void get_region_name(u8, s32, s32, u8);  // fn_00616f20
 }
 void before() {}
 
@@ -5898,7 +5970,7 @@ void write_scouting_report_news(NewsObject *news_item, s32 part, CompText *comp_
                 return;
             }
             if (competition_index > -1) {
-                here::fn_00616f20(competition_index, (u32)area_name, 200, 1);
+                here::get_region_name(competition_index, (u32)area_name, 200, 1);
                 if (is_finished != 0) {
                     if (players_found == 0) {
                         format_text(text_buffer, scouting_report_news_text_7, 100, 100, scout_name, area_name);
@@ -6065,7 +6137,7 @@ void write_scouting_report_news(NewsObject *news_item, s32 part, CompText *comp_
                 return;
             }
         } else if (competition_index > -1) {
-            here::fn_00616f20(competition_index, (u32)area_name, 200, 1);
+            here::get_region_name(competition_index, (u32)area_name, 200, 1);
             if (is_finished != 0) {
                 format_text(text_buffer, scouting_report_news_text_28, 100, 100, area_name);
             } else {
@@ -6161,10 +6233,16 @@ void write_scouting_report_news(NewsObject *news_item, s32 part, CompText *comp_
 // fn_007b95c0 plays
 struct Held0t1f { Date date; u8 rest[0x17]; Held0t1f() {} ~Held0t1f() {} };
 struct Held10 { u8 gap[0x10]; Date date; Held10() {} ~Held10() {} };
-struct Held10t19 { u8 gap[0x10]; Date date; u8 rest[0x1]; Held10t19() {} ~Held10t19() {} };
+struct Held10t19 {
+    u8 gap[0x10];
+    Date date;
+    u8 rest[0x1];
+    Held10t19() {}
+    ~Held10t19() {}
+};
 namespace here {
-    s8 fn_005465a0(s32, s32, s32, s32, s32, s8, s32);
-    void fn_00616f20(s8, s32, s32, u8);
+    s8 format_player_description(s32, s32, s32, s32, s32, s8, s32);  // fn_005465a0
+    void get_region_name(s8, s32, s32, u8);  // fn_00616f20
 }
 void before() {}
 
@@ -6373,11 +6451,11 @@ u32 write_player_report_news(NewsObject *news_item, s32 part, CompText *comp_tex
             if (verdict != 5 && verdict != 4) {
                 grade = verdict;
                 if (verdict == 3) {
-                    *(s8 *)&text_3[1] = here::fn_005465a0(*(s32 *)((u8 *)&held10t19 + 12), person_index, value_97, (u32)out_text_2, 200, *(s8 *)&text_3[1], 1);
+                    *(s8 *)&text_3[1] = here::format_player_description(*(s32 *)((u8 *)&held10t19 + 12), person_index, value_97, (u32)out_text_2, 200, *(s8 *)&text_3[1], 1);
                     grade = verdict;
                 }
             } else {
-                *(s8 *)&text_3[1] = here::fn_005465a0(*(s32 *)((u8 *)&held10t19 + 12), person_index, value_97, (u32)out_text_2, 200, *(s8 *)&text_3[1], 1);
+                *(s8 *)&text_3[1] = here::format_player_description(*(s32 *)((u8 *)&held10t19 + 12), person_index, value_97, (u32)out_text_2, 200, *(s8 *)&text_3[1], 1);
                 grade = verdict;
             }
         }
@@ -7039,7 +7117,7 @@ u32 write_player_report_news(NewsObject *news_item, s32 part, CompText *comp_tex
             get_nation_adjective((Nation *)(nation_offset + (s32)nations), out_2, 200, 1);
             format_text((char *)&text_buffer, (char *)&player_report_news_text_87, ((Nation *)(nation_offset + (s32)nations))->name_gender, ((Nation *)(nation_offset + (s32)nations))->name_gender, out_2);
         } else if (*(s8 *)((u8 *)&held10t19 + 24) > -1) {
-            here::fn_00616f20(*(s8 *)((u8 *)&held10t19 + 24), (u32)out_2, 200, 1);
+            here::get_region_name(*(s8 *)((u8 *)&held10t19 + 24), (u32)out_2, 200, 1);
             format_text((char *)&text_buffer, (char *)&player_report_news_text_88, 100, 100, out_2);
         } else {
             if (search_competition_id > -1) {
@@ -7284,7 +7362,7 @@ s32 compare_entry_ids_player_search(s32 first, s32 second)
 }
 
 // fn_007bceb0 exact
-s32 compare_entry_ids_2(s32 first, s32 second)
+s32 compare_by_potential_rating(s32 first, s32 second)
 {
     if (first == 0) {
         return 1;
@@ -7364,7 +7442,7 @@ s16 check_search_filter_file_player_search(char *path)
 struct Info { u8 p[0x134]; char name[56]; };
 #pragma pack(pop)
 
-s16 check_search_filter_file_2(char *path)
+s16 check_staff_search_file(char *path)
 {
     Info info;
     s32 result = 2;
@@ -7379,7 +7457,7 @@ s16 check_search_filter_file_2(char *path)
 struct Info { u8 p[0x134]; char name[56]; };
 #pragma pack(pop)
 
-s16 check_search_filter_file_3(char *path)
+s16 check_scout_search_file(char *path)
 {
     Info info;
     s32 result = 2;
@@ -7647,7 +7725,7 @@ s16 PlayerSearch2::sum_form_goals_player_search()
 }
 
 // fn_007bd910 exact
-s16 PlayerSearch2::sum_form_goals_2()
+s16 PlayerSearch2::sum_form_goals_conceded()
 {
     s8 n = this->form_count;
     s8 idx = this->form_index;
@@ -7673,7 +7751,7 @@ double PlayerSearch2::get_average_rating()
 
 // fn_007bd9d0 plays
 namespace here {
-    s8 fn_007bdd70(s32, s32, s32);
+    s8 does_staff_notice_trait(s32, s32, s32);  // fn_007bdd70
 }
 
 u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, s32 out_negative)
@@ -7710,57 +7788,57 @@ u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, 
         }
         s8 leadership = player_data->leadership;
         s32 work_rate = variation + 14;
-        if (leadership > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, leadership) != 0) {
+        if (leadership > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, leadership) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 1;
         }
         s8 consistency = person->player->consistency;
-        if (consistency > variation + 15 && here::fn_007bdd70((s32)club_person, (s32)person, consistency) != 0) {
+        if (consistency > variation + 15 && here::does_staff_notice_trait((s32)club_person, (s32)person, consistency) != 0) {
             *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 16;
         }
         s8 loyalty = person->loyalty;
-        if (loyalty > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, loyalty) != 0) {
+        if (loyalty > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, loyalty) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 2;
         }
         s8 pressure = person->pressure;
-        if (pressure > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, pressure) != 0) {
+        if (pressure > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, pressure) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 4;
         }
         s8 determination = person->determination;
-        if (determination > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, determination) != 0) {
+        if (determination > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, determination) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 8;
         }
-        if (person->player->work_rate > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, person->determination) != 0) {
+        if (person->player->work_rate > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, person->determination) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 16;
         }
-        if (person->professionalism > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, person->determination) != 0) {
+        if (person->professionalism > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, person->determination) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 32;
         }
         s8 temperament = person->temperament;
-        if (temperament > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, temperament) != 0) {
+        if (temperament > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, temperament) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 64;
         }
         s8 bravery = person->player->bravery;
-        if (bravery > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, bravery) != 0) {
+        if (bravery > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, bravery) != 0) {
             *(s8 *)out_positive = *(s8 *)out_positive | 128;
         }
         player_3 = person->player;
         if (player_3->goalkeeper != 20) {
             s8 corners = player_3->corners;
-            if (corners > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, corners) != 0) {
+            if (corners > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, corners) != 0) {
                 *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 1;
             }
         }
         player_2 = person->player;
         if (player_2->goalkeeper != 20) {
             s8 free_kicks = player_2->free_kicks;
-            if (free_kicks > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, free_kicks) != 0) {
+            if (free_kicks > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, free_kicks) != 0) {
                 *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 4;
             }
         }
         player = person->player;
         if (player->goalkeeper != 20) {
             s8 penalties = player->penalties;
-            if (penalties > work_rate && here::fn_007bdd70((s32)club_person, (s32)person, penalties) != 0) {
+            if (penalties > work_rate && here::does_staff_notice_trait((s32)club_person, (s32)person, penalties) != 0) {
                 *(s8 *)(out_positive + 1) = *(s8 *)(out_positive + 1) | 2;
             }
         }
@@ -7770,37 +7848,37 @@ u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, 
         }
         if (club->reputation < 0x128e) {
             s8 loyalty_2 = person->loyalty;
-            if (loyalty_2 < variation + 6 && here::fn_007bdd70((s32)club_person, (s32)person, loyalty_2) != 0) {
+            if (loyalty_2 < variation + 6 && here::does_staff_notice_trait((s32)club_person, (s32)person, loyalty_2) != 0) {
                 *(s8 *)out_negative = *(s8 *)out_negative | 2;
             }
         }
         s8 consistency_2 = person->player->consistency;
         s32 variation_limit = variation + 6;
-        if (consistency_2 < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, consistency_2) != 0) {
+        if (consistency_2 < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, consistency_2) != 0) {
             *(s8 *)(out_negative + 1) = *(s8 *)(out_negative + 1) | 8;
         }
         s8 pressure_2 = person->pressure;
-        if (pressure_2 < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, pressure_2) != 0) {
+        if (pressure_2 < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, pressure_2) != 0) {
             *(s8 *)out_negative = *(s8 *)out_negative | 4;
         }
         s8 determination_2 = person->determination;
-        if (determination_2 < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, determination_2) != 0) {
+        if (determination_2 < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, determination_2) != 0) {
             *(s8 *)out_negative = *(s8 *)out_negative | 8;
         }
         s8 work_rate_2 = person->player->work_rate;
-        if (work_rate_2 < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, work_rate_2) != 0) {
+        if (work_rate_2 < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, work_rate_2) != 0) {
             *(s8 *)out_negative = *(s8 *)out_negative | 16;
         }
         s8 professionalism = person->professionalism;
-        if (professionalism < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, professionalism) != 0) {
+        if (professionalism < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, professionalism) != 0) {
             *(s8 *)out_negative = *(s8 *)out_negative | 32;
         }
         s8 temperament_2 = person->temperament;
-        if (temperament_2 < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, temperament_2) != 0) {
+        if (temperament_2 < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, temperament_2) != 0) {
             *(s8 *)out_negative = *(s8 *)out_negative | 64;
         }
         s8 bravery_2 = person->player->bravery;
-        if (bravery_2 < variation_limit && here::fn_007bdd70((s32)club_person, (s32)person, bravery_2) != 0) {
+        if (bravery_2 < variation_limit && here::does_staff_notice_trait((s32)club_person, (s32)person, bravery_2) != 0) {
             *(s8 *)out_negative = *(s8 *)out_negative | 128;
         }
     }
@@ -7811,7 +7889,7 @@ u8 get_personality_flags(Person *person, Person *club_person, s32 out_positive, 
 extern "C" s32 abs(s32);
 #pragma optimize("p", on)
 namespace here {
-    s8 fn_00544410(s32, s32);
+    s8 scale_staff_attribute(s32, s32);  // fn_00544410
 }
 
 u8 does_staff_notice_trait(Person *staff, Person *person, s8 trait_value)
@@ -7835,7 +7913,7 @@ u8 does_staff_notice_trait(Person *staff, Person *person, s8 trait_value)
         if (familiarity > 0x1388) {
             threshold += (-familiarity + 0x2710) / -1000;
         }
-        s8 result = (staff->id + person->id) % 17 + abs(here::fn_00544410((s32)staff->non_player, staff->non_player->man_handling) - 10) * 4 - 8 > threshold;
+        s8 result = (staff->id + person->id) % 17 + abs(here::scale_staff_attribute((s32)staff->non_player, staff->non_player->man_handling) - 10) * 4 - 8 > threshold;
         return result;
     }
     return 0;
@@ -8078,9 +8156,9 @@ struct Bits0_1 {
 };
 #pragma pack(1)
 namespace here {
-    s8 fn_007bfbd0(s32, s32, s32, s32);
-    s8 fn_007bfc50(s32, s32, s32, s32);
-    s8 fn_007bfcd0(s32, s32, s32, s32);
+    s8 filter_competitive_entries(s32, s32, s32, s32);  // fn_007bfbd0
+    s8 filter_competitive_entries_player_stats(s32, s32, s32, s32);  // fn_007bfc50
+    s8 filter_competitive_entries_2(s32, s32, s32, s32);  // fn_007bfcd0
 }
 // number 0x00800000
 
@@ -8309,9 +8387,9 @@ void write_opposition_report(char *out_text, Club *own_club, Club *opposition_cl
         }
         has_advice = 1;
         go_on_3:;
-        bit_200_count = here::fn_007bfcd0(scouted_count, (s32)scouted_players, (s32)opposition_club, (u32)frame.text_3);
-        bit_400_count = here::fn_007bfbd0(scouted_count, (s32)scouted_players, (s32)opposition_club, (u32)frame.text);
-        bit_100_count = here::fn_007bfc50(scouted_count, (s32)scouted_players, (s32)opposition_club, (u32)frame.text_2);
+        bit_200_count = here::filter_competitive_entries_2(scouted_count, (s32)scouted_players, (s32)opposition_club, (u32)frame.text_3);
+        bit_400_count = here::filter_competitive_entries(scouted_count, (s32)scouted_players, (s32)opposition_club, (u32)frame.text);
+        bit_100_count = here::filter_competitive_entries_player_stats(scouted_count, (s32)scouted_players, (s32)opposition_club, (u32)frame.text_2);
         if (report_kind < 2) {
             value_23 = form->field_5;
             if (!(value_23 != 0 && form->field_b == 0) || !(opposition_club->reputation > own_club->reputation)) {

@@ -66,10 +66,10 @@ struct Link {
 struct T {
     u8 pad[12];
     Link *link;
-    void fn_00901c60();  // finish_season
+    void finish_season();  // fn_00901c60
 };
 
-void T::fn_00901c60()
+void T::finish_season()  // fn_00901c60
 {
     link->target->v12();
 }
@@ -80,13 +80,23 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_00768290_007682b0 { virtual void fn_00901d00(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void load_turkey_awards_2();  // fn_00901d00
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_00901c70 : fn_00768290_007682b0 { fn_00901c70(u32); virtual void fn_00901fd0(); virtual void fn_005a96b0(); virtual void fn_005a53c0(); virtual void fn_00902080(); };
+struct TurkeyAwardsObject : NationAwardsObject {  // fn_00901c70
+    TurkeyAwardsObject(u32);
+    virtual void update_turkey_awards();  // fn_00901fd0
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void do_nothing();  // fn_005a53c0
+    virtual void award_team_if_listed_turkey_rules();  // fn_00902080
+};
 #pragma pack(pop)
 
-fn_00901c70::fn_00901c70(u32 arg)
-    : fn_00768290_007682b0()
+TurkeyAwardsObject::TurkeyAwardsObject(u32 arg)
+    : NationAwardsObject()
 {
     u32 *self = (u32 *)this;
     *(u32 *)((u8 *)self + 0x0e) = (u32)&nations[(u32)TURKEY];
@@ -98,8 +108,8 @@ fn_00901c70::fn_00901c70(u32 arg)
 }
 
 // fn_00901d00 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
 TeamAward *TurkeyAwards::load_turkey_awards(char *file)
 {
@@ -120,12 +130,12 @@ TeamAward *TurkeyAwards::load_turkey_awards(char *file)
             left_button_down = 0;
         }
     } else {
-        this->competition[0] = (s32)new fn_0092fe80(nation, award_index++, TURKISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)file, 1);
-        this->competition[1] = (s32)new fn_0092fe80(nation, award_index++, TURKISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)file, 0);
-        this->competition[2] = (s32)new fn_008af520(nation, award_index++, TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, TURKISH_PREMIER_DIVISION, 0, 0, (s32)file, 1);
-        this->competition[3] = (s32)new fn_008af520(nation, award_index++, TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, TURKISH_PREMIER_DIVISION, 0, 0, (s32)file, 1);
-        this->competition[4] = (s32)new fn_008af520(nation, award_index++, TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, TURKISH_2_DIVISION_CATEGORY_A, 0, 0, (s32)file, 1);
-        result = (TeamAward *)new fn_008af520(nation, award_index, TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR, 0, 0, TURKISH_2_DIVISION_CATEGORY_A, 0, 0, (s32)file, 1);
+        this->competition[0] = (s32)new YearlyAwardObject(nation, award_index++, TURKISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)file, 1);
+        this->competition[1] = (s32)new YearlyAwardObject(nation, award_index++, TURKISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)file, 0);
+        this->competition[2] = (s32)new TeamSelectionAwardObject(nation, award_index++, TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, TURKISH_PREMIER_DIVISION, 0, 0, (s32)file, 1);
+        this->competition[3] = (s32)new TeamSelectionAwardObject(nation, award_index++, TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, TURKISH_PREMIER_DIVISION, 0, 0, (s32)file, 1);
+        this->competition[4] = (s32)new TeamSelectionAwardObject(nation, award_index++, TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK, 0, 0, TURKISH_2_DIVISION_CATEGORY_A, 0, 0, (s32)file, 1);
+        result = (TeamAward *)new TeamSelectionAwardObject(nation, award_index, TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR, 0, 0, TURKISH_2_DIVISION_CATEGORY_A, 0, 0, (s32)file, 1);
         this->competition[5] = (s32)result;
     }
     return result;

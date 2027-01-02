@@ -3,14 +3,14 @@
 
 // fn_008af290 plays
 #pragma pack(1)
-void __stdcall fn_00944c3a(s32);
-s16 __stdcall fn_00944c64(s32);
-s32 __stdcall fn_00944c70(s32, s32);
-s32 __stdcall fn_00944c76(s32, s32, s32);
-s32 __stdcall fn_00944c7c(s32, s32, s32);
-s32 __stdcall fn_00944c82(s32, s32, s32);
-s32 __stdcall fn_00944c88(s32, s32, s32, s32, s32);
-s32 __stdcall fn_00944c8e(s32, s32, s32);
+void __stdcall close_network_socket(s32);  // fn_00944c3a
+s16 __stdcall convert_to_network_order(s32);  // fn_00944c64
+s32 __stdcall listen_on_socket(s32, s32);  // fn_00944c70
+s32 __stdcall bind_socket_address(s32, s32, s32);  // fn_00944c76
+s32 __stdcall control_socket_mode(s32, s32, s32);  // fn_00944c7c
+s32 __stdcall connect_network_socket(s32, s32, s32);  // fn_00944c82
+s32 __stdcall set_socket_option(s32, s32, s32, s32, s32);  // fn_00944c88
+s32 __stdcall open_network_socket(s32, s32, s32);  // fn_00944c8e
 
 u32 Tcpip::test_loopback_connection()
 {
@@ -27,64 +27,64 @@ u32 Tcpip::test_loopback_connection()
     } frame;
     frame.value = 1;
     if (this->is_listening != 0) {
-        s32 listener = fn_00944c8e(2, 1, 0);
+        s32 listener = open_network_socket(2, 1, 0);
         if (listener != -1) {
-            if (fn_00944c88(listener, 0xffff, 4, (u32)&frame.value, 4) == -1) {
-                fn_00944c3a(listener);
+            if (set_socket_option(listener, 0xffff, 4, (u32)&frame.value, 4) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
             frame.part_c = 1;
-            if (fn_00944c7c(listener, -0x7ffb9982, (u32)&frame.part_c) == -1) {
-                fn_00944c3a(listener);
+            if (control_socket_mode(listener, -0x7ffb9982, (u32)&frame.part_c) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
             *(s16 *)&frame.value_2 = 0;
             *(s16 *)((u8 *)&frame.value_2 + 2) = 0;
-            if (fn_00944c88(listener, 0xffff, 128, (u32)&frame.value_2, 4) == -1) {
-                fn_00944c3a(listener);
+            if (set_socket_option(listener, 0xffff, 128, (u32)&frame.value_2, 4) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            fn_00944c88(listener, 0xffff, 8, (u32)&frame.value, 4);
-            fn_00944c88(listener, 0xffff, 1, (u32)&frame.value, 4);
+            set_socket_option(listener, 0xffff, 8, (u32)&frame.value, 4);
+            set_socket_option(listener, 0xffff, 1, (u32)&frame.value, 4);
             frame.value = 0x3a98;
-            fn_00944c88(listener, 0xffff, 0x1001, (u32)&frame.value, 4);
-            fn_00944c88(listener, 0xffff, 0x1002, (u32)&frame.value, 4);
-            fn_00946fd8(loopback_address_text, ip_address_format, &frame.value_3, &frame.value_4, &frame.value_5, &frame.value_6);
+            set_socket_option(listener, 0xffff, 0x1001, (u32)&frame.value, 4);
+            set_socket_option(listener, 0xffff, 0x1002, (u32)&frame.value, 4);
+            parse_formatted_string(loopback_address_text, ip_address_format, &frame.value_3, &frame.value_4, &frame.value_5, &frame.value_6);
             frame.text[4] = *(s8 *)&frame.value_3;
             frame.text[5] = *(s8 *)&frame.value_4;
             frame.text[6] = *(s8 *)&frame.value_5;
             frame.text[7] = *(s8 *)&frame.value_6;
             *(s16 *)frame.text = 2;
-            *(s16 *)&frame.text[2] = fn_00944c64(0x1a0b);
-            if (fn_00944c76(listener, (u32)frame.text, 16) == -1) {
-                fn_00944c3a(listener);
+            *(s16 *)&frame.text[2] = convert_to_network_order(0x1a0b);
+            if (bind_socket_address(listener, (u32)frame.text, 16) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            if (fn_00944c70(listener, this->max_connections) == -1) {
-                fn_00944c3a(listener);
+            if (listen_on_socket(listener, this->max_connections) == -1) {
+                close_network_socket(listener);
                 return 0;
             }
-            s32 client = fn_00944c8e(2, 1, 0);
+            s32 client = open_network_socket(2, 1, 0);
             if (client == -1) {
-                fn_00944c3a(listener);
+                close_network_socket(listener);
                 return 0;
             }
-            if (fn_00944c88(client, 0xffff, 4, (u32)&frame.value, 4) != -1) {
-                fn_00946fd8(loopback_address_text, ip_address_format, &frame.value_6, &frame.value_5, &frame.value_4, &frame.value_3);
+            if (set_socket_option(client, 0xffff, 4, (u32)&frame.value, 4) != -1) {
+                parse_formatted_string(loopback_address_text, ip_address_format, &frame.value_6, &frame.value_5, &frame.value_4, &frame.value_3);
                 frame.text[4] = *(s8 *)&frame.value_6;
                 frame.text[5] = *(s8 *)&frame.value_5;
                 frame.text[6] = *(s8 *)&frame.value_4;
                 frame.text[7] = *(s8 *)&frame.value_3;
                 *(s16 *)frame.text = 2;
-                *(s16 *)&frame.text[2] = fn_00944c64(0x1a0b);
-                if (fn_00944c82(client, (u32)frame.text, 16) != -1) {
-                    fn_00944c3a(listener);
-                    fn_00944c3a(client);
+                *(s16 *)&frame.text[2] = convert_to_network_order(0x1a0b);
+                if (connect_network_socket(client, (u32)frame.text, 16) != -1) {
+                    close_network_socket(listener);
+                    close_network_socket(client);
                     return 1;
                 }
             }
-            fn_00944c3a(listener);
-            fn_00944c3a(client);
+            close_network_socket(listener);
+            close_network_socket(client);
         }
     }
     return 0;
@@ -110,7 +110,7 @@ struct OwnSearch {
     u8 b[79];
 };
 
-TeamAward *TeamAward::construct_team_award_2(s32 first_value, s32 second_value, s32 name_index, s32 value_a, s32 value_b, s32 competition_id, s8 extra_flag, s8 formation, char *file, s32 value)
+TeamAward *TeamAward::construct_team_selection_award(s32 first_value, s32 second_value, s32 name_index, s32 value_a, s32 value_b, s32 competition_id, s8 extra_flag, s8 formation, char *file, s32 value)
 {
     TeamAward *self = this;
     u8 frame[4];
@@ -261,7 +261,7 @@ extern "C" s32 abs(s32);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma optimize("p", on)
 struct T {
-    s8 fn_0085a760(s32, s32);
+    s8 get_club_squad_number(s32, s32);  // fn_0085a760
 };
 
 u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s16 positions)
@@ -323,7 +323,7 @@ u32 TeamAward::add_team_award_player(Person *person, Club *club, float rating, s
             }
         }
         if (squad_numbers->has_numbered_squad(club, 0) != 0) {
-            shirt = abs(((T *)squad_numbers)->fn_0085a760((s32)person, (s32)club));
+            shirt = abs(((T *)squad_numbers)->get_club_squad_number((s32)person, (s32)club));
         }
         for (j = 0; j < team_size; j++) {
             if (*(s32 *)(j * 25 + (s32)this + 78) == -1 && (s16)(this->position_masks[j] & positions) == this->position_masks[j]) {
@@ -579,7 +579,7 @@ struct A1 {
     void *handler;
     s32 state;
 };
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 char *TeamAward::list_team_award_members()
 {
@@ -589,7 +589,7 @@ char *TeamAward::list_team_award_members()
     LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(base->field_254, base->field_258);
     if ((s32)base->member_count >= (s32)base->substitute_count + 0x0b) {
         if (esi_val == 0) {
-            esi_val = (LinkedList *)new fn_0068d020();
+            esi_val = (LinkedList *)new ListObject();
         }
         esi_val->append_item((s32)base + 78, (s16)0x205);
     }

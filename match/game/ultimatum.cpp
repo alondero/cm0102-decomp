@@ -6,7 +6,7 @@ struct T {
     u32 send_europe_qualifiers_news();  // fn_00905f00
 };
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -43,7 +43,7 @@ u32 T::send_europe_qualifiers_news()
         } while (clubs_left != 0);
     }
     s32 count = count_2;
-    here::fn_00945333((u32)local_96c__0, count, 4, (u32)compare_qualifier_clubs);
+    here::sort_array((u32)local_96c__0, count, 4, (u32)compare_qualifier_clubs);
     Message o_frame(47, 0);
     send_result = (Club *)((NewsObject *)&o_frame)->set_value(30, (u16)game_year);
     if (count > 0) {
@@ -183,7 +183,7 @@ void show_ultimatum_confirm(Person *person, s32 news_id)
             REPORT_ERROR(ultimatum_source, 69);
             return;
         }
-        if (screens.open_page((u32)draw_ultimatum_screen, (char *)(u32)click_ultimatum_screen, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+        if (screens.open_page((u32)draw_ultimatum_screen, (char *)(u32)click_ultimatum_screen, 1, (char *)(u32)do_nothing_at_all, 0) != 0) {
             screens.set_page_value(0, person->id, 0);
             screens.set_page_value(1, ((NewsObject *)&message)->get_value(1), 0);
             screens.set_page_value(2, person->club->id, 0);
@@ -234,7 +234,7 @@ void draw_ultimatum_screen()
         break;
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
+    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
     format_text(text_buffer, yes_label);

@@ -37,7 +37,7 @@ NationAwards *NationAwards::init_nation_awards()
 // fn_007682b0 exact
 struct V0_0 {  virtual void call(s32); };
 namespace here {
-    s32 fn_009452ca(s32) throw();
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
 char *NationAwards::free_nation_awards()
@@ -59,7 +59,7 @@ char *NationAwards::free_nation_awards()
     }
     award_list = self->awards;
     if (award_list != 0) {
-        award_list = (char *)here::fn_009452ca((s32)award_list);
+        award_list = (char *)here::free_memory((s32)award_list);
     }
     FileLlist *name_list = (FileLlist *)self->month_ratings;
     if (name_list != 0) {
@@ -250,7 +250,7 @@ struct T {
     s16 pick_top_players_by_position(s32, s16, s32, u16, s32, s32);  // fn_00931d50
 };
 namespace here {
-    s32 fn_009452ca(s32) throw();
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
 s32 NationAwards::award_top_three_rated(Date *date, YearAward *award, YearRatings3 *ratings, s32 first_filter, s32 second_filter, s32 third_filter, LinkedList *seen_list)
@@ -291,7 +291,7 @@ s32 NationAwards::award_top_three_rated(Date *date, YearAward *award, YearRating
         return result;
     }
     if (((T *)ratings)->pick_top_players_by_position(found, 3, first_filter, second_filter, third_filter, (s32)seen_list) < 3) {
-        return here::fn_009452ca(found);
+        return here::free_memory(found);
     }
     *(s16 *)winners_record = date->year;
     for (s8 i = 0; i < 3; i++) {
@@ -347,7 +347,7 @@ s32 NationAwards::award_top_three_rated(Date *date, YearAward *award, YearRating
         }
     }
     award->give_award((AwardWinners *)winners_record, 1);
-    return here::fn_009452ca(found);
+    return here::free_memory(found);
 }
 
 // fn_00768940 exact
@@ -445,7 +445,7 @@ void NationAwards::award_top_three_managers(Date *date, MonthAward *award, s32 c
 
 // fn_00768b20 exact
 namespace here {
-    s32 fn_009452ca(s32) throw();
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
 s32 NationAwards::award_from_shortlist(Date *date, YearAward *award)
@@ -486,7 +486,7 @@ s32 NationAwards::award_from_shortlist(Date *date, YearAward *award)
     s32 found_count = shortlist->count_votes_and_rank(found, 3);
     shortlist->clear_nominees();
     if (found_count < 3) {
-        return here::fn_009452ca(found);
+        return here::free_memory(found);
     }
     *(s16 *)winners_record = date->year;
     for (s8 i = 0; i < 3; i++) {
@@ -537,7 +537,7 @@ s32 NationAwards::award_from_shortlist(Date *date, YearAward *award)
         }
     }
     award->give_award((AwardWinners *)winners_record, 1);
-    return here::fn_009452ca(found);
+    return here::free_memory(found);
 }
 
 // fn_00768cf0 plays alone
@@ -930,7 +930,7 @@ struct T {
 #pragma optimize("p", on)
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id, s32 excluded_nation_id, s32 home_nation_id, s8 age_limit, s16 position_mask, s8 stat_kind)
@@ -1063,10 +1063,10 @@ void T::award_season_best(s32 date, s32 award, s32 club_nation_id, s32 nation_id
         }
         if (row_count != 0) {
             if (stat_kind != 3) {
-                here::fn_00945333(score_table, row_count, 10, (u32)compare_scores_descending);
+                here::sort_array(score_table, row_count, 10, (u32)compare_scores_descending);
                 older_skipped = 0;
             } else {
-                here::fn_00945333(score_table, row_count, 10, (u32)compare_scores_ascending);
+                here::sort_array(score_table, row_count, 10, (u32)compare_scores_ascending);
                 older_skipped = 0;
             }
             do {
@@ -1332,15 +1332,15 @@ s16 NationAwards::award_competition_team(u32 competition_id, MonthAward *award)
 
 // fn_00769c70 plays
 struct T {
-    Date fn_0054c8e0(s32);
-    Date fn_0054cab0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
+    Date subtract_weeks_from_date(s32);  // fn_0054cab0
     u16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
 };
-struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
-struct Played { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };
+struct RowsObject { u8 body[0x625]; RowsObject(); ~RowsObject(); };  // fn_00453c30_00453c10
+struct Played { u8 head[287]; RowsObject sides[2]; u8 tail[17]; };
 #pragma optimize("p", on)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -1382,7 +1382,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
     s32 capacity_3;
     s32 capacity_4;
     s32 capacity_5;
-    Date start_date = ((T *)&game_date)->fn_0054c8e0(100);
+    Date start_date = ((T *)&game_date)->subtract_days_from_date(100);
     today_part = game_date_second_word;
     matches_seen = 0;
     Date end_date = *&game_date;
@@ -1407,14 +1407,14 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
             if (year_2 >= (u16)year && (year_2 > (u16)year || start_date.day < end_date.day == matches_seen)) {
                 break;
             }
-            ((ClubRecords2 *)&earlier_date)->copy_date(&((T *)&end_date)->fn_0054c8e0(3));
+            ((ClubRecords2 *)&earlier_date)->copy_date(&((T *)&end_date)->subtract_days_from_date(3));
             if (((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&earlier_date, *(s32 *)&earlier_date.year, *(s32 *)&end_date, *(s32 *)&end_date.year, -1, (u32)&fixtures, competition_id, -2, -1) > 1) {
                 *(s32 *)((u8 *)&fixtures + 10) = *(s32 *)((u8 *)&fixtures + 2);
                 fixture = (MatchFixture *)((LinkedList *)&fixtures)->next_item();
                 if (fixture != 0) {
                     do {
                         fixture_id = (s32)fixture->field_8;
-                        if (fixture_id == -1 || match_stats->read_match_record_2((Club *)fixture_id, (TacticsScreens2 *)&played) == 0) {
+                        if (fixture_id == -1 || match_stats->read_match_stats_record((Club *)fixture_id, (TacticsScreens2 *)&played) == 0) {
                             player_count_2 = 0;
                             player_total = 0;
                             goto skip;
@@ -1450,7 +1450,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                                                     next_capacity = capacity + 200;
                                                     byte_size += 2200;
                                                     if (players_2 != 0) {
-                                                        players_2 = fn_00945667(players_2, byte_size);
+                                                        players_2 = resize_memory_block(players_2, byte_size);
                                                     } else {
                                                         players_2 = allocate(byte_size);
                                                     }
@@ -1516,13 +1516,13 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
             skip:;
             }
             ((LinkedList *)&fixtures)->clear_list();
-            ((ClubRecords2 *)&end_date)->copy_date(&((T *)&end_date)->fn_0054cab0(1));
+            ((ClubRecords2 *)&end_date)->copy_date(&((T *)&end_date)->subtract_weeks_from_date(1));
             matches_seen = 0;
         }
         if (player_total == 0) {
             return;
         }
-        here::fn_00945333(players_2, player_total, 11, (u32)compare_rating_bytes);
+        here::sort_array(players_2, player_total, 11, (u32)compare_rating_bytes);
         award->clear_entries();
         competitions_2 = (char *)competition_objects;
         formation = 3;
@@ -1557,7 +1557,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
 }
 
 // fn_0076a280 exact
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(s32); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(s32); };  // fn_00767af0
 struct V0_0 {  virtual void call(s32); };
 
 MonthRatings *NationAwards::load_from_file(char *file)
@@ -1570,7 +1570,7 @@ MonthRatings *NationAwards::load_from_file(char *file)
         result = 0;
     } else {
         if (*(s32 *)&frame__0 != 0) {
-            this->month_ratings = (MonthRatings *)new fn_00767af0((s32)file);
+            this->month_ratings = (MonthRatings *)new MonthRatingsObject((s32)file);
         }
         result = 1;
     }

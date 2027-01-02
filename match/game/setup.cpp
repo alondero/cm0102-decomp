@@ -17,7 +17,7 @@ struct T {
     s16 get_row_value(s32);  // fn_00468b10
     s32 get_row_action(s32);  // fn_00468b40
     s32 get_row_data(s32);  // fn_00468b90
-    s32 get_row_value_2(s32);  // fn_004739a0
+    s32 get_row_item_data(s32);  // fn_004739a0
     s32 get_page_value(s32);  // fn_007ff010
     void set_page_value(s32, s32, s32);  // fn_007ff270
     void set_search_filters(s32);  // fn_00804c10
@@ -38,7 +38,7 @@ struct T {
     void lower_required_matches(s32);  // fn_00808500
 };
 
-s32 fn_00818100(s32 widget)
+s32 click_filter_screen(s32 widget)  // fn_00818100
 {
     s32 session = ((T *)(u32)screens)->get_page_value(0);
     s32 filters = ((T *)(u32)screens)->get_page_value(1);
@@ -62,7 +62,7 @@ s32 fn_00818100(s32 widget)
     s32 staff_kind = 3;
     if (range_command == 3) {
         s32 is_staff = *(s8 *)(*(s8 *)session * 688 + session + 11) == 3;
-        Person *attribute = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        Person *attribute = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         s8 level = ((T *)filters)->get_attribute_minimum((s32)attribute, is_staff) - 1;
         ((T *)filters)->set_attribute_minimum(((T *)(u32)screens)->get_row_data(widget), (s8)(level != 0 ? 1 : 10), is_staff);
         return -11;
@@ -92,12 +92,12 @@ s32 fn_00818100(s32 widget)
     if (column == 4) {
         if (*(s8 *)(*(s8 *)session * 688 + session + 11) == (s8)staff_kind) {
             s32 amount = row_second((u32)screens, (s16)widget);
-            Person *chosen = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+            Person *chosen = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
             ((T *)filters)->set_attribute_minimum((s32)chosen, (s8)(((T *)filters)->get_attribute_minimum(amount, 1) - 1), 1);
             return -11;
         }
-        Person *first = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
-        Person *second = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        Person *first = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
+        Person *second = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         ((T *)filters)->set_attribute_minimum((s32)second, (s8)(((T *)filters)->get_attribute_minimum((s32)first, 0) - 1), 0);
         return -11;
     }
@@ -107,13 +107,13 @@ s32 fn_00818100(s32 widget)
     }
     if (other_column == 5) {
         if (*(s8 *)(*(s8 *)session * 688 + session + 11) == (s8)staff_kind) {
-            Person *third = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
-            Person *fourth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+            Person *third = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
+            Person *fourth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
             ((T *)filters)->set_attribute_minimum((s32)fourth, (s8)(((T *)filters)->get_attribute_minimum((s32)third, 1) + 1), 1);
             return -11;
         }
-        Person *fifth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
-        Person *sixth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        Person *fifth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
+        Person *sixth = (Person *)(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         ((T *)filters)->set_attribute_minimum((s32)sixth, (s8)(((T *)filters)->get_attribute_minimum((s32)fifth, 0) + 1), 0);
         return -11;
     }
@@ -168,7 +168,7 @@ s32 fn_00818100(s32 widget)
     if (row_value_3 == 0) {
         row_value_3 = fallback_widget_id;
     }
-    if (row_value_3 == 10 && ((T *)filters)->set_filter_bit(get_filter_bit_mask(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget))) != 0) {
+    if (row_value_3 == 10 && ((T *)filters)->set_filter_bit(get_filter_bit_mask(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget))) != 0) {
         return -11;
     }
     s16 nation_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -177,7 +177,7 @@ s32 fn_00818100(s32 widget)
     }
     if (nation_column == 11) {
         ((T *)filters)->set_filter_bit(16, 0);
-        ((T *)filters)->set_nationality_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_nationality_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         return -11;
     }
     s16 region_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -186,7 +186,7 @@ s32 fn_00818100(s32 widget)
     }
     if (region_column == 12) {
         ((T *)filters)->set_filter_bit(32, 0);
-        ((T *)filters)->set_region_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_region_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         return -11;
     }
     s16 language_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -195,7 +195,7 @@ s32 fn_00818100(s32 widget)
     }
     if (language_column == 13) {
         ((T *)filters)->set_filter_bit(0x80000, 0);
-        ((T *)filters)->set_language_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_language_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         return -11;
     }
     s16 work_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -204,7 +204,7 @@ s32 fn_00818100(s32 widget)
     }
     if (work_column == 14) {
         ((T *)filters)->set_filter_bit(0x800000, 0);
-        ((T *)filters)->set_work_nation_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_work_nation_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         return -11;
     }
     s16 area_column = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value(widget);
@@ -213,7 +213,7 @@ s32 fn_00818100(s32 widget)
     }
     if (area_column == 15) {
         ((T *)filters)->set_filter_bit(0x1000000, 0);
-        ((T *)filters)->set_work_region_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_value_2(widget));
+        ((T *)filters)->set_work_region_filter(((T *)*(s32 *)((u32)page_displays + current_page * 768))->get_row_item_data(widget));
         return -11;
     }
     if (((T *)(u32)screens)->get_row_action(widget) == 16) {
@@ -229,16 +229,16 @@ s32 fn_00818100(s32 widget)
 
 // fn_008189f0 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_marked_score(s32 left, s32 right)
@@ -258,16 +258,16 @@ s32 compare_by_marked_score(s32 left, s32 right)
 
 // fn_00818ab0 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, u8);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, u8);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 inline s8 best(s32 p) { s8 a = *(s8 *)(p + 41); s8 b = *(s8 *)(p + 42); return a > b ? a : b; }
 
@@ -284,16 +284,16 @@ s32 compare_by_best_value(s32 left, s32 right)
 
 // fn_00818b60 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_report_count(s32 left, s32 right)
@@ -321,16 +321,16 @@ s32 compare_by_report_count(s32 left, s32 right)
 
 // fn_00818ce0 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_report_rating(s32 left, s32 right)
@@ -358,16 +358,16 @@ s32 compare_by_report_rating(s32 left, s32 right)
 
 // fn_00818e70 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_report_rating_setup(s32 left, s32 right)
@@ -395,19 +395,19 @@ s32 compare_by_report_rating_setup(s32 left, s32 right)
 
 // fn_00819000 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
-s32 compare_by_report_rating_2(s32 left, s32 right)
+s32 compare_by_report_goals_conceded(s32 left, s32 right)
 {
     PlayerSearch2 *left_report;
     PlayerSearch2 *right_report;
@@ -423,7 +423,7 @@ s32 compare_by_report_rating_2(s32 left, s32 right)
     }
     if (right_report == 0) return -1;
     if (left_report == 0) return 1;
-    s16 difference = right_report->sum_form_goals_2() - left_report->sum_form_goals_2();
+    s16 difference = right_report->sum_form_goals_conceded() - left_report->sum_form_goals_conceded();
     if (difference != 0) {
         return difference;
     }
@@ -432,16 +432,16 @@ s32 compare_by_report_rating_2(s32 left, s32 right)
 
 // fn_00819190 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, u8);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, u8);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_report_score(s32 left, s32 right)
@@ -630,17 +630,17 @@ struct T {
     s8 get_person_squad_type(s32);  // fn_0076e070
 };
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s8 rating(s32 p) { s8 v = ((T *)*(s32 *)&competition_manager)->get_person_squad_type(p); if (v == -1) { v = 127; } return v; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_rating(s32 left, s32 right)
@@ -689,16 +689,16 @@ void compare_by_person_name(s32 left, s32 right)
 
 // fn_00819990 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_club_name_setup(s32 left, s32 right)
@@ -713,7 +713,7 @@ s32 compare_by_club_name_setup(s32 left, s32 right)
     if (y == 0) {
         return -1;
     }
-    s32 d = here::fn_0090c1d0(x + 56, y + 56, 1, 0);
+    s32 d = here::compare_text_folded(x + 56, y + 56, 1, 0);
     if (d != 0) {
         return d;
     }
@@ -722,16 +722,16 @@ s32 compare_by_club_name_setup(s32 left, s32 right)
 
 // fn_00819a80 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_employer_name(s32 left, s32 right)
@@ -762,7 +762,7 @@ s32 compare_by_employer_name(s32 left, s32 right)
     if (right_team == 0) {
         return -1;
     }
-    s32 difference = here::fn_0090c1d0((s32)left_team->short_name, (s32)right_team->short_name, 1, 0);
+    s32 difference = here::compare_text_folded((s32)left_team->short_name, (s32)right_team->short_name, 1, 0);
     if (difference == 0) {
         return by_name(rec(left), rec(right));
     }
@@ -872,16 +872,16 @@ s32 compare_by_position(s32 left, s32 right)
 
 // fn_00819ea0 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 inline s8 nation(s32 p) { s8 v = 0; if (*(s32 *)(p + 57) != 0) { v = *(s8 *)(p + 61); } else if (*(s32 *)(p + 36) != 0 && *(s8 *)(p + 40) != 11) { v = *(s8 *)(p + 40); } if (v == 0) { v = 100; } return v; }
 
@@ -959,16 +959,16 @@ s32 compare_by_adjusted_reputation(s32 left, s32 right)
 
 // fn_0081a0f0 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, u8);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, u8);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_role_score(s32 left, s32 right)
@@ -988,17 +988,17 @@ s32 compare_by_role_score(s32 left, s32 right)
 
 // fn_0081a220 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    u8 fn_005431e0(s32, s8);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    u8 get_player_attribute(s32, s8);  // fn_005431e0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_attribute(s32 left, s32 right)
@@ -1012,10 +1012,10 @@ s32 compare_by_attribute(s32 left, s32 right)
     first = p;
     second = q;
     if (is_attribute_known(attribute_manager, first, player_search_options->sort_attribute) != 0) {
-        left_level = here::fn_005431e0((s32)first, player_search_options->sort_attribute);
+        left_level = here::get_player_attribute((s32)first, player_search_options->sort_attribute);
     }
     if (is_attribute_known(attribute_manager, second, player_search_options->sort_attribute) != 0) {
-        right_level = here::fn_005431e0((s32)second, player_search_options->sort_attribute);
+        right_level = here::get_player_attribute((s32)second, player_search_options->sort_attribute);
     }
     s8 difference = right_level - left_level;
     if (difference != 0) {
@@ -1026,25 +1026,25 @@ s32 compare_by_attribute(s32 left, s32 right)
 
 // fn_0081a360 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_00543f30(s32, s8);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 get_staff_attribute(s32, s8);  // fn_00543f30
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_staff_attribute(s32 left, s32 right)
 {
     Person *p = (Person *)rec(left);
     Person *q = (Person *)rec(right);
-    s8 right_level = here::fn_00543f30((s32)q, player_search_options->sort_attribute);
-    s8 left_level = here::fn_00543f30((s32)p, player_search_options->sort_attribute);
+    s8 right_level = here::get_staff_attribute((s32)q, player_search_options->sort_attribute);
+    s8 left_level = here::get_staff_attribute((s32)p, player_search_options->sort_attribute);
     s8 difference = right_level - left_level;
     if (difference != 0) {
         return difference;
@@ -1054,16 +1054,16 @@ s32 compare_by_staff_attribute(s32 left, s32 right)
 
 // fn_0081a450 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_nationality(s32 left, s32 right)
@@ -1082,7 +1082,7 @@ s32 compare_by_nationality(s32 left, s32 right)
     }
     strcpy(one, (char *)(x + 83));
     strcpy(two, (char *)(y + 83));
-    s32 d = here::fn_0090c1d0((u32)one, (u32)two, 1, 0);
+    s32 d = here::compare_text_folded((u32)one, (u32)two, 1, 0);
     if (d != 0) {
         return d;
     }
@@ -1145,16 +1145,16 @@ s32 compare_by_international_goals(s32 left, s32 right)
 
 // fn_0081a750 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_player_score(s32 left, s32 right)
@@ -1180,26 +1180,26 @@ s32 compare_by_player_score(s32 left, s32 right)
 
 // fn_0081a860 exact
 struct T {
-    s8 fn_004cc2d0(s32);
+    s8 get_player_morale(s32);  // fn_004cc2d0
 };
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_contract_amount(s32 left, s32 right)
 {
     s32 p = rec(left);
     s32 q = rec(right);
-    s32 difference = ((T *)contract_manager_2)->fn_004cc2d0(q) - ((T *)contract_manager_2)->fn_004cc2d0(p);
+    s32 difference = ((T *)contract_manager_2)->get_player_morale(q) - ((T *)contract_manager_2)->get_player_morale(p);
     if (difference != 0) {
         return difference;
     }
@@ -1238,16 +1238,16 @@ s32 compare_by_injury(s32 left, s32 right)
 
 // fn_0081aa50 exact
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_contract_field(s32 left, s32 right)
@@ -1273,20 +1273,20 @@ s32 compare_by_contract_field(s32 left, s32 right)
 
 // fn_0081ab60 exact
 struct T {
-    s32 fn_00456740(s32, s32);
-    s32 fn_00456770(s32, s32);
+    s32 is_date_after(s32, s32);  // fn_00456740
+    s32 is_date_before(s32, s32);  // fn_00456770
 };
 namespace here {
-    void fn_0053dba0(s32, s32, s32, s32);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, s32);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_contract_date(s32 left, s32 right)
@@ -1304,10 +1304,10 @@ s32 compare_by_contract_date(s32 left, s32 right)
         return 1;
     }
     left_date = (ClubScreens *)&left_contract->joined_nation.leap;
-    if (((T *)left_date)->fn_00456770(*(s32 *)(right_contract + 45), *(s32 *)(right_contract + 49)) != 0) {
+    if (((T *)left_date)->is_date_before(*(s32 *)(right_contract + 45), *(s32 *)(right_contract + 49)) != 0) {
         return -1;
     }
-    if (((T *)left_date)->fn_00456740(*(s32 *)(right_contract + 45), *(s32 *)(right_contract + 49)) != 0) {
+    if (((T *)left_date)->is_date_after(*(s32 *)(right_contract + 45), *(s32 *)(right_contract + 49)) != 0) {
         return 1;
     }
     return by_name(rec(left), rec(right));
@@ -1317,16 +1317,16 @@ s32 compare_by_contract_date(s32 left, s32 right)
 extern "C" s32 *memset(s32 *, s32, u32);
 struct Name { s32 first; u8 rest[28]; };
 namespace here {
-    void fn_0053dba0(s32, s32, s32, u8);
-    s32 fn_0090c1d0(s32, s32, s32, s32);
+    void format_person_name(s32, s32, s32, u8);  // fn_0053dba0
+    s32 compare_text_folded(s32, s32, s32, s32);  // fn_0090c1d0
 }
 inline s32 rec(s32 a) { return *(s32 *)&persons + *(s32 *)(a + 12) * 110; }
 inline s32 by_name(s32 a, s32 b) {
     u8 local_190[200];
     u8 local_c8[200];
-    here::fn_0053dba0(a, (u32)local_c8, 200, 3);
-    here::fn_0053dba0(b, (u32)local_190, 200, 3);
-    return here::fn_0090c1d0((u32)local_c8, (u32)local_190, 1, 0);
+    here::format_person_name(a, (u32)local_c8, 200, 3);
+    here::format_person_name(b, (u32)local_190, 200, 3);
+    return here::compare_text_folded((u32)local_c8, (u32)local_190, 1, 0);
 }
 
 s32 compare_by_contract_status_setup(s32 left, s32 right)
@@ -1437,7 +1437,7 @@ s32 compare_staff_attribute_names_setup(s32 left, s32 right)
 }
 
 // fn_0081b040 exact
-s32 compare_staff_attribute_names_2(s32 left, s32 right)
+s32 compare_staff_attribute_full_names(s32 left, s32 right)
 {
     char out_name[200];
     char out_name_2[200];
@@ -1904,10 +1904,10 @@ void shutdown_setup_second_date()
 }
 
 // fn_0081b890 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_0090c510();
-    s32 fn_00945a60(s32, s32) throw();
+    s32 get_tick_count();  // fn_0090c510
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 s32 run_game_setup()
@@ -1915,29 +1915,29 @@ s32 run_game_setup()
     s32 value;
     char file_type[256];
     char file_name[256];
-    if (does_folder_exist(get_folder_name((char *)&quick_start_folder_key)) == 0 && fn_00945bd2(get_folder_name((char *)&quick_start_folder_key)) != 0) {
+    if (does_folder_exist(get_folder_name((char *)&quick_start_folder_key)) == 0 && make_directory(get_folder_name((char *)&quick_start_folder_key)) != 0) {
         split_path((char *)&setup_source, 0, 0, file_name, file_type);
         print_to_text((char *)&message_text, (char *)&error_format, version_text(), file_name, file_type, 521);
         show_message((char *)&error_title, (char *)&message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     (&game_date)->set_day_month_year(1, 0, 2001, -1);
     time_of_day = 0;
     save_version = -0x3e047;
-    random_seed = here::fn_0090c510();
-    s32 seed_option = here::fn_00945a60((u32)&command_line_options, (u32)&run_game_setup_text_1);
-    if (seed_option != 0 && fn_00946fd8((char *)(seed_option + 5), (char *)&number_format, &value) == 1) {
+    random_seed = here::get_tick_count();
+    s32 seed_option = here::find_substring((u32)&command_line_options, (u32)&run_game_setup_text_1);
+    if (seed_option != 0 && parse_formatted_string((char *)(seed_option + 5), (char *)&number_format, &value) == 1) {
         seed_random_numbers(value);
         random_seed = value;
     } else {
         seed_random_numbers(0);
     }
     *(s8 *)&network_game_name = 0;
-    if (here::fn_00945a60((u32)&command_line_options, (u32)&run_game_setup_text_2) != 0) {
-        g_00a801c4 = 0;
+    if (here::find_substring((u32)&command_line_options, (u32)&run_game_setup_text_2) != 0) {
+        is_network_play_allowed = 0;
     }
     load_player_config(128, 0);
     load_player_config(1024, 0);
@@ -1966,11 +1966,11 @@ s32 run_game_setup()
 }
 
 // fn_0081bab0 exact
-struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
+struct PageTabObject { u8 body[0xd4]; PageTabObject(); ~PageTabObject() {} };  // fn_004568f0_005a53c0
 
 void draw_main_menu()
 {
-    fn_004568f0_005a53c0 items[25];
+    PageTabObject items[25];
     is_loading_saved_game = 0;
     show_random_background();
     format_text(title_text, game_title_text);
@@ -1987,7 +1987,7 @@ void draw_main_menu()
     format_text((char *)((u8 *)&items + 640), main_menu_text_5);
     *(s32 *)((u8 *)&items + 840) = 4;
     format_text((char *)((u8 *)&items + 852), main_menu_text_6);
-    if (g_00a801c4 != 0) {
+    if (is_network_play_allowed != 0) {
         *(s32 *)((u8 *)&items + 1052) = 5;
     } else {
         *(s16 *)((u8 *)&items + 850) = grey_colour;
@@ -2004,7 +2004,7 @@ void draw_main_menu()
     draw_sorted_button_grid(110, 145, 780, 535, 2, 6, 3, 9, (u32)&items, 0, 0);
     add_back_next_buttons(screens.is_first_page(0) == 0, 0);
     if (screens.get_page_value(0) != 0) {
-        ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
+        ((Display *)page_displays[current_page].display)->create_area(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
     }
 }
 
@@ -2019,19 +2019,19 @@ extern "C" u8 unable_to_delete_title[];
 extern "C" u8 select_file_title[];
 extern "C" u8 setup_source[];
 extern "C" u8 quick_start_folder_key[];
-extern "C" u8 g_00a80230[];
-extern "C" u8 g_00a80244[];
-extern "C" u8 g_00a80258[];
+extern "C" u8 main_menu_text_5[];  // g_00a80230
+extern "C" u8 main_menu_text_4[];  // g_00a80244
+extern "C" u8 main_menu_text_3[];  // g_00a80258
 extern "C" u8 game_title_text[];
-extern "C" u8 g_00a802a8[];
-extern "C" u8 g_00a802c0[];
-extern "C" u8 g_00a8030c[];
+extern "C" u8 click_main_menu_text_6[];  // g_00a802a8
+extern "C" u8 click_main_menu_text_5[];  // g_00a802c0
+extern "C" u8 click_main_menu_text_4[];  // g_00a8030c
 extern "C" u8 auto_setup_file_name[];
-extern "C" u8 g_00a80350[];
-extern "C" u8 g_00a80398[];
+extern "C" u8 click_main_menu_text_3[];  // g_00a80350
+extern "C" u8 click_main_menu_text_2[];  // g_00a80398
 extern "C" u8 quick_start_file_name[];
 extern "C" u8 quick_start_extension[];
-extern "C" u8 g_00a803bc[];
+extern "C" u8 click_main_menu_text_1[];  // g_00a803bc
 extern "C" u8 empty_text[];
 extern "C" u8 person_count[];
 extern "C" u8 persons[];
@@ -2063,7 +2063,7 @@ void open_credits_page();  // fn_004e5920
 void open_uefa_coefficients_screen_cro_a1();  // fn_005134c0
 void open_file_dialog(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0058f500
 void open_message_box(s32, s32, s32, s32, s32, s32, s32);  // fn_00591840
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 format_text(s32, s32, ...);  // fn_0066f4e0
@@ -2074,7 +2074,7 @@ void open_manager_status_screen();  // fn_0081fea0
 void open_new_manager_name_screen();  // fn_00820d40
 void open_game_settings_screen(s32);  // fn_00823890
 void open_disk_full_screen(s32);  // fn_00826a60
-void open_disk_full_screen_setup(s32);  // fn_00826ce0
+void open_out_of_memory_screen(s32);  // fn_00826ce0
 s32 load_setup_file(s32, s32);  // fn_00827110
 s32 load_saved_game(s32);  // fn_0082a9c0
 s32 resume_all_human_managers();  // fn_008387e0
@@ -2089,11 +2089,11 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" void close_file(s32);  // fn_00945a09
-extern "C" s32 fn_00945a60(s32, s32);
+extern "C" s32 find_substring(s32, s32);  // fn_00945a60
 extern "C" s32 open_file(s32, s32);  // fn_00945b00
-extern "C" void fn_00945b13(s32, s32, s32, s32, s32);
-extern "C" s32 fn_0094643a(s32);
-extern "C" s32 fn_00947120(s32, s32, s32);
+extern "C" void join_path_parts(s32, s32, s32, s32, s32);  // fn_00945b13
+extern "C" s32 delete_file_at_path(s32);  // fn_0094643a
+extern "C" s32 compare_text_prefix_ignoring_case(s32, s32, s32);  // fn_00947120
 extern "C" s8 *strcpy(s8 *, s8 *);
 void draw_network_menu();  // fn_0081edd0
 void run_network_menu_input();  // fn_0081ef70
@@ -2117,7 +2117,7 @@ struct T {
 };
 #pragma pack(1)
 
-s32 fn_0081bd70(s32 widget)
+s32 click_main_menu(s32 widget)  // fn_0081bd70
 {
     struct Frame {
         s32 part_0;
@@ -2205,7 +2205,7 @@ s32 fn_0081bd70(s32 widget)
         open_game_settings_screen(0);
         return -4;
     }
-    cursor = fn_00945a60((u32)command_line_options, (u32)g_00a803bc);
+    cursor = find_substring((u32)command_line_options, (u32)click_main_menu_text_1);
     if (cursor != 0) {
         *(s8 *)cursor = 43;
         letter = 43;
@@ -2273,9 +2273,9 @@ s32 fn_0081bd70(s32 widget)
         go_on:;
         {
             split_path((u32)&frame.part_4, 0, 0, 0, (u32)frame.text_304);
-            if (fn_00945a60((u32)frame.text_304, (u32)save_file_extension) != 0) {
+            if (find_substring((u32)frame.text_304, (u32)save_file_extension) != 0) {
                 file_kind = 5;
-            } else if (fn_00945a60((u32)frame.text_304, (u32)quick_start_extension) != 0) {
+            } else if (find_substring((u32)frame.text_304, (u32)quick_start_extension) != 0) {
                 file_kind = 4;
             } else {
                 goto go_on_2;
@@ -2301,10 +2301,10 @@ s32 fn_0081bd70(s32 widget)
             }
             if (is_out_of_memory != 0) {
                 if (is_starting_new_game != 0) {
-                    open_disk_full_screen_setup(0);
+                    open_out_of_memory_screen(0);
                     return -4;
                 }
-                open_disk_full_screen_setup(1);
+                open_out_of_memory_screen(1);
                 return -4;
             }
             {
@@ -2316,7 +2316,7 @@ s32 fn_0081bd70(s32 widget)
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         ((T *)game_settings)->save_game_config();
@@ -2360,17 +2360,17 @@ s32 fn_0081bd70(s32 widget)
                     setup_succeeded = 1;
                     do {
                         trim_control_characters((u32)frame.text_b20);
-                        if (fn_00947120((u32)frame.text_b20, (u32)g_00a80398, 11) == 0) {
+                        if (compare_text_prefix_ignoring_case((u32)frame.text_b20, (u32)click_main_menu_text_2, 11) == 0) {
                             if (find_first_matching_file((u32)frame.text_b2b, (u32)frame.text_404, zero_value) == 0) {
                                 do {
                                     split_path((u32)frame.text_b2b, (u32)&frame.part_0, (u32)frame.text_920, 0, 0);
-                                    fn_00945b13((u32)frame.text_81c, (u32)&frame.part_0, (u32)frame.text_920, (u32)(frame.text_404 + 16), 0);
+                                    join_path_parts((u32)frame.text_81c, (u32)&frame.part_0, (u32)frame.text_920, (u32)(frame.text_404 + 16), 0);
                                     split_path((u32)(frame.text_404 + 16), 0, 0, (u32)&frame.part_4, 0);
-                                    fn_00945b13((u32)frame.text_618, 0, 0, (u32)&frame.part_4, (u32)quick_start_extension);
+                                    join_path_parts((u32)frame.text_618, 0, 0, (u32)&frame.part_4, (u32)quick_start_extension);
                                     quick_start_file_path = build_file_path((u32)quick_start_folder_key, (u32)frame.text_618);
                                     strcpy((s8 *)frame.text_618, (s8 *)quick_start_file_path);
                                     if (does_file_exist((u32)frame.text_618) == 0 && load_setup_file((u32)frame.text_81c, (u32)&frame.part_4) == 0) {
-                                        print_to_text((u32)text_buffer, (u32)g_00a80350, (u32)frame.text_81c);
+                                        print_to_text((u32)text_buffer, (u32)click_main_menu_text_3, (u32)frame.text_81c);
                                         setup_succeeded = 0;
                                         {
                                             {
@@ -2432,7 +2432,7 @@ s32 fn_0081bd70(s32 widget)
             return -5;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(zero_value);
     } else {
         if (does_file_exist((u32)auto_setup_file_name) != 0) {
@@ -2504,7 +2504,7 @@ s32 fn_0081bd70(s32 widget)
                             show_message((u32)error_title, (u32)message_text, 0);
                             *(s32 *)left_button_down = 0;
                             shut_down_game();
-                            do_nothing_finland_awards();
+                            do_nothing_at_all();
                             exit_program(-1);
                         }
                         if (page_opened != 0) {
@@ -2571,11 +2571,11 @@ s32 fn_0081bd70(s32 widget)
                 file_to_delete_path = command_argument;
                 if (file_to_delete_path != zero) {
                     command_argument = zero;
-                    if (fn_0094643a(file_to_delete_path) != 0) {
+                    if (delete_file_at_path(file_to_delete_path) != 0) {
                         format_text((u32)title_text, (u32)game_title_text);
                         delete_title_colour = dark_red_colour;
                         delete_text_colour = light_grey_colour;
-                        delete_error_message = format_text((u32)text_buffer, (u32)g_00a8030c, file_to_delete_path);
+                        delete_error_message = format_text((u32)text_buffer, (u32)click_main_menu_text_4, file_to_delete_path);
                         {
                             u8 out_2[256];
                             open_message_box((u32)title_text, format_text((u32)out_2, (u32)unable_to_delete_title), delete_error_message, zero, delete_text_colour, delete_title_colour, zero);
@@ -2613,7 +2613,7 @@ s32 fn_0081bd70(s32 widget)
                 u8 out_3[256];
                 quick_dialog_title = format_text((u32)out_3, (u32)select_file_title);
             }
-            open_file_dialog(format_text((u32)&frame.part_4, (u32)g_00a80258), quick_dialog_title, zero, (u32)entered_save_name, (u32)quick_start_extension, zero, (u32)check_quick_start_file, quick_text_colour, quick_title_colour, 4, zero, 1, zero, 1);
+            open_file_dialog(format_text((u32)&frame.part_4, (u32)main_menu_text_3), quick_dialog_title, zero, (u32)entered_save_name, (u32)quick_start_extension, zero, (u32)check_quick_start_file, quick_text_colour, quick_title_colour, 4, zero, 1, zero, 1);
             return -4;
         }
         picked_load_button = row_first((u32)screens, (s16)widget);
@@ -2630,7 +2630,7 @@ s32 fn_0081bd70(s32 widget)
             load_dialog_title = format_text((u32)&frame.part_4, (u32)select_file_title);
             {
                 u8 out_4[256];
-                open_file_dialog(format_text((u32)out_4, (u32)g_00a80244), load_dialog_title, zero, load_folder, (u32)save_file_extension, last_save_name_2, (u32)check_saved_game_file, load_text_colour, load_title_colour, 5, zero, zero, zero, 1);
+                open_file_dialog(format_text((u32)out_4, (u32)main_menu_text_4), load_dialog_title, zero, load_folder, (u32)save_file_extension, last_save_name_2, (u32)check_saved_game_file, load_text_colour, load_title_colour, 5, zero, zero, zero, 1);
             }
             return -4;
         }
@@ -2646,7 +2646,7 @@ s32 fn_0081bd70(s32 widget)
             second_load_dialog_title = format_text((u32)&frame.part_4, (u32)select_file_title);
             {
                 u8 out_5[256];
-                open_file_dialog(format_text((u32)out_5, (u32)g_00a80230), second_load_dialog_title, 2, second_load_folder, (u32)save_file_extension, zero, (u32)check_saved_game_file, second_load_text_colour, second_load_title_colour, 6, zero, zero, zero, 1);
+                open_file_dialog(format_text((u32)out_5, (u32)main_menu_text_5), second_load_dialog_title, 2, second_load_folder, (u32)save_file_extension, zero, (u32)check_saved_game_file, second_load_text_colour, second_load_title_colour, 6, zero, zero, zero, 1);
             }
             return -4;
         }
@@ -2664,8 +2664,8 @@ s32 fn_0081bd70(s32 widget)
             format_text((u32)title_text, (u32)game_title_text);
             network_title_colour = dark_red_colour;
             network_text_colour = light_grey_colour;
-            message = format_text((u32)text_buffer, (u32)g_00a802c0);
-            open_message_box((u32)title_text, format_text((u32)&frame.part_4, (u32)g_00a802a8), message, zero, network_text_colour, network_title_colour, zero);
+            message = format_text((u32)text_buffer, (u32)click_main_menu_text_5);
+            open_message_box((u32)title_text, format_text((u32)&frame.part_4, (u32)click_main_menu_text_6), message, zero, network_text_colour, network_title_colour, zero);
             return -4;
         }
         picked_settings_button = row_first((u32)screens, (s16)widget);
@@ -2729,16 +2729,16 @@ s32 fn_0081bd70(s32 widget)
 
 // fn_0081ce00 exact alone
 #include "game.h"
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    s32 fn_007a1710();
+    s32 get_available_memory_megabytes();  // fn_007a1710
 }
 
 void open_league_selection(s32 value, s32 value_2, s32 value_3, s32 value_4, s32 value_5, s32 value_6, s32 value_7, s32 value_8, s32 value_9, s32 value_10, s32 value_11, s32 value_12, s32 value_13, s32 value_14, s32 value_15, s32 value_16, s32 value_17, s32 value_18, s32 value_19, s32 value_20, s32 value_21, s32 value_22, s32 value_23, s32 value_24, s32 value_25, s32 value_26, s32 value_27, s32 value_28, s32 value_29, s32 value_30, s32 value_31, s32 value_32, s32 value_33, s32 value_34, s32 value_35, s32 value_36, s32 value_37, s32 value_38, s32 value_39, s32 value_40, s32 value_41, s32 value_42, s32 value_43, s32 value_44, s32 value_45, s32 value_46, s32 value_47, s32 value_48, s32 value_49, s32 value_50, s32 value_51, s32 value_52, s32 value_53, s32 value_54, s32 value_55, s32 value_56, s32 value_57, s32 value_58, s32 value_59, s32 value_60, s32 value_61, s32 value_62, s32 value_63, s32 value_64, s32 value_65, s32 value_66, s32 value_67, s32 value_68, s32 value_69, s32 value_70, s32 value_71, s32 value_72, s32 value_73, s32 value_74, s32 value_75, s32 value_76, s32 value_77, s32 value_78, s32 value_79, s32 value_80, s32 value_81, s32 value_82, s32 value_83, s32 value_84, s32 value_85, s32 value_86, s32 value_87, s32 value_88, s32 value_89, s32 value_90, s32 value_91, s32 value_92, s32 value_93, s32 value_94, s32 value_95, s32 value_96, s32 value_97, s32 value_98, s32 value_99, s32 value_100, s32 value_101, s32 value_102, s32 value_103, s32 value_104, s32 value_105, s32 value_106, s32 value_107, s32 value_108, s32 value_109, s32 value_110, s32 value_111, s32 value_112, s32 value_113, s32 value_114, s32 value_115, s32 value_116, s32 value_117, s32 value_118, s32 value_119, s32 value_120, s32 value_121, s32 value_122, s32 value_123, s32 value_124, s32 value_125, s32 value_126, s32 value_127, s32 value_128, s32 value_129, s32 value_130, s32 value_131, s32 value_132, s32 value_133, s32 value_134, s32 value_135, s32 value_136, s32 value_137, s32 value_138, s32 value_139, s32 value_140, s32 value_141, s32 value_142, s32 value_143, s32 value_144, s32 value_145, s32 value_146, s32 value_147, s32 value_148, s32 value_149, s32 value_150, s32 value_151, s32 value_152, s32 value_153, s32 value_154, s32 value_155, s32 value_156, s32 value_157, s32 value_158, s32 value_159, s32 value_160, s32 value_161, s32 value_162, s32 value_163, s32 value_164, s32 value_165, s32 value_166, s32 value_167, s32 value_168, s32 value_169)
 {
     char path[260];
     if (nations == 0) {
-        if (here::fn_007a1710() < 50) {
+        if (here::get_available_memory_megabytes() < 50) {
             s32 modal = is_game_in_progress;
             is_out_of_memory = 1;
             if ((&screens)->open_page((u32)draw_out_of_memory, (char *)(u32)run_error_screen_input_setup, (s32)modal, 0, 0) != 0) {
@@ -2761,8 +2761,8 @@ void open_league_selection(s32 value, s32 value_2, s32 value_3, s32 value_4, s32
             show_message((char *)&error_title, (char *)&message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         game_settings->save_game_config();
         select_default_league();
@@ -2778,8 +2778,8 @@ void open_league_selection(s32 value, s32 value_2, s32 value_3, s32 value_4, s32
             show_message((char *)&error_title, (char *)&message_text, 0);
             left_button_down = 0;
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
     }
     if ((&screens)->open_page((u32)draw_league_selection, (char *)(u32)click_league_selection, 0, 0, 0) != 0) {
@@ -2792,7 +2792,7 @@ void open_league_selection(s32 value, s32 value_2, s32 value_3, s32 value_4, s32
 // fn_0081d010 exact alone
 #include "game.h"
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     void add_button(s32, s32, s32, s32, s16, s32, s16, s16, s32, s32, s32);  // fn_008040a0
     void add_label(s32, s32, s32, s32, s16, s32, s16, s16, s32);  // fn_00804100
 };
@@ -2800,10 +2800,16 @@ struct Bits0_1 {
     u8 field : 1;
 };
 #pragma pack(push, 1)
-struct Pl { u8 a[57]; s32 club; u8 b[34]; s8 f95; u8 c[14]; };
+struct Pl {
+    u8 a[57];
+    s32 club;
+    u8 b[34];
+    s8 f95;
+    u8 c[14];
+};
 #pragma pack(pop)
 namespace here {
-    s32 fn_007a1710();
+    s32 get_available_memory_megabytes();  // fn_007a1710
 }
 
 void draw_league_selection()
@@ -2855,7 +2861,7 @@ void draw_league_selection()
     label_text[8] = 13;
     zero = 0;
     table_2 = 0;
-    league_limit = here::fn_007a1710() / 7;
+    league_limit = here::get_available_memory_megabytes() / 7;
     if (league_limit == 0) {
         league_limit = 1;
     }
@@ -2871,7 +2877,7 @@ void draw_league_selection()
     }
     screens.draw_heading(text_buffer, 0);
     if (is_player_config_loaded == 0) {
-        table_2 = ((T *)page_displays[current_page].display)->draw_text(110, 145, 525, 165, 9, (u32)row_data_2, 1, 0, 2, 0, -1);
+        table_2 = ((T *)page_displays[current_page].display)->create_area(110, 145, 525, 165, 9, (u32)row_data_2, 1, 0, 2, 0, -1);
         format_text(text_buffer, league_selection_text_3);
         ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 1, grey_colour, 1, 1, light_grey_colour, text_buffer, 0, 0);
         if (is_game_in_progress != 0) {
@@ -2907,7 +2913,7 @@ void draw_league_selection()
         }
     }
     if ((s16)table_2 == 0) {
-        table_2 = ((T *)page_displays[current_page].display)->draw_text(110, 145, 525, 165, 9, (u32)label_text, 1, 0, 2, 0, -1);
+        table_2 = ((T *)page_displays[current_page].display)->create_area(110, 145, 525, 165, 9, (u32)label_text, 1, 0, 2, 0, -1);
     }
     format_text(text_buffer, league_selection_text_4);
     ((SearchEditSession *)&screens)->add_button(table_2, 5, 0, 1, grey_colour, 1, 1, light_grey_colour, text_buffer, 0, 0);
@@ -2942,7 +2948,7 @@ void draw_league_selection()
             ((T *)&screens)->add_button(table_2, 8, 0, 2049, grey_colour, 12, 1, orange_colour, (u32)text_buffer, 60, 0);
         }
     }
-    table = ((T *)page_displays[current_page].display)->draw_text(530, 145, 780, 165, 2, 0, 1, 0, 1, 0, -1);
+    table = ((T *)page_displays[current_page].display)->create_area(530, 145, 780, 165, 2, 0, 1, 0, 1, 0, -1);
     format_text(text_buffer, coach_report_page_text_2);
     if (is_game_in_progress != 0) {
         ((SearchEditSession *)&screens)->add_label(table, 0, 0, 48, grey_colour, 44, 1, light_grey_colour, text_buffer);
@@ -2963,9 +2969,9 @@ void draw_league_selection()
             ((SearchEditSession *)&screens)->add_label(table, 1, 0, 48, grey_colour, 44, 1, light_grey_colour, text_buffer);
         }
     }
-    cell = ((T *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 7, (u32)row_data, 16, 0, 2, 0, -1);
+    cell = ((T *)page_displays[current_page].display)->create_area(110, 170, 780, 535, 7, (u32)row_data, 16, 0, 2, 0, -1);
     row = 0;
-    result = sort_fame_categories_key_nation(0);
+    result = sort_nation_slots(0);
     count_2 = 0;
     background_league_count = 0;
     do {
@@ -3094,14 +3100,14 @@ void draw_league_selection()
 
 // fn_0081dc30 exact alone
 #include "game.h"
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct Slot { s32 pl; s32 a; s32 x; u8 pad[60]; };
 #pragma pack(push, 1)
 struct Pl { u8 a[284]; s8 f; u8 b[5]; };
 #pragma pack(pop)
 namespace here {
-    s32 fn_007a1710();
-    s32 fn_00945a60(s32, s32) throw();
+    s32 get_available_memory_megabytes();  // fn_007a1710
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 s32 click_league_selection(s32 widget)
@@ -3112,7 +3118,7 @@ s32 click_league_selection(s32 widget)
         return -2;
     }
     if ((s16)widget != -1) {
-        (&screens)->set_page_value(0, (&screens)->get_selected_row((&screens)->get_page_value(1)), 0);
+        (&screens)->set_page_value(0, (&screens)->get_list_first_line((&screens)->get_page_value(1)), 0);
     }
     s32 command = row_first_or_usual((u32)&screens, (s16)widget);
     if (command == 10) {
@@ -3171,11 +3177,11 @@ s32 click_league_selection(s32 widget)
         Nation *chosen = (Nation *)row_second((u32)&screens, (s16)widget);
         if (chosen->league_selected == 0) {
             s32 selected_count = selected_league_count;
-            s32 league_limit = here::fn_007a1710() / 7;
+            s32 league_limit = here::get_available_memory_megabytes() / 7;
             if (league_limit == 0) {
                 league_limit = 1;
             }
-            if (here::fn_00945a60((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_count >= league_limit) {
+            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_count >= league_limit) {
                 {
                     char out[80];
                     format_text(out, (char *)&out_of_memory_text);
@@ -3212,11 +3218,11 @@ s32 click_league_selection(s32 widget)
         Nation *picked = (Nation *)row_second((u32)&screens, (s16)widget);
         if (picked->league_selected == 0) {
             s32 count = selected_league_count;
-            s32 limit = here::fn_007a1710() / 7;
+            s32 limit = here::get_available_memory_megabytes() / 7;
             if (limit == 0) {
                 limit = 1;
             }
-            if (here::fn_00945a60((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && count >= limit) {
+            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && count >= limit) {
                 {
                     char out_2[80];
                     format_text(out_2, (char *)&out_of_memory_text);
@@ -3248,11 +3254,11 @@ s32 click_league_selection(s32 widget)
         s8 league_selected_2 = clicked_nation->league_selected;
         if (league_selected_2 == 0) {
             s32 selected_league_count_3 = selected_league_count;
-            s32 value_5 = here::fn_007a1710() / 7;
+            s32 value_5 = here::get_available_memory_megabytes() / 7;
             if (value_5 == 0) {
                 value_5 = 1;
             }
-            if (here::fn_00945a60((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_3 >= value_5) {
+            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_3 >= value_5) {
                 {
                     char out_3[80];
                     format_text(out_3, (char *)&out_of_memory_text);
@@ -3298,11 +3304,11 @@ s32 click_league_selection(s32 widget)
         s8 league_selected_3 = removed->league_selected;
         if (league_selected_3 == 0) {
             s32 selected_league_count_2 = selected_league_count;
-            s32 value_11 = here::fn_007a1710() / 7;
+            s32 value_11 = here::get_available_memory_megabytes() / 7;
             if (value_11 == 0) {
                 value_11 = 1;
             }
-            if (here::fn_00945a60((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_2 >= value_11) {
+            if (here::find_substring((u32)&command_line_options, (u32)&dont_check_ram_switch) == 0 && is_memory_check_enabled != 0 && selected_league_count_2 >= value_11) {
                 {
                     char out_4[80];
                     format_text(out_4, (char *)&out_of_memory_text);
@@ -3356,8 +3362,8 @@ s32 click_league_selection(s32 widget)
             } else {
                 REPORT_ERROR(setup_source, 2572);
                 shut_down_game();
-                do_nothing_finland_awards();
-                fn_00945934(-1);
+                do_nothing_at_all();
+                exit_program(-1);
             }
             return -4;
         }
@@ -3387,7 +3393,7 @@ s32 click_league_selection(s32 widget)
 
 // fn_0081e8d0 plays
 #include "never_set.h"
-struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
+struct PageTabObject { u8 body[0xd4]; PageTabObject(); ~PageTabObject() {} };  // fn_004568f0_005a53c0
 void before() {}
 
 void draw_start_season_screen()
@@ -3396,7 +3402,7 @@ void draw_start_season_screen()
     Nation *preferred;
     Nation *nation;
     Finance *button;
-    fn_004568f0_005a53c0 items[35];
+    PageTabObject items[35];
     s32 i = 0;
     s8 shown = 0;
     NEVER_SET(default_index, 0);
@@ -3406,7 +3412,7 @@ void draw_start_season_screen()
     draw_menubar(4, 0);
     format_text(text_buffer, start_season_screen_text_1);
     screens.draw_heading(text_buffer, 0);
-    s32 order = sort_fame_categories_key_nation(1);
+    s32 order = sort_nation_slots(1);
     button = (Finance *)((u8 *)&items + 4);
     do {
         s32 record_index = *(s8 *)(order + i) * 9;
@@ -3454,7 +3460,7 @@ extern "C" s32 is_starting_new_game;
 extern "C" s32 is_network_game_requested;
 extern "C" s32 is_disk_full;
 extern "C" s32 is_out_of_memory;
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 run_menubar_action(s32);  // fn_007615d0
@@ -3477,7 +3483,7 @@ struct T {
     void set_page_value(s32, s32, s32);  // fn_007ff270
 };
 
-s32 fn_0081eb00(s32 key)
+s32 run_main_menu_input(s32 key)  // fn_0081eb00
 {
     char unused[512];
 
@@ -3505,7 +3511,7 @@ s32 fn_0081eb00(s32 key)
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             } else if (((T *)(u32)screens)->open_page((u32)draw_out_of_memory, (u32)run_error_screen_input_setup, is_game_in_progress, 0, 0) != 0) {
                 ((T *)(u32)screens)->set_page_value(0, 0, 0);
@@ -3537,27 +3543,27 @@ s32 fn_0081eb00(s32 key)
 }
 
 // fn_0081edd0 exact
-struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
+struct PageTabObject { u8 body[0xd4]; PageTabObject(); ~PageTabObject() {} };  // fn_004568f0_005a53c0
 namespace here {
-    void fn_0066f4e0(s32, s32, ...);
+    void format_text(s32, s32, ...);  // fn_0066f4e0
 }
 
 void draw_network_menu()
 {
-    fn_004568f0_005a53c0 menu_entries[4];
+    PageTabObject menu_entries[4];
     show_random_background();
-    here::fn_0066f4e0((u32)title_text, (u32)game_title_text);
+    here::format_text((u32)title_text, (u32)game_title_text);
     screens.draw_title_bar(red_colour, light_grey_colour, title_text);
     draw_menubar(4, 0);
-    here::fn_0066f4e0((u32)text_buffer, (u32)main_menu_text_6);
+    here::format_text((u32)text_buffer, (u32)main_menu_text_6);
     screens.draw_heading(text_buffer, 0);
-    here::fn_0066f4e0((u32)((u8 *)&menu_entries + 4), (u32)network_menu_text_1);
+    here::format_text((u32)((u8 *)&menu_entries + 4), (u32)network_menu_text_1);
     *(s32 *)((u8 *)&menu_entries + 204) = 16;
-    here::fn_0066f4e0((u32)((u8 *)&menu_entries + 216), (u32)network_menu_text_2);
+    here::format_text((u32)((u8 *)&menu_entries + 216), (u32)network_menu_text_2);
     *(s32 *)((u8 *)&menu_entries + 416) = 17;
-    here::fn_0066f4e0((u32)((u8 *)&menu_entries + 428), (u32)network_menu_text_3);
+    here::format_text((u32)((u8 *)&menu_entries + 428), (u32)network_menu_text_3);
     *(s32 *)((u8 *)&menu_entries + 628) = 18;
-    here::fn_0066f4e0((u32)((u8 *)&menu_entries + 640), (u32)network_menu_text_4);
+    here::format_text((u32)((u8 *)&menu_entries + 640), (u32)network_menu_text_4);
     *(s32 *)((u8 *)&menu_entries + 840) = 19;
     draw_sorted_button_grid(110, 145, 780, 535, 2, 6, 3, 4, (u32)&menu_entries, 0, 0);
     add_back_next_buttons(screens.is_first_page(0) == 0, 0);
@@ -3651,8 +3657,8 @@ extern "C" u8 select_file_title[];  // g_00a7fc84
 extern "C" u8 setup_source[];  // g_00a801dc
 extern "C" u8 quick_start_folder_key[];  // g_00a80204
 extern "C" u8 quick_start_extension[];  // g_00a803b4
-extern "C" u8 g_00a804d4[];
-extern "C" u8 g_00a804ec[];
+extern "C" u8 network_menu_text_3[];  // g_00a804d4
+extern "C" u8 network_menu_text_2[];  // g_00a804ec
 extern "C" u8 empty_text[];  // g_00ad9c64
 extern "C" u8 person_count[];  // g_00ae2364
 extern "C" u8 persons[];  // g_00ae23bc
@@ -3674,7 +3680,7 @@ extern "C" u8 is_network_game_requested[];  // g_00dd712c
 extern "C" u8 is_disk_full[];  // g_00dd7134
 extern "C" u8 is_out_of_memory[];  // g_00dd7138
 void open_file_dialog(s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0058f500
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 format_text(s32, s32, ...);  // fn_0066f4e0
@@ -3712,7 +3718,7 @@ struct T {
     void disconnect_network();  // fn_007ff5f0
 };
 
-s32 fn_0081f2c0(s32 key)
+s32 run_network_game_name_input(s32 key)  // fn_0081f2c0
 {
     s32 result;
     s32 result_2;
@@ -3765,7 +3771,7 @@ s32 fn_0081f2c0(s32 key)
                         show_message((u32)error_title, (u32)message_text, 0);
                         *(s32 *)left_button_down = 0;
                         shut_down_game();
-                        do_nothing_finland_awards();
+                        do_nothing_at_all();
                         exit_program(-1);
                     }
                     return -4;
@@ -3844,10 +3850,10 @@ s32 fn_0081f2c0(s32 key)
         default_name = build_file_path((u32)quick_start_folder_key, (u32)empty_text);
         strcpy((s8 *)entered_save_name, (s8 *)default_name);
         if (select_file != 0) {
-            open_file_dialog(format_text((u32)b2, (u32)g_00a804ec), format_text((u32)b1, (u32)select_file_title), 0, (u32)entered_save_name, (u32)quick_start_extension, 0, (u32)check_quick_start_file, *(s16 *)light_grey_colour, *(s16 *)red_colour, 4, 0, flag, 0, flag);
+            open_file_dialog(format_text((u32)b2, (u32)network_menu_text_2), format_text((u32)b1, (u32)select_file_title), 0, (u32)entered_save_name, (u32)quick_start_extension, 0, (u32)check_quick_start_file, *(s16 *)light_grey_colour, *(s16 *)red_colour, 4, 0, flag, 0, flag);
         } else {
             {
-                open_file_dialog(format_text((u32)b2, (u32)g_00a804d4), format_text((u32)b1, (u32)select_file_title), 0, *(s32 *)game_settings + 15, (u32)save_file_extension, *(s32 *)game_settings + 275, (u32)check_saved_game_file, *(s16 *)light_grey_colour, *(s16 *)red_colour, 5, 0, 0, 0, flag);
+                open_file_dialog(format_text((u32)b2, (u32)network_menu_text_3), format_text((u32)b1, (u32)select_file_title), 0, *(s32 *)game_settings + 15, (u32)save_file_extension, *(s32 *)game_settings + 275, (u32)check_saved_game_file, *(s16 *)light_grey_colour, *(s16 *)red_colour, 5, 0, 0, 0, flag);
             }
         }
         return -4;
@@ -3899,11 +3905,11 @@ void draw_network_game_list()
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, network_game_list_text_2);
     screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 21, 0);
-    s16 top_box = ((Display *)page_displays[current_page].display)->draw_text(190, 195, 700, 231, 2, (char *)&draw_style, 1, 0, 2, 0, -1);
+    s16 top_box = ((Display *)page_displays[current_page].display)->create_area(190, 195, 700, 231, 2, (char *)&draw_style, 1, 0, 2, 0, -1);
     format_text(text_buffer, network_game_list_text_3);
     ((T *)&screens)->add_label(top_box, 0, 0, 1, 0, 12, 3, light_grey_colour, (u32)text_buffer);
     ((T *)page_displays[current_page].display)->draw_text_box(24, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 3, pale_cyan_colour, (u32)network_game_name, 50, 22, 0, top_box);
-    s16 list_id = ((Display *)page_displays[current_page].display)->draw_text(190, 234, 700, 510, 1, 0, 6, 0, 1, 0, -1);
+    s16 list_id = ((Display *)page_displays[current_page].display)->create_area(190, 234, 700, 510, 1, 0, 6, 0, 1, 0, -1);
     network_connection_2 = network_connection;
     s32 row = 0;
     if (network_connection_2 != 0) {
@@ -3960,7 +3966,7 @@ struct Screen {
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
 extern "C" Screen screens;
-s32 fn_0081fbd0(s32 key)
+s32 run_network_game_list_input(s32 key)  // fn_0081fbd0
 {
     s32 result;
     s32 result_2;
@@ -4056,8 +4062,8 @@ struct T {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
 }
 
 void draw_manager_status()
@@ -4121,7 +4127,7 @@ void draw_manager_status()
         } else {
             format_text(text_buffer, manager_status_text_4);
         }
-        here::fn_005ed070(110, top, 780, 535, 2, 0, 16, 4, light_grey_colour, (u32)text_buffer, 0);
+        here::draw_formatted_cell(110, top, 780, 535, 2, 0, 16, 4, light_grey_colour, (u32)text_buffer, 0);
     } else {
         manager = (Person *)&people[person_count - 1].classification;
         s32 human_count = 0;
@@ -4132,8 +4138,8 @@ void draw_manager_status()
             manager--;
         }
         if (human_count != 0) {
-            *(s8 *)&frame.row_data[2] = (-top + 519) / here::fn_005e5cd0(3);
-            s16 list_box = ((Display *)page_displays[current_page].display)->draw_text(110, top, 780, 535, 3, 0, *(s32 *)&frame.row_data[2], 0, 2, 0, -1);
+            *(s8 *)&frame.row_data[2] = (-top + 519) / here::get_font_height(3);
+            s16 list_box = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, 535, 3, 0, *(s32 *)&frame.row_data[2], 0, 2, 0, -1);
             s32 row = 0;
             s32 j = 0;
             *(s32 *)&frame.row_data[2] = 0;
@@ -4230,12 +4236,12 @@ void draw_manager_status()
             } else {
                 format_text(text_buffer, manager_status_text_4);
             }
-            here::fn_005ed070(110, top, 780, 535, 2, 0, 16, 4, light_grey_colour, (u32)text_buffer, 0);
+            here::draw_formatted_cell(110, top, 780, 535, 2, 0, 16, 4, light_grey_colour, (u32)text_buffer, 0);
         }
     }
     kind = 0;
     if (is_game_in_progress == 0) {
-        s16 table = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)frame.row_data, 1, 0, 1, 0, -1);
+        s16 table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)frame.row_data, 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_label(table, 0, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
         if (get_current_language() == 10) {
@@ -4362,7 +4368,7 @@ s32 run_manager_status_input(s32 key)
             result_2 = screens.open_page((u32)draw_enter_password, (char *)(u32)run_enter_password_input, 1, 0, 0);
             if (result_2 != 0) {
                 screens.set_page_value(0, (s32)person, 0);
-                *human_managers->get_manager_text_buffer_2(person) = 0;
+                *human_managers->get_manager_password_buffer(person) = 0;
             }
             return -4;
         case 1:
@@ -4520,26 +4526,26 @@ s16 draw_manager_name_entry()
     format_text(text_buffer, manager_name_entry_text_1);
     screens.draw_heading(text_buffer, 0);
     *(s16 *)&frame.row_data_2[4] = navy_colour;
-    s16 first_box = ((Display *)page_displays[current_page].display)->draw_text(150, 217, 740, 277, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    s16 first_box = ((Display *)page_displays[current_page].display)->create_area(150, 217, 740, 277, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
     format_text(text_buffer, manager_name_entry_text_2);
     ((SearchEditSession *)&screens)->add_label(first_box, 0, 0, 1, 0, 1, 3, light_grey_colour, text_buffer);
     ((SearchEditSession *)&screens)->add_label(first_box, 1, 0, 1, 0, 12, 3, light_grey_colour, colon_text);
     ((Display *)page_displays[current_page].display)->draw_text_box(active_field != 0 ? 0x80008 : 0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 3, light_grey_colour, (char *)manager[1], 26, 77, 0, first_box);
     *(s16 *)&frame.row_data_2[4] = navy_colour;
-    s16 second_box = ((Display *)page_displays[current_page].display)->draw_text(150, 279, 740, 339, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    s16 second_box = ((Display *)page_displays[current_page].display)->create_area(150, 279, 740, 339, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
     format_text(text_buffer, manager_name_entry_text_3);
     ((SearchEditSession *)&screens)->add_label(second_box, 0, 0, 1, 0, 1, 3, light_grey_colour, text_buffer);
     ((SearchEditSession *)&screens)->add_label(second_box, 1, 0, 1, 0, 12, 3, light_grey_colour, colon_text);
     ((Display *)page_displays[current_page].display)->draw_text_box((s8)(active_field - 1) != 0 ? 0x80008 : 0x80018, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 3, light_grey_colour, (char *)manager[2], 26, 78, 0, second_box);
     *(s16 *)&frame.row_data_2[4] = navy_colour;
-    s16 password_box = ((Display *)page_displays[current_page].display)->draw_text(150, 341, 740, 401, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    s16 password_box = ((Display *)page_displays[current_page].display)->create_area(150, 341, 740, 401, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
     format_text(text_buffer, manager_name_entry_text_4);
     ((SearchEditSession *)&screens)->add_label(password_box, 0, 0, 1, 0, 1, 3, light_grey_colour, text_buffer);
     ((SearchEditSession *)&screens)->add_label(password_box, 1, 0, 1, 0, 12, 3, light_grey_colour, colon_text);
     password = human_managers->get_manager_text_buffer(0);
     ((Display *)page_displays[current_page].display)->draw_text_box((active_field == 2 ? 16 : 0) | 8, 0, 0, 0, 0, 2, 0, 1, 0, 0, 129, 3, light_grey_colour, password, 50, 26, 0, password_box);
     *(s16 *)&frame.row_data_2[4] = navy_colour;
-    s16 retype_box = ((Display *)page_displays[current_page].display)->draw_text(150, 403, 740, 463, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
+    s16 retype_box = ((Display *)page_displays[current_page].display)->create_area(150, 403, 740, 463, 3, frame.row_data_2, 1, 0, 34, *(s32 *)&frame.row_data_2[4], -1);
     format_text(text_buffer, manager_name_entry_text_5);
     switch (strlen(human_managers->get_manager_text_buffer(0)) + 1) {
     default:
@@ -4561,13 +4567,13 @@ s16 draw_manager_name_entry()
     ((SearchEditSession *)&screens)->add_label(retype_box, 1, 0, 1, 0, 12, 3, light_grey_colour_2, colon_text);
     switch (strlen(human_managers->get_manager_text_buffer(0)) + 1) {
     default:
-        manager_text_buffer_2 = human_managers->get_manager_text_buffer_2(0);
+        manager_text_buffer_2 = human_managers->get_manager_password_buffer(0);
         ((Display *)page_displays[current_page].display)->draw_text_box((active_field == 3 ? 16 : 0) | 8, 0, 0, 0, 0, 2, 0, 1, 0, 0, 129, 3, light_grey_colour, manager_text_buffer_2, 50, 0, 0, retype_box);
         break;
     case 1:
         break;
     }
-    s16 button_box = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.row_data, 1, 0, 1, 0, -1);
+    s16 button_box = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
     format_text(text_buffer, next_label);
@@ -4596,7 +4602,7 @@ s32 run_manager_name_input(s32 key)
             action = fallback_widget_id;
         }
         if (action == 26) {
-            *human_managers->get_manager_text_buffer_2(0) = 0;
+            *human_managers->get_manager_password_buffer(0) = 0;
             switch (strlen(human_managers->get_manager_text_buffer(0)) + 1) {
             default:
                 screens.set_page_value(0, 3, 0);
@@ -4622,10 +4628,10 @@ s32 run_manager_name_input(s32 key)
             if (*(s8 *)first_name != 0 && *(s8 *)page_data[2] != 0) {
                 switch (strlen(human_managers->get_manager_text_buffer(0)) + 1) {
                 default:
-                    retyped = human_managers->get_manager_text_buffer_2(0);
+                    retyped = human_managers->get_manager_password_buffer(0);
                     if (strcmp(human_managers->get_manager_text_buffer(0), retyped) != 0) {
                         *human_managers->get_manager_text_buffer(0) = 0;
-                        *human_managers->get_manager_text_buffer_2(0) = 0;
+                        *human_managers->get_manager_password_buffer(0) = 0;
                         screens.set_page_value(0, 2, 0);
                         format_text(title_text, game_title_text);
                         s16 dark_red_colour_2 = dark_red_colour;
@@ -4706,8 +4712,8 @@ struct Words3 {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
-    void fn_00945333(s32, s32, s32, s32) throw();
+    s32 get_font_height(s32);  // fn_005e5cd0
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s32 draw_nation_selection()
@@ -4825,7 +4831,7 @@ s32 draw_nation_selection()
     format_text(text_buffer, nation_selection_text_1);
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, filter_label);
-    area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, all_nations_label);
     if (page_value != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, area);
@@ -4838,8 +4844,8 @@ s32 draw_nation_selection()
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 29, 0, area);
     }
-    frame.row_data[8] = 349 / here::fn_005e5cd0(3);
-    list_box = ((Display *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 4, (char *)frame.row_data, *(s32 *)&frame.row_data[8], 0, 2, 0, -1);
+    frame.row_data[8] = 349 / here::get_font_height(3);
+    list_box = ((Display *)page_displays[current_page].display)->create_area(110, 170, 780, 535, 4, (char *)frame.row_data, *(s32 *)&frame.row_data[8], 0, 2, 0, -1);
     column = 0;
     row = 0;
     count = 0;
@@ -4873,7 +4879,7 @@ s32 draw_nation_selection()
             nation_2++;
         } while (count_2 < nation_count);
         if (count != 0) {
-            here::fn_00945333((u32)frame.text, count, 4, (u32)compare_nation_names_setup);
+            here::sort_array((u32)frame.text, count, 4, (u32)compare_nation_names_setup);
         }
     }
     if (count > 0) {
@@ -4886,7 +4892,7 @@ s32 draw_nation_selection()
             } else {
                 print_to_text(text_buffer, text_format, nation_entry->nationality);
             }
-            *(s8 *)long_text_buffer = fn_009471cd(*(s8 *)long_text_buffer);
+            *(s8 *)long_text_buffer = convert_to_upper_case(*(s8 *)long_text_buffer);
             if ((s32)nation_entry == *(s32 *)(manager_address + 26)) {
                 ((SearchEditSession *)&screens)->add_button(list_box, column, row, 2049, 0, 1, 3, light_grey_colour, text_buffer, 30, (s32)nation_entry);
                 *(s32 *)&frame.row_data[4] = row;
@@ -4919,7 +4925,7 @@ s32 draw_nation_selection()
 s32 run_nation_selection_input(s32 key)
 {
     if ((s16)key != -1) {
-        screens.set_page_value(0, screens.get_selected_row(screens.get_page_value(1)), 0);
+        screens.set_page_value(0, screens.get_list_first_line(screens.get_page_value(1)), 0);
     }
     s32 action = row_first_or_usual((u32)&screens, (s16)key);
     if (action == 28) {
@@ -4961,8 +4967,8 @@ struct T {
     void add_label(u16, s32, s32, s32, u16, s32, s16, u16, s32);  // fn_00804100
 };
 namespace here {
-    s32 fn_005e5cd0(s16);
-    void fn_00945333(s32, s32, s32, s32) throw();
+    s32 get_font_height(s16);  // fn_005e5cd0
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void draw_team_selection()
@@ -4993,8 +4999,8 @@ void draw_team_selection()
     s32 top = 145;
     if (background_league_count > 1) {
         format_text(text_buffer, nation_label);
-        s16 result = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
-        s32 slots = sort_fame_categories_key_nation(0);
+        s16 result = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+        s32 slots = sort_nation_slots(0);
         ((KeyNation *)text)->init_nation_group(1, slots, 0);
         s8 group_column_count = ((KeyNation *)text)->get_group_column_count();
         if (group_column_count > 1) {
@@ -5002,7 +5008,7 @@ void draw_team_selection()
             if (group_column_count > 0) {
                 do {
                     ((KeyNation *)text)->format_nation_group_label(text_buffer, 2000, is_in_second_group_2);
-                    s16 area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 0, 0, result));
+                    s16 area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 0, 0, result));
                     for (s32 i = 0; i < 35; i++) {
                         nation = nation_season_table[*(s8 *)(i + slots)].nation;
                         if (nation != 0 && (s8)(nation->league_selected & 2) != 0 && ((KorFaCup2 *)text)->is_in_second_group(nation) == is_in_second_group_2) {
@@ -5022,8 +5028,8 @@ void draw_team_selection()
         }
         top = 170;
     }
-    u8 row_count = (-top + 519) / here::fn_005e5cd0(3);
-    s16 list_box = ((Display *)page_displays[current_page].display)->draw_text(110, top, 780, 535, 6, row_data, (s8)row_count, 0, 2, 0, -1);
+    u8 row_count = (-top + 519) / here::get_font_height(3);
+    s16 list_box = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, 535, 6, row_data, (s8)row_count, 0, 2, 0, -1);
     s32 column = 0;
     s32 row = 0;
     s32 club_list = allocate(club_count * 4);
@@ -5034,11 +5040,11 @@ void draw_team_selection()
     s32 count = 0;
     for (s32 i_2 = 0; i_2 < club_count; i_2++) {
         club = &clubs[i_2];
-        if ((background_league_count <= 1 || club->nation == chosen_nation) && is_in_running_competition(club) != 0 && is_human_club(club) == 0) {
+        if ((background_league_count <= 1 || club->nation == chosen_nation) && is_in_running_competition(club) != 0 && is_national_team(club) == 0) {
             ((s32 *)club_list)[count++] = (s32)club;
         }
     }
-    here::fn_00945333(club_list, count, 4, (u32)compare_records_by_name);
+    here::sort_array(club_list, count, 4, (u32)compare_records_by_name);
     if (count > 0) {
         entry = (Club **)club_list;
         while (count != 0) {
@@ -5050,7 +5056,7 @@ void draw_team_selection()
             } else {
                 ((T *)&screens)->add_button(list_box, column, row, 1, 0, 1, 3, light_grey_colour, (u32)text_buffer, 2005, (s32)team);
             }
-            if (is_human_club(team) != 0) {
+            if (is_national_team(team) != 0) {
                 ((T *)&screens)->add_label(list_box, column + 1, row, 1, 0, 12, 2, yellow_colour, (s32)team->nation->continent + 31);
             } else {
                 ((T *)&screens)->add_button(list_box, column + 1, row, 1, 0, 12, 2, yellow_colour, (s32)team->nation->code, 2005, (s32)get_national_team(team->nation));
@@ -5078,7 +5084,7 @@ void draw_team_selection()
 s32 run_team_selection_input(s32 key)
 {
     if ((s16)key != -1) {
-        screens.set_page_value(1, screens.get_selected_row(screens.get_page_value(2)), 0);
+        screens.set_page_value(1, screens.get_list_first_line(screens.get_page_value(2)), 0);
     }
     s32 action = row_first_or_usual((u32)&screens, (s16)key);
     if (action == 31) {
@@ -5114,7 +5120,7 @@ u32 open_take_control_screen(u32 argument)
 
 // fn_00822aa0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 void draw_take_control_confirm()
@@ -5134,7 +5140,7 @@ void draw_take_control_confirm()
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, take_control_confirm_text_1, club->name_gender, club->name_gender, club->name);
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
-    s32 button_box = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&button_style, 1, 0, 1, 0, -1);
+    s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 32, 0);
     format_text(text_buffer, yes_label);
@@ -5207,7 +5213,7 @@ s32 run_take_control_input(s32 key)
 
 // fn_00822ec0 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 void draw_enter_password()
@@ -5224,13 +5230,13 @@ void draw_enter_password()
     draw_menubar(4, 0);
     format_text(text_buffer, enter_password_text_1);
     screens.draw_heading(text_buffer, 0);
-    password = human_managers->get_manager_text_buffer_2(manager);
+    password = human_managers->get_manager_password_buffer(manager);
     ((Display *)page_displays[current_page].display)->draw_text_box(24, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 140, 4, light_grey_colour, password, 50, 34, 0, -1);
-    s32 button_box = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
+    s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&value, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
     ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 35, 0);
     format_text(text_buffer, ok_label);
-    if (strlen(human_managers->get_manager_text_buffer_2(manager)) != 0) {
+    if (strlen(human_managers->get_manager_password_buffer(manager)) != 0) {
         ((SearchEditSession *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 36, 0);
         return;
     }
@@ -5279,10 +5285,10 @@ s32 run_enter_password_input(s32 key)
             }
             return -4;
         }
-        typed_password = human_managers->get_manager_text_buffer_2(manager);
+        typed_password = human_managers->get_manager_password_buffer(manager);
         if (strcmp(human_managers->get_manager_text_buffer(manager), typed_password) != 0) {
-            if (strcmp(human_managers->get_manager_text_buffer_2(manager), run_enter_password_input_text_2) != 0) {
-                *human_managers->get_manager_text_buffer_2(manager) = 0;
+            if (strcmp(human_managers->get_manager_password_buffer(manager), run_enter_password_input_text_2) != 0) {
+                *human_managers->get_manager_password_buffer(manager) = 0;
                 format_text(title_text, game_title_text);
                 s16 dark_red_colour_2 = dark_red_colour;
                 s16 light_grey_colour_3 = light_grey_colour;
@@ -5345,7 +5351,7 @@ void draw_resume_control_confirm()
         }
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
-    s16 button_box = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
+    s16 button_box = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 37, 0);
     format_text(text_buffer, yes_label);
@@ -5445,61 +5451,61 @@ extern "C" u8 cancel_label[];
 extern "C" u8 no_label[];
 extern "C" u8 yes_label[];
 extern "C" u8 ok_label[];
-extern "C" u8 g_009cc318[];
-extern "C" u8 g_009cc33c[];
-extern "C" u8 g_009eb290[];
+extern "C" u8 get_font_name_text_2[];  // g_009cc318
+extern "C" u8 get_font_name_text_1[];  // g_009cc33c
+extern "C" u8 game_settings_text_5[];  // g_009eb290
 extern "C" u8 current_language_2[];
 extern "C" u8 game_settings_text[];
 extern "C" u8 reset_button_text[];
-extern "C" u8 g_00a7ffcc[];
-extern "C" u8 g_00a80a78[];
-extern "C" u8 g_00a80a80[];
-extern "C" u8 g_00a80a88[];
-extern "C" u8 g_00a80a90[];
-extern "C" u8 g_00a80a9c[];
-extern "C" u8 g_00a80ac4[];
-extern "C" u8 g_00a80aec[];
-extern "C" u8 g_00a80b18[];
-extern "C" u8 g_00a80b2c[];
-extern "C" u8 g_00a80b50[];
-extern "C" u8 g_00a80b74[];
-extern "C" u8 g_00a80b84[];
-extern "C" u8 g_00a80b94[];
-extern "C" u8 g_00a80ba8[];
-extern "C" u8 g_00a80bb4[];
-extern "C" u8 g_00a80bc8[];
-extern "C" u8 g_00a80bdc[];
-extern "C" u8 g_00a80be8[];
-extern "C" u8 g_00a80bf8[];
-extern "C" u8 g_00a80c04[];
-extern "C" u8 g_00a80c0c[];
-extern "C" u8 g_00a80c18[];
-extern "C" u8 g_00a80c20[];
-extern "C" u8 g_00a80c28[];
-extern "C" u8 g_00a80c30[];
-extern "C" u8 g_00a80c40[];
-extern "C" u8 g_00a80c48[];
-extern "C" u8 g_00a80c78[];
-extern "C" u8 g_00a80ca4[];
-extern "C" u8 g_00a80cb0[];
-extern "C" u8 g_00a80ccc[];
-extern "C" u8 g_00a80ce8[];
-extern "C" u8 g_00a80cf0[];
-extern "C" u8 g_00a80d18[];
-extern "C" u8 g_00a80d40[];
-extern "C" u8 g_00a80d54[];
-extern "C" u8 g_00a80d60[];
-extern "C" u8 g_00a80d88[];
-extern "C" u8 g_00a80d98[];
-extern "C" u8 g_00a80da0[];
-extern "C" u8 g_00a80da8[];
-extern "C" u8 g_00a80db0[];
-extern "C" u8 g_00a80db8[];
-extern "C" u8 g_00a80de0[];
-extern "C" u8 g_00a80dec[];
-extern "C" u8 g_00a80e04[];
-extern "C" u8 g_00a80e4c[];
-extern "C" u8 g_00a80e58[];
+extern "C" u8 filter_screen_text_27[];  // g_00a7ffcc
+extern "C" u8 game_settings_text_49[];  // g_00a80a78
+extern "C" u8 game_settings_text_48[];  // g_00a80a80
+extern "C" u8 game_settings_text_47[];  // g_00a80a88
+extern "C" u8 game_settings_text_46[];  // g_00a80a90
+extern "C" u8 game_settings_text_45[];  // g_00a80a9c
+extern "C" u8 game_settings_text_44[];  // g_00a80ac4
+extern "C" u8 game_settings_text_43[];  // g_00a80aec
+extern "C" u8 game_settings_text_42[];  // g_00a80b18
+extern "C" u8 game_settings_text_41[];  // g_00a80b2c
+extern "C" u8 game_settings_text_40[];  // g_00a80b50
+extern "C" u8 game_settings_text_39[];  // g_00a80b74
+extern "C" u8 game_settings_text_38[];  // g_00a80b84
+extern "C" u8 game_settings_text_37[];  // g_00a80b94
+extern "C" u8 game_settings_text_36[];  // g_00a80ba8
+extern "C" u8 game_settings_text_35[];  // g_00a80bb4
+extern "C" u8 game_settings_text_34[];  // g_00a80bc8
+extern "C" u8 game_settings_text_33[];  // g_00a80bdc
+extern "C" u8 game_settings_text_32[];  // g_00a80be8
+extern "C" u8 game_settings_text_31[];  // g_00a80bf8
+extern "C" u8 game_settings_text_30[];  // g_00a80c04
+extern "C" u8 game_settings_text_29[];  // g_00a80c0c
+extern "C" u8 game_settings_text_28[];  // g_00a80c18
+extern "C" u8 game_settings_text_27[];  // g_00a80c20
+extern "C" u8 game_settings_text_26[];  // g_00a80c28
+extern "C" u8 game_settings_text_25[];  // g_00a80c30
+extern "C" u8 game_settings_text_24[];  // g_00a80c40
+extern "C" u8 game_settings_text_23[];  // g_00a80c48
+extern "C" u8 game_settings_text_22[];  // g_00a80c78
+extern "C" u8 game_settings_text_21[];  // g_00a80ca4
+extern "C" u8 game_settings_text_20[];  // g_00a80cb0
+extern "C" u8 game_settings_text_19[];  // g_00a80ccc
+extern "C" u8 game_settings_text_18[];  // g_00a80ce8
+extern "C" u8 game_settings_text_17[];  // g_00a80cf0
+extern "C" u8 game_settings_text_16[];  // g_00a80d18
+extern "C" u8 game_settings_text_15[];  // g_00a80d40
+extern "C" u8 game_settings_text_14[];  // g_00a80d54
+extern "C" u8 game_settings_text_13[];  // g_00a80d60
+extern "C" u8 game_settings_text_12[];  // g_00a80d88
+extern "C" u8 game_settings_text_11[];  // g_00a80d98
+extern "C" u8 game_settings_text_10[];  // g_00a80da0
+extern "C" u8 game_settings_text_9[];  // g_00a80da8
+extern "C" u8 game_settings_text_8[];  // g_00a80db0
+extern "C" u8 game_settings_text_7[];  // g_00a80db8
+extern "C" u8 game_settings_text_6[];  // g_00a80de0
+extern "C" u8 game_settings_text_4[];  // g_00a80dec
+extern "C" u8 game_settings_text_1[];  // g_00a80e04
+extern "C" u8 game_settings_text_2[];  // g_00a80e4c
+extern "C" u8 game_settings_text_3[];  // g_00a80e58
 extern "C" u8 empty_text[];
 extern "C" s32 nations;
 extern "C" s16 silver_colour;
@@ -5512,11 +5518,11 @@ extern "C" u8 screens[];
 extern "C" u8 page_displays[];
 extern "C" s16 current_page;
 extern "C" s16 bright_green_colour;
-extern "C" s8 g_00dd710f;
+extern "C" s8 bright_green_static_guard;  // g_00dd710f
 extern "C" u8 text_buffer[];
 void set_background(s32);  // fn_0041c0d0
 void get_currency_name(s32, s32, s32);  // fn_004415f0
-s32 fn_00535930(s32);  // has_language_file
+s32 has_language_file(s32);  // fn_00535930
 s32 get_font_count();  // fn_005b1fc0
 void get_font_name(s32, s32, s32);  // fn_005b2040
 s32 is_font_allowed(s32, s32);  // fn_005d8b80
@@ -5530,7 +5536,7 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     void draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, u16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
     s32 get_font_charset();  // fn_005d8b40
     s32 get_page_value(s32);  // fn_007ff010
     void draw_label(s32, s32, s32, s32, s32, s16, s32, s16, s16, s32, s32);  // fn_00803fd0
@@ -5540,7 +5546,7 @@ struct T {
 };
 #pragma pack(1)
 
-s16 fn_00823950()
+s16 draw_game_settings()  // fn_00823950
 {
     struct Frame {
         u8 bytes_0[5];
@@ -5583,16 +5589,16 @@ s16 fn_00823950()
     s32 language_name_cursor;
     s16 language_menu;
     s32 language;
-    s32 has_language_file;
+    s32 language_file;
     s8 language_count;
     s32 button_box;
     s32 version_bottom;
     s16 panel_colour;
     s32 language_number;
     s8 guard_flags;
-    guard_flags = g_00dd710f;
+    guard_flags = bright_green_static_guard;
     if ((s8)(guard_flags & 1) == 0) {
-        g_00dd710f = guard_flags | 1;
+        bright_green_static_guard = guard_flags | 1;
         bright_green_colour = make_pixel_colour(0, -64, 0, 0);
     }
     *(s8 *)button_column_widths = 3;
@@ -5633,7 +5639,7 @@ s16 fn_00823950()
     }
     set_background(0);
     if (screen_mode != 0) {
-        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
+        ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 799, 599, 1, 0, 1, 0, 2, 0, -1);
     }
     panel_height = 500;
     if (language_count < 2) {
@@ -5642,22 +5648,22 @@ s16 fn_00823950()
     top = (-panel_height + 600) / 2;
     panel_bottom = panel_height + top - 1;
     panel_colour = make_pixel_colour(0, 56, 0, 0);
-    ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(145, top, 744, panel_bottom, 1, 0, 1, 0, 48, panel_colour, -1);
+    ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(145, top, 744, panel_bottom, 1, 0, 1, 0, 48, panel_colour, -1);
     top += 10;
     panel_bottom -= 10;
     format_text((u32)text_buffer, (u32)game_settings_text);
     ((T *)(u32)screens)->draw_label(155, top, 734, top + 45, 48, black_colour, 12, 4, light_grey_colour, (u32)text_buffer, 1);
     top += 55;
     if (get_current_language() == 0) {
-        format_text((u32)text_buffer, (u32)g_00a80e04, version_text(), (u32)g_00a80e4c, (u32)g_00a80e58);
+        format_text((u32)text_buffer, (u32)game_settings_text_1, version_text(), (u32)game_settings_text_2, (u32)game_settings_text_3);
     } else {
-        format_text((u32)text_buffer, (u32)g_00a80dec, version_text());
+        format_text((u32)text_buffer, (u32)game_settings_text_4, version_text());
     }
     version_bottom = top + 20;
     ((T *)(u32)screens)->draw_label(165, top, 555, version_bottom, 1, 0, 1, 1, silver_colour, (u32)text_buffer, 1);
     format_text((u32)text_buffer, (u32)reset_button_text);
     ((T *)(u32)screens)->draw_button(609, top, 734, version_bottom, 48, grey_colour, 12, 1, light_grey_colour, (u32)text_buffer, 39, 0);
-    button_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(155, panel_bottom - 30, 734, panel_bottom, 2, (u32)button_column_widths, 1, 0, 1, 0, -1);
+    button_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(155, panel_bottom - 30, 734, panel_bottom, 2, (u32)button_column_widths, 1, 0, 1, 0, -1);
     format_text((u32)text_buffer, (u32)cancel_label);
     ((T *)(u32)screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 40, 0);
     format_text((u32)text_buffer, (u32)ok_label);
@@ -5670,18 +5676,18 @@ s16 fn_00823950()
     if (language_count == 1) {
         row_count = 14;
     }
-    choices_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, list_top, 719, list_bottom, 5, (u32)wide_column_widths, row_count, (u32)frame.text_1c, 1, 0, -1);
+    choices_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(170, list_top, 719, list_bottom, 5, (u32)wide_column_widths, row_count, (u32)frame.text_1c, 1, 0, -1);
     list_row = 0;
     if (language_count > 1) {
-        format_text((u32)text_buffer, (u32)g_00a7ffcc);
+        format_text((u32)text_buffer, (u32)filter_screen_text_27);
         ((T *)(u32)screens)->add_label(choices_box, 0, 0, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
         if (screen_mode != 3) {
-            language_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(choices_box, 2, 0, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+            language_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(choices_box, 2, 0, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
         } else {
             ((T *)(u32)screens)->add_label(choices_box, 2, 0, 48, black_colour, 12, 1, light_grey_colour, 0);
         }
         language = 0;
-        language_name_cursor = (u32)g_009eb290;
+        language_name_cursor = (u32)game_settings_text_5;
         while (language_name_cursor < (s32)(u32)current_language_2) {
             if (has_language(language) != 0) {
                 strcpy((s8 *)frame.text_40, (s8 *)*(s32 *)language_name_cursor);
@@ -5690,10 +5696,10 @@ s16 fn_00823950()
                     ((T *)(u32)screens)->add_label(choices_box, 1, 0, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
                 }
                 if (screen_mode != 3) {
-                    if (language_name_cursor != (u32)g_009eb290 && nations != 0) {
-                        has_language_file = fn_00535930(language);
-                        if (has_language_file == 0) {
-                            ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 33, 1, black_colour, (u32)frame.text_40, has_language_file, has_language_file, has_language_file, language_menu);
+                    if (language_name_cursor != (u32)game_settings_text_5 && nations != 0) {
+                        language_file = has_language_file(language);
+                        if (language_file == 0) {
+                            ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 33, 1, black_colour, (u32)frame.text_40, language_file, language_file, language_file, language_menu);
                         } else {
                             ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)frame.text_40, 0, 42, language, language_menu);
                         }
@@ -5707,10 +5713,10 @@ s16 fn_00823950()
         }
         list_row = 1;
     }
-    format_text((u32)text_buffer, (u32)g_00a80de0);
+    format_text((u32)text_buffer, (u32)game_settings_text_6);
     ((T *)(u32)screens)->add_label(choices_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
     if (screen_mode != 3) {
-        currency_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(choices_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+        currency_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(choices_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
     } else {
         ((T *)(u32)screens)->add_label(choices_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0);
         currency_menu = *&frame.part_30;
@@ -5730,17 +5736,17 @@ s16 fn_00823950()
         currency_argument++;
     } while (currency_index < 26);
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80db8, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_7, (u32)empty_text);
     ((T *)(u32)screens)->add_label(choices_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    font_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(choices_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+    font_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(choices_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
     selected_language = *(s32 *)(settings + 8);
     get_font_name(((T *)settings)->get_font_charset(), (u32)text_buffer, 2000);
     ((T *)(u32)screens)->add_label(choices_box, 1, list_row, 1, yellow_colour, 1, 2, yellow_colour, (u32)text_buffer);
     if (screen_mode != 3) {
         if (selected_language != 11 && selected_language != 12) {
-            format_text((u32)text_buffer, (u32)g_009cc33c, (u32)empty_text);
+            format_text((u32)text_buffer, (u32)get_font_name_text_1, (u32)empty_text);
             ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 61, -1, font_menu);
-            format_text((u32)text_buffer, (u32)g_009cc318, (u32)empty_text);
+            format_text((u32)text_buffer, (u32)get_font_name_text_2, (u32)empty_text);
             ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 61, -2, font_menu);
         }
         font_count = get_font_count();
@@ -5761,76 +5767,76 @@ s16 fn_00823950()
     }
     go_on:;
     list_row++;
-    toggle_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
-    format_text((u32)text_buffer, (u32)g_00a80db0);
+    toggle_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
+    format_text((u32)text_buffer, (u32)game_settings_text_8);
     ((T *)(u32)screens)->add_label(toggle_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80da8);
+    format_text((u32)text_buffer, (u32)game_settings_text_9);
     if ((*(s32 *)(settings + 4) & 0x200000) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 1, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x200000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80da0);
+    format_text((u32)text_buffer, (u32)game_settings_text_10);
     if ((*(s32 *)(settings + 4) & 0x400000) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x400000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80d98);
+    format_text((u32)text_buffer, (u32)game_settings_text_11);
     if ((*(s32 *)(settings + 4) & 0x800000) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 3, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 3, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x800000);
     }
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80d88);
+    format_text((u32)text_buffer, (u32)game_settings_text_12);
     ((T *)(u32)screens)->add_label(toggle_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80d60, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_13, (u32)empty_text);
     if ((s8)(*(s8 *)(settings + 4) & 8) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 1, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 8);
     }
-    format_text((u32)text_buffer, (u32)g_00a80d54);
+    format_text((u32)text_buffer, (u32)game_settings_text_14);
     if ((s8)(*(s8 *)(settings + 4) & 16) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 16);
     }
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80d40);
+    format_text((u32)text_buffer, (u32)game_settings_text_15);
     ((T *)(u32)screens)->add_label(toggle_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80d18, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_16, (u32)empty_text);
     if ((s8)(*(s8 *)(settings + 4) & 32) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 1, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 32);
     }
-    format_text((u32)text_buffer, (u32)g_00a80cf0, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_17, (u32)empty_text);
     if ((s8)(*(s8 *)(settings + 4) & 64) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 64);
     }
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80ce8);
+    format_text((u32)text_buffer, (u32)game_settings_text_18);
     ((T *)(u32)screens)->add_label(toggle_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80ccc, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_19, (u32)empty_text);
     if ((s8)(*(s8 *)(settings + 4) & 128) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 1, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 128);
     }
-    format_text((u32)text_buffer, (u32)g_00a80cb0, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_20, (u32)empty_text);
     if ((*(s32 *)(settings + 4) & 256) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(toggle_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 256);
     }
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80ca4);
+    format_text((u32)text_buffer, (u32)game_settings_text_21);
     ((T *)(u32)screens)->add_label(toggle_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80c78, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_22, (u32)empty_text);
     if (((Bits0_1 *)(settings + 4))->field != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else if (screen_mode != 2 && screen_mode != 3) {
@@ -5838,7 +5844,7 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 1, 0, 44, 2, bright_green_colour, (u32)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80c48, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_23, (u32)empty_text);
     if ((s8)(*(s8 *)(settings + 4) & 2) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else if (screen_mode != 2 && screen_mode != 3) {
@@ -5846,7 +5852,7 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 1, 0, 44, 2, bright_green_colour, (u32)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80c40);
+    format_text((u32)text_buffer, (u32)game_settings_text_24);
     if ((s8)(*(s8 *)(settings + 4) & 4) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 3, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else if (screen_mode != 2 && screen_mode != 3) {
@@ -5855,9 +5861,9 @@ s16 fn_00823950()
         ((T *)(u32)screens)->add_label(toggle_box, 3, list_row, 1, 0, 44, 2, bright_green_colour, (u32)text_buffer);
     }
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80c30);
+    format_text((u32)text_buffer, (u32)game_settings_text_25);
     ((T *)(u32)screens)->add_label(toggle_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    print_to_text((u32)text_buffer, (u32)g_00a80c28);
+    print_to_text((u32)text_buffer, (u32)game_settings_text_26);
     if ((*(s32 *)(settings + 4) & 512) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else if (screen_mode != 2 && screen_mode != 3) {
@@ -5865,7 +5871,7 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_label(toggle_box, 1, list_row, 1, 0, 44, 2, bright_green_colour, (u32)text_buffer);
     }
-    print_to_text((u32)text_buffer, (u32)g_00a80c20);
+    print_to_text((u32)text_buffer, (u32)game_settings_text_27);
     if ((*(s32 *)(settings + 4) & 1024) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else if (screen_mode != 2 && screen_mode != 3) {
@@ -5873,7 +5879,7 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_label(toggle_box, 2, list_row, 1, 0, 44, 2, bright_green_colour, (u32)text_buffer);
     }
-    print_to_text((u32)text_buffer, (u32)g_00a80c18);
+    print_to_text((u32)text_buffer, (u32)game_settings_text_28);
     if ((*(s32 *)(settings + 4) & 2048) != 0) {
         ((T *)(u32)screens)->add_label(toggle_box, 3, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else if (screen_mode != 2 && screen_mode != 3) {
@@ -5881,59 +5887,59 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_label(toggle_box, 3, list_row, 1, 0, 44, 2, bright_green_colour, (u32)text_buffer);
     }
-    period_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, list_top, 719, list_bottom, 5, (u32)wide_column_widths, row_count, (u32)frame.text_1c, 1, 0, -1);
+    period_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(170, list_top, 719, list_bottom, 5, (u32)wide_column_widths, row_count, (u32)frame.text_1c, 1, 0, -1);
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80c0c);
+    format_text((u32)text_buffer, (u32)game_settings_text_29);
     ((T *)(u32)screens)->add_label(period_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
     if (screen_mode != 3) {
-        period_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(period_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
+        period_menu = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x100030, dark_green_colour, ((T *)(u32)screens)->add_button(period_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0, 0, 0));
     } else {
         ((T *)(u32)screens)->add_label(period_box, 2, list_row, 48, black_colour, 12, 1, light_grey_colour, 0);
         period_menu = *&frame.part_30;
     }
-    format_text((u32)text_buffer, (u32)g_00a80c04);
+    format_text((u32)text_buffer, (u32)game_settings_text_30);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 44, 0x1000, period_menu);
     }
     if ((*(s32 *)(settings + 4) & 0x1000) != 0) {
         strcpy((s8 *)frame.text_40, (s8 *)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80bf8);
+    format_text((u32)text_buffer, (u32)game_settings_text_31);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 45, 7, period_menu);
     }
     if ((*(s32 *)(settings + 4) & 0x2000) != 0 && *(s16 *)(settings + 13) == 7) {
         strcpy((s8 *)frame.text_40, (s8 *)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80be8);
+    format_text((u32)text_buffer, (u32)game_settings_text_32);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 45, 14, period_menu);
     }
     if ((*(s32 *)(settings + 4) & 0x2000) != 0 && *(s16 *)(settings + 13) == 14) {
         strcpy((s8 *)frame.text_40, (s8 *)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80bdc);
+    format_text((u32)text_buffer, (u32)game_settings_text_33);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 45, 30, period_menu);
     }
     if ((*(s32 *)(settings + 4) & 0x2000) != 0 && *(s16 *)(settings + 13) == 30) {
         strcpy((s8 *)frame.text_40, (s8 *)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80bc8);
+    format_text((u32)text_buffer, (u32)game_settings_text_34);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 45, 90, period_menu);
     }
     if ((*(s32 *)(settings + 4) & 0x2000) != 0 && *(s16 *)(settings + 13) == 90) {
         strcpy((s8 *)frame.text_40, (s8 *)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80bb4);
+    format_text((u32)text_buffer, (u32)game_settings_text_35);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 45, 180, period_menu);
     }
     if ((*(s32 *)(settings + 4) & 0x2000) != 0 && *(s16 *)(settings + 13) == 180) {
         strcpy((s8 *)frame.text_40, (s8 *)text_buffer);
     }
-    format_text((u32)text_buffer, (u32)g_00a80ba8);
+    format_text((u32)text_buffer, (u32)game_settings_text_36);
     if (screen_mode != 3) {
         ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, (u32)text_buffer, 0, 45, 360, period_menu);
     }
@@ -5942,9 +5948,9 @@ s16 fn_00823950()
     }
     print_to_text((u32)text_buffer, (u32)text_format, (u32)frame.text_40);
     ((T *)(u32)screens)->add_label(period_box, 1, list_row, 1, 0, 1, 2, yellow_colour, (u32)text_buffer);
-    yes_no_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
+    yes_no_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80b94);
+    format_text((u32)text_buffer, (u32)game_settings_text_37);
     ((T *)(u32)screens)->add_label(yes_no_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
     format_text((u32)text_buffer, (u32)yes_label);
     if ((*(s32 *)(settings + 4) & 0x4000) != 0) {
@@ -5958,9 +5964,9 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_button(yes_no_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x8000);
     }
-    paired_choice_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
+    paired_choice_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80b84);
+    format_text((u32)text_buffer, (u32)game_settings_text_38);
     ((T *)(u32)screens)->add_label(paired_choice_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
     format_text((u32)text_buffer, (u32)yes_label);
     option_flags = *(s32 *)(settings + 4);
@@ -5975,59 +5981,59 @@ s16 fn_00823950()
     } else {
         ((T *)(u32)screens)->add_button(paired_choice_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x40000000);
     }
-    later_options_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
+    later_options_box = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(170, list_top, 719, list_bottom, 5, (u32)frame.bytes_0, row_count, (u32)frame.text_1c, 1, 0, -1);
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80b74);
+    format_text((u32)text_buffer, (u32)game_settings_text_39);
     ((T *)(u32)screens)->add_label(later_options_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80b50, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_40, (u32)empty_text);
     if ((*(s32 *)(settings + 4) & 0x10000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 1, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x10000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80b2c, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_41, (u32)empty_text);
     if ((*(s32 *)(settings + 4) & 0x20000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x20000);
     }
     list_row++;
-    format_text((u32)text_buffer, (u32)g_00a80b18);
+    format_text((u32)text_buffer, (u32)game_settings_text_42);
     ((T *)(u32)screens)->add_label(later_options_box, 0, list_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80aec, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_43, (u32)empty_text);
     if ((*(s32 *)(settings + 4) & 0x40000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 1, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 1, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x40000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80ac4, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_44, (u32)empty_text);
     if ((*(s32 *)(settings + 4) & 0x80000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 2, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 2, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x80000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80a9c, (u32)empty_text);
+    format_text((u32)text_buffer, (u32)game_settings_text_45, (u32)empty_text);
     if ((*(s32 *)(settings + 4) & 0x100000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 3, list_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 3, list_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x100000);
     }
     last_row = list_row + 1;
-    format_text((u32)text_buffer, (u32)g_00a80a90);
+    format_text((u32)text_buffer, (u32)game_settings_text_46);
     ((T *)(u32)screens)->add_label(later_options_box, 0, last_row, 1, 0, 1, 3, silver_colour, (u32)text_buffer);
-    format_text((u32)text_buffer, (u32)g_00a80a88);
+    format_text((u32)text_buffer, (u32)game_settings_text_47);
     if ((*(s32 *)(settings + 4) & 0x1000000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 1, last_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 1, last_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x1000000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80a80);
+    format_text((u32)text_buffer, (u32)game_settings_text_48);
     if ((*(s32 *)(settings + 4) & 0x2000000) != 0) {
         ((T *)(u32)screens)->add_label(later_options_box, 2, last_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     } else {
         ((T *)(u32)screens)->add_button(later_options_box, 2, last_row, 1, 0, 12, 2, bright_green_colour, (u32)text_buffer, 44, 0x2000000);
     }
-    format_text((u32)text_buffer, (u32)g_00a80a78);
+    format_text((u32)text_buffer, (u32)game_settings_text_49);
     if ((*(s32 *)(settings + 4) & 0x4000000) != 0) {
         return ((T *)(u32)screens)->add_label(later_options_box, 3, last_row, 545, yellow_colour, 12, 2, yellow_colour, (u32)text_buffer);
     }
@@ -6047,7 +6053,7 @@ extern "C" void delete_object(s32);  // fn_00944c94
 struct T {
     s16 get_row_value(s32);  // fn_00468b10
     s32 get_row_data(s32);  // fn_00468b90
-    s32 get_row_value_2(s32);  // fn_004739a0
+    s32 get_row_item_data(s32);  // fn_004739a0
     void shut_down_subsystems();  // fn_005d7b70
     void set_default_options();  // fn_005d7bc0
     void set_option(s32);  // fn_005d7c60
@@ -6068,7 +6074,7 @@ struct Screen {
     s16 row_first_or_usual(s16 id) { s16 v = 0; v |= (s16)row_first(id); return v != 0 ? v : *(s16 *)((u8 *)this + 0x26278e); }
 };
 extern "C" Screen screens;
-s32 fn_008259a0(s32 key)
+s32 run_game_settings_input(s32 key)  // fn_008259a0
 {
     s32 config = ((T *)(u32)&screens)->get_page_value(0);
     s32 mode = ((T *)(u32)&screens)->get_page_value(1);
@@ -6105,19 +6111,19 @@ s32 fn_008259a0(s32 key)
             }
             s16 row_value = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
             if ((row_value != 0 ? row_value : *(s16 *)fallback_widget_id) == 61) {
-                Person *row_value_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key));
+                Person *row_value_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_item_data(key));
                 ((T *)config)->set_font_charset((s32)row_value_2);
                 return -11;
             }
             s16 row_value_3 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
             if ((row_value_3 != 0 ? row_value_3 : *(s16 *)fallback_widget_id) == 43) {
-                Person *row_value_2_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key));
+                Person *row_value_2_2 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_item_data(key));
                 ((T *)config)->set_region_index((s32)row_value_2_2);
                 return -11;
             }
             s16 row_value_4 = ((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value(key);
             if ((row_value_4 != 0 ? row_value_4 : *(s16 *)fallback_widget_id) == 44) {
-                Person *row_value_2_3 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_value_2(key));
+                Person *row_value_2_3 = (Person *)(((T *)*(s32 *)((u32)page_displays + screens.cur * 768))->get_row_item_data(key));
                 ((T *)config)->set_option((s32)row_value_2_3);
                 return -11;
             }
@@ -6148,7 +6154,7 @@ u32 open_hall_of_fame_screen()
 // fn_00825d10 exact
 struct T {
     s32 draw_text_box(s32, s32, s32, s32, s32, s32, s32, s32, s16, s16, s32, s16, s16, s32, s32, s32, s32, s32);  // fn_0055f990
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 struct Held70 { u8 gap[0x70]; Date date; Held70() {} ~Held70() {} };
 
@@ -6177,7 +6183,7 @@ void draw_hall_of_fame()
     get_fame_category_name(selected_view, text_buffer, 2000, 0);
     screens.draw_heading(text_buffer, 0);
     format_text(text_buffer, view_label_2);
-    s32 view_menu = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    s32 view_menu = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(110, 145, 235, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     s32 view_list = sort_fame_categories(1);
     get_fame_category_name(*(s8 *)view_list, out, 200, 1);
     print_to_text(text_buffer, leading_space_format, out);
@@ -6188,7 +6194,7 @@ void draw_hall_of_fame()
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 46, param_c, view_menu);
     }
     format_text(text_buffer, hall_of_fame_text_1);
-    s32 first_group = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_menu));
+    s32 first_group = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_menu));
     entry = (s8 *)(view_list + 1);
     for (s32 i = 13; i != 0; i--) {
         get_fame_category_name(*entry, out, 200, 1);
@@ -6210,7 +6216,7 @@ void draw_hall_of_fame()
         entry++;
     }
     format_text(text_buffer, hall_of_fame_text_2);
-    s32 second_group = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_menu));
+    s32 second_group = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 48, dark_green_colour, ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 0, 0, view_menu));
     second_entry = (s8 *)(view_list + 14);
     for (s32 j = 14; j != 0; j--) {
         get_fame_category_name(*second_entry, out, 200, 1);
@@ -6232,7 +6238,7 @@ void draw_hall_of_fame()
         second_entry++;
     }
     format_text(text_buffer, game_settings_text_48);
-    s32 area = ((T *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    s32 area = ((T *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, hall_of_fame_text_3);
     ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 47, 0, area);
     format_text(text_buffer, hall_of_fame_text_4);
@@ -6241,7 +6247,7 @@ void draw_hall_of_fame()
     } else {
         ((T *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 33, 1, black_colour, (u32)text_buffer, 0, 0, 0, area);
     }
-    s32 list_box = ((T *)page_displays[current_page].display)->draw_text(110, 170, 780, 535, 5, (u32)row_data, 20, 0, 2, 0, -1);
+    s32 list_box = ((T *)page_displays[current_page].display)->create_area(110, 170, 780, 535, 5, (u32)row_data, 20, 0, 2, 0, -1);
     s32 row = 0;
     s8 rank = 0;
     while (rank < 100) {
@@ -6257,7 +6263,7 @@ void draw_hall_of_fame()
             s32 packed_date = *(s32 *)((u8 *)&hall_entry + 100);
             s32 date_value = packed_date;
             if (packed_date > 0) {
-                s32 date_record = fn_00946c40((u32)&date_value);
+                s32 date_record = convert_to_local_time((u32)&date_value);
                 date_2.set_day_month_year(*(s16 *)(date_record + 12), *(s8 *)(date_record + 16), (s16)(*(s16 *)(date_record + 20) + 1900), -1);
                 date_2.format_short_weekday_date(out, 200, 255);
                 ((SearchEditSession *)&screens)->add_label(list_box, 3, row, 1, 0, 1, 1, orange_colour, (char *)out);
@@ -6343,7 +6349,7 @@ s32 run_hall_of_fame_input(s32 key)
         }
     }
     if ((s16)key != -1) {
-        screens.set_page_value(1, screens.get_selected_row(screens.get_page_value(2)), 0);
+        screens.set_page_value(1, screens.get_list_first_line(screens.get_page_value(2)), 0);
     }
     action = row_first_or_usual((u32)&screens, (s16)key);
     if (action == 46) {
@@ -6412,7 +6418,7 @@ void draw_disk_full()
     screens.draw_title_bar(red_colour, light_grey_colour, title_text);
     format_text(text_buffer, disk_full_text_1);
     screens.draw_heading(text_buffer, 0);
-    print_to_text((char *)&arguments, character_format, fn_009473a7() + 64);
+    print_to_text((char *)&arguments, character_format, get_current_drive_number() + 64);
     if (reason == 0) {
         format_text(text_buffer, disk_full_text_2, &arguments);
     } else {
@@ -6451,7 +6457,7 @@ s32 run_error_screen_input(s32 key)
 }
 
 // fn_00826ce0 exact
-u32 open_disk_full_screen_setup(u32 argument)
+u32 open_out_of_memory_screen(u32 argument)
 {
     u32 result = screens.open_page((u32)draw_out_of_memory, (char *)(u32)run_error_screen_input_setup, (u32)is_game_in_progress, 0, 0);
     if (result) {
@@ -6531,8 +6537,8 @@ u32 give_manager_club_control(Person *manager, Club *club)
             manager_manager->remove_manager(linked_club, 3, 0, 1);
         }
     }
-    if (is_human_club(club) != 0 && is_youth_national_team(club) == 0) {
-        national_team = get_national_team_database(club->nation);
+    if (is_national_team(club) != 0 && is_youth_national_team(club) == 0) {
+        national_team = get_youth_national_team(club->nation);
         if (national_team->manager != 0) {
             s32 is_managed_by_human_2 = is_managed_by_human(national_team, 1, 1, 0, 0);
             if (is_managed_by_human_2 == 0) {
@@ -6558,32 +6564,32 @@ u32 give_manager_club_control(Person *manager, Club *club)
 
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
-extern "C" u8 g_00987da0[];
+extern "C" u8 data_folder[];  // g_00987da0
 extern "C" u8 text_read_mode[];
 extern "C" u8 extra_data_folder[];
-extern "C" s32 g_009cd1f8;
-extern "C" u8 g_009eb244[];
-extern "C" u8 g_009eb290[];
+extern "C" s32 computer_bids_enabled;  // g_009cd1f8
+extern "C" u8 load_setup_file_text_11[];  // g_009eb244
+extern "C" u8 game_settings_text_5[];  // g_009eb290
 extern "C" s8 is_match_engine_enabled;
 extern "C" u8 setup_source[];
 extern "C" u8 quick_start_folder_key[];
 extern "C" u8 quick_start_extension[];
-extern "C" u8 g_00a81288[];
-extern "C" u8 g_00a81298[];
-extern "C" u8 g_00a812a4[];
+extern "C" u8 load_setup_file_text_15[];  // g_00a81288
+extern "C" u8 load_setup_file_text_14[];  // g_00a81298
+extern "C" u8 load_setup_file_text_13[];  // g_00a812a4
 extern "C" u8 answer_no_text[];
 extern "C" u8 answer_yes_text[];
-extern "C" u8 g_00a812c4[];
-extern "C" u8 g_00a812dc[];
-extern "C" u8 g_00a812e8[];
-extern "C" u8 g_00a812fc[];
-extern "C" u8 g_00a81310[];
-extern "C" u8 g_00a81318[];
-extern "C" u8 g_00a81320[];
-extern "C" u8 g_00a81330[];
-extern "C" u8 g_00a81338[];
-extern "C" u8 g_00a81340[];
-extern "C" u8 g_00a81348[];
+extern "C" u8 load_setup_file_text_12[];  // g_00a812c4
+extern "C" u8 load_setup_file_text_10[];  // g_00a812dc
+extern "C" u8 load_setup_file_text_9[];  // g_00a812e8
+extern "C" u8 load_setup_file_text_8[];  // g_00a812fc
+extern "C" u8 load_setup_file_text_7[];  // g_00a81310
+extern "C" u8 load_setup_file_text_6[];  // g_00a81318
+extern "C" u8 load_setup_file_text_5[];  // g_00a81320
+extern "C" u8 load_setup_file_text_4[];  // g_00a81330
+extern "C" u8 load_setup_file_text_3[];  // g_00a81338
+extern "C" u8 load_setup_file_text_2[];  // g_00a81340
+extern "C" u8 load_setup_file_text_1[];  // g_00a81348
 extern "C" u8 empty_text[];
 extern "C" u8 nation_count[];
 extern "C" u8 club_count[];
@@ -6606,15 +6612,15 @@ extern "C" s16 current_page;
 extern "C" u8 last_autosave_date[];
 extern "C" s32 is_starting_new_game;
 extern "C" s32 has_save_file_name;
-extern "C" s32 g_00dd713c;
+extern "C" s32 is_started_from_setup_file;  // g_00dd713c
 s32 load_database_unflagged(s32, s32);  // fn_00524d50
 s32 has_language_file(s32);  // fn_00535930
 s32 pick_first_name(s32);  // fn_00539c60
 s32 pick_second_name(s32);  // fn_0053a1b0
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s8 is_in_running_competition(s32);  // fn_00544820
 s32 get_nation_code(s32);  // fn_005454c0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 set_up_nation_seasons();  // fn_00667150
@@ -6633,11 +6639,11 @@ extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" void close_file(s32);  // fn_00945a09
-extern "C" s32 fn_00945a60(s32, s32);
+extern "C" s32 find_substring(s32, s32);  // fn_00945a60
 extern "C" s32 open_file(s32, s32);  // fn_00945b00
-extern "C" void fn_00945b13(s32, s32, s32, s32, s32);
-extern "C" s32 fn_00946fa0(s32, s32, s32);
-extern "C" s32 fn_00947120(s32, s32, s32);
+extern "C" void join_path_parts(s32, s32, s32, s32, s32);  // fn_00945b13
+extern "C" s32 compare_text_prefix(s32, s32, s32);  // fn_00946fa0
+extern "C" s32 compare_text_prefix_ignoring_case(s32, s32, s32);  // fn_00947120
 extern "C" s8 *strcpy(s8 *, s8 *);
 extern "C" u32 strlen(s8 *);
 struct T {
@@ -6650,7 +6656,7 @@ struct T {
     void set_holiday_value(s32, s32);  // fn_005fd2f0
 };
 
-u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
+u32 load_setup_file(s32 setup_file_path, s32 quick_start_name)  // fn_00827110
 {
     u8 whole_frame[2048];
 
@@ -6686,7 +6692,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
     s32 next_char_address;
     s32 extra_folder_path;
     s32 main_folder_path;
-    main_folder_path = build_file_path((u32)g_00987da0, (u32)empty_text);
+    main_folder_path = build_file_path((u32)data_folder, (u32)empty_text);
     strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 12)), (s8 *)main_folder_path);
     extra_folder_path = build_file_path((u32)extra_data_folder, (u32)empty_text);
     strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 1528)), (s8 *)extra_folder_path);
@@ -6731,23 +6737,23 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                     line_cursor = next_char_address;
                 }
             }
-            if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a81348, 9) == 0) {
-                if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), (u32)g_00a81340) != 0) {
+            if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_1, 9) == 0) {
+                if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), (u32)load_setup_file_text_2) != 0) {
                     ((T *)game_settings)->set_option(1);
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), (u32)g_00a81338) != 0) {
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), (u32)load_setup_file_text_3) != 0) {
                     ((T *)game_settings)->set_option(2);
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), (u32)g_00a81330) != 0) {
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), (u32)load_setup_file_text_4) != 0) {
                     ((T *)game_settings)->set_option(4);
                 }
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a81320, 12) == 0) {
-                if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 12), (u32)g_00a81340) != 0) {
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_5, 12) == 0) {
+                if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 12), (u32)load_setup_file_text_2) != 0) {
                     ((T *)game_settings)->set_option(512);
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 12), (u32)g_00a81318) != 0) {
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 12), (u32)load_setup_file_text_6) != 0) {
                     ((T *)game_settings)->set_option(1024);
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 12), (u32)g_00a81310) != 0) {
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 12), (u32)load_setup_file_text_7) != 0) {
                     ((T *)game_settings)->set_option(2048);
                 }
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a812fc, 19) == 0) {
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_8, 19) == 0) {
                 if (nations == 0) {
                     if (load_database_unflagged((u32)(*(u8 (*)[260])(whole_frame + 1528)), 1) == 0) {
                         {
@@ -6759,7 +6765,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                             *(s32 *)left_button_down = 0;
                         }
                         shut_down_game();
-                        do_nothing_finland_awards();
+                        do_nothing_at_all();
                         exit_program(-1);
                     } else {
                         ((T *)game_settings)->save_game_config();
@@ -6781,7 +6787,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                                 *(s32 *)left_button_down = 0;
                             }
                             shut_down_game();
-                            do_nothing_finland_awards();
+                            do_nothing_at_all();
                             exit_program(-1);
                         }
                     }
@@ -6789,7 +6795,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                 background_slot_cursor = (u32)nation_slot_handlers;
                 while (background_slot_cursor < (s32)(u32)nation_handlers_end) {
                     background_nation = *(s32 *)(background_slot_cursor - 8);
-                    if (background_nation != 0 && *(s32 *)background_slot_cursor != 0 && (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(background_nation)) != 0 || matches_nation_group(background_nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0)) {
+                    if (background_nation != 0 && *(s32 *)background_slot_cursor != 0 && (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(background_nation)) != 0 || matches_nation_group(background_nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0)) {
                         background_selection = *(s8 *)(background_nation + 284);
                         if (background_selection == 0) {
                             *(s8 *)(background_nation + 284) = (~((GameConfig *)game_settings)->options & 2 | 1) * 2;
@@ -6800,14 +6806,14 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                             background_league_count++;
                         }
                         nation_code_length = strlen((s8 *)get_nation_code(background_nation));
-                        if ((fn_00946fa0((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(background_nation), nation_code_length) == 0 || matches_nation_group(background_nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0) && main_nation == 0) {
+                        if ((compare_text_prefix((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(background_nation), nation_code_length) == 0 || matches_nation_group(background_nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0) && main_nation == 0) {
                             main_nation = background_nation;
                         }
                     }
                     background_slot_cursor += 72;
                 }
                 file = *(s32 *)(*(u8 (*)[8])(whole_frame + 4));
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a812e8, 19) == 0) {
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_9, 19) == 0) {
                 if (nations == 0) {
                     if (load_database_unflagged((u32)(*(u8 (*)[260])(whole_frame + 1528)), 1) == 0) {
                         {
@@ -6819,7 +6825,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                             *(s32 *)left_button_down = 0;
                         }
                         shut_down_game();
-                        do_nothing_finland_awards();
+                        do_nothing_at_all();
                         exit_program(-1);
                     } else {
                         ((T *)game_settings)->save_game_config();
@@ -6840,7 +6846,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                                 *(s32 *)left_button_down = 0;
                             }
                             shut_down_game();
-                            do_nothing_finland_awards();
+                            do_nothing_at_all();
                             exit_program(-1);
                         }
                     }
@@ -6848,7 +6854,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                 foreground_slot_cursor = (u32)nation_slot_handlers;
                 do {
                     foreground_nation = *(s32 *)(foreground_slot_cursor - 8);
-                    if (foreground_nation != 0 && *(s32 *)foreground_slot_cursor != 0 && (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(foreground_nation)) != 0 || matches_nation_group(foreground_nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0)) {
+                    if (foreground_nation != 0 && *(s32 *)foreground_slot_cursor != 0 && (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19), get_nation_code(foreground_nation)) != 0 || matches_nation_group(foreground_nation, (u32)((*(u8 (*)[1000])(whole_frame + 528)) + 19)) != 0)) {
                         foreground_selection = *(s8 *)(foreground_nation + 284);
                         if (foreground_selection == 0) {
                             *(s8 *)(foreground_nation + 284) = (~((GameConfig *)game_settings)->options & 2) * 2 | 1;
@@ -6860,11 +6866,11 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                     }
                     foreground_slot_cursor += 72;
                 } while (foreground_slot_cursor < (s32)(u32)nation_handlers_end);
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a812dc, 9) == 0) {
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_10, 9) == 0) {
                 language = 0;
-                language_name_cursor = (u32)g_009eb244;
-                while (language_name_cursor < (s32)(u32)g_009eb290) {
-                    if (has_language(language) != 0 && (language_name_cursor == (u32)g_009eb244 || nations == 0 || has_language_file(language) != 0) && fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), *(s32 *)language_name_cursor) != 0) {
+                language_name_cursor = (u32)load_setup_file_text_11;
+                while (language_name_cursor < (s32)(u32)game_settings_text_5) {
+                    if (has_language(language) != 0 && (language_name_cursor == (u32)load_setup_file_text_11 || nations == 0 || has_language_file(language) != 0) && find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 9), *(s32 *)language_name_cursor) != 0) {
                         ((T *)game_settings)->set_language(language);
                         ((T *)game_settings)->save_game_config();
                         break;
@@ -6872,22 +6878,22 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                     language_name_cursor += 4;
                     language++;
                 }
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a812c4, 20) == 0) {
-                if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 20), (u32)answer_yes_text) != 0) {
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_12, 20) == 0) {
+                if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 20), (u32)answer_yes_text) != 0) {
                     is_match_engine_enabled = 1;
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 20), (u32)answer_no_text) != 0) {
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 20), (u32)answer_no_text) != 0) {
                     is_match_engine_enabled = 0;
                 }
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a812a4, 21) == 0) {
-                if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 21), (u32)answer_yes_text) != 0) {
-                    g_009cd1f8 = 1;
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 21), (u32)answer_no_text) != 0) {
-                    g_009cd1f8 = 0;
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_13, 21) == 0) {
+                if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 21), (u32)answer_yes_text) != 0) {
+                    computer_bids_enabled = 1;
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 21), (u32)answer_no_text) != 0) {
+                    computer_bids_enabled = 0;
                 }
-            } else if (fn_00947120((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)g_00a81298, 11) == 0) {
-                if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 11), (u32)answer_yes_text) != 0) {
+            } else if (compare_text_prefix_ignoring_case((u32)(*(u8 (*)[1000])(whole_frame + 528)), (u32)load_setup_file_text_14, 11) == 0) {
+                if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 11), (u32)answer_yes_text) != 0) {
                     holiday_option = 1;
-                } else if (fn_00945a60((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 11), (u32)answer_no_text) != 0) {
+                } else if (find_substring((u32)((*(u8 (*)[1000])(whole_frame + 528)) + 11), (u32)answer_no_text) != 0) {
                     holiday_option = 0;
                 }
             }
@@ -6900,7 +6906,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
         chosen_main_nation = (Nation *)main_nation;
         if (chosen_main_nation != 0 && (s8)(chosen_main_nation->league_selected & 2) != 0) {
             is_starting_new_game = 1;
-            g_00dd713c = 1;
+            is_started_from_setup_file = 1;
             if (check_system_and_cd(quick_start_name != 0) == 0) {
                 {
                     u8 file_name_11[256];
@@ -6911,16 +6917,16 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                     *(s32 *)left_button_down = 0;
                 }
                 shut_down_game();
-                do_nothing_finland_awards();
+                do_nothing_at_all();
                 exit_program(-1);
             }
             if (quick_start_name != 0) {
-                fn_00945b13((u32)(*(u8 (*)[260])(whole_frame + 1788)), 0, build_file_path((u32)quick_start_folder_key, (u32)empty_text), quick_start_name, (u32)quick_start_extension);
+                join_path_parts((u32)(*(u8 (*)[260])(whole_frame + 1788)), 0, build_file_path((u32)quick_start_folder_key, (u32)empty_text), quick_start_name, (u32)quick_start_extension);
                 save_game((u32)(*(u8 (*)[260])(whole_frame + 1788)), 23);
                 close_all_screens(1);
                 return 1;
             }
-            strcpy((s8 *)(game_settings + 275), (s8 *)g_00a81288);
+            strcpy((s8 *)(game_settings + 275), (s8 *)load_setup_file_text_15);
             has_save_file_name = 1;
             ((T *)(u32)last_autosave_date)->copy_date((u32)(*(u8 (*)[8])(whole_frame + 4)), (u32)game_date);
             if (*(s32 *)((u32)page_managers + current_page * 768) == 0) {
@@ -6958,7 +6964,7 @@ u32 fn_00827110(s32 setup_file_path, s32 quick_start_name)
                 while (1) {
                     club_index = random_below(*(s32 *)club_count);
                     club = *(s32 *)clubs + club_index * 581;
-                    if (is_human_club(club) == 0) {
+                    if (is_national_team(club) == 0) {
                         nation_of_club = (Nation *)((s32)((Club *)club)->nation);
                         if (nation_of_club != 0 && (s8)(nation_of_club->league_selected & 2) != 0 && is_in_running_competition(club) != 0) {
                             break;
@@ -7108,7 +7114,7 @@ extern "C" u8 picture_file_extension[];
 extern "C" u8 extra_data_folder[];
 extern "C" s8 use_real_players;
 extern "C" s8 current_language;
-extern "C" u8 g_009cc2ac[];
+extern "C" u8 fog_table_text_1[];  // g_009cc2ac
 extern "C" s32 is_memory_check_enabled;
 extern "C" s32 ENGLAND;
 extern "C" s32 GREECE;
@@ -7116,14 +7122,14 @@ extern "C" s32 GREEK_PREMIER_DIVISION;
 extern "C" s32 GREEK_SECOND_DIVISION;
 extern "C" u8 setup_source[];
 extern "C" u8 auto_setup_file_name[];
-extern "C" u8 g_00a81354[];
-extern "C" u8 g_00a81384[];
-extern "C" u8 g_00a81394[];
-extern "C" u8 g_00a813a0[];
+extern "C" u8 check_system_and_cd_text_7[];  // g_00a81354
+extern "C" u8 check_system_and_cd_text_6[];  // g_00a81384
+extern "C" u8 check_system_and_cd_text_5[];  // g_00a81394
+extern "C" u8 check_system_and_cd_text_4[];  // g_00a813a0
 extern "C" u8 temp_file_pattern[];
-extern "C" u8 g_00a813b4[];
-extern "C" u8 g_00a813c4[];
-extern "C" u8 g_00a813d4[];
+extern "C" u8 check_system_and_cd_text_3[];  // g_00a813b4
+extern "C" u8 check_system_and_cd_text_2[];  // g_00a813c4
+extern "C" u8 check_system_and_cd_text_1[];  // g_00a813d4
 extern "C" s32 award_manager;
 extern "C" u8 empty_text[];
 extern "C" s32 awol_manager;
@@ -7200,12 +7206,12 @@ void scramble_database_people();  // fn_00532e00
 void initialise_players(s32);  // fn_00535a80
 void build_nation_name_ranges();  // fn_00539750
 void compact_history_records();  // fn_00539ae0
-s32 fn_0053b900(s32);  // is_human_club
+s32 is_national_team(s32);  // fn_0053b900
 s32 is_foreign_player(s32, s32, s32);  // fn_0053d980
 void sort_club_id_list(s32);  // fn_0053db40
 void link_reserve_clubs();  // fn_00541e60
 void merge_reserves_into_parents();  // fn_00544970
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void run_game_days_until_now();  // fn_005cc850
 void show_message(s32, s32, s32);  // fn_005e8290
@@ -7213,7 +7219,7 @@ void verify_history_files();  // fn_005f2840
 s32 number_active_nations();  // fn_00669140
 s32 run_nation_set_up();  // fn_00669180
 void format_text(s32, s32, ...);  // fn_0066f4e0
-s32 get_total_memory_megabytes();  // fn_007a1710
+s32 get_available_memory_megabytes();  // fn_007a1710
 s32 get_free_disk_megabytes(s32);  // fn_007a1820
 void load_player_config(s32, s32);  // fn_007a30c0
 void set_start_date();  // fn_00830520
@@ -7230,51 +7236,51 @@ extern "C" s32 allocate_object(s32);  // fn_00944cf1
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00945a60(s32, s32);
-extern "C" s32 fn_00946ebb(s32);
-extern "C" s32 fn_00946fa0(s32, s32, s32);
+extern "C" s32 find_substring(s32, s32);  // fn_00945a60
+extern "C" s32 get_current_time_seconds(s32);  // fn_00946ebb
+extern "C" s32 compare_text_prefix(s32, s32, s32);  // fn_00946fa0
 struct fn_00794ad0 { u8 body[0x1070]; fn_00794ad0(s32); };
-struct fn_00418440 { u8 body[0x10]; fn_00418440(s32); };
+struct AwolManagerObject { u8 body[0x10]; AwolManagerObject(s32); };  // fn_00418440
 struct fn_00442ab0 { u8 body[0x10]; fn_00442ab0(s32); };
-struct fn_005fb430 { u8 body[0x10]; fn_005fb430(s32); };
+struct HumanManagersObject { u8 body[0x10]; HumanManagersObject(s32); };  // fn_005fb430
 struct fn_0079b580 { u8 body[0x10]; fn_0079b580(s32); };
 struct fn_00785b20 { u8 body[0x14]; fn_00785b20(s32); };
-struct fn_0072b1d0 { u8 body[0x18]; fn_0072b1d0(s32); };
+struct MediaObject { u8 body[0x18]; MediaObject(s32); };  // fn_0072b1d0
 struct fn_00868390 { u8 body[0x18]; fn_00868390(s32); };
 struct fn_0085b670 { u8 body[0x19]; fn_0085b670(); };
-struct fn_0068dbf0 { u8 body[0x1c]; fn_0068dbf0(s32); };
-struct fn_00729000 { u8 body[0x20]; fn_00729000(s32, s32); };
+struct ManagerManagerObject { u8 body[0x1c]; ManagerManagerObject(s32); };  // fn_0068dbf0
+struct MatchStatsStoreObject { u8 body[0x20]; MatchStatsStoreObject(s32, s32); };  // fn_00729000
 struct fn_00859aa0 { u8 body[0x2]; fn_00859aa0(s32); };
-struct fn_005554a0 { u8 body[0x2a]; fn_005554a0(s32); };
-struct fn_0062a680 { u8 body[0x2c]; fn_0062a680(s32); };
+struct DisciplineManagerObject { u8 body[0x2a]; DisciplineManagerObject(s32); };  // fn_005554a0
+struct InjuriesObject { u8 body[0x2c]; InjuriesObject(s32); };  // fn_0062a680
 struct fn_00444520 { u8 body[0x30]; fn_00444520(s32); };
-struct fn_005c1f80 { u8 body[0x3507]; fn_005c1f80(); };
-struct fn_0076a4e0 { u8 body[0x3a]; fn_0076a4e0(s32); };
-struct fn_004c7040 { u8 body[0x3c]; fn_004c7040(s32); };
-struct fn_005af630 { u8 body[0x40]; fn_005af630(s32); };
-struct fn_007bfd50 { u8 body[0x48]; fn_007bfd50(s32); };
-struct fn_0059a370 { u8 body[0x4]; fn_0059a370(s32); };
-struct fn_00893dc0 { u8 body[0x609]; fn_00893dc0(s32); };
+struct FriendlyManagerObject { u8 body[0x3507]; FriendlyManagerObject(); };  // fn_005c1f80
+struct NationalTeamsObject { u8 body[0x3a]; NationalTeamsObject(s32); };  // fn_0076a4e0
+struct ContractManagerObject { u8 body[0x3c]; ContractManagerObject(s32); };  // fn_004c7040
+struct FogOfWarObject { u8 body[0x40]; FogOfWarObject(s32); };  // fn_005af630
+struct PlayerStatsObject { u8 body[0x48]; PlayerStatsObject(s32); };  // fn_007bfd50
+struct FinancesObject { u8 body[0x4]; FinancesObject(s32); };  // fn_0059a370
+struct TacticsObject { u8 body[0x609]; TacticsObject(s32); };  // fn_00893dc0
 struct fn_007a5380 { u8 body[0x60]; fn_007a5380(s32); };
-struct fn_008b0ec0 { u8 body[0x688f]; fn_008b0ec0(s32); };
-struct fn_00903360 { u8 body[0x698]; fn_00903360(); };
-struct fn_005f97c0 { u8 body[0x6]; fn_005f97c0(); };
-struct fn_0090d140 { u8 body[0x6a]; fn_0090d140(); };
-struct fn_004c5fe0 { u8 body[0x75]; fn_004c5fe0(); };
-struct fn_005697e0 { u8 body[0x8]; fn_005697e0(s32); };
+struct TrainingManagerObject { u8 body[0x688f]; TrainingManagerObject(s32); };  // fn_008b0ec0
+struct UefaSeedingObject { u8 body[0x698]; UefaSeedingObject(); };  // fn_00903360
+struct HostCountriesObject { u8 body[0x6]; HostCountriesObject(); };  // fn_005f97c0
+struct VirtualStaffObject { u8 body[0x6a]; VirtualStaffObject(); };  // fn_0090d140
+struct ConmebolSeedingObject { u8 body[0x75]; ConmebolSeedingObject(); };  // fn_004c5fe0
+struct DisputeListObject { u8 body[0x8]; DisputeListObject(s32); };  // fn_005697e0
 struct fn_0084b940 { u8 body[0x8]; fn_0084b940(s32); };
-struct fn_008bba30 { u8 body[0x94a]; fn_008bba30(s32); };
+struct TransferManagerObject { u8 body[0x94a]; TransferManagerObject(s32); };  // fn_008bba30
 struct fn_007da190 { u8 body[0xa]; fn_007da190(s8); };
-struct fn_007e5fc0 { u8 body[0xab]; fn_007e5fc0(s32); };
-struct fn_005a4fc0 { u8 body[0xc]; fn_005a4fc0(s32); };
-struct fn_009226c0 { u8 body[0xc]; fn_009226c0(); };
-struct fn_00413180 { u8 body[0xe0]; fn_00413180(s32); };
-struct fn_007f6760 { u8 body[0xe8]; fn_007f6760(s32); };
+struct ReserveFixtureManagerObject { u8 body[0xab]; ReserveFixtureManagerObject(s32); };  // fn_007e5fc0
+struct FineManagerObject { u8 body[0xc]; FineManagerObject(s32); };  // fn_005a4fc0
+struct WeatherObject { u8 body[0xc]; WeatherObject(); };  // fn_009226c0
+struct AwardManagerObject { u8 body[0xe0]; AwardManagerObject(s32); };  // fn_00413180
+struct ScoutManagerObject { u8 body[0xe8]; ScoutManagerObject(s32); };  // fn_007f6760
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     s32 copy_date(s32, s32);  // fn_00417c10
     void init_all_staff_contracts();  // fn_004c7560
-    s32 fn_0054cab0(s32, s32);
+    s32 subtract_weeks_from_date(s32, s32);  // fn_0054cab0
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     void recalculate_wage_budgets();  // fn_0059cf50
     s32 init_fix_man(s32, s32, s8);  // fn_005a9cf0
@@ -7284,7 +7290,7 @@ struct T {
     void number_all_league_squads();  // fn_00859dc0
 };
 
-u32 fn_00828110(u32 silent)
+u32 check_system_and_cd(u32 silent)  // fn_00828110
 {
     u8 whole_frame[2864];
     u8 dates[16];
@@ -7312,7 +7318,7 @@ u32 fn_00828110(u32 silent)
     s8 current_training;
     s32 max_attendance_base;
     s32 max_attendance_reputation;
-    s32 is_human_club;
+    s32 national_team;
     s32 default_min_attendance;
     s32 min_attendance_reputation;
     s32 is_human_club_2;
@@ -7391,7 +7397,7 @@ u32 fn_00828110(u32 silent)
     s32 drive;
     drive_path = 0;
     if (get_free_disk_megabytes(0) >= 25) {
-        if (is_memory_check_enabled == 0 || get_total_memory_megabytes() >= 50) {
+        if (is_memory_check_enabled == 0 || get_available_memory_megabytes() >= 50) {
             while (1) {
                 if (GetLogicalDriveStringsA(200, (u32)(*(u8 (*)[200])(whole_frame + 732))) != 0) {
                     cd_drive_offset = 0;
@@ -7420,16 +7426,16 @@ u32 fn_00828110(u32 silent)
                                         ((T *)game_settings)->save_game_config();
                                     }
                                     link_reserve_clubs();
-                                    if (fn_00945a60((u32)command_line_options, (u32)picture_file_extension) != 0) {
+                                    if (find_substring((u32)command_line_options, (u32)picture_file_extension) != 0) {
                                         verify_picture_names();
                                     }
-                                    if (fn_00945a60((u32)command_line_options, (u32)g_00a813d4) != 0) {
+                                    if (find_substring((u32)command_line_options, (u32)check_system_and_cd_text_1) != 0) {
                                         verify_history_files();
                                     }
-                                    if (fn_00945a60((u32)command_line_options, (u32)g_00a813c4) != 0) {
+                                    if (find_substring((u32)command_line_options, (u32)check_system_and_cd_text_2) != 0) {
                                         load_player_config(0x203b, 1);
                                     }
-                                    if (fn_00945a60((u32)command_line_options, (u32)g_00a813b4) != 0) {
+                                    if (find_substring((u32)command_line_options, (u32)check_system_and_cd_text_3) != 0) {
                                         check_euro_config();
                                     }
                                     build_nation_name_ranges();
@@ -7453,12 +7459,12 @@ u32 fn_00828110(u32 silent)
                                             *(s32 *)left_button_down = 0;
                                         }
                                         shut_down_game();
-                                        do_nothing_finland_awards();
+                                        do_nothing_at_all();
                                         exit_program(-1);
                                     }
                                     sort_club_id_list(1);
                                     set_start_date();
-                                    ((T *)(u32)game_start_date)->copy_date((u32)(dates + 8), ((T *)(u32)game_start_date)->fn_0054cab0((u32)dates, 4));
+                                    ((T *)(u32)game_start_date)->copy_date((u32)(dates + 8), ((T *)(u32)game_start_date)->subtract_weeks_from_date((u32)dates, 4));
                                     people_total = *(s32 *)person_count;
                                     person_contract_count = people_total;
                                     memory_2 = allocate(people_total * 79);
@@ -7471,7 +7477,7 @@ u32 fn_00828110(u32 silent)
                                             *(s32 *)left_button_down = 0;
                                         }
                                         shut_down_game();
-                                        do_nothing_finland_awards();
+                                        do_nothing_at_all();
                                         exit_program(-1);
                                     }
                                     person = *(s32 *)persons;
@@ -7559,7 +7565,7 @@ u32 fn_00828110(u32 silent)
                                             *(s32 *)left_button_down = 0;
                                         }
                                         shut_down_game();
-                                        do_nothing_finland_awards();
+                                        do_nothing_at_all();
                                         exit_program(-1);
                                     }
                                     count_4 = 0;
@@ -7575,7 +7581,7 @@ u32 fn_00828110(u32 silent)
                                     } else {
                                         seat_2 = -1;
                                     }
-                                    session_start_time = fn_00946ebb((u32)&(*(s32 *)(whole_frame + 512)));
+                                    session_start_time = get_current_time_seconds((u32)&(*(s32 *)(whole_frame + 512)));
                                     count_3 = 0;
                                     total_play_time = 0;
                                     if (*(s32 *)club_count > 0) {
@@ -7603,11 +7609,11 @@ u32 fn_00828110(u32 silent)
                                     count = 1;
                                     while (count <= 2) {
                                         if (count == second_pass_number) {
-                                            format_text((u32)(*(u8 (*)[200])(whole_frame + 516)), (u32)g_009cc2ac);
+                                            format_text((u32)(*(u8 (*)[200])(whole_frame + 516)), (u32)fog_table_text_1);
                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), first, second, seat_2);
                                             delete_matching_temp_files((u32)temp_file_pattern);
                                             if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                     is_out_of_memory = first;
                                                     first = 0;
                                                     return first;
@@ -7624,13 +7630,13 @@ u32 fn_00828110(u32 silent)
                                                     return first;
                                                 }
                                                 if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                    if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                    if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                         is_out_of_memory = first;
                                                         first = 0;
                                                         return first;
                                                     }
                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 3, second, seat_2);
-                                                    new_tactics_manager = (u32)new fn_00893dc0(drive_path);
+                                                    new_tactics_manager = (u32)new TacticsObject(drive_path);
                                                     tactics_manager = new_tactics_manager;
                                                     if (new_tactics_manager == drive_path) {
                                                         {
@@ -7643,13 +7649,13 @@ u32 fn_00828110(u32 silent)
                                                         return first;
                                                     }
                                                     if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                             is_out_of_memory = first;
                                                             first = 0;
                                                             return first;
                                                         }
                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 4, second, seat_2);
-                                                        new_human_managers = (u32)new fn_005fb430(drive_path);
+                                                        new_human_managers = (u32)new HumanManagersObject(drive_path);
                                                         human_managers = new_human_managers;
                                                         if (new_human_managers == drive_path) {
                                                             {
@@ -7662,13 +7668,13 @@ u32 fn_00828110(u32 silent)
                                                             return first;
                                                         }
                                                         if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                            if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                            if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                 is_out_of_memory = first;
                                                                 first = 0;
                                                                 return first;
                                                             }
                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 5, second, seat_2);
-                                                            new_scout_manager = (u32)new fn_007f6760(drive_path);
+                                                            new_scout_manager = (u32)new ScoutManagerObject(drive_path);
                                                             scout_manager = new_scout_manager;
                                                             if (new_scout_manager == drive_path) {
                                                                 {
@@ -7681,7 +7687,7 @@ u32 fn_00828110(u32 silent)
                                                                 return first;
                                                             }
                                                             if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                     is_out_of_memory = first;
                                                                     first = 0;
                                                                     return first;
@@ -7700,13 +7706,13 @@ u32 fn_00828110(u32 silent)
                                                                     return first;
                                                                 }
                                                                 if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                    if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                    if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                         is_out_of_memory = first;
                                                                         first = 0;
                                                                         return first;
                                                                     }
                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 7, second, seat_2);
-                                                                    new_friendly_manager = (u32)new fn_005c1f80();
+                                                                    new_friendly_manager = (u32)new FriendlyManagerObject();
                                                                     friendly_manager = new_friendly_manager;
                                                                     if (new_friendly_manager == drive_path) {
                                                                         {
@@ -7719,13 +7725,13 @@ u32 fn_00828110(u32 silent)
                                                                         return first;
                                                                     }
                                                                     if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                             is_out_of_memory = first;
                                                                             first = 0;
                                                                             return first;
                                                                         }
                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 8, second, seat_2);
-                                                                        new_uefa_seeding = (u32)new fn_00903360();
+                                                                        new_uefa_seeding = (u32)new UefaSeedingObject();
                                                                         uefa_seeding_2 = new_uefa_seeding;
                                                                         if (new_uefa_seeding == drive_path) {
                                                                             {
@@ -7738,13 +7744,13 @@ u32 fn_00828110(u32 silent)
                                                                             return first;
                                                                         }
                                                                         if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                            if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                            if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                 is_out_of_memory = first;
                                                                                 first = 0;
                                                                                 return first;
                                                                             }
                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 9, second, seat_2);
-                                                                            new_contract_manager = (u32)new fn_004c5fe0();
+                                                                            new_contract_manager = (u32)new ConmebolSeedingObject();
                                                                             contract_manager = new_contract_manager;
                                                                             if (new_contract_manager == drive_path) {
                                                                                 {
@@ -7757,7 +7763,7 @@ u32 fn_00828110(u32 silent)
                                                                                 return first;
                                                                             }
                                                                             if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = first;
                                                                                     first = 0;
                                                                                     return first;
@@ -7790,13 +7796,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 11, second, -1);
-                                                                                new_match_stats = (u32)new fn_00729000(drive_path, match_stats_capacity);
+                                                                                new_match_stats = (u32)new MatchStatsStoreObject(drive_path, match_stats_capacity);
                                                                                 match_stats = new_match_stats;
                                                                                 if (new_match_stats == drive_path) {
                                                                                     {
@@ -7813,7 +7819,7 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
@@ -7836,13 +7842,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 13, second, -1);
-                                                                                new_player_stats = (u32)new fn_007bfd50(drive_path);
+                                                                                new_player_stats = (u32)new PlayerStatsObject(drive_path);
                                                                                 player_stats = new_player_stats;
                                                                                 if (new_player_stats == drive_path) {
                                                                                     {
@@ -7859,7 +7865,7 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
@@ -7882,13 +7888,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 15, second, -1);
-                                                                                new_host_countries = (u32)new fn_005f97c0();
+                                                                                new_host_countries = (u32)new HostCountriesObject();
                                                                                 host_countries = new_host_countries;
                                                                                 if (new_host_countries == drive_path) {
                                                                                     {
@@ -7905,13 +7911,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 16, second, -1);
-                                                                                new_discipline_manager = (u32)new fn_005554a0(drive_path);
+                                                                                new_discipline_manager = (u32)new DisciplineManagerObject(drive_path);
                                                                                 discipline_manager = new_discipline_manager;
                                                                                 if (new_discipline_manager == drive_path) {
                                                                                     {
@@ -7928,13 +7934,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 17, second, -1);
-                                                                                new_award_manager = (u32)new fn_00413180(drive_path);
+                                                                                new_award_manager = (u32)new AwardManagerObject(drive_path);
                                                                                 award_manager = new_award_manager;
                                                                                 if (new_award_manager == drive_path) {
                                                                                     {
@@ -7951,13 +7957,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 18, second, -1);
-                                                                                new_fine_manager = (u32)new fn_005a4fc0(drive_path);
+                                                                                new_fine_manager = (u32)new FineManagerObject(drive_path);
                                                                                 fine_manager = new_fine_manager;
                                                                                 if (new_fine_manager == drive_path) {
                                                                                     {
@@ -7974,13 +7980,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 19, second, -1);
-                                                                                new_awol_manager = (u32)new fn_00418440(drive_path);
+                                                                                new_awol_manager = (u32)new AwolManagerObject(drive_path);
                                                                                 awol_manager = new_awol_manager;
                                                                                 if (new_awol_manager == drive_path) {
                                                                                     {
@@ -7997,13 +8003,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 20, second, -1);
-                                                                                new_dispute_manager = (u32)new fn_005697e0(drive_path);
+                                                                                new_dispute_manager = (u32)new DisputeListObject(drive_path);
                                                                                 dispute_manager = new_dispute_manager;
                                                                                 if (new_dispute_manager == drive_path) {
                                                                                     {
@@ -8020,7 +8026,7 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
@@ -8043,13 +8049,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 22, second, -1);
-                                                                                new_injury_manager = (u32)new fn_0062a680(drive_path);
+                                                                                new_injury_manager = (u32)new InjuriesObject(drive_path);
                                                                                 injury_manager = new_injury_manager;
                                                                                 if (new_injury_manager == drive_path) {
                                                                                     {
@@ -8066,13 +8072,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 23, second, -1);
-                                                                                new_competition_manager = (u32)new fn_0076a4e0(drive_path);
+                                                                                new_competition_manager = (u32)new NationalTeamsObject(drive_path);
                                                                                 competition_manager = new_competition_manager;
                                                                                 if (new_competition_manager == drive_path) {
                                                                                     {
@@ -8089,13 +8095,13 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 24, second, -1);
-                                                                                new_virtual_staff = (u32)new fn_0090d140();
+                                                                                new_virtual_staff = (u32)new VirtualStaffObject();
                                                                                 virtual_staff = new_virtual_staff;
                                                                                 if (new_virtual_staff == drive_path) {
                                                                                     {
@@ -8112,7 +8118,7 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
@@ -8135,7 +8141,7 @@ u32 fn_00828110(u32 silent)
                                                                                     first = 0;
                                                                                     return first;
                                                                                 }
-                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                     is_out_of_memory = 1;
                                                                                     first = 0;
                                                                                     return first;
@@ -8161,13 +8167,13 @@ u32 fn_00828110(u32 silent)
                                                                                     return first;
                                                                                 }
                                                                                 if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                    if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                    if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                         is_out_of_memory = set_flag_value;
                                                                                         first = 0;
                                                                                         return first;
                                                                                     }
                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 27, second, -1);
-                                                                                    new_reserve_fixture_manager = (u32)new fn_007e5fc0(drive_path);
+                                                                                    new_reserve_fixture_manager = (u32)new ReserveFixtureManagerObject(drive_path);
                                                                                     reserve_fixture_manager = new_reserve_fixture_manager;
                                                                                     if (new_reserve_fixture_manager == drive_path) {
                                                                                         {
@@ -8180,7 +8186,7 @@ u32 fn_00828110(u32 silent)
                                                                                         return first;
                                                                                     }
                                                                                     if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                             is_out_of_memory = set_flag_value;
                                                                                             first = 0;
                                                                                             return first;
@@ -8197,7 +8203,7 @@ u32 fn_00828110(u32 silent)
                                                                                             return first;
                                                                                         }
                                                                                         if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                            if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                            if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                 is_out_of_memory = set_flag_value;
                                                                                                 first = 0;
                                                                                                 return first;
@@ -8214,7 +8220,7 @@ u32 fn_00828110(u32 silent)
                                                                                                 return first;
                                                                                             }
                                                                                             if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                     is_out_of_memory = set_flag_value;
                                                                                                     first = 0;
                                                                                                     return first;
@@ -8233,7 +8239,7 @@ u32 fn_00828110(u32 silent)
                                                                                                     return first;
                                                                                                 }
                                                                                                 if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                    if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                    if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                         is_out_of_memory = set_flag_value;
                                                                                                         first = 0;
                                                                                                         return first;
@@ -8241,13 +8247,13 @@ u32 fn_00828110(u32 silent)
                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 30, second, -1);
                                                                                                     ((T *)reserve_fixture_manager)->create_competition_children();
                                                                                                     if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                             is_out_of_memory = set_flag_value;
                                                                                                             first = 0;
                                                                                                             return first;
                                                                                                         }
                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 31, second, -1);
-                                                                                                        new_finance_manager = (u32)new fn_0059a370(drive_path);
+                                                                                                        new_finance_manager = (u32)new FinancesObject(drive_path);
                                                                                                         finance_manager = new_finance_manager;
                                                                                                         if (new_finance_manager == drive_path) {
                                                                                                             {
@@ -8260,13 +8266,13 @@ u32 fn_00828110(u32 silent)
                                                                                                             return first;
                                                                                                         }
                                                                                                         if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                            if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                            if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                 is_out_of_memory = set_flag_value;
                                                                                                                 first = 0;
                                                                                                                 return first;
                                                                                                             }
                                                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 32, second, -1);
-                                                                                                            new_staff_contracts = (u32)new fn_004c7040(drive_path);
+                                                                                                            new_staff_contracts = (u32)new ContractManagerObject(drive_path);
                                                                                                             *(s32 *)contract_manager_2 = new_staff_contracts;
                                                                                                             if (new_staff_contracts == drive_path) {
                                                                                                                 {
@@ -8280,7 +8286,7 @@ u32 fn_00828110(u32 silent)
                                                                                                             }
                                                                                                             ((T *)new_staff_contracts)->init_all_staff_contracts();
                                                                                                             if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                                if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                     is_out_of_memory = set_flag_value;
                                                                                                                     first = 0;
                                                                                                                     return first;
@@ -8288,13 +8294,13 @@ u32 fn_00828110(u32 silent)
                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 33, second, -1);
                                                                                                                 ((T *)finance_manager)->recalculate_wage_budgets();
                                                                                                                 if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                                    if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                    if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                         is_out_of_memory = set_flag_value;
                                                                                                                         first = 0;
                                                                                                                         return first;
                                                                                                                     }
                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 34, second, -1);
-                                                                                                                    new_all_transfers = (u32)new fn_008bba30(drive_path);
+                                                                                                                    new_all_transfers = (u32)new TransferManagerObject(drive_path);
                                                                                                                     all_transfers = new_all_transfers;
                                                                                                                     if (new_all_transfers == drive_path) {
                                                                                                                         {
@@ -8307,7 +8313,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                         return first;
                                                                                                                     }
                                                                                                                     if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = set_flag_value;
                                                                                                                             first = 0;
                                                                                                                             return first;
@@ -8320,7 +8326,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                         if (*(s32 *)club_count > 0) {
                                                                                                                             do {
                                                                                                                                 club_name = (s32)club + 4;
-                                                                                                                                if (fn_00946fa0(club_name, (u32)g_00a813a0, 6) != 0 && fn_00946fa0(club_name, (u32)g_00a81394, 6) != 0) {
+                                                                                                                                if (compare_text_prefix(club_name, (u32)check_system_and_cd_text_4, 6) != 0 && compare_text_prefix(club_name, (u32)check_system_and_cd_text_5, 6) != 0) {
                                                                                                                                     club->owns_stadium = 1;
                                                                                                                                 } else {
                                                                                                                                     club->owns_stadium = 0;
@@ -8329,7 +8335,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                                     club->reputation = (s8)(random_below(4000) + 1);
                                                                                                                                 }
                                                                                                                                 if (club->attendance <= 0) {
-                                                                                                                                    is_human_club_3 = fn_0053b900((s32)club);
+                                                                                                                                    is_human_club_3 = is_national_team((s32)club);
                                                                                                                                     attendance_reputation = club->reputation;
                                                                                                                                     if (is_human_club_3 != 0) {
                                                                                                                                         default_attendance = attendance_reputation * attendance_reputation / 1000;
@@ -8345,7 +8351,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                                     club->attendance = default_attendance;
                                                                                                                                 }
                                                                                                                                 if (club->min_attendance <= 0) {
-                                                                                                                                    is_human_club_2 = fn_0053b900((s32)club);
+                                                                                                                                    is_human_club_2 = is_national_team((s32)club);
                                                                                                                                     min_attendance_reputation = club->reputation;
                                                                                                                                     if (is_human_club_2 != 0) {
                                                                                                                                         default_min_attendance = min_attendance_reputation * min_attendance_reputation / 3350;
@@ -8361,9 +8367,9 @@ u32 fn_00828110(u32 silent)
                                                                                                                                     club->min_attendance = default_min_attendance;
                                                                                                                                 }
                                                                                                                                 if (club->max_attendance <= 0) {
-                                                                                                                                    is_human_club = fn_0053b900((s32)club);
+                                                                                                                                    national_team = is_national_team((s32)club);
                                                                                                                                     max_attendance_reputation = club->reputation;
-                                                                                                                                    if (is_human_club != 0) {
+                                                                                                                                    if (national_team != 0) {
                                                                                                                                         max_attendance_base = max_attendance_reputation * max_attendance_reputation / 500;
                                                                                                                                         if (max_attendance_base < 3250) {
                                                                                                                                             max_attendance_base = 3250;
@@ -8397,7 +8403,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
@@ -8420,13 +8426,13 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 37, second, seat);
-                                                                                                                        new_manager_manager = (u32)new fn_0068dbf0(drive_path);
+                                                                                                                        new_manager_manager = (u32)new ManagerManagerObject(drive_path);
                                                                                                                         manager_manager = new_manager_manager;
                                                                                                                         if (new_manager_manager == drive_path) {
                                                                                                                             {
@@ -8443,13 +8449,13 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 38, second, seat);
-                                                                                                                        new_media_manager = (u32)new fn_0072b1d0(drive_path);
+                                                                                                                        new_media_manager = (u32)new MediaObject(drive_path);
                                                                                                                         media_manager = new_media_manager;
                                                                                                                         if (new_media_manager == drive_path) {
                                                                                                                             {
@@ -8466,13 +8472,13 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 39, second, seat);
-                                                                                                                        new_fog_of_war = (u32)new fn_005af630(drive_path);
+                                                                                                                        new_fog_of_war = (u32)new FogOfWarObject(drive_path);
                                                                                                                         fog_of_war = new_fog_of_war;
                                                                                                                         if (media_manager == drive_path) {
                                                                                                                             {
@@ -8489,7 +8495,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
@@ -8512,7 +8518,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
@@ -8524,7 +8530,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
@@ -8547,13 +8553,13 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 43, second, seat);
-                                                                                                                        new_match_weather = (u32)new fn_009226c0();
+                                                                                                                        new_match_weather = (u32)new WeatherObject();
                                                                                                                         match_weather = new_match_weather;
                                                                                                                         if (new_match_weather == drive_path) {
                                                                                                                             {
@@ -8570,13 +8576,13 @@ u32 fn_00828110(u32 silent)
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
-                                                                                                                        if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = 1;
                                                                                                                             first = 0;
                                                                                                                             return first;
                                                                                                                         }
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 516)), 44, second, seat);
-                                                                                                                        new_training_manager = (u32)new fn_008b0ec0(drive_path);
+                                                                                                                        new_training_manager = (u32)new TrainingManagerObject(drive_path);
                                                                                                                         training_manager = new_training_manager;
                                                                                                                         if (new_training_manager == drive_path) {
                                                                                                                             {
@@ -8589,7 +8595,7 @@ u32 fn_00828110(u32 silent)
                                                                                                                             return first;
                                                                                                                         }
                                                                                                                         if (get_free_disk_megabytes(drive_path) >= 25) {
-                                                                                                                            if (is_memory_check_enabled != drive_path && get_total_memory_megabytes() < 25) {
+                                                                                                                            if (is_memory_check_enabled != drive_path && get_available_memory_megabytes() < 25) {
                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                 first = 0;
                                                                                                                                 return first;
@@ -8729,8 +8735,8 @@ u32 fn_00828110(u32 silent)
                                                     if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 1792)), (u32)(*(u8 (*)[276])(whole_frame + 2588)), 0) != 0) {
                                                         close_file_search((u32)(*(u8 (*)[276])(whole_frame + 2588)));
                                                     } else {
-                                                        format_text((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)g_00a81384);
-                                                        format_text((u32)(*(u8 (*)[200])(whole_frame + 1132)), (u32)g_00a81354);
+                                                        format_text((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)check_system_and_cd_text_6);
+                                                        format_text((u32)(*(u8 (*)[200])(whole_frame + 1132)), (u32)check_system_and_cd_text_7);
                                                         show_message((u32)(*(u8 (*)[200])(whole_frame + 1332)), (u32)(*(u8 (*)[200])(whole_frame + 1132)), 0);
                                                         break;
                                                     }
@@ -8808,7 +8814,7 @@ extern "C" u8 cd_executable_path_format[];
 extern "C" u8 error_format_2[];
 extern "C" u8 load_error_format[];
 extern "C" u8 load_error_title[];
-extern "C" s8 g_009b5980;
+extern "C" s8 fifa_rules_switch_enabled;  // g_009b5980
 extern "C" s8 current_language;
 extern "C" u8 disk_write_error_format[];
 extern "C" u8 disk_space_error_title[];
@@ -8817,26 +8823,26 @@ extern "C" s32 is_memory_check_enabled;
 extern "C" s32 has_unsaved_match_result;
 extern "C" u8 setup_source[];
 extern "C" u8 auto_setup_file_name[];
-extern "C" u8 g_00a81354[];
-extern "C" u8 g_00a81384[];
+extern "C" u8 check_system_and_cd_text_7[];  // g_00a81354
+extern "C" u8 check_system_and_cd_text_6[];  // g_00a81384
 extern "C" u8 temp_file_pattern[];
-extern "C" u8 g_00a813e0[];
+extern "C" u8 load_saved_game_text_3[];  // g_00a813e0
 extern "C" u8 staff_runtime_read_error[];
-extern "C" u8 g_00a81450[];
-extern "C" u8 g_00a81490[];
-extern "C" u8 g_00a814cc[];
-extern "C" u8 g_00a8151c[];
-extern "C" u8 g_00a81560[];
-extern "C" u8 g_00a8159c[];
-extern "C" u8 g_00a815d0[];
-extern "C" u8 g_00a81604[];
-extern "C" u8 g_00a81634[];
-extern "C" u8 g_00a8166c[];
-extern "C" u8 g_00a816a4[];
-extern "C" u8 g_00a816e0[];
-extern "C" u8 g_00a81720[];
-extern "C" u8 g_00a81758[];
-extern "C" u8 g_00a81790[];
+extern "C" u8 load_saved_game_text_4[];  // g_00a81450
+extern "C" u8 load_saved_game_text_5[];  // g_00a81490
+extern "C" u8 load_saved_game_text_6[];  // g_00a814cc
+extern "C" u8 load_saved_game_text_7[];  // g_00a8151c
+extern "C" u8 load_saved_game_text_8[];  // g_00a81560
+extern "C" u8 load_saved_game_text_9[];  // g_00a8159c
+extern "C" u8 load_saved_game_text_10[];  // g_00a815d0
+extern "C" u8 load_saved_game_text_11[];  // g_00a81604
+extern "C" u8 load_saved_game_text_12[];  // g_00a81634
+extern "C" u8 load_saved_game_text_13[];  // g_00a8166c
+extern "C" u8 load_saved_game_text_2[];  // g_00a816a4
+extern "C" u8 load_saved_game_text_14[];  // g_00a816e0
+extern "C" u8 load_saved_game_text_15[];  // g_00a81720
+extern "C" u8 load_saved_game_text_16[];  // g_00a81758
+extern "C" u8 load_saved_game_text_1[];  // g_00a81790
 extern "C" s8 max_contract_years;
 extern "C" s32 award_manager;
 extern "C" u8 empty_text[];
@@ -8922,14 +8928,14 @@ void refine_player_attributes(s32);  // fn_00538bc0
 void build_nation_name_ranges();  // fn_00539750
 void sort_club_id_list(s32);  // fn_0053db40
 void post_transfer_system_news(s32);  // fn_0058a890
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 set_up_nation_seasons();  // fn_00667150
 s32 number_active_nations();  // fn_00669140
 s32 run_nation_set_up();  // fn_00669180
 void format_text(s32, s32, ...);  // fn_0066f4e0
-s32 get_total_memory_megabytes();  // fn_007a1710
+s32 get_available_memory_megabytes();  // fn_007a1710
 s32 get_free_disk_megabytes(s32);  // fn_007a1820
 s32 build_competition_index();  // fn_008386f0
 void load_fifa_transfer_rules(s32);  // fn_00839760
@@ -8938,7 +8944,7 @@ s32 does_file_exist(s32);  // fn_0090c120
 void delete_matching_temp_files(s32);  // fn_0090cd50
 s32 version_text();  // fn_0090d130
 s32 open_zip_entry(s32, s32, s32, s32, s32);  // fn_009326e0
-void flush_buffered(s32);  // fn_00932b00
+void close_buffered_file(s32);  // fn_00932b00
 s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 s32 extract_matching_files(s32, s32, s32);  // fn_00933320
 s32 sum_matching_sizes(s32, s32);  // fn_00933860
@@ -8948,44 +8954,44 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00946ebb(s32);
+extern "C" s32 get_current_time_seconds(s32);  // fn_00946ebb
 struct fn_00794ad0 { u8 body[0x1070]; fn_00794ad0(s32); };
-struct fn_00418440 { u8 body[0x10]; fn_00418440(s32); };
+struct AwolManagerObject { u8 body[0x10]; AwolManagerObject(s32); };  // fn_00418440
 struct fn_00442ab0 { u8 body[0x10]; fn_00442ab0(s32); };
-struct fn_005fb430 { u8 body[0x10]; fn_005fb430(s32); };
+struct HumanManagersObject { u8 body[0x10]; HumanManagersObject(s32); };  // fn_005fb430
 struct fn_0079b580 { u8 body[0x10]; fn_0079b580(s32); };
 struct fn_00785b20 { u8 body[0x14]; fn_00785b20(s32); };
-struct fn_0072b1d0 { u8 body[0x18]; fn_0072b1d0(s32); };
+struct MediaObject { u8 body[0x18]; MediaObject(s32); };  // fn_0072b1d0
 struct fn_00868390 { u8 body[0x18]; fn_00868390(s32); };
 struct fn_0085b670 { u8 body[0x19]; fn_0085b670(); };
-struct fn_0068dbf0 { u8 body[0x1c]; fn_0068dbf0(s32); };
-struct fn_00729000 { u8 body[0x20]; fn_00729000(s32, s32); };
+struct ManagerManagerObject { u8 body[0x1c]; ManagerManagerObject(s32); };  // fn_0068dbf0
+struct MatchStatsStoreObject { u8 body[0x20]; MatchStatsStoreObject(s32, s32); };  // fn_00729000
 struct fn_00859aa0 { u8 body[0x2]; fn_00859aa0(s32); };
-struct fn_005554a0 { u8 body[0x2a]; fn_005554a0(s32); };
-struct fn_0062a680 { u8 body[0x2c]; fn_0062a680(s32); };
+struct DisciplineManagerObject { u8 body[0x2a]; DisciplineManagerObject(s32); };  // fn_005554a0
+struct InjuriesObject { u8 body[0x2c]; InjuriesObject(s32); };  // fn_0062a680
 struct fn_00444520 { u8 body[0x30]; fn_00444520(s32); };
-struct fn_005c1f80 { u8 body[0x3507]; fn_005c1f80(); };
-struct fn_0076a4e0 { u8 body[0x3a]; fn_0076a4e0(s32); };
-struct fn_004c7040 { u8 body[0x3c]; fn_004c7040(s32); };
-struct fn_005af630 { u8 body[0x40]; fn_005af630(s32); };
-struct fn_007bfd50 { u8 body[0x48]; fn_007bfd50(s32); };
-struct fn_0059a370 { u8 body[0x4]; fn_0059a370(s32); };
-struct fn_00893dc0 { u8 body[0x609]; fn_00893dc0(s32); };
+struct FriendlyManagerObject { u8 body[0x3507]; FriendlyManagerObject(); };  // fn_005c1f80
+struct NationalTeamsObject { u8 body[0x3a]; NationalTeamsObject(s32); };  // fn_0076a4e0
+struct ContractManagerObject { u8 body[0x3c]; ContractManagerObject(s32); };  // fn_004c7040
+struct FogOfWarObject { u8 body[0x40]; FogOfWarObject(s32); };  // fn_005af630
+struct PlayerStatsObject { u8 body[0x48]; PlayerStatsObject(s32); };  // fn_007bfd50
+struct FinancesObject { u8 body[0x4]; FinancesObject(s32); };  // fn_0059a370
+struct TacticsObject { u8 body[0x609]; TacticsObject(s32); };  // fn_00893dc0
 struct fn_007a5380 { u8 body[0x60]; fn_007a5380(s32); };
-struct fn_008b0ec0 { u8 body[0x688f]; fn_008b0ec0(s32); };
-struct fn_00903360 { u8 body[0x698]; fn_00903360(); };
-struct fn_005f97c0 { u8 body[0x6]; fn_005f97c0(); };
-struct fn_0090d140 { u8 body[0x6a]; fn_0090d140(); };
-struct fn_004c5fe0 { u8 body[0x75]; fn_004c5fe0(); };
-struct fn_005697e0 { u8 body[0x8]; fn_005697e0(s32); };
+struct TrainingManagerObject { u8 body[0x688f]; TrainingManagerObject(s32); };  // fn_008b0ec0
+struct UefaSeedingObject { u8 body[0x698]; UefaSeedingObject(); };  // fn_00903360
+struct HostCountriesObject { u8 body[0x6]; HostCountriesObject(); };  // fn_005f97c0
+struct VirtualStaffObject { u8 body[0x6a]; VirtualStaffObject(); };  // fn_0090d140
+struct ConmebolSeedingObject { u8 body[0x75]; ConmebolSeedingObject(); };  // fn_004c5fe0
+struct DisputeListObject { u8 body[0x8]; DisputeListObject(s32); };  // fn_005697e0
 struct fn_0084b940 { u8 body[0x8]; fn_0084b940(s32); };
-struct fn_008bba30 { u8 body[0x94a]; fn_008bba30(s32); };
+struct TransferManagerObject { u8 body[0x94a]; TransferManagerObject(s32); };  // fn_008bba30
 struct fn_007da190 { u8 body[0xa]; fn_007da190(s8); };
-struct fn_007e5fc0 { u8 body[0xab]; fn_007e5fc0(s32); };
-struct fn_005a4fc0 { u8 body[0xc]; fn_005a4fc0(s32); };
-struct fn_009226c0 { u8 body[0xc]; fn_009226c0(); };
-struct fn_00413180 { u8 body[0xe0]; fn_00413180(s32); };
-struct fn_007f6760 { u8 body[0xe8]; fn_007f6760(s32); };
+struct ReserveFixtureManagerObject { u8 body[0xab]; ReserveFixtureManagerObject(s32); };  // fn_007e5fc0
+struct FineManagerObject { u8 body[0xc]; FineManagerObject(s32); };  // fn_005a4fc0
+struct WeatherObject { u8 body[0xc]; WeatherObject(); };  // fn_009226c0
+struct AwardManagerObject { u8 body[0xe0]; AwardManagerObject(s32); };  // fn_00413180
+struct ScoutManagerObject { u8 body[0xe8]; ScoutManagerObject(s32); };  // fn_007f6760
 extern "C" s8 *strcpy(s8 *, s8 *);
 struct T {
     Date copy_date(s32);  // fn_00417c10
@@ -9015,7 +9021,7 @@ struct Saved {
     u8 after[8];
 };
 
-u32 fn_0082a9c0(s32 path)
+u32 load_saved_game(s32 path)  // fn_0082a9c0
 {
     u8 whole_frame[5728];
     s32 result;
@@ -9145,7 +9151,7 @@ u32 fn_0082a9c0(s32 path)
     if (get_free_disk_megabytes(0) < 25) {
         late_set_flag_value = 1;
     } else {
-        if (is_memory_check_enabled == 0 || get_total_memory_megabytes() >= 50) {
+        if (is_memory_check_enabled == 0 || get_available_memory_megabytes() >= 50) {
             temp_folder = build_file_path((u32)data_folder, (u32)empty_text);
             strcpy((s8 *)(*(u8 (*)[260])(whole_frame + 1500)), (s8 *)temp_folder);
             while (1) {
@@ -9183,7 +9189,7 @@ u32 fn_0082a9c0(s32 path)
                                     count = 1;
                                     while (count <= 2) {
                                         if (count == second_pass_number) {
-                                            format_text((u32)(*(u8 (*)[200])(whole_frame + 564)), (u32)g_00a81790);
+                                            format_text((u32)(*(u8 (*)[200])(whole_frame + 564)), (u32)load_saved_game_text_1);
                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 1, flag, seat);
                                             delete_matching_temp_files((u32)temp_file_pattern);
                                             megabytes = sum_matching_sizes(path, (u32)temp_file_pattern) / 0x100000;
@@ -9191,7 +9197,7 @@ u32 fn_0082a9c0(s32 path)
                                                 megabytes = 25;
                                             }
                                             if (get_free_disk_megabytes(0) >= megabytes) {
-                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                     is_out_of_memory = 1;
                                                     result = 0;
                                                     return result;
@@ -9199,7 +9205,7 @@ u32 fn_0082a9c0(s32 path)
                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 2, flag, seat);
                                                 if (extract_matching_files(path, (u32)(*(u8 (*)[260])(whole_frame + 1500)), (u32)temp_file_pattern) != 0) {
                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                        if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                        if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                             is_out_of_memory = 1;
                                                             result = 0;
                                                             return result;
@@ -9217,11 +9223,11 @@ u32 fn_0082a9c0(s32 path)
                                                                             *(s32 *)((u8 *)&saved.after + 4) = 0;
                                                                         } else {
                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23b2, (u32)g_00a816a4);
+                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23b2, (u32)load_saved_game_text_2);
                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                             result = 0;
                                                                             return result;
                                                                         }
@@ -9229,16 +9235,16 @@ u32 fn_0082a9c0(s32 path)
                                                                         total_play_time = *(s32 *)&saved.after;
                                                                     } else {
                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23bf, (u32)g_00a816a4);
+                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23bf, (u32)load_saved_game_text_2);
                                                                         format_text((u32)message_title, (u32)load_error_title);
                                                                         format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                         show_message((u32)message_title, (u32)message_body, 0);
-                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                        close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                         result = 0;
                                                                         return result;
                                                                     }
                                                                 }
-                                                                session_start_time = fn_00946ebb((u32)&(*(s32 *)(whole_frame + 560)));
+                                                                session_start_time = get_current_time_seconds((u32)&(*(s32 *)(whole_frame + 560)));
                                                                 buffered_13 = read_buffered((u32)random_seed, 4, 1, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
                                                                 if (buffered_13 == 1) {
                                                                     buffered_12 = read_buffered((u32)database_file, buffered_13, buffered_13, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
@@ -9274,7 +9280,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                     *(s32 *)left_button_down = 0;
                                                                                                                 }
                                                                                                                 shut_down_game();
-                                                                                                                do_nothing_finland_awards();
+                                                                                                                do_nothing_at_all();
                                                                                                                 exit_program(seat);
                                                                                                             } else {
                                                                                                                 contract_format_version = abs(save_version);
@@ -9290,7 +9296,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             *(s32 *)left_button_down = 0;
                                                                                                                         }
                                                                                                                         shut_down_game();
-                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        do_nothing_at_all();
                                                                                                                         exit_program(seat);
                                                                                                                     } else {
                                                                                                                         buffered_7 = read_buffered(memory_8, 38, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
@@ -9342,7 +9348,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                             result = 0;
                                                                                                                             return result;
                                                                                                                         }
@@ -9359,7 +9365,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             *(s32 *)left_button_down = 0;
                                                                                                                         }
                                                                                                                         shut_down_game();
-                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        do_nothing_at_all();
                                                                                                                         exit_program(-1);
                                                                                                                     } else {
                                                                                                                         buffered_6 = read_buffered(memory_7, 13, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
@@ -9409,7 +9415,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                             result = 0;
                                                                                                                             return result;
                                                                                                                         }
@@ -9426,7 +9432,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             *(s32 *)left_button_down = 0;
                                                                                                                         }
                                                                                                                         shut_down_game();
-                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        do_nothing_at_all();
                                                                                                                         exit_program(seat);
                                                                                                                     } else {
                                                                                                                         buffered_5 = read_buffered(memory_6, 12, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
@@ -9468,7 +9474,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                             result = 0;
                                                                                                                             return result;
                                                                                                                         }
@@ -9485,7 +9491,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             *(s32 *)left_button_down = 0;
                                                                                                                         }
                                                                                                                         shut_down_game();
-                                                                                                                        do_nothing_finland_awards();
+                                                                                                                        do_nothing_at_all();
                                                                                                                         exit_program(-1);
                                                                                                                     } else {
                                                                                                                         buffered_4 = read_buffered(memory_5, 39, *(s32 *)person_contract_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
@@ -9537,7 +9543,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                             result = 0;
                                                                                                                             return result;
                                                                                                                         }
@@ -9550,7 +9556,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         format_text((u32)message_title, (u32)load_error_title);
                                                                                                                         format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                                         show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                        close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                         result = 0;
                                                                                                                         return result;
                                                                                                                     }
@@ -9580,7 +9586,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         *(s32 *)left_button_down = drive;
                                                                                                                     }
                                                                                                                     shut_down_game();
-                                                                                                                    do_nothing_finland_awards();
+                                                                                                                    do_nothing_at_all();
                                                                                                                     exit_program(-1);
                                                                                                                 } else {
                                                                                                                     if (abs(save_version) < 0x3e022) {
@@ -9612,7 +9618,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                 *(s32 *)left_button_down = 0;
                                                                                                                             }
                                                                                                                             shut_down_game();
-                                                                                                                            do_nothing_finland_awards();
+                                                                                                                            do_nothing_at_all();
                                                                                                                             exit_program(-1);
                                                                                                                         } else {
                                                                                                                             set_flag_value = 1;
@@ -9633,7 +9639,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                     *(s32 *)left_button_down = drive;
                                                                                                                                 }
                                                                                                                                 shut_down_game();
-                                                                                                                                do_nothing_finland_awards();
+                                                                                                                                do_nothing_at_all();
                                                                                                                                 exit_program(-1);
                                                                                                                             } else {
                                                                                                                                 buffered = read_buffered(memory, 4, *(s32 *)club_count, *(s32 *)(*(u8 (*)[16])(whole_frame + 4)));
@@ -9646,7 +9652,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                         show_message((u32)error_title, (u32)message_text, drive);
                                                                                                                                         *(s32 *)left_button_down = drive;
                                                                                                                                     }
-                                                                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                                    close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                                     result = 0;
                                                                                                                                     return result;
                                                                                                                                 }
@@ -9654,19 +9660,19 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             }
                                                                                                                         } else {
                                                                                                                             split_path((u32)setup_source, drive, drive, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x251f, (u32)g_00a813e0);
+                                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x251f, (u32)load_saved_game_text_3);
                                                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                                             show_message((u32)message_title, (u32)message_body, drive);
-                                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                             result = 0;
                                                                                                                             return result;
                                                                                                                         }
                                                                                                                     }
                                                                                                                     second_3 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
-                                                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                                    close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                                     if (get_free_disk_megabytes(drive) >= 25) {
-                                                                                                                        if (is_memory_check_enabled != drive && get_total_memory_megabytes() < 25) {
+                                                                                                                        if (is_memory_check_enabled != drive && get_available_memory_megabytes() < 25) {
                                                                                                                             is_out_of_memory = set_flag_value;
                                                                                                                             result = 0;
                                                                                                                             return result;
@@ -9674,7 +9680,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 4, second_3, -1);
                                                                                                                         build_nation_name_ranges();
                                                                                                                         if (get_free_disk_megabytes(drive) >= 25) {
-                                                                                                                            if (is_memory_check_enabled != drive && get_total_memory_megabytes() < 25) {
+                                                                                                                            if (is_memory_check_enabled != drive && get_available_memory_megabytes() < 25) {
                                                                                                                                 is_out_of_memory = set_flag_value;
                                                                                                                                 result = 0;
                                                                                                                                 return result;
@@ -9694,7 +9700,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                             }
                                                                                                                             ((T *)(u32)game_date)->copy_date((u32)(u8 *)&saved.first);
                                                                                                                             if (get_free_disk_megabytes(drive) >= 25) {
-                                                                                                                                if (is_memory_check_enabled != drive && get_total_memory_megabytes() < 25) {
+                                                                                                                                if (is_memory_check_enabled != drive && get_available_memory_megabytes() < 25) {
                                                                                                                                     is_out_of_memory = set_flag_value;
                                                                                                                                     result = 0;
                                                                                                                                     return result;
@@ -9713,13 +9719,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                     return result;
                                                                                                                                 }
                                                                                                                                 if (get_free_disk_megabytes(drive) >= 25) {
-                                                                                                                                    if (is_memory_check_enabled != drive && get_total_memory_megabytes() < 25) {
+                                                                                                                                    if (is_memory_check_enabled != drive && get_available_memory_megabytes() < 25) {
                                                                                                                                         is_out_of_memory = set_flag_value;
                                                                                                                                         result = 0;
                                                                                                                                         return result;
                                                                                                                                     }
                                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 7, second_3, -1);
-                                                                                                                                    new_tactics_manager = (u32)new fn_00893dc0(path);
+                                                                                                                                    new_tactics_manager = (u32)new TacticsObject(path);
                                                                                                                                     tactics_manager = new_tactics_manager;
                                                                                                                                     if (new_tactics_manager == drive) {
                                                                                                                                         {
@@ -9734,13 +9740,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                         return result;
                                                                                                                                     }
                                                                                                                                     if (get_free_disk_megabytes(drive) >= 25) {
-                                                                                                                                        if (is_memory_check_enabled != drive && get_total_memory_megabytes() < 25) {
+                                                                                                                                        if (is_memory_check_enabled != drive && get_available_memory_megabytes() < 25) {
                                                                                                                                             is_out_of_memory = set_flag_value;
                                                                                                                                             result = 0;
                                                                                                                                             return result;
                                                                                                                                         }
                                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 8, second_3, -1);
-                                                                                                                                        new_human_managers = (u32)new fn_005fb430(path);
+                                                                                                                                        new_human_managers = (u32)new HumanManagersObject(path);
                                                                                                                                         human_managers = new_human_managers;
                                                                                                                                         if (new_human_managers == drive) {
                                                                                                                                             {
@@ -9783,14 +9789,14 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                             }
                                                                                                                                         }
                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                            if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                            if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                                 result = 0;
                                                                                                                                                 return result;
                                                                                                                                             }
                                                                                                                                             second_2 = *(s32 *)((*(u8 (*)[16])(whole_frame + 4)) + 4);
                                                                                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 9, second_2, -1);
-                                                                                                                                            new_scout_manager = (u32)new fn_007f6760(path);
+                                                                                                                                            new_scout_manager = (u32)new ScoutManagerObject(path);
                                                                                                                                             scout_manager = new_scout_manager;
                                                                                                                                             if (new_scout_manager == 0) {
                                                                                                                                                 {
@@ -9805,7 +9811,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                 return result;
                                                                                                                                             }
                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                     is_out_of_memory = 1;
                                                                                                                                                     result = 0;
                                                                                                                                                     return result;
@@ -9826,13 +9832,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                     return result;
                                                                                                                                                 }
                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                    if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                    if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                         is_out_of_memory = 1;
                                                                                                                                                         result = 0;
                                                                                                                                                         return result;
                                                                                                                                                     }
                                                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 11, second_2, -1);
-                                                                                                                                                    new_friendly_manager = (u32)new fn_005c1f80();
+                                                                                                                                                    new_friendly_manager = (u32)new FriendlyManagerObject();
                                                                                                                                                     friendly_manager = new_friendly_manager;
                                                                                                                                                     if (new_friendly_manager == 0) {
                                                                                                                                                         {
@@ -9847,13 +9853,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                         return result;
                                                                                                                                                     }
                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                        if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                        if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                             is_out_of_memory = 1;
                                                                                                                                                             result = 0;
                                                                                                                                                             return result;
                                                                                                                                                         }
                                                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 12, second_2, -1);
-                                                                                                                                                        new_uefa_seeding = (u32)new fn_00903360();
+                                                                                                                                                        new_uefa_seeding = (u32)new UefaSeedingObject();
                                                                                                                                                         uefa_seeding_2 = new_uefa_seeding;
                                                                                                                                                         if (new_uefa_seeding == 0) {
                                                                                                                                                             {
@@ -9868,13 +9874,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                             return result;
                                                                                                                                                         }
                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                            if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                            if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                                                 result = 0;
                                                                                                                                                                 return result;
                                                                                                                                                             }
                                                                                                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 13, second_2, -1);
-                                                                                                                                                            new_contract_manager = (u32)new fn_004c5fe0();
+                                                                                                                                                            new_contract_manager = (u32)new ConmebolSeedingObject();
                                                                                                                                                             contract_manager = new_contract_manager;
                                                                                                                                                             if (new_contract_manager == 0) {
                                                                                                                                                                 {
@@ -9889,7 +9895,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                 return result;
                                                                                                                                                             }
                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                     is_out_of_memory = 1;
                                                                                                                                                                     result = 0;
                                                                                                                                                                     return result;
@@ -9910,13 +9916,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                     return result;
                                                                                                                                                                 }
                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                         is_out_of_memory = 1;
                                                                                                                                                                         result = 0;
                                                                                                                                                                         return result;
                                                                                                                                                                     }
                                                                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 15, second_2, -1);
-                                                                                                                                                                    new_match_stats = (u32)new fn_00729000(path, 0x2710);
+                                                                                                                                                                    new_match_stats = (u32)new MatchStatsStoreObject(path, 0x2710);
                                                                                                                                                                     match_stats = new_match_stats;
                                                                                                                                                                     if (new_match_stats == 0) {
                                                                                                                                                                         {
@@ -9931,7 +9937,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                         return result;
                                                                                                                                                                     }
                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                             is_out_of_memory = 1;
                                                                                                                                                                             result = 0;
                                                                                                                                                                             return result;
@@ -9952,13 +9958,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                             return result;
                                                                                                                                                                         }
                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                                                                 result = 0;
                                                                                                                                                                                 return result;
                                                                                                                                                                             }
                                                                                                                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 17, second_2, -1);
-                                                                                                                                                                            new_player_stats = (u32)new fn_007bfd50(path);
+                                                                                                                                                                            new_player_stats = (u32)new PlayerStatsObject(path);
                                                                                                                                                                             player_stats = new_player_stats;
                                                                                                                                                                             if (new_player_stats == 0) {
                                                                                                                                                                                 {
@@ -9973,7 +9979,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                 return result;
                                                                                                                                                                             }
                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                     is_out_of_memory = 1;
                                                                                                                                                                                     result = 0;
                                                                                                                                                                                     return result;
@@ -9994,13 +10000,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                     return result;
                                                                                                                                                                                 }
                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                         is_out_of_memory = 1;
                                                                                                                                                                                         result = 0;
                                                                                                                                                                                         return result;
                                                                                                                                                                                     }
                                                                                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 19, second_2, -1);
-                                                                                                                                                                                    new_host_countries = (u32)new fn_005f97c0();
+                                                                                                                                                                                    new_host_countries = (u32)new HostCountriesObject();
                                                                                                                                                                                     host_countries = new_host_countries;
                                                                                                                                                                                     if (new_host_countries == 0) {
                                                                                                                                                                                         {
@@ -10015,13 +10021,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                         return result;
                                                                                                                                                                                     }
                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                             is_out_of_memory = 1;
                                                                                                                                                                                             result = 0;
                                                                                                                                                                                             return result;
                                                                                                                                                                                         }
                                                                                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 20, second_2, -1);
-                                                                                                                                                                                        new_discipline_manager = (u32)new fn_005554a0(path);
+                                                                                                                                                                                        new_discipline_manager = (u32)new DisciplineManagerObject(path);
                                                                                                                                                                                         discipline_manager = new_discipline_manager;
                                                                                                                                                                                         if (new_discipline_manager == 0) {
                                                                                                                                                                                             {
@@ -10036,13 +10042,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                             return result;
                                                                                                                                                                                         }
                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                                                                                 result = 0;
                                                                                                                                                                                                 return result;
                                                                                                                                                                                             }
                                                                                                                                                                                             ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 21, second_2, -1);
-                                                                                                                                                                                            new_award_manager = (u32)new fn_00413180(path);
+                                                                                                                                                                                            new_award_manager = (u32)new AwardManagerObject(path);
                                                                                                                                                                                             award_manager = new_award_manager;
                                                                                                                                                                                             if (new_award_manager == 0) {
                                                                                                                                                                                                 {
@@ -10057,13 +10063,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                 return result;
                                                                                                                                                                                             }
                                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                     is_out_of_memory = 1;
                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                     return result;
                                                                                                                                                                                                 }
                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 22, second_2, -1);
-                                                                                                                                                                                                new_fine_manager = (u32)new fn_005a4fc0(path);
+                                                                                                                                                                                                new_fine_manager = (u32)new FineManagerObject(path);
                                                                                                                                                                                                 fine_manager = new_fine_manager;
                                                                                                                                                                                                 if (new_fine_manager == 0) {
                                                                                                                                                                                                     {
@@ -10078,13 +10084,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                     return result;
                                                                                                                                                                                                 }
                                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                         is_out_of_memory = 1;
                                                                                                                                                                                                         result = 0;
                                                                                                                                                                                                         return result;
                                                                                                                                                                                                     }
                                                                                                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 23, second_2, -1);
-                                                                                                                                                                                                    new_awol_manager = (u32)new fn_00418440(path);
+                                                                                                                                                                                                    new_awol_manager = (u32)new AwolManagerObject(path);
                                                                                                                                                                                                     awol_manager = new_awol_manager;
                                                                                                                                                                                                     if (new_awol_manager == 0) {
                                                                                                                                                                                                         {
@@ -10099,13 +10105,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                         return result;
                                                                                                                                                                                                     }
                                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                             is_out_of_memory = 1;
                                                                                                                                                                                                             result = 0;
                                                                                                                                                                                                             return result;
                                                                                                                                                                                                         }
                                                                                                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 24, second_2, -1);
-                                                                                                                                                                                                        new_dispute_manager = (u32)new fn_005697e0(path);
+                                                                                                                                                                                                        new_dispute_manager = (u32)new DisputeListObject(path);
                                                                                                                                                                                                         dispute_manager = new_dispute_manager;
                                                                                                                                                                                                         if (new_dispute_manager == 0) {
                                                                                                                                                                                                             {
@@ -10120,7 +10126,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                             return result;
                                                                                                                                                                                                         }
                                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                                                                                                 result = 0;
                                                                                                                                                                                                                 return result;
@@ -10141,13 +10147,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                 return result;
                                                                                                                                                                                                             }
                                                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                     is_out_of_memory = 1;
                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                 }
                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 26, second_2, -1);
-                                                                                                                                                                                                                new_injury_manager = (u32)new fn_0062a680(path);
+                                                                                                                                                                                                                new_injury_manager = (u32)new InjuriesObject(path);
                                                                                                                                                                                                                 injury_manager = new_injury_manager;
                                                                                                                                                                                                                 if (new_injury_manager == 0) {
                                                                                                                                                                                                                     {
@@ -10162,13 +10168,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                 }
                                                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                         is_out_of_memory = 1;
                                                                                                                                                                                                                         result = 0;
                                                                                                                                                                                                                         return result;
                                                                                                                                                                                                                     }
                                                                                                                                                                                                                     ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 27, second_2, -1);
-                                                                                                                                                                                                                    new_competition_manager = (u32)new fn_0076a4e0(path);
+                                                                                                                                                                                                                    new_competition_manager = (u32)new NationalTeamsObject(path);
                                                                                                                                                                                                                     competition_manager = new_competition_manager;
                                                                                                                                                                                                                     if (new_competition_manager == 0) {
                                                                                                                                                                                                                         {
@@ -10183,13 +10189,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                         return result;
                                                                                                                                                                                                                     }
                                                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                             is_out_of_memory = 1;
                                                                                                                                                                                                                             result = 0;
                                                                                                                                                                                                                             return result;
                                                                                                                                                                                                                         }
                                                                                                                                                                                                                         ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 28, second_2, -1);
-                                                                                                                                                                                                                        new_virtual_staff = (u32)new fn_0090d140();
+                                                                                                                                                                                                                        new_virtual_staff = (u32)new VirtualStaffObject();
                                                                                                                                                                                                                         virtual_staff = new_virtual_staff;
                                                                                                                                                                                                                         if (new_virtual_staff == 0) {
                                                                                                                                                                                                                             {
@@ -10204,7 +10210,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                             return result;
                                                                                                                                                                                                                         }
                                                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                 is_out_of_memory = 1;
                                                                                                                                                                                                                                 result = 0;
                                                                                                                                                                                                                                 return result;
@@ -10225,7 +10231,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                 return result;
                                                                                                                                                                                                                             }
                                                                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = 1;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10258,7 +10264,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10281,7 +10287,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10304,7 +10310,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10329,13 +10335,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 34, second_2, -1);
-                                                                                                                                                                                                                                new_reserve_fixture_manager = (u32)new fn_007e5fc0(path);
+                                                                                                                                                                                                                                new_reserve_fixture_manager = (u32)new ReserveFixtureManagerObject(path);
                                                                                                                                                                                                                                 reserve_fixture_manager = new_reserve_fixture_manager;
                                                                                                                                                                                                                                 if (new_reserve_fixture_manager == 0) {
                                                                                                                                                                                                                                     {
@@ -10355,13 +10361,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 35, second_2, -1);
-                                                                                                                                                                                                                                new_finance_manager = (u32)new fn_0059a370(path);
+                                                                                                                                                                                                                                new_finance_manager = (u32)new FinancesObject(path);
                                                                                                                                                                                                                                 finance_manager = new_finance_manager;
                                                                                                                                                                                                                                 if (new_finance_manager == 0) {
                                                                                                                                                                                                                                     {
@@ -10380,13 +10386,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 36, second_2, -1);
-                                                                                                                                                                                                                                value_18 = (u32)new fn_004c7040(path);
+                                                                                                                                                                                                                                value_18 = (u32)new ContractManagerObject(path);
                                                                                                                                                                                                                                 *(s32 *)contract_manager_2 = value_18;
                                                                                                                                                                                                                                 if (value_18 == 0) {
                                                                                                                                                                                                                                     {
@@ -10405,13 +10411,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 37, second_2, -1);
-                                                                                                                                                                                                                                new_all_transfers = (u32)new fn_008bba30(path);
+                                                                                                                                                                                                                                new_all_transfers = (u32)new TransferManagerObject(path);
                                                                                                                                                                                                                                 all_transfers = new_all_transfers;
                                                                                                                                                                                                                                 if (new_all_transfers == 0) {
                                                                                                                                                                                                                                     {
@@ -10430,7 +10436,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10455,13 +10461,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 39, second_2, -1);
-                                                                                                                                                                                                                                new_manager_manager = (u32)new fn_0068dbf0(path);
+                                                                                                                                                                                                                                new_manager_manager = (u32)new ManagerManagerObject(path);
                                                                                                                                                                                                                                 manager_manager = new_manager_manager;
                                                                                                                                                                                                                                 if (new_manager_manager == 0) {
                                                                                                                                                                                                                                     {
@@ -10480,13 +10486,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 40, second_2, -1);
-                                                                                                                                                                                                                                new_media_manager = (u32)new fn_0072b1d0(path);
+                                                                                                                                                                                                                                new_media_manager = (u32)new MediaObject(path);
                                                                                                                                                                                                                                 media_manager = new_media_manager;
                                                                                                                                                                                                                                 if (new_media_manager == 0) {
                                                                                                                                                                                                                                     {
@@ -10505,13 +10511,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 41, second_2, -1);
-                                                                                                                                                                                                                                new_fog_of_war = (u32)new fn_005af630(path);
+                                                                                                                                                                                                                                new_fog_of_war = (u32)new FogOfWarObject(path);
                                                                                                                                                                                                                                 fog_of_war = new_fog_of_war;
                                                                                                                                                                                                                                 if (media_manager == 0) {
                                                                                                                                                                                                                                     {
@@ -10530,7 +10536,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10555,7 +10561,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
@@ -10580,13 +10586,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 44, second_2, -1);
-                                                                                                                                                                                                                                new_match_weather = (u32)new fn_009226c0();
+                                                                                                                                                                                                                                new_match_weather = (u32)new WeatherObject();
                                                                                                                                                                                                                                 match_weather = new_match_weather;
                                                                                                                                                                                                                                 if (new_match_weather == 0) {
                                                                                                                                                                                                                                     {
@@ -10605,13 +10611,13 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                     is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                     result = 0;
                                                                                                                                                                                                                                     return result;
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 ((T *)(u32)screens)->send_message_packet((u32)(*(u8 (*)[200])(whole_frame + 564)), 45, second_2, -1);
-                                                                                                                                                                                                                                new_training_manager = (u32)new fn_008b0ec0(path);
+                                                                                                                                                                                                                                new_training_manager = (u32)new TrainingManagerObject(path);
                                                                                                                                                                                                                                 training_manager = new_training_manager;
                                                                                                                                                                                                                                 if (new_training_manager == 0) {
                                                                                                                                                                                                                                     {
@@ -10636,7 +10642,7 @@ u32 fn_0082a9c0(s32 path)
                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_total_memory_megabytes() < 25) {
+                                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && get_available_memory_megabytes() < 25) {
                                                                                                                                                                                                                                         is_out_of_memory = late_set_flag_value;
                                                                                                                                                                                                                                         result = 0;
                                                                                                                                                                                                                                         return result;
@@ -10802,127 +10808,127 @@ u32 fn_0082a9c0(s32 path)
                                                                                                             }
                                                                                                         } else {
                                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2420, (u32)g_00a81450);
+                                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2420, (u32)load_saved_game_text_4);
                                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                             result = 0;
                                                                                                             return result;
                                                                                                         }
                                                                                                     } else {
                                                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2417, (u32)g_00a81490);
+                                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2417, (u32)load_saved_game_text_5);
                                                                                                         format_text((u32)message_title, (u32)load_error_title);
                                                                                                         format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                         show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                        close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                         result = 0;
                                                                                                         return result;
                                                                                                     }
                                                                                                 } else {
                                                                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x240f, (u32)g_00a814cc);
+                                                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x240f, (u32)load_saved_game_text_6);
                                                                                                     format_text((u32)message_title, (u32)load_error_title);
                                                                                                     format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                     show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                    close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                     result = 0;
                                                                                                     return result;
                                                                                                 }
                                                                                             } else {
                                                                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2407, (u32)g_00a8151c);
+                                                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2407, (u32)load_saved_game_text_7);
                                                                                                 format_text((u32)message_title, (u32)load_error_title);
                                                                                                 format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                                 show_message((u32)message_title, (u32)message_body, 0);
-                                                                                                flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                                close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                                 result = 0;
                                                                                                 return result;
                                                                                             }
                                                                                         } else {
                                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ff, (u32)g_00a81560);
+                                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ff, (u32)load_saved_game_text_8);
                                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                             result = 0;
                                                                                             return result;
                                                                                         }
                                                                                     } else {
                                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23f7, (u32)g_00a8159c);
+                                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23f7, (u32)load_saved_game_text_9);
                                                                                         format_text((u32)message_title, (u32)load_error_title);
                                                                                         format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                         show_message((u32)message_title, (u32)message_body, 0);
-                                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                        close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                         result = 0;
                                                                                         return result;
                                                                                     }
                                                                                 } else {
                                                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ef, (u32)g_00a815d0);
+                                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23ef, (u32)load_saved_game_text_10);
                                                                                     format_text((u32)message_title, (u32)load_error_title);
                                                                                     format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                     show_message((u32)message_title, (u32)message_body, 0);
-                                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                    close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                     result = 0;
                                                                                     return result;
                                                                                 }
                                                                             } else {
                                                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23e7, (u32)g_00a81604);
+                                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23e7, (u32)load_saved_game_text_11);
                                                                                 format_text((u32)message_title, (u32)load_error_title);
                                                                                 format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                                 show_message((u32)message_title, (u32)message_body, 0);
-                                                                                flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                                close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                                 result = 0;
                                                                                 return result;
                                                                             }
                                                                         } else {
                                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23df, (u32)g_00a81604);
+                                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23df, (u32)load_saved_game_text_11);
                                                                             format_text((u32)message_title, (u32)load_error_title);
                                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                             show_message((u32)message_title, (u32)message_body, 0);
-                                                                            flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                            close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                             result = 0;
                                                                             return result;
                                                                         }
                                                                     } else {
                                                                         split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23d7, (u32)g_00a81634);
+                                                                        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23d7, (u32)load_saved_game_text_12);
                                                                         format_text((u32)message_title, (u32)load_error_title);
                                                                         format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                         show_message((u32)message_title, (u32)message_body, 0);
-                                                                        flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                        close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                         result = 0;
                                                                         return result;
                                                                     }
                                                                 } else {
                                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23cf, (u32)g_00a8166c);
+                                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x23cf, (u32)load_saved_game_text_13);
                                                                     format_text((u32)message_title, (u32)load_error_title);
                                                                     format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                     show_message((u32)message_title, (u32)message_body, 0);
-                                                                    flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                    close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                     result = 0;
                                                                     return result;
                                                                 }
                                                             } else {
                                                                 split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x239e, (u32)g_00a816e0);
+                                                                print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x239e, (u32)load_saved_game_text_14);
                                                                 format_text((u32)message_title, (u32)load_error_title);
                                                                 format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                                 show_message((u32)message_title, (u32)message_body, 0);
-                                                                flush_buffered((u32)(*(u8 (*)[16])(whole_frame + 4)));
+                                                                close_buffered_file((u32)(*(u8 (*)[16])(whole_frame + 4)));
                                                                 result = 0;
                                                                 return result;
                                                             }
                                                         } else {
                                                             split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2397, (u32)g_00a81720);
+                                                            print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2397, (u32)load_saved_game_text_15);
                                                             format_text((u32)message_title, (u32)load_error_title);
                                                             format_text((u32)message_body, (u32)load_error_format, (u32)message_text);
                                                             show_message((u32)message_title, (u32)message_body, 0);
@@ -10936,7 +10942,7 @@ u32 fn_0082a9c0(s32 path)
                                                     }
                                                 } else {
                                                     split_path((u32)setup_source, 0, 0, (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)));
-                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2382, (u32)g_00a81758);
+                                                    print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0x2382, (u32)load_saved_game_text_16);
                                                     format_text((u32)message_title, (u32)disk_space_error_title);
                                                     format_text((u32)message_body, (u32)disk_write_error_format, (u32)message_text);
                                                     show_message((u32)message_title, (u32)message_body, 0);
@@ -10962,7 +10968,7 @@ u32 fn_0082a9c0(s32 path)
                                     has_save_file_name = 1;
                                     has_unsaved_match_result = 0;
                                     ((T *)(u32)last_autosave_date)->copy_date((u32)game_date);
-                                    if (g_009b5980 != 0) {
+                                    if (fifa_rules_switch_enabled != 0) {
                                         fifa_rules_mode_copy = fifa_transfer_rules_mode;
                                         run_until_date_copy = run_until_date;
                                         current_date_copy = current_date;
@@ -10996,8 +11002,8 @@ u32 fn_0082a9c0(s32 path)
                                                     if (find_first_matching_file((u32)(*(u8 (*)[260])(whole_frame + 964)), (u32)(*(u8 (*)[276])(whole_frame + 1224)), 0) != 0) {
                                                         close_file_search((u32)(*(u8 (*)[276])(whole_frame + 1224)));
                                                     } else {
-                                                        format_text((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)g_00a81384);
-                                                        format_text((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)g_00a81354);
+                                                        format_text((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)check_system_and_cd_text_6);
+                                                        format_text((u32)(*(u8 (*)[256])(whole_frame + 280)), (u32)check_system_and_cd_text_7);
                                                         show_message((u32)(*(u8 (*)[256])(whole_frame + 24)), (u32)(*(u8 (*)[256])(whole_frame + 280)), 0);
                                                         break;
                                                     }
@@ -11038,7 +11044,7 @@ u32 fn_0082a9c0(s32 path)
 SLOT(7, V1c_0, void, (s32));
 #pragma pack(1)
 namespace here {
-    s32 fn_007a1710();
+    s32 get_available_memory_megabytes();  // fn_007a1710
 }
 void before() {}
 inline void *operator new(unsigned int, void *place) { return place; }
@@ -11110,13 +11116,13 @@ u32 save_game(char *path, s32 mode)
     if ((game_settings->options & 0x20000000) != 0) {
         if (get_free_disk_megabytes(0) < 25) {
             is_disk_full = 1;
-        } else if (is_memory_check_enabled != 0 && here::fn_007a1710() < 1) {
+        } else if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < 1) {
             is_out_of_memory = 1;
         } else {
             goto go_on;
         }
         if (path != 0) {
-            fn_0094643a(path);
+            delete_file_at_path(path);
             count = 0;
             return count;
         }
@@ -11132,25 +11138,25 @@ u32 save_game(char *path, s32 mode)
     } else {
         if ((game_settings->options & 0x20000000) != 0) {
             split_path(path, (char *)&frame.drive, frame.folder_2, frame.file_name_2, frame.file_type_2);
-            fn_00945b13(frame.path_2, (char *)&frame.drive, frame.folder_2, save_game_text_1, frame.file_type_2);
+            join_path_parts(frame.path_2, (char *)&frame.drive, frame.folder_2, save_game_text_1, frame.file_type_2);
         } else {
             strcpy(frame.path_2, path);
         }
-        if (does_file_exist(frame.path_2) != 0 && fn_0094643a(frame.path_2) == -1) {
+        if (does_file_exist(frame.path_2) != 0 && delete_file_at_path(frame.path_2) == -1) {
             count = 0;
         } else {
             if ((game_settings->options & 0x40000000) != 0) {
                 if (get_free_disk_megabytes(0) < 25) {
                     is_disk_full = 1;
-                    fn_0094643a(path);
+                    delete_file_at_path(path);
                     count = 0;
                     return count;
                 }
                 if (is_memory_check_enabled != 0) {
                     count = 1;
-                    if (here::fn_007a1710() < 1) {
+                    if (here::get_available_memory_megabytes() < 1) {
                         is_out_of_memory = 1;
-                        fn_0094643a(path);
+                        delete_file_at_path(path);
                         count = 0;
                         return count;
                     }
@@ -11172,10 +11178,10 @@ u32 save_game(char *path, s32 mode)
             do {
                 if (count_2 == step) {
                     if (get_free_disk_megabytes(0) >= 25) {
-                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                             is_out_of_memory = count;
                             if ((u32)frame.path_2 != 0) {
-                                fn_0094643a(frame.path_2);
+                                delete_file_at_path(frame.path_2);
                             }
                             count = 0;
                             return count;
@@ -11215,12 +11221,12 @@ u32 save_game(char *path, s32 mode)
                                                                                     if (result_2 == club_season_state_count) {
                                                                                         result = write_buffered(sorted_club_ids, 4, club_count, (BufferedFile *)(char *)frame.file_handle);
                                                                                         if (result == club_count) {
-                                                                                            flush_buffered((u32)&frame.file_handle);
+                                                                                            close_buffered_file((u32)&frame.file_handle);
                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                     is_out_of_memory = count;
                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                         count = 0;
                                                                                                         return count;
                                                                                                     }
@@ -11233,10 +11239,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                     human_manager->save_managers_to_file(frame.path_2);
                                                                                                 }
                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                         is_out_of_memory = count;
                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                             count = 0;
                                                                                                             return count;
                                                                                                         }
@@ -11249,10 +11255,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                         scout_manager_2->save_scout_manager(frame.path_2);
                                                                                                     }
                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                             is_out_of_memory = count;
                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                 count = 0;
                                                                                                                 return count;
                                                                                                             }
@@ -11265,10 +11271,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                             news_object->save_to_file(frame.path_2);
                                                                                                         }
                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                 is_out_of_memory = count;
                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                     count = 0;
                                                                                                                     return count;
                                                                                                                 }
@@ -11281,10 +11287,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                 ((V1c_0 *)friendly)->call(count);
                                                                                                             }
                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                     is_out_of_memory = count;
                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                         count = 0;
                                                                                                                         return count;
                                                                                                                     }
@@ -11297,10 +11303,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                     uefa_seeding->save_uefa_seeding();
                                                                                                                 }
                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                         is_out_of_memory = count;
                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                             count = 0;
                                                                                                                             return count;
                                                                                                                         }
@@ -11313,10 +11319,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                         contract_manager_3->save_conmebol_seeding();
                                                                                                                     }
                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                             is_out_of_memory = count;
                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                 count = 0;
                                                                                                                                 return count;
                                                                                                                             }
@@ -11329,10 +11335,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                             staff_records_2->save(frame.path_2);
                                                                                                                         }
                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                 is_out_of_memory = count;
                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                     count = 0;
                                                                                                                                     return count;
                                                                                                                                 }
@@ -11345,10 +11351,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                 match_stats_2->save_match_stats_index(frame.path_2);
                                                                                                                             }
                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                     is_out_of_memory = count;
                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                         count = 0;
                                                                                                                                         return count;
                                                                                                                                     }
@@ -11361,10 +11367,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                     player_stats_2->save_player_stats(frame.path_2);
                                                                                                                                 }
                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                         is_out_of_memory = count;
                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                             count = 0;
                                                                                                                                             return count;
                                                                                                                                         }
@@ -11377,10 +11383,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                         club_history_2->save(frame.path_2);
                                                                                                                                     }
                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                             is_out_of_memory = count;
                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                 count = 0;
                                                                                                                                                 return count;
                                                                                                                                             }
@@ -11393,10 +11399,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                             club_records_2->save(frame.path_2);
                                                                                                                                         }
                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                     count = 0;
                                                                                                                                                     return count;
                                                                                                                                                 }
@@ -11409,10 +11415,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                 tactics_manager_2->save_tactics(frame.path_2);
                                                                                                                                             }
                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                     is_out_of_memory = count;
                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                         count = 0;
                                                                                                                                                         return count;
                                                                                                                                                     }
@@ -11425,10 +11431,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                     host_countries_2->save_host_countries();
                                                                                                                                                 }
                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                         is_out_of_memory = count;
                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                             count = 0;
                                                                                                                                                             return count;
                                                                                                                                                         }
@@ -11441,10 +11447,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                         discipline->save_discipline(frame.path_2);
                                                                                                                                                     }
                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                             is_out_of_memory = count;
                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                 count = 0;
                                                                                                                                                                 return count;
                                                                                                                                                             }
@@ -11457,7 +11463,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                             award_manager_2->save_awards(frame.path_2);
                                                                                                                                                         }
                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < 25) {
+                                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < 25) {
                                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                                 count = 0;
                                                                                                                                                                 return count;
@@ -11468,10 +11474,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                 fine->save_fines(frame.path_2);
                                                                                                                                                             }
                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                     is_out_of_memory = count;
                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                         count = 0;
                                                                                                                                                                         return count;
                                                                                                                                                                     }
@@ -11484,10 +11490,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                     awol->save_awol(frame.path_2);
                                                                                                                                                                 }
                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                         is_out_of_memory = count;
                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                             count = 0;
                                                                                                                                                                             return count;
                                                                                                                                                                         }
@@ -11500,10 +11506,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                         dispute_manager_2->save_dispute_file(frame.path_2);
                                                                                                                                                                     }
                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                             is_out_of_memory = count;
                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                 count = 0;
                                                                                                                                                                                 return count;
                                                                                                                                                                             }
@@ -11516,10 +11522,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                             notes->save_notes(frame.path_2);
                                                                                                                                                                         }
                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                     count = 0;
                                                                                                                                                                                     return count;
                                                                                                                                                                                 }
@@ -11532,10 +11538,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                 injury->save_injuries(frame.path_2);
                                                                                                                                                                             }
                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                     is_out_of_memory = count;
                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                         count = 0;
                                                                                                                                                                                         return count;
                                                                                                                                                                                     }
@@ -11548,10 +11554,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                     competition_manager_2->save_to_file(frame.path_2);
                                                                                                                                                                                 }
                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                         is_out_of_memory = count;
                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                             count = 0;
                                                                                                                                                                                             return count;
                                                                                                                                                                                         }
@@ -11564,10 +11570,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                         stadium_object->save();
                                                                                                                                                                                     }
                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                             is_out_of_memory = count;
                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                 return count;
                                                                                                                                                                                             }
@@ -11580,10 +11586,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                             fixture_manager_2->save_fixture_file(count);
                                                                                                                                                                                         }
                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                     return count;
                                                                                                                                                                                                 }
@@ -11597,10 +11603,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                 return count;
                                                                                                                                                                                             }
                                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                     is_out_of_memory = count;
                                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                         return count;
                                                                                                                                                                                                     }
@@ -11613,10 +11619,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                     contract_manager_2_2->save_contracts(frame.path_2);
                                                                                                                                                                                                 }
                                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                         is_out_of_memory = count;
                                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                             return count;
                                                                                                                                                                                                         }
@@ -11629,10 +11635,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                         finance->save_finances(frame.path_2);
                                                                                                                                                                                                     }
                                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                             is_out_of_memory = count;
                                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                             }
@@ -11645,10 +11651,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                             transfer_manager->save_transfers(frame.path_2);
                                                                                                                                                                                                         }
                                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                                     return count;
                                                                                                                                                                                                                 }
@@ -11661,10 +11667,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                 player_regen_2->save_retirements(frame.path_2);
                                                                                                                                                                                                             }
                                                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                     is_out_of_memory = count;
                                                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                                         return count;
                                                                                                                                                                                                                     }
@@ -11677,10 +11683,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                     media->save_media_file(frame.path_2);
                                                                                                                                                                                                                 }
                                                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                         is_out_of_memory = count;
                                                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                                             return count;
                                                                                                                                                                                                                         }
@@ -11692,10 +11698,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                         ((FogOfWar *)*(s32 *)&fog_of_war)->save_fog_of_war(frame.path_2);
                                                                                                                                                                                                                     }
                                                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                             is_out_of_memory = count;
                                                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                                             }
@@ -11708,10 +11714,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                             manager_manager_2->save_manager_config(frame.path_2);
                                                                                                                                                                                                                         }
                                                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                                                     return count;
                                                                                                                                                                                                                                 }
@@ -11723,10 +11729,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                 officials_2_2->save_officials(frame.path_2);
                                                                                                                                                                                                                             }
                                                                                                                                                                                                                             if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                                if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                                     is_out_of_memory = count;
                                                                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                                                         return count;
                                                                                                                                                                                                                                     }
@@ -11738,10 +11744,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                     simulated_stats_2->save(frame.path_2);
                                                                                                                                                                                                                                 }
                                                                                                                                                                                                                                 if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                                    if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                                         is_out_of_memory = count;
                                                                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                                                             return count;
                                                                                                                                                                                                                                         }
@@ -11753,10 +11759,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                         training_manager_2->save_training(frame.path_2);
                                                                                                                                                                                                                                     }
                                                                                                                                                                                                                                     if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                                        if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                                             is_out_of_memory = count;
                                                                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                                                             }
@@ -11768,10 +11774,10 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                             squad_numbers_2->save(frame.path_2);
                                                                                                                                                                                                                                         }
                                                                                                                                                                                                                                         if (get_free_disk_megabytes(0) >= 25) {
-                                                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::fn_007a1710() < count) {
+                                                                                                                                                                                                                                            if (is_memory_check_enabled != 0 && here::get_available_memory_megabytes() < count) {
                                                                                                                                                                                                                                                 is_out_of_memory = count;
                                                                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                                                                     return count;
                                                                                                                                                                                                                                                 }
@@ -11796,7 +11802,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                                             is_disk_full = count;
                                                                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                                                             }
@@ -11805,7 +11811,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                                         is_disk_full = count;
                                                                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                                                             return count;
                                                                                                                                                                                                                                         }
@@ -11814,7 +11820,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                                     is_disk_full = count;
                                                                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                                                         return count;
                                                                                                                                                                                                                                     }
@@ -11823,7 +11829,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                                 is_disk_full = count;
                                                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                                                     return count;
                                                                                                                                                                                                                                 }
@@ -11832,7 +11838,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                         } else {
                                                                                                                                                                                                                             is_disk_full = count;
                                                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                                             }
@@ -11841,7 +11847,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                     } else {
                                                                                                                                                                                                                         is_disk_full = count;
                                                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                                             return count;
                                                                                                                                                                                                                         }
@@ -11850,7 +11856,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                                 } else {
                                                                                                                                                                                                                     is_disk_full = count;
                                                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                                         return count;
                                                                                                                                                                                                                     }
@@ -11859,7 +11865,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                             } else {
                                                                                                                                                                                                                 is_disk_full = count;
                                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                                     return count;
                                                                                                                                                                                                                 }
@@ -11868,7 +11874,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                         } else {
                                                                                                                                                                                                             is_disk_full = count;
                                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                                 return count;
                                                                                                                                                                                                             }
@@ -11877,7 +11883,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                     } else {
                                                                                                                                                                                                         is_disk_full = count;
                                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                                             count = 0;
                                                                                                                                                                                                             return count;
                                                                                                                                                                                                         }
@@ -11886,7 +11892,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                                 } else {
                                                                                                                                                                                                     is_disk_full = count;
                                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                                         count = 0;
                                                                                                                                                                                                         return count;
                                                                                                                                                                                                     }
@@ -11895,7 +11901,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                             } else {
                                                                                                                                                                                                 is_disk_full = count;
                                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                                     count = 0;
                                                                                                                                                                                                     return count;
                                                                                                                                                                                                 }
@@ -11904,7 +11910,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                         } else {
                                                                                                                                                                                             is_disk_full = count;
                                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                                 count = 0;
                                                                                                                                                                                                 return count;
                                                                                                                                                                                             }
@@ -11913,7 +11919,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                     } else {
                                                                                                                                                                                         is_disk_full = count;
                                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                                             count = 0;
                                                                                                                                                                                             return count;
                                                                                                                                                                                         }
@@ -11922,7 +11928,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                                 } else {
                                                                                                                                                                                     is_disk_full = count;
                                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                                         count = 0;
                                                                                                                                                                                         return count;
                                                                                                                                                                                     }
@@ -11931,7 +11937,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                             } else {
                                                                                                                                                                                 is_disk_full = count;
                                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                                     count = 0;
                                                                                                                                                                                     return count;
                                                                                                                                                                                 }
@@ -11940,7 +11946,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                         } else {
                                                                                                                                                                             is_disk_full = count;
                                                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                                                 count = 0;
                                                                                                                                                                                 return count;
                                                                                                                                                                             }
@@ -11949,7 +11955,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                     } else {
                                                                                                                                                                         is_disk_full = count;
                                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                                             count = 0;
                                                                                                                                                                             return count;
                                                                                                                                                                         }
@@ -11958,7 +11964,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                                 } else {
                                                                                                                                                                     is_disk_full = count;
                                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                                         count = 0;
                                                                                                                                                                         return count;
                                                                                                                                                                     }
@@ -11967,7 +11973,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                             } else {
                                                                                                                                                                 is_disk_full = count;
                                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                                     count = 0;
                                                                                                                                                                     return count;
                                                                                                                                                                 }
@@ -11981,7 +11987,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                     } else {
                                                                                                                                                         is_disk_full = count;
                                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                                             count = 0;
                                                                                                                                                             return count;
                                                                                                                                                         }
@@ -11990,7 +11996,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                                 } else {
                                                                                                                                                     is_disk_full = count;
                                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                                         count = 0;
                                                                                                                                                         return count;
                                                                                                                                                     }
@@ -11999,7 +12005,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                             } else {
                                                                                                                                                 is_disk_full = count;
                                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                                     count = 0;
                                                                                                                                                     return count;
                                                                                                                                                 }
@@ -12008,7 +12014,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                         } else {
                                                                                                                                             is_disk_full = count;
                                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                                 count = 0;
                                                                                                                                                 return count;
                                                                                                                                             }
@@ -12017,7 +12023,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                     } else {
                                                                                                                                         is_disk_full = count;
                                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                                             count = 0;
                                                                                                                                             return count;
                                                                                                                                         }
@@ -12026,7 +12032,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                                 } else {
                                                                                                                                     is_disk_full = count;
                                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                                         count = 0;
                                                                                                                                         return count;
                                                                                                                                     }
@@ -12035,7 +12041,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                             } else {
                                                                                                                                 is_disk_full = count;
                                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                                     count = 0;
                                                                                                                                     return count;
                                                                                                                                 }
@@ -12044,7 +12050,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                         } else {
                                                                                                                             is_disk_full = count;
                                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                                 count = 0;
                                                                                                                                 return count;
                                                                                                                             }
@@ -12053,7 +12059,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                     } else {
                                                                                                                         is_disk_full = count;
                                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                                             count = 0;
                                                                                                                             return count;
                                                                                                                         }
@@ -12062,7 +12068,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                                 } else {
                                                                                                                     is_disk_full = count;
                                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                                         count = 0;
                                                                                                                         return count;
                                                                                                                     }
@@ -12071,7 +12077,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                             } else {
                                                                                                                 is_disk_full = count;
                                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                                     count = 0;
                                                                                                                     return count;
                                                                                                                 }
@@ -12080,7 +12086,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                         } else {
                                                                                                             is_disk_full = count;
                                                                                                             if ((u32)frame.path_2 != 0) {
-                                                                                                                fn_0094643a(frame.path_2);
+                                                                                                                delete_file_at_path(frame.path_2);
                                                                                                                 count = 0;
                                                                                                                 return count;
                                                                                                             }
@@ -12089,7 +12095,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                     } else {
                                                                                                         is_disk_full = count;
                                                                                                         if ((u32)frame.path_2 != 0) {
-                                                                                                            fn_0094643a(frame.path_2);
+                                                                                                            delete_file_at_path(frame.path_2);
                                                                                                             count = 0;
                                                                                                             return count;
                                                                                                         }
@@ -12098,7 +12104,7 @@ u32 save_game(char *path, s32 mode)
                                                                                                 } else {
                                                                                                     is_disk_full = count;
                                                                                                     if ((u32)frame.path_2 != 0) {
-                                                                                                        fn_0094643a(frame.path_2);
+                                                                                                        delete_file_at_path(frame.path_2);
                                                                                                         count = 0;
                                                                                                         return count;
                                                                                                     }
@@ -12107,7 +12113,7 @@ u32 save_game(char *path, s32 mode)
                                                                                             } else {
                                                                                                 is_disk_full = count;
                                                                                                 if ((u32)frame.path_2 != 0) {
-                                                                                                    fn_0094643a(frame.path_2);
+                                                                                                    delete_file_at_path(frame.path_2);
                                                                                                     count = 0;
                                                                                                     return count;
                                                                                                 }
@@ -12119,7 +12125,7 @@ u32 save_game(char *path, s32 mode)
                                                                                             format_text(message_title, disk_space_error_title);
                                                                                             format_text(message_body, disk_write_error_format, message_text);
                                                                                             show_message(message_title, message_body, 0);
-                                                                                            flush_buffered((u32)&frame.file_handle);
+                                                                                            close_buffered_file((u32)&frame.file_handle);
                                                                                             count = 0;
                                                                                             return count;
                                                                                         }
@@ -12129,7 +12135,7 @@ u32 save_game(char *path, s32 mode)
                                                                                         format_text(message_title, disk_space_error_title);
                                                                                         format_text(message_body, disk_write_error_format, message_text);
                                                                                         show_message(message_title, message_body, 0);
-                                                                                        flush_buffered((u32)&frame.file_handle);
+                                                                                        close_buffered_file((u32)&frame.file_handle);
                                                                                         count = 0;
                                                                                         return count;
                                                                                     }
@@ -12139,7 +12145,7 @@ u32 save_game(char *path, s32 mode)
                                                                                     format_text(message_title, disk_space_error_title);
                                                                                     format_text(message_body, disk_write_error_format, message_text);
                                                                                     show_message(message_title, message_body, 0);
-                                                                                    flush_buffered((u32)&frame.file_handle);
+                                                                                    close_buffered_file((u32)&frame.file_handle);
                                                                                     count = 0;
                                                                                     return count;
                                                                                 }
@@ -12149,7 +12155,7 @@ u32 save_game(char *path, s32 mode)
                                                                                 format_text(message_title, disk_space_error_title);
                                                                                 format_text(message_body, disk_write_error_format, message_text);
                                                                                 show_message(message_title, message_body, 0);
-                                                                                flush_buffered((u32)&frame.file_handle);
+                                                                                close_buffered_file((u32)&frame.file_handle);
                                                                                 count = 0;
                                                                                 return count;
                                                                             }
@@ -12159,7 +12165,7 @@ u32 save_game(char *path, s32 mode)
                                                                             format_text(message_title, disk_space_error_title);
                                                                             format_text(message_body, disk_write_error_format, message_text);
                                                                             show_message(message_title, message_body, 0);
-                                                                            flush_buffered((u32)&frame.file_handle);
+                                                                            close_buffered_file((u32)&frame.file_handle);
                                                                             count = 0;
                                                                             return count;
                                                                         }
@@ -12169,7 +12175,7 @@ u32 save_game(char *path, s32 mode)
                                                                         format_text(message_title, disk_space_error_title);
                                                                         format_text(message_body, disk_write_error_format, message_text);
                                                                         show_message(message_title, message_body, 0);
-                                                                        flush_buffered((u32)&frame.file_handle);
+                                                                        close_buffered_file((u32)&frame.file_handle);
                                                                         count = 0;
                                                                         return count;
                                                                     }
@@ -12179,7 +12185,7 @@ u32 save_game(char *path, s32 mode)
                                                                     format_text(message_title, disk_space_error_title);
                                                                     format_text(message_body, disk_write_error_format, message_text);
                                                                     show_message(message_title, message_body, 0);
-                                                                    flush_buffered((u32)&frame.file_handle);
+                                                                    close_buffered_file((u32)&frame.file_handle);
                                                                     count = 0;
                                                                     return count;
                                                                 }
@@ -12189,7 +12195,7 @@ u32 save_game(char *path, s32 mode)
                                                                 format_text(message_title, disk_space_error_title);
                                                                 format_text(message_body, disk_write_error_format, message_text);
                                                                 show_message(message_title, message_body, 0);
-                                                                flush_buffered((u32)&frame.file_handle);
+                                                                close_buffered_file((u32)&frame.file_handle);
                                                                 count = 0;
                                                                 return count;
                                                             }
@@ -12199,7 +12205,7 @@ u32 save_game(char *path, s32 mode)
                                                             format_text(message_title, disk_space_error_title);
                                                             format_text(message_body, disk_write_error_format, message_text);
                                                             show_message(message_title, message_body, 0);
-                                                            flush_buffered((u32)&frame.file_handle);
+                                                            close_buffered_file((u32)&frame.file_handle);
                                                             count = 0;
                                                             return count;
                                                         }
@@ -12209,7 +12215,7 @@ u32 save_game(char *path, s32 mode)
                                                         format_text(message_title, disk_space_error_title);
                                                         format_text(message_body, disk_write_error_format, message_text);
                                                         show_message(message_title, message_body, 0);
-                                                        flush_buffered((u32)&frame.file_handle);
+                                                        close_buffered_file((u32)&frame.file_handle);
                                                         count = 0;
                                                         return count;
                                                     }
@@ -12219,7 +12225,7 @@ u32 save_game(char *path, s32 mode)
                                                     format_text(message_title, disk_space_error_title);
                                                     format_text(message_body, disk_write_error_format, message_text);
                                                     show_message(message_title, message_body, 0);
-                                                    flush_buffered((u32)&frame.file_handle);
+                                                    close_buffered_file((u32)&frame.file_handle);
                                                     count = 0;
                                                     return count;
                                                 }
@@ -12229,7 +12235,7 @@ u32 save_game(char *path, s32 mode)
                                                 format_text(message_title, disk_space_error_title);
                                                 format_text(message_body, disk_write_error_format, message_text);
                                                 show_message(message_title, message_body, 0);
-                                                flush_buffered((u32)&frame.file_handle);
+                                                close_buffered_file((u32)&frame.file_handle);
                                                 count = 0;
                                                 return count;
                                             }
@@ -12239,7 +12245,7 @@ u32 save_game(char *path, s32 mode)
                                             format_text(message_title, disk_space_error_title);
                                             format_text(message_body, disk_write_error_format, message_text);
                                             show_message(message_title, message_body, 0);
-                                            flush_buffered((u32)&frame.file_handle);
+                                            close_buffered_file((u32)&frame.file_handle);
                                             count = 0;
                                             return count;
                                         }
@@ -12249,7 +12255,7 @@ u32 save_game(char *path, s32 mode)
                                         format_text(message_title, disk_space_error_title);
                                         format_text(message_body, disk_write_error_format, message_text);
                                         show_message(message_title, message_body, 0);
-                                        flush_buffered((u32)&frame.file_handle);
+                                        close_buffered_file((u32)&frame.file_handle);
                                         count = 0;
                                         return count;
                                     }
@@ -12259,7 +12265,7 @@ u32 save_game(char *path, s32 mode)
                                     format_text(message_title, disk_space_error_title);
                                     format_text(message_body, disk_write_error_format, message_text);
                                     show_message(message_title, message_body, 0);
-                                    flush_buffered((u32)&frame.file_handle);
+                                    close_buffered_file((u32)&frame.file_handle);
                                     count = 0;
                                     return count;
                                 }
@@ -12269,7 +12275,7 @@ u32 save_game(char *path, s32 mode)
                                 format_text(message_title, disk_space_error_title);
                                 format_text(message_body, disk_write_error_format, message_text);
                                 show_message(message_title, message_body, 0);
-                                flush_buffered((u32)&frame.file_handle);
+                                close_buffered_file((u32)&frame.file_handle);
                                 count = 0;
                                 return count;
                             }
@@ -12284,7 +12290,7 @@ u32 save_game(char *path, s32 mode)
                     } else {
                         is_disk_full = count;
                         if ((u32)frame.path_2 != 0) {
-                            fn_0094643a(frame.path_2);
+                            delete_file_at_path(frame.path_2);
                             count = 0;
                             return count;
                         }
@@ -12301,14 +12307,14 @@ u32 save_game(char *path, s32 mode)
             hall_of_fame->save_hall_of_fame();
             save_fifa_transfer_rules(frame.path_2);
             if ((game_settings->options & 0x20000000) != 0) {
-                if (does_file_exist(path) != 0 && fn_0094643a(path) == -1) {
+                if (does_file_exist(path) != 0 && delete_file_at_path(path) == -1) {
                     split_path(setup_source, 0, 0, frame.file_name, frame.file_type);
                     print_to_text(message_text, error_format_2, version_text(), frame.file_name, frame.file_type, 0x2ca7, save_game_text_22);
                     format_text(message_title, save_game_error_title);
                     format_text(message_body, save_game_failed_format, message_text);
                     show_message(message_title, message_body, 0);
                 }
-                fn_00945ba4((u32)frame.path_2, path);
+                move_file_to_path((u32)frame.path_2, path);
             }
             has_save_file_name = count;
             has_unsaved_match_result = 0;
@@ -12328,10 +12334,10 @@ u32 save_game(char *path, s32 mode)
 // fn_0082ff40 exact
 struct V0_0 {  virtual void call(s32); };
 struct T {
-    void fn_00555790();
-    void do_nothing_finland_awards();  // fn_005a8f60
-    void fn_0076a710();
-    void fn_008bbe20();
+    void destroy_discipline_manager();  // fn_00555790
+    void do_nothing_at_all();  // fn_005a8f60
+    void destroy_national_teams();  // fn_0076a710
+    void destroy_transfer_manager();  // fn_008bbe20
 };
 
 u32 close_all_screens(s32 full)
@@ -12415,13 +12421,13 @@ u32 close_all_screens(s32 full)
     }
     club_history_2 = club_history;
     if (club_history_2 != 0) {
-        club_history_2->destroy_2();
+        club_history_2->destroy();
         delete_object((s32)club_history_2);
         club_history = 0;
     }
     club_records_2 = club_records;
     if (club_records_2 != 0) {
-        club_records_2->destroy_2();
+        club_records_2->destroy();
         delete_object((s32)club_records_2);
         club_records = 0;
     }
@@ -12433,7 +12439,7 @@ u32 close_all_screens(s32 full)
     }
     discipline = discipline_manager;
     if (discipline != 0) {
-        ((T *)discipline)->fn_00555790();
+        ((T *)discipline)->destroy_discipline_manager();
         delete_object((s32)discipline);
         discipline_manager = 0;
     }
@@ -12451,7 +12457,7 @@ u32 close_all_screens(s32 full)
     }
     transfer_manager = all_transfers;
     if (transfer_manager != 0) {
-        ((T *)transfer_manager)->fn_008bbe20();
+        ((T *)transfer_manager)->destroy_transfer_manager();
         delete_object((s32)transfer_manager);
         all_transfers = 0;
     }
@@ -12498,7 +12504,7 @@ u32 close_all_screens(s32 full)
     }
     competition_manager_2 = competition_manager;
     if (competition_manager_2 != 0) {
-        ((T *)competition_manager_2)->fn_0076a710();
+        ((T *)competition_manager_2)->destroy_national_teams();
         delete_object((s32)competition_manager_2);
         competition_manager = 0;
     }
@@ -12516,7 +12522,7 @@ u32 close_all_screens(s32 full)
     }
     contract_manager_3 = (char *)contract_manager;
     if (contract_manager_3 != 0) {
-        ((T *)contract_manager_3)->do_nothing_finland_awards();
+        ((T *)contract_manager_3)->do_nothing_at_all();
         delete_object((s32)contract_manager_3);
         contract_manager = 0;
     }
@@ -12605,15 +12611,15 @@ u32 close_all_screens(s32 full)
         free_memory((s32)sorted_club_ids_2);
         sorted_club_ids = 0;
     }
-    s32 value = g_00ae2d20;
+    s32 value = sorted_current_abilities;
     if (value != 0) {
         free_memory(value);
-        g_00ae2d20 = 0;
+        sorted_current_abilities = 0;
     }
-    s32 value_2 = g_00ae2d24;
+    s32 value_2 = sorted_player_pointers;
     if (value_2 != 0) {
         free_memory(value_2);
-        g_00ae2d24 = 0;
+        sorted_player_pointers = 0;
     }
     player_regen_2 = player_regen;
     if (player_regen_2 != 0) {
@@ -12666,7 +12672,7 @@ struct Date {
     s16 day, year;
     s32 leap;
     Date(s16 day, s8 month, s16 year, s16 weekday);
-    Date fn_00417c10(const Date &other);  // copy_date
+    Date copy_date(const Date &other);  // fn_00417c10
 };
 struct DayPair { u32 lo, hi; };
 inline s32 operator<(const Date &x, const Date &b) { DayPair p = *(const DayPair *)&x; Date &a = *(Date *)&p; if ((u16)a.year < (u16)b.year) return 1; if ((u16)a.year > (u16)b.year) return 0; return a.day < b.day; }
@@ -12677,7 +12683,7 @@ extern "C" u8 nation_season_start_dates[];  // g_00b63d8a
 extern "C" u8 active_nation_count[];  // g_00b64738
 extern "C" u8 game_start_date[];  // g_00dd6ec8
 
-u32 fn_00830520()
+u32 set_start_date()  // fn_00830520
 {
     s32 chosen_nation = *(s32 *)main_nation;
     s32 i = 0;
@@ -12686,16 +12692,16 @@ u32 fn_00830520()
         s32 nation = *(s32 *)entry;
         if (nation != 0) {
             if (nation == chosen_nation) {
-                ((Date *)game_start_date)->fn_00417c10(*(Date *)((u32)nation_season_start_dates + i * 72));
+                ((Date *)game_start_date)->copy_date(*(Date *)((u32)nation_season_start_dates + i * 72));
                 if (*(s32 *)*(s32 *)(nation + 113) == *(s32 *)EUROPE && ((Date *)game_start_date)->year == 2001) {
                     if (Date(1, 8, 2001, -1) < *(Date *)game_start_date) {
-                        ((Date *)game_start_date)->fn_00417c10(Date(1, 8, 2001, -1));
+                        ((Date *)game_start_date)->copy_date(Date(1, 8, 2001, -1));
                     }
                 }
                 return 1;
             }
             if (chosen_nation == 0 && (s8)(*(s8 *)(nation + 284) & 2) != 0) {
-                ((Date *)game_start_date)->fn_00417c10(*(Date *)((u32)nation_season_start_dates + i * 72));
+                ((Date *)game_start_date)->copy_date(*(Date *)((u32)nation_season_start_dates + i * 72));
                 return 1;
             }
         }
@@ -12706,13 +12712,13 @@ u32 fn_00830520()
 }
 
 // fn_00830620 exact
-struct fn_00918200 { u8 body[0x102]; fn_00918200(s16, s32); };
-struct fn_0092bf50 { u8 body[0x192]; fn_0092bf50(s16, s32); };
-struct fn_0090f210 { u8 body[0xbb]; fn_0090f210(s16, s32); };
-struct fn_009149f0 { u8 body[0xbd]; fn_009149f0(s16, s32); };
-struct fn_009202b0 { u8 body[0xf0]; fn_009202b0(s16, s32); };
-struct fn_0091df90 { u8 body[0xf7]; fn_0091df90(s16, s32); };
-struct fn_00911bf0 { u8 body[0xfb]; fn_00911bf0(s16, s32); };
+struct WcEuropeanQualifyingObject { u8 body[0x102]; WcEuropeanQualifyingObject(s16, s32); };  // fn_00918200
+struct WorldCupObject { u8 body[0x192]; WorldCupObject(s16, s32); };  // fn_0092bf50
+struct WcAfricanQualifyingObject { u8 body[0xbb]; WcAfricanQualifyingObject(s16, s32); };  // fn_0090f210
+struct WcConcacafQualifyingObject { u8 body[0xbd]; WcConcacafQualifyingObject(s16, s32); };  // fn_009149f0
+struct WcSouthAmericanQualifyingObject { u8 body[0xf0]; WcSouthAmericanQualifyingObject(s16, s32); };  // fn_009202b0
+struct WcOceaniaQualifyingObject { u8 body[0xf7]; WcOceaniaQualifyingObject(s16, s32); };  // fn_0091df90
+struct WcAsianQualifyingObject { u8 body[0xfb]; WcAsianQualifyingObject(s16, s32); };  // fn_00911bf0
 
 s32 create_world_cup_comps(RegionCompetitions *continent)
 {
@@ -12743,13 +12749,13 @@ s32 create_world_cup_comps(RegionCompetitions *continent)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    continent->competitions->field_0 = (MonthAward *)new fn_0092bf50(year = game_year, (s32)&competitions[FIFA_WORLD_CUP]);
-    continent->competitions->field_4 = (MonthAward *)new fn_0090f210(year = game_year, (s32)&competitions[(s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION]);
-    continent->competitions->field_8 = (MonthAward *)new fn_00911bf0(year = game_year, (s32)&competitions[(s32)WORLD_CUP_ASIAN_QUALIFYING_SECTION]);
-    continent->competitions->field_c = (s32)new fn_009149f0(year = game_year, (s32)&competitions[(s32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION]);
-    continent->competitions->field_10 = (s32)new fn_00918200(year = game_year, (s32)&competitions[(s32)WORLD_CUP_EUROPEAN_QUALIFYING_SECTION]);
-    *(s32 *)((s32)continent->competitions + 20) = (s32)new fn_0091df90(year = game_year, (s32)&competitions[(s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION]);
-    *(s32 *)((s32)continent->competitions + 24) = (s32)new fn_009202b0(year = game_year, (s32)&competitions[WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION]);
+    continent->competitions->field_0 = (MonthAward *)new WorldCupObject(year = game_year, (s32)&competitions[FIFA_WORLD_CUP]);
+    continent->competitions->field_4 = (MonthAward *)new WcAfricanQualifyingObject(year = game_year, (s32)&competitions[(s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION]);
+    continent->competitions->field_8 = (MonthAward *)new WcAsianQualifyingObject(year = game_year, (s32)&competitions[(s32)WORLD_CUP_ASIAN_QUALIFYING_SECTION]);
+    continent->competitions->field_c = (s32)new WcConcacafQualifyingObject(year = game_year, (s32)&competitions[(s32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION]);
+    continent->competitions->field_10 = (s32)new WcEuropeanQualifyingObject(year = game_year, (s32)&competitions[(s32)WORLD_CUP_EUROPEAN_QUALIFYING_SECTION]);
+    *(s32 *)((s32)continent->competitions + 20) = (s32)new WcOceaniaQualifyingObject(year = game_year, (s32)&competitions[(s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION]);
+    *(s32 *)((s32)continent->competitions + 24) = (s32)new WcSouthAmericanQualifyingObject(year = game_year, (s32)&competitions[WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION]);
     Date date(25, 6, 2001, -1);
     continent->field_15 = date.day;
     continent->field_1b = 1996;
@@ -12759,14 +12765,14 @@ s32 create_world_cup_comps(RegionCompetitions *continent)
 }
 
 // fn_00830ac0 exact
-struct fn_0057ce10 { u8 body[0x102]; fn_0057ce10(s16, s32); };
-struct fn_0057a890 { u8 body[0x142]; fn_0057a890(s16, s32); };
-struct fn_00401000 { u8 body[0xf4]; fn_00401000(s16, s32); };
-struct fn_0040e860 { u8 body[0xf4]; fn_0040e860(s16, s32); };
-struct fn_007988b0 { u8 body[0xf4]; fn_007988b0(u16, s32); };
-struct fn_0058b310 { u8 body[0xf6]; fn_0058b310(s16, s32); };
-struct fn_005e0660 { u8 body[0xf6]; fn_005e0660(s16, s32); };
-struct fn_0079f530 { u8 body[0xf6]; fn_0079f530(s16, s32); };
+struct EuropeanChampionshipQualifyingObject { u8 body[0x102]; EuropeanChampionshipQualifyingObject(s16, s32); };  // fn_0057ce10
+struct EuropeanChampionshipObject { u8 body[0x142]; EuropeanChampionshipObject(s16, s32); };  // fn_0057a890
+struct AfricanNationsCupObject { u8 body[0xf4]; AfricanNationsCupObject(s16, s32); };  // fn_00401000
+struct AsianNationsCupObject { u8 body[0xf4]; AsianNationsCupObject(s16, s32); };  // fn_0040e860
+struct OceaniaNationsCupObject { u8 body[0xf4]; OceaniaNationsCupObject(u16, s32); };  // fn_007988b0
+struct ConfederationsCupObject { u8 body[0xf6]; ConfederationsCupObject(s16, s32); };  // fn_0058b310
+struct CopaAmericaObject { u8 body[0xf6]; CopaAmericaObject(s16, s32); };  // fn_005e0660
+struct OlympicFootballTournamentObject { u8 body[0xf6]; OlympicFootballTournamentObject(s16, s32); };  // fn_0079f530
 
 s32 create_other_international_comps(RegionCompetitions *continent)
 {
@@ -12797,15 +12803,15 @@ s32 create_other_international_comps(RegionCompetitions *continent)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    continent->competitions->field_0 = (MonthAward *)new fn_0079f530(year = game_year, (s32)&competitions[FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES]);
-    continent->competitions->field_4 = (MonthAward *)new fn_0057a890(year = game_year, (s32)&competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP]);
-    continent->competitions->field_8 = (MonthAward *)new fn_0057ce10(year = game_year, (s32)&competitions[EUROPEAN_CHAMPIONSHIP_QUALIFYING]);
-    continent->competitions->field_c = (s32)new fn_00401000(year = game_year, (s32)&competitions[AFRICAN_CUP_OF_NATIONS]);
-    continent->competitions->field_10 = (s32)new fn_005e0660(year = game_year, (s32)&competitions[COPA_AMERICA]);
-    *(s32 *)((s32)continent->competitions + 20) = (s32)new fn_007988b0(year = game_year, (s32)&competitions[OCEANIA_NATIONS_CUP]);
-    *(s32 *)((s32)continent->competitions + 24) = (s32)new fn_0040e860(year = game_year, (s32)&competitions[ASIAN_CUP]);
+    continent->competitions->field_0 = (MonthAward *)new OlympicFootballTournamentObject(year = game_year, (s32)&competitions[FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES]);
+    continent->competitions->field_4 = (MonthAward *)new EuropeanChampionshipObject(year = game_year, (s32)&competitions[EUROPEAN_FOOTBALL_CHAMPIONSHIP]);
+    continent->competitions->field_8 = (MonthAward *)new EuropeanChampionshipQualifyingObject(year = game_year, (s32)&competitions[EUROPEAN_CHAMPIONSHIP_QUALIFYING]);
+    continent->competitions->field_c = (s32)new AfricanNationsCupObject(year = game_year, (s32)&competitions[AFRICAN_CUP_OF_NATIONS]);
+    continent->competitions->field_10 = (s32)new CopaAmericaObject(year = game_year, (s32)&competitions[COPA_AMERICA]);
+    *(s32 *)((s32)continent->competitions + 20) = (s32)new OceaniaNationsCupObject(year = game_year, (s32)&competitions[OCEANIA_NATIONS_CUP]);
+    *(s32 *)((s32)continent->competitions + 24) = (s32)new AsianNationsCupObject(year = game_year, (s32)&competitions[ASIAN_CUP]);
     if (CONFEDERATIONS_CUP != -1) {
-        *(s32 *)((s32)continent->competitions + 28) = (u32)new fn_0058b310(year = game_year, (s32)&competitions[CONFEDERATIONS_CUP]);
+        *(s32 *)((s32)continent->competitions + 28) = (u32)new ConfederationsCupObject(year = game_year, (s32)&competitions[CONFEDERATIONS_CUP]);
     } else {
         continent->competition_count -= 1;
     }
@@ -12819,9 +12825,9 @@ s32 create_other_international_comps(RegionCompetitions *continent)
 
 // fn_00830fe0 exact
 struct Yr { u16 v; Yr(u16 x) : v(x) {} };
-struct fn_00632080 { u8 body[0xb2]; fn_00632080(Yr, s32); };
-struct fn_0092b4b0 { u8 body[0xb2]; fn_0092b4b0(Yr, s32); };
-struct fn_00929140 { u8 body[0xf6]; fn_00929140(Yr, s32); };
+struct InterAmericanCupObject { u8 body[0xb2]; InterAmericanCupObject(Yr, s32); };  // fn_00632080
+struct WorldClubCupObject { u8 body[0xb2]; WorldClubCupObject(Yr, s32); };  // fn_0092b4b0
+struct WorldClubChampionshipObject { u8 body[0xf6]; WorldClubChampionshipObject(Yr, s32); };  // fn_00929140
 
 s32 create_world_club_comps(RegionCompetitions *continent)
 {
@@ -12856,10 +12862,10 @@ s32 create_world_club_comps(RegionCompetitions *continent)
             show_message(message_title, message_body, 0);
             result = 0;
         } else {
-            continent->competitions->field_0 = (MonthAward *)new fn_00929140(Yr(game_year), (s32)&competitions[FIFA_CLUB_WORLD_CHAMPIONSHIP]);
-            continent->competitions->field_4 = (MonthAward *)new fn_0092b4b0(Yr(game_year), (s32)&competitions[WORLD_CLUB_CUP]);
+            continent->competitions->field_0 = (MonthAward *)new WorldClubChampionshipObject(Yr(game_year), (s32)&competitions[FIFA_CLUB_WORLD_CHAMPIONSHIP]);
+            continent->competitions->field_4 = (MonthAward *)new WorldClubCupObject(Yr(game_year), (s32)&competitions[WORLD_CLUB_CUP]);
             if (INTER_AMERICAN_CUP != -1) {
-                continent->competitions->field_8 = (MonthAward *)new fn_00632080(Yr(game_year), (s32)&competitions[INTER_AMERICAN_CUP]);
+                continent->competitions->field_8 = (MonthAward *)new InterAmericanCupObject(Yr(game_year), (s32)&competitions[INTER_AMERICAN_CUP]);
             }
             Date date(20, 5, 2001, -1);
             continent->field_15 = date.day;
@@ -12873,10 +12879,10 @@ s32 create_world_club_comps(RegionCompetitions *continent)
 }
 
 // fn_008312e0 exact
-struct fn_005837c0 { u8 body[0xb2]; fn_005837c0(s16, s32); };
-struct fn_009022e0 { u8 body[179]; fn_009022e0(s16, s32); };
-struct fn_00632fb0 { u8 body[182]; fn_00632fb0(s16, s32); };
-struct fn_0057a100 { u8 body[178]; fn_0057a100(s16, s32); };
+struct EuropeanChampionsCupObject { u8 body[0xb2]; EuropeanChampionsCupObject(s16, s32); };  // fn_005837c0
+struct UefaCupObject { u8 body[179]; UefaCupObject(s16, s32); };  // fn_009022e0
+struct IntertotoCupObject { u8 body[182]; IntertotoCupObject(s16, s32); };  // fn_00632fb0
+struct EuropeanSuperCupObject { u8 body[178]; EuropeanSuperCupObject(s16, s32); };  // fn_0057a100
 void before() {}
 
 s32 create_european_club_comps(ContinentSetup *continent)
@@ -12910,10 +12916,10 @@ s32 create_european_club_comps(ContinentSetup *continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            continent->club_competitions[0] = (s32)new fn_005837c0(year = game_year, (s32)&competitions[EUROPEAN_CHAMPIONS_CUP]);
-            continent->club_competitions[1] = (s32)new fn_009022e0(year = game_year, (s32)&competitions[UEFA_CUP]);
-            continent->club_competitions[2] = (s32)new fn_00632fb0(year = game_year, (s32)&competitions[INTER_TOTO_CUP]);
-            continent->club_competitions[3] = (s32)new fn_0057a100(year = game_year, (s32)&competitions[EUROPEAN_SUPER_CUP]);
+            continent->club_competitions[0] = (s32)new EuropeanChampionsCupObject(year = game_year, (s32)&competitions[EUROPEAN_CHAMPIONS_CUP]);
+            continent->club_competitions[1] = (s32)new UefaCupObject(year = game_year, (s32)&competitions[UEFA_CUP]);
+            continent->club_competitions[2] = (s32)new IntertotoCupObject(year = game_year, (s32)&competitions[INTER_TOTO_CUP]);
+            continent->club_competitions[3] = (s32)new EuropeanSuperCupObject(year = game_year, (s32)&competitions[EUROPEAN_SUPER_CUP]);
         } else {
             continent->competition_count = 0;
             continent->club_competitions = 0;
@@ -12928,8 +12934,8 @@ s32 create_european_club_comps(ContinentSetup *continent)
 }
 
 // fn_00831650 exact
-struct fn_004c0c40 { u8 body[0xb2]; fn_004c0c40(s16, s32); };
-struct fn_004c16f0 { u8 body[246]; fn_004c16f0(s16, s32); };
+struct ConcacafChampionsCupObject { u8 body[0xb2]; ConcacafChampionsCupObject(s16, s32); };  // fn_004c0c40
+struct MerconorteCupObject { u8 body[246]; MerconorteCupObject(s16, s32); };  // fn_004c16f0
 void before() {}
 
 s32 create_north_american_club_comps(ContinentSetup *continent)
@@ -12963,8 +12969,8 @@ s32 create_north_american_club_comps(ContinentSetup *continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            continent->club_competitions[0] = (s32)new fn_004c0c40(year, (s32)&competitions[CONCACAF_CHAMPIONS_CUP]);
-            continent->club_competitions[1] = (s32)new fn_004c16f0(year, (s32)&competitions[CONCACAF_MERCONORTE_CUP]);
+            continent->club_competitions[0] = (s32)new ConcacafChampionsCupObject(year, (s32)&competitions[CONCACAF_CHAMPIONS_CUP]);
+            continent->club_competitions[1] = (s32)new MerconorteCupObject(year, (s32)&competitions[CONCACAF_MERCONORTE_CUP]);
         } else {
             continent->competition_count = 0;
             continent->club_competitions = 0;
@@ -12980,8 +12986,8 @@ s32 create_north_american_club_comps(ContinentSetup *continent)
 
 // fn_008318f0 exact
 struct Yr { u16 v; Yr(u16 x) : v(x) {} };
-struct fn_004c2f50 { u8 body[0xf6]; fn_004c2f50(Yr, s32); };
-struct fn_004c46c0 { u8 body[0xf6]; fn_004c46c0(Yr, s32); };
+struct CopaLibertadoresObject { u8 body[0xf6]; CopaLibertadoresObject(Yr, s32); };  // fn_004c2f50
+struct CopaMercosurObject { u8 body[0xf6]; CopaMercosurObject(Yr, s32); };  // fn_004c46c0
 void before() {}
 
 s32 create_south_american_club_comps(ContinentSetup *continent)
@@ -13014,8 +13020,8 @@ s32 create_south_american_club_comps(ContinentSetup *continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            continent->club_competitions[0] = (s32)new fn_004c2f50(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES]);
-            continent->club_competitions[1] = (u32)new fn_004c46c0(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_MERCOSUR]);
+            continent->club_competitions[0] = (s32)new CopaLibertadoresObject(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_LIBERTADORES]);
+            continent->club_competitions[1] = (u32)new CopaMercosurObject(Yr(game_year), (s32)&competitions[SOUTH_AMERICAN_COPA_MERCOSUR]);
         } else {
             continent->competition_count = 0;
             continent->club_competitions = 0;
@@ -13032,9 +13038,9 @@ s32 create_south_american_club_comps(ContinentSetup *continent)
 
 // fn_00831ba0 exact
 struct Yr { u16 v; Yr(u16 x) : v(x) {} };
-struct fn_00410650 { u8 body[0xb2]; fn_00410650(Yr, s32); };
-struct fn_0040aae0 { u8 body[0xba]; fn_0040aae0(Yr, s32); };
-struct fn_0040cbe0 { u8 body[0xba]; fn_0040cbe0(Yr, s32); };
+struct AsianSuperCupObject { u8 body[0xb2]; AsianSuperCupObject(Yr, s32); };  // fn_00410650
+struct AsianChampionsCupObject { u8 body[0xba]; AsianChampionsCupObject(Yr, s32); };  // fn_0040aae0
+struct AsianCupWinnersCupObject { u8 body[0xba]; AsianCupWinnersCupObject(Yr, s32); };  // fn_0040cbe0
 
 s32 create_asian_club_comps(ContinentSetup *continent)
 {
@@ -13067,11 +13073,11 @@ s32 create_asian_club_comps(ContinentSetup *continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            CupCompetition *competition = (CupCompetition *)new fn_0040aae0(Yr(game_year), (s32)&competitions[ASIAN_CHAMPIONS_CUP]);
+            CupCompetition *competition = (CupCompetition *)new AsianChampionsCupObject(Yr(game_year), (s32)&competitions[ASIAN_CHAMPIONS_CUP]);
             value = -1;
             continent->club_competitions[0] = (s32)competition;
-            continent->club_competitions[1] = (s32)new fn_0040cbe0(Yr(game_year), (s32)&competitions[ASIAN_CUP_WINNERS_CUP]);
-            continent->club_competitions[2] = (u32)new fn_00410650(Yr(game_year), (s32)&competitions[ASIAN_SUPER_CUP]);
+            continent->club_competitions[1] = (s32)new AsianCupWinnersCupObject(Yr(game_year), (s32)&competitions[ASIAN_CUP_WINNERS_CUP]);
+            continent->club_competitions[2] = (u32)new AsianSuperCupObject(Yr(game_year), (s32)&competitions[ASIAN_SUPER_CUP]);
         } else {
             continent->competition_count = 0;
             continent->club_competitions = 0;
@@ -13089,7 +13095,7 @@ s32 create_asian_club_comps(ContinentSetup *continent)
 
 // fn_00831eb0 exact
 struct Yr { u16 v; Yr(u16 x) : v(x) {} };
-struct fn_00796fd0 { u8 body[0xf6]; fn_00796fd0(Yr, s32); };
+struct OceaniaClubChampionshipObject { u8 body[0xf6]; OceaniaClubChampionshipObject(Yr, s32); };  // fn_00796fd0
 void before() {}
 
 s32 create_oceanian_club_comps(ContinentSetup *continent)
@@ -13122,7 +13128,7 @@ s32 create_oceanian_club_comps(ContinentSetup *continent)
                 show_message(message_title, message_body, 0);
                 return 0;
             }
-            continent->club_competitions[0] = (u32)new fn_00796fd0(Yr(game_year), (s32)&competitions[OCEANIA_CLUB_CHAMPIONSHIP]);
+            continent->club_competitions[0] = (u32)new OceaniaClubChampionshipObject(Yr(game_year), (s32)&competitions[OCEANIA_CLUB_CHAMPIONSHIP]);
         } else {
             continent->competition_count = 0;
             continent->club_competitions = 0;
@@ -13139,8 +13145,8 @@ s32 create_oceanian_club_comps(ContinentSetup *continent)
 
 // fn_00832100 exact
 struct Yr { u16 v; Yr(u16 x) : v(x) {} };
-struct fn_00404250 { u8 body[0xee]; fn_00404250(Yr, s32); };
-struct fn_00406bf0 { u8 body[0xf2]; fn_00406bf0(Yr, s32); };
+struct ArgentinePremierDivisionObject { u8 body[0xee]; ArgentinePremierDivisionObject(Yr, s32); };  // fn_00404250
+struct ArgentineSecondDivisionObject { u8 body[0xf2]; ArgentineSecondDivisionObject(Yr, s32); };  // fn_00406bf0
 void before() {}
 
 s32 create_argentine_comps(RegionCompetitions *nation)
@@ -13173,8 +13179,8 @@ s32 create_argentine_comps(RegionCompetitions *nation)
             show_message(message_title, message_body, 0);
             result = 0;
         } else {
-            nation->competitions->field_0 = (MonthAward *)new fn_00404250(Yr(year), (s32)&competitions[ARGENTINE_PREMIER_DIVISION]);
-            nation->competitions->field_4 = (MonthAward *)new fn_00406bf0(Yr(year), (s32)&competitions[ARGENTINE_SECOND_DIVISION]);
+            nation->competitions->field_0 = (MonthAward *)new ArgentinePremierDivisionObject(Yr(year), (s32)&competitions[ARGENTINE_PREMIER_DIVISION]);
+            nation->competitions->field_4 = (MonthAward *)new ArgentineSecondDivisionObject(Yr(year), (s32)&competitions[ARGENTINE_SECOND_DIVISION]);
             Date date(1, 7, 2001, -1);
             nation->field_15 = date.day;
             nation->field_1b = year;
@@ -13187,7 +13193,7 @@ s32 create_argentine_comps(RegionCompetitions *nation)
 }
 
 // fn_00832380 exact
-struct fn_00410e90 { u8 body[0xee]; fn_00410e90(u16, s32); };
+struct AustralianSoccerLeagueObject { u8 body[0xee]; AustralianSoccerLeagueObject(u16, s32); };  // fn_00410e90
 
 s32 create_australian_comps(RegionCompetitions *nation)
 {
@@ -13218,7 +13224,7 @@ s32 create_australian_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00410e90(year, (s32)&competitions[AUSTRALIAN_NATIONAL_SOCCER_LEAGUE]);
+    nation->competitions->field_0 = (MonthAward *)new AustralianSoccerLeagueObject(year, (s32)&competitions[AUSTRALIAN_NATIONAL_SOCCER_LEAGUE]);
     Date date(20, 6, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13228,11 +13234,11 @@ s32 create_australian_comps(RegionCompetitions *nation)
 }
 
 // fn_008325d0 exact
-struct fn_004216f0 { u8 body[0x104]; fn_004216f0(u16, s32); };
-struct fn_0041d050 { u8 body[0xb2]; fn_0041d050(u16, s32); };
-struct fn_00420ef0 { u8 body[0xb2]; fn_00420ef0(u16, s32); };
-struct fn_0041dd40 { u8 body[0xee]; fn_0041dd40(u16, s32); };
-struct fn_0041f030 { u8 body[0xf9]; fn_0041f030(u16, s32); };
+struct BelgianThirdDivisionObject { u8 body[0x104]; BelgianThirdDivisionObject(u16, s32); };  // fn_004216f0
+struct BelgianCupObject { u8 body[0xb2]; BelgianCupObject(u16, s32); };  // fn_0041d050
+struct BelgianSuperCupObject { u8 body[0xb2]; BelgianSuperCupObject(u16, s32); };  // fn_00420ef0
+struct BelgianFirstDivisionObject { u8 body[0xee]; BelgianFirstDivisionObject(u16, s32); };  // fn_0041dd40
+struct BelgianSecondDivisionObject { u8 body[0xf9]; BelgianSecondDivisionObject(u16, s32); };  // fn_0041f030
 
 s32 create_belgian_comps(RegionCompetitions *nation)
 {
@@ -13263,11 +13269,11 @@ s32 create_belgian_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_0041dd40(year, (s32)&competitions[BELGIAN_FIRST_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_0041f030(year, (s32)&competitions[BELGIAN_SECOND_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_004216f0(year, (s32)&competitions[BELGIAN_THIRD_DIVISION]);
-    nation->competitions->field_c = (s32)new fn_0041d050(year, (s32)&competitions[BELGIAN_CUP]);
-    nation->competitions->field_10 = (s32)new fn_00420ef0(year, (s32)&competitions[BELGIAN_SUPER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new BelgianFirstDivisionObject(year, (s32)&competitions[BELGIAN_FIRST_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new BelgianSecondDivisionObject(year, (s32)&competitions[BELGIAN_SECOND_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new BelgianThirdDivisionObject(year, (s32)&competitions[BELGIAN_THIRD_DIVISION]);
+    nation->competitions->field_c = (s32)new BelgianCupObject(year, (s32)&competitions[BELGIAN_CUP]);
+    nation->competitions->field_10 = (s32)new BelgianSuperCupObject(year, (s32)&competitions[BELGIAN_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13278,28 +13284,28 @@ s32 create_belgian_comps(RegionCompetitions *nation)
 
 // fn_00832980 exact
 struct T {
-    Date fn_0054c770(s32);
+    Date add_weeks_to_date(s32);  // fn_0054c770
 };
-struct fn_00427430 { u8 body[0xb2]; fn_00427430(s32, s32); };
-struct fn_004259a0 { u8 body[0xee]; fn_004259a0(s32, s32); };
-struct fn_00429850 { u8 body[0xee]; fn_00429850(s32, s32); };
-struct fn_0042be40 { u8 body[0xee]; fn_0042be40(s32, s32); };
-struct fn_0042f2d0 { u8 body[0xee]; fn_0042f2d0(s32, s32); };
-struct fn_004304b0 { u8 body[0xee]; fn_004304b0(s32, s32); };
-struct fn_004317c0 { u8 body[0xee]; fn_004317c0(s32, s32); };
-struct fn_00432b50 { u8 body[0xee]; fn_00432b50(s32, s32); };
-struct fn_00433d50 { u8 body[0xee]; fn_00433d50(s32, s32); };
-struct fn_00435340 { u8 body[0xee]; fn_00435340(s32, s32); };
-struct fn_004363f0 { u8 body[0xee]; fn_004363f0(s32, s32); };
-struct fn_00437400 { u8 body[0xee]; fn_00437400(s32, s32); };
-struct fn_004388f0 { u8 body[0xee]; fn_004388f0(s32, s32); };
-struct fn_00439a40 { u8 body[0xee]; fn_00439a40(s32, s32); };
-struct fn_0043b130 { u8 body[0xee]; fn_0043b130(s32, s32); };
-struct fn_0043c280 { u8 body[0xee]; fn_0043c280(s32, s32); };
-struct fn_0042d2c0 { u8 body[0xf2]; fn_0042d2c0(s32, s32); };
+struct BrazilianCupObject { u8 body[0xb2]; BrazilianCupObject(s32, s32); };  // fn_00427430
+struct BrazilianChampionsCupObject { u8 body[0xee]; BrazilianChampionsCupObject(s32, s32); };  // fn_004259a0
+struct BrazilianFirstDivisionObject { u8 body[0xee]; BrazilianFirstDivisionObject(s32, s32); };  // fn_00429850
+struct BrazilianSecondDivisionObject { u8 body[0xee]; BrazilianSecondDivisionObject(s32, s32); };  // fn_0042be40
+struct BahiaChampionshipObject { u8 body[0xee]; BahiaChampionshipObject(s32, s32); };  // fn_0042f2d0
+struct BrazilCentralChampionshipObject { u8 body[0xee]; BrazilCentralChampionshipObject(s32, s32); };  // fn_004304b0
+struct GauchoChampionshipObject { u8 body[0xee]; GauchoChampionshipObject(s32, s32); };  // fn_004317c0
+struct GoiasChampionshipObject { u8 body[0xee]; GoiasChampionshipObject(s32, s32); };  // fn_00432b50
+struct MinasGeraisChampionshipObject { u8 body[0xee]; MinasGeraisChampionshipObject(s32, s32); };  // fn_00433d50
+struct BrazilNorthChampionshipObject { u8 body[0xee]; BrazilNorthChampionshipObject(s32, s32); };  // fn_00435340
+struct BrazilNortheastChampionshipObject { u8 body[0xee]; BrazilNortheastChampionshipObject(s32, s32); };  // fn_004363f0
+struct ParanaChampionshipObject { u8 body[0xee]; ParanaChampionshipObject(s32, s32); };  // fn_00437400
+struct PernambucoChampionshipObject { u8 body[0xee]; PernambucoChampionshipObject(s32, s32); };  // fn_004388f0
+struct RioChampionshipObject { u8 body[0xee]; RioChampionshipObject(s32, s32); };  // fn_00439a40
+struct SantaCatarinaChampionshipObject { u8 body[0xee]; SantaCatarinaChampionshipObject(s32, s32); };  // fn_0043b130
+struct SaoPauloChampionshipObject { u8 body[0xee]; SaoPauloChampionshipObject(s32, s32); };  // fn_0043c280
+struct BrazilianThirdDivisionObject { u8 body[0xf2]; BrazilianThirdDivisionObject(s32, s32); };  // fn_0042d2c0
 void before() {}
 
-s32 create_norwegian_comps(RegionCompetitions *nation)
+s32 create_brazilian_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13309,7 +13315,7 @@ s32 create_norwegian_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x31e6);
         result = 0;
     } else {
-        Date date = ((T *)&game_start_date)->fn_0054c770(4);
+        Date date = ((T *)&game_start_date)->add_weeks_to_date(4);
         s32 year = *(s32 *)&date.year;
         nation->field_37 = 6;
         nation->field_32 = 18;
@@ -13330,23 +13336,23 @@ s32 create_norwegian_comps(RegionCompetitions *nation)
             show_message(message_title, message_body, 0);
             result = 0;
         } else {
-            nation->competitions->field_0 = (MonthAward *)new fn_00429850(year, (s32)&competitions[BRAZILIAN_NATIONAL_FIRST_DIVISION]);
-            nation->competitions->field_4 = (MonthAward *)new fn_0042be40(year, (s32)&competitions[BRAZILIAN_NATIONAL_SECOND_DIVISION]);
-            nation->competitions->field_8 = (MonthAward *)new fn_0042d2c0(year, (s32)&competitions[BRAZILIAN_NATIONAL_THIRD_DIVISION]);
-            nation->competitions->field_c = (s32)new fn_0042f2d0(year, (s32)&competitions[BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP]);
-            nation->competitions->field_10 = (s32)new fn_004304b0(year, (s32)&competitions[BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 20) = (s32)new fn_004317c0(year, (s32)&competitions[BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 24) = (s32)new fn_00432b50(year, (s32)&competitions[BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 28) = (s32)new fn_00433d50(year, (s32)&competitions[BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 32) = (s32)new fn_00435340(year, (s32)&competitions[BRAZILIAN_NORTH_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 36) = (s32)new fn_004363f0(year, (s32)&competitions[BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 40) = (s32)new fn_00437400(year, (s32)&competitions[BRAZILIAN_PARANA_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 44) = (s32)new fn_004388f0(year, (s32)&competitions[BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 48) = (s32)new fn_00439a40(year, (s32)&competitions[BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 52) = (s32)new fn_0043b130(year, (s32)&competitions[BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 56) = (s32)new fn_0043c280(year, (s32)&competitions[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP]);
-            *(s32 *)((s32)nation->competitions + 60) = (s32)new fn_00427430(year, (s32)&competitions[BRAZILIAN_CUP]);
-            *(s32 *)((s32)nation->competitions + 64) = (s32)new fn_004259a0(year, (s32)&competitions[BRAZILIAN_CHAMPIONS_CUP]);
+            nation->competitions->field_0 = (MonthAward *)new BrazilianFirstDivisionObject(year, (s32)&competitions[BRAZILIAN_NATIONAL_FIRST_DIVISION]);
+            nation->competitions->field_4 = (MonthAward *)new BrazilianSecondDivisionObject(year, (s32)&competitions[BRAZILIAN_NATIONAL_SECOND_DIVISION]);
+            nation->competitions->field_8 = (MonthAward *)new BrazilianThirdDivisionObject(year, (s32)&competitions[BRAZILIAN_NATIONAL_THIRD_DIVISION]);
+            nation->competitions->field_c = (s32)new BahiaChampionshipObject(year, (s32)&competitions[BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP]);
+            nation->competitions->field_10 = (s32)new BrazilCentralChampionshipObject(year, (s32)&competitions[BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 20) = (s32)new GauchoChampionshipObject(year, (s32)&competitions[BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 24) = (s32)new GoiasChampionshipObject(year, (s32)&competitions[BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 28) = (s32)new MinasGeraisChampionshipObject(year, (s32)&competitions[BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 32) = (s32)new BrazilNorthChampionshipObject(year, (s32)&competitions[BRAZILIAN_NORTH_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 36) = (s32)new BrazilNortheastChampionshipObject(year, (s32)&competitions[BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 40) = (s32)new ParanaChampionshipObject(year, (s32)&competitions[BRAZILIAN_PARANA_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 44) = (s32)new PernambucoChampionshipObject(year, (s32)&competitions[BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 48) = (s32)new RioChampionshipObject(year, (s32)&competitions[BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 52) = (s32)new SantaCatarinaChampionshipObject(year, (s32)&competitions[BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 56) = (s32)new SaoPauloChampionshipObject(year, (s32)&competitions[BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP]);
+            *(s32 *)((s32)nation->competitions + 60) = (s32)new BrazilianCupObject(year, (s32)&competitions[BRAZILIAN_CUP]);
+            *(s32 *)((s32)nation->competitions + 64) = (s32)new BrazilianChampionsCupObject(year, (s32)&competitions[BRAZILIAN_CHAMPIONS_CUP]);
             Date date_2(12, 0, 2001, -1);
             nation->field_15 = date_2.day;
             nation->field_1b = year;
@@ -13359,10 +13365,10 @@ s32 create_norwegian_comps(RegionCompetitions *nation)
 }
 
 // fn_008330b0 exact
-struct fn_00517480 { u8 body[0xb2]; fn_00517480(u16, s32); };
-struct fn_00513e10 { u8 body[0xef]; fn_00513e10(u16, s32); };
-struct fn_00515310 { u8 body[0xef]; fn_00515310(u16, s32); };
-struct fn_00516430 { u8 body[0xef]; fn_00516430(u16, s32); };
+struct CroatianCupObject { u8 body[0xb2]; CroatianCupObject(u16, s32); };  // fn_00517480
+struct CroatianFirstLeagueObject { u8 body[0xef]; CroatianFirstLeagueObject(u16, s32); };  // fn_00513e10
+struct CroatianSecondAObject { u8 body[0xef]; CroatianSecondAObject(u16, s32); };  // fn_00515310
+struct CroatianSecondBObject { u8 body[0xef]; CroatianSecondBObject(u16, s32); };  // fn_00516430
 
 s32 create_croatian_comps(RegionCompetitions *nation)
 {
@@ -13393,10 +13399,10 @@ s32 create_croatian_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00513e10(year, (s32)&competitions[CROATIAN_A1_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_00515310(year, (s32)&competitions[CROATIAN_A2_A_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_00516430(year, (s32)&competitions[CROATIAN_A2_B_DIVISION]);
-    nation->competitions->field_c = (s32)new fn_00517480(year, (s32)&competitions[CROATIAN_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new CroatianFirstLeagueObject(year, (s32)&competitions[CROATIAN_A1_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new CroatianSecondAObject(year, (s32)&competitions[CROATIAN_A2_A_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new CroatianSecondBObject(year, (s32)&competitions[CROATIAN_A2_B_DIVISION]);
+    nation->competitions->field_c = (s32)new CroatianCupObject(year, (s32)&competitions[CROATIAN_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13406,12 +13412,12 @@ s32 create_croatian_comps(RegionCompetitions *nation)
 }
 
 // fn_00833400 exact
-struct fn_005509b0 { u8 body[0xb2]; fn_005509b0(u16, s32); };
-struct fn_005516f0 { u8 body[0xee]; fn_005516f0(u16, s32); };
-struct fn_005525e0 { u8 body[0xee]; fn_005525e0(u16, s32); };
-struct fn_00553e80 { u8 body[0xee]; fn_00553e80(u16, s32); };
+struct DanishCupObject { u8 body[0xb2]; DanishCupObject(u16, s32); };  // fn_005509b0
+struct DanishFirstDivisionObject { u8 body[0xee]; DanishFirstDivisionObject(u16, s32); };  // fn_005516f0
+struct DanishPremierDivisionObject { u8 body[0xee]; DanishPremierDivisionObject(u16, s32); };  // fn_005525e0
+struct DanishSecondDivisionObject { u8 body[0xee]; DanishSecondDivisionObject(u16, s32); };  // fn_00553e80
 
-s32 create_croatian_comps_setup(RegionCompetitions *nation)
+s32 create_danish_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13440,10 +13446,10 @@ s32 create_croatian_comps_setup(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_005525e0(year, (s32)&competitions[DANISH_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_005516f0(year, (s32)&competitions[DANISH_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_00553e80(year, (s32)&competitions[DANISH_SECOND_DIVISION]);
-    nation->competitions->field_c = (s32)new fn_005509b0(year, (s32)&competitions[DANISH_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new DanishPremierDivisionObject(year, (s32)&competitions[DANISH_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new DanishFirstDivisionObject(year, (s32)&competitions[DANISH_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new DanishSecondDivisionObject(year, (s32)&competitions[DANISH_SECOND_DIVISION]);
+    nation->competitions->field_c = (s32)new DanishCupObject(year, (s32)&competitions[DANISH_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13473,7 +13479,7 @@ extern "C" u8 ENGLISH_LEAGUE_CUP[];  // g_009cf750
 extern "C" u8 ENGLISH_CHARITY_SHIELD[];  // g_009cf754
 extern "C" u8 ENGLISH_AUTOGLASS_TROPHY[];  // g_009cf758
 extern "C" u8 setup_source[];  // g_00a801dc
-extern "C" u8 g_00a81fe4[];
+extern "C" u8 english_comps_text_1[];  // g_00a81fe4
 extern "C" u8 competitions[];  // g_00ae23d0
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 message_body[];  // g_00ae26c4
@@ -13486,18 +13492,18 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate_zeroed(s32, s32);  // fn_00945501
-struct fn_0056d380 { u8 body[0xb2]; fn_0056d380(u16, s32); };
-struct fn_00570c00 { u8 body[0xb2]; fn_00570c00(u16, s32); };
-struct fn_0056c2a0 { u8 body[0xb3]; fn_0056c2a0(u16, s32); };
-struct fn_0056f040 { u8 body[0xb5]; fn_0056f040(u16, s32); };
-struct fn_0056aa30 { u8 body[0xba]; fn_0056aa30(u16, s32); };
-struct fn_0056db60 { u8 body[0xee]; fn_0056db60(u16, s32); };
-struct fn_00571680 { u8 body[0xee]; fn_00571680(u16, s32); };
-struct fn_00573380 { u8 body[0xee]; fn_00573380(u16, s32); };
-struct fn_005754a0 { u8 body[0xee]; fn_005754a0(u16, s32); };
-struct fn_00576dd0 { u8 body[0xee]; fn_00576dd0(u16, s32); };
+struct EnglishCharityShieldObject { u8 body[0xb2]; EnglishCharityShieldObject(u16, s32); };  // fn_0056d380
+struct EnglishFaTrophyObject { u8 body[0xb2]; EnglishFaTrophyObject(u16, s32); };  // fn_00570c00
+struct EnglishLeagueCupObject { u8 body[0xb3]; EnglishLeagueCupObject(u16, s32); };  // fn_0056c2a0
+struct EnglishFaCupObject { u8 body[0xb5]; EnglishFaCupObject(u16, s32); };  // fn_0056f040
+struct EnglishAutoglassTrophyObject { u8 body[0xba]; EnglishAutoglassTrophyObject(u16, s32); };  // fn_0056aa30
+struct EnglishConferenceObject { u8 body[0xee]; EnglishConferenceObject(u16, s32); };  // fn_0056db60
+struct EnglishFirstDivisionObject { u8 body[0xee]; EnglishFirstDivisionObject(u16, s32); };  // fn_00571680
+struct EnglishPremierDivisionObject { u8 body[0xee]; EnglishPremierDivisionObject(u16, s32); };  // fn_00573380
+struct EnglishSecondDivisionObject { u8 body[0xee]; EnglishSecondDivisionObject(u16, s32); };  // fn_005754a0
+struct EnglishThirdDivisionObject { u8 body[0xee]; EnglishThirdDivisionObject(u16, s32); };  // fn_00576dd0
 
-s32 fn_00833750(s32 a1)
+s32 create_english_comps(s32 a1)  // fn_00833750
 {
     u8 local_10c__0[256];
     u8 local_30c__0[256];
@@ -13530,7 +13536,7 @@ s32 fn_00833750(s32 a1)
     *(s32 *)(a1 + 16) = v25;
     if (v25 == 0) {
         split_path((u32)setup_source, 0, 0, (u32)local_10c__0, (u32)local_30c__0);
-        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)local_10c__0, (u32)local_30c__0, 0x32e0, (u32)g_00a81fe4);
+        print_to_text((u32)message_text, (u32)error_format_2, version_text(), (u32)local_10c__0, (u32)local_30c__0, 0x32e0, (u32)english_comps_text_1);
         format_text((u32)message_title, (u32)error_title_2);
         format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
         show_message((u32)message_title, (u32)message_body, 0);
@@ -13538,20 +13544,20 @@ s32 fn_00833750(s32 a1)
     }
 #define LIST(i) (*(s32 *)(*(s32 *)(a1 + 16) + (i) * 4))
 #define COMP(cls, g) (s32)(u32)new cls(v1, *(s32 *)g * 107 + *(s32 *)competitions)
-    LIST(0) = COMP(fn_00573380, ENGLISH_PREMIER_DIVISION);
-    LIST(1) = COMP(fn_00571680, ENGLISH_FIRST_DIVISION);
-    LIST(2) = COMP(fn_005754a0, ENGLISH_SECOND_DIVISION);
-    LIST(3) = COMP(fn_00576dd0, ENGLISH_THIRD_DIVISION);
+    LIST(0) = COMP(EnglishPremierDivisionObject, ENGLISH_PREMIER_DIVISION);
+    LIST(1) = COMP(EnglishFirstDivisionObject, ENGLISH_FIRST_DIVISION);
+    LIST(2) = COMP(EnglishSecondDivisionObject, ENGLISH_SECOND_DIVISION);
+    LIST(3) = COMP(EnglishThirdDivisionObject, ENGLISH_THIRD_DIVISION);
     s8 v5 = 4;
     if (*(s32 *)(a1 + 12) == 10) {
-        LIST(v5++) = COMP(fn_0056db60, ENGLISH_CONFERENCE);
+        LIST(v5++) = COMP(EnglishConferenceObject, ENGLISH_CONFERENCE);
     }
-    LIST(v5++) = COMP(fn_0056f040, ENGLISH_FA_CUP);
-    LIST(v5++) = COMP(fn_0056c2a0, ENGLISH_LEAGUE_CUP);
-    LIST(v5++) = COMP(fn_0056aa30, ENGLISH_AUTOGLASS_TROPHY);
-    LIST(v5++) = COMP(fn_0056d380, ENGLISH_CHARITY_SHIELD);
+    LIST(v5++) = COMP(EnglishFaCupObject, ENGLISH_FA_CUP);
+    LIST(v5++) = COMP(EnglishLeagueCupObject, ENGLISH_LEAGUE_CUP);
+    LIST(v5++) = COMP(EnglishAutoglassTrophyObject, ENGLISH_AUTOGLASS_TROPHY);
+    LIST(v5++) = COMP(EnglishCharityShieldObject, ENGLISH_CHARITY_SHIELD);
     if (*(s32 *)(a1 + 12) == 10) {
-        LIST(v5++) = COMP(fn_00570c00, ENGLISH_FA_TROPHY);
+        LIST(v5++) = COMP(EnglishFaTrophyObject, ENGLISH_FA_TROPHY);
     }
     Date o_frame(20, 5, 2001, -1);
     *(s16 *)(a1 + 21) = *(s16 *)&o_frame;
@@ -13562,9 +13568,9 @@ s32 fn_00833750(s32 a1)
 }
 
 // fn_00833cf0 exact
-struct fn_00592250 { u8 body[0xb2]; fn_00592250(u16, s32); };
-struct fn_00595170 { u8 body[0xee]; fn_00595170(u16, s32); };
-struct fn_00592eb0 { u8 body[0xfe]; fn_00592eb0(u16, s32); };
+struct FinnishCupObject { u8 body[0xb2]; FinnishCupObject(u16, s32); };  // fn_00592250
+struct FinnishPremierDivisionObject { u8 body[0xee]; FinnishPremierDivisionObject(u16, s32); };  // fn_00595170
+struct FinnishFirstDivisionObject { u8 body[0xfe]; FinnishFirstDivisionObject(u16, s32); };  // fn_00592eb0
 
 s32 create_finnish_comps(RegionCompetitions *nation)
 {
@@ -13595,9 +13601,9 @@ s32 create_finnish_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00595170(year, (s32)&competitions[FINNISH_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_00592eb0(year, (s32)&competitions[FINNISH_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_00592250(year, (s32)&competitions[FINNISH_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new FinnishPremierDivisionObject(year, (s32)&competitions[FINNISH_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new FinnishFirstDivisionObject(year, (s32)&competitions[FINNISH_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new FinnishCupObject(year, (s32)&competitions[FINNISH_CUP]);
     Date date(27, 11, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13607,12 +13613,12 @@ s32 create_finnish_comps(RegionCompetitions *nation)
 }
 
 // fn_00833ff0 exact
-struct fn_005ba130 { u8 body[0xb2]; fn_005ba130(u16, s32); };
-struct fn_005bc980 { u8 body[0xb2]; fn_005bc980(u16, s32); };
-struct fn_005bf320 { u8 body[0xb2]; fn_005bf320(u16, s32); };
-struct fn_005be330 { u8 body[0xee]; fn_005be330(u16, s32); };
-struct fn_005bfb40 { u8 body[0xee]; fn_005bfb40(u16, s32); };
-struct fn_005bb160 { u8 body[0xf6]; fn_005bb160(u16, s32); };
+struct FrenchCupObject { u8 body[0xb2]; FrenchCupObject(u16, s32); };  // fn_005ba130
+struct FrenchLeagueCupObject { u8 body[0xb2]; FrenchLeagueCupObject(u16, s32); };  // fn_005bc980
+struct FrenchChampionsTrophyObject { u8 body[0xb2]; FrenchChampionsTrophyObject(u16, s32); };  // fn_005bf320
+struct FrenchSecondDivisionObject { u8 body[0xee]; FrenchSecondDivisionObject(u16, s32); };  // fn_005be330
+struct FrenchNationalDivisionObject { u8 body[0xee]; FrenchNationalDivisionObject(u16, s32); };  // fn_005bfb40
+struct FrenchFirstDivisionObject { u8 body[0xf6]; FrenchFirstDivisionObject(u16, s32); };  // fn_005bb160
 
 s32 create_french_comps(RegionCompetitions *nation)
 {
@@ -13643,12 +13649,12 @@ s32 create_french_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_005bb160(year, (s32)&competitions[FRENCH_FIRST_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_005be330(year, (s32)&competitions[FRENCH_SECOND_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_005bfb40(year, (s32)&competitions[FRENCH_NATIONAL]);
-    nation->competitions->field_c = (s32)new fn_005ba130(year, (s32)&competitions[FRENCH_CUP]);
-    nation->competitions->field_10 = (s32)new fn_005bc980(year, (s32)&competitions[FRENCH_LEAGUE_CUP]);
-    *(s32 *)((s32)nation->competitions + 20) = (s32)new fn_005bf320(year, (s32)&competitions[FRENCH_CHAMPIONS_TROPHY]);
+    nation->competitions->field_0 = (MonthAward *)new FrenchFirstDivisionObject(year, (s32)&competitions[FRENCH_FIRST_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new FrenchSecondDivisionObject(year, (s32)&competitions[FRENCH_SECOND_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new FrenchNationalDivisionObject(year, (s32)&competitions[FRENCH_NATIONAL]);
+    nation->competitions->field_c = (s32)new FrenchCupObject(year, (s32)&competitions[FRENCH_CUP]);
+    nation->competitions->field_10 = (s32)new FrenchLeagueCupObject(year, (s32)&competitions[FRENCH_LEAGUE_CUP]);
+    *(s32 *)((s32)nation->competitions + 20) = (s32)new FrenchChampionsTrophyObject(year, (s32)&competitions[FRENCH_CHAMPIONS_TROPHY]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13658,11 +13664,11 @@ s32 create_french_comps(RegionCompetitions *nation)
 }
 
 // fn_008343f0 exact
-struct fn_005d8c20 { u8 body[0xb2]; fn_005d8c20(u16, s32); };
-struct fn_005dc0e0 { u8 body[0xb2]; fn_005dc0e0(u16, s32); };
-struct fn_005d99b0 { u8 body[0xee]; fn_005d99b0(u16, s32); };
-struct fn_005dcbd0 { u8 body[0xee]; fn_005dcbd0(u16, s32); };
-struct fn_005de2e0 { u8 body[0xee]; fn_005de2e0(s16, s32); };
+struct GermanCupObject { u8 body[0xb2]; GermanCupObject(u16, s32); };  // fn_005d8c20
+struct GermanLeagueCupObject { u8 body[0xb2]; GermanLeagueCupObject(u16, s32); };  // fn_005dc0e0
+struct GermanFirstDivisionObject { u8 body[0xee]; GermanFirstDivisionObject(u16, s32); };  // fn_005d99b0
+struct GermanRegionalLeagueObject { u8 body[0xee]; GermanRegionalLeagueObject(u16, s32); };  // fn_005dcbd0
+struct GermanSecondDivisionObject { u8 body[0xee]; GermanSecondDivisionObject(s16, s32); };  // fn_005de2e0
 
 s32 create_german_comps(NationCompetitions *nation)
 {
@@ -13697,15 +13703,15 @@ s32 create_german_comps(NationCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions[0] = (s32)new fn_005d99b0(year, (s32)&competitions[GERMAN_FIRST_DIVISION]);
-    nation->competitions[1] = (s32)new fn_005de2e0(year, (s32)&competitions[GERMAN_SECOND_DIVISION]);
+    nation->competitions[0] = (s32)new GermanFirstDivisionObject(year, (s32)&competitions[GERMAN_FIRST_DIVISION]);
+    nation->competitions[1] = (s32)new GermanSecondDivisionObject(year, (s32)&competitions[GERMAN_SECOND_DIVISION]);
     s8 count = 2;
     if (nation->competition_count == 5) {
-        nation->competitions[2] = (s32)new fn_005dcbd0(year, (s32)&competitions[GERMAN_REGIONAL]);
+        nation->competitions[2] = (s32)new GermanRegionalLeagueObject(year, (s32)&competitions[GERMAN_REGIONAL]);
         count = 3;
     }
-    nation->competitions[count++] = (s32)new fn_005d8c20(year, (s32)&competitions[GERMAN_CUP]);
-    nation->competitions[count++] = (s32)new fn_005dc0e0(year, (s32)&competitions[GERMAN_LEAGUE_CUP]);
+    nation->competitions[count++] = (s32)new GermanCupObject(year, (s32)&competitions[GERMAN_CUP]);
+    nation->competitions[count++] = (s32)new GermanLeagueCupObject(year, (s32)&competitions[GERMAN_LEAGUE_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13715,12 +13721,12 @@ s32 create_german_comps(NationCompetitions *nation)
 }
 
 // fn_008347c0 exact
-struct fn_005ec040 { u8 body[0xb2]; fn_005ec040(u16, s32); };
-struct fn_005ea410 { u8 body[0xee]; fn_005ea410(u16, s32); };
-struct fn_005eb2b0 { u8 body[0xee]; fn_005eb2b0(u16, s32); };
-struct fn_005e88a0 { u8 body[0xf6]; fn_005e88a0(u16, s32); };
+struct GreekSuperCupObject { u8 body[0xb2]; GreekSuperCupObject(u16, s32); };  // fn_005ec040
+struct GreekPremierDivisionObject { u8 body[0xee]; GreekPremierDivisionObject(u16, s32); };  // fn_005ea410
+struct GreekSecondDivisionObject { u8 body[0xee]; GreekSecondDivisionObject(u16, s32); };  // fn_005eb2b0
+struct GreekCupObject { u8 body[0xf6]; GreekCupObject(u16, s32); };  // fn_005e88a0
 
-s32 create_croatian_comps_2(RegionCompetitions *nation)
+s32 create_greek_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13749,10 +13755,10 @@ s32 create_croatian_comps_2(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_005ea410(year, (s32)&competitions[GREEK_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_005eb2b0(year, (s32)&competitions[GREEK_SECOND_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_005e88a0(year, (s32)&competitions[GREEK_CUP]);
-    nation->competitions->field_c = (s32)new fn_005ec040(year, (s32)&competitions[GREEK_SUPER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new GreekPremierDivisionObject(year, (s32)&competitions[GREEK_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new GreekSecondDivisionObject(year, (s32)&competitions[GREEK_SECOND_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new GreekCupObject(year, (s32)&competitions[GREEK_CUP]);
+    nation->competitions->field_c = (s32)new GreekSuperCupObject(year, (s32)&competitions[GREEK_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13762,12 +13768,12 @@ s32 create_croatian_comps_2(RegionCompetitions *nation)
 }
 
 // fn_00834b10 exact
-struct fn_005f8820 { u8 body[0xb2]; fn_005f8820(u16, s32); };
-struct fn_005f7610 { u8 body[0xee]; fn_005f7610(u16, s32); };
-struct fn_005f5490 { u8 body[0xf2]; fn_005f5490(u16, s32); };
-struct fn_005f3450 { u8 body[0xf6]; fn_005f3450(s16, s32); };
+struct DutchSuperCupObject { u8 body[0xb2]; DutchSuperCupObject(u16, s32); };  // fn_005f8820
+struct DutchPremierDivisionObject { u8 body[0xee]; DutchPremierDivisionObject(u16, s32); };  // fn_005f7610
+struct DutchTotoDivisionObject { u8 body[0xf2]; DutchTotoDivisionObject(u16, s32); };  // fn_005f5490
+struct DutchAmstelCupObject { u8 body[0xf6]; DutchAmstelCupObject(s16, s32); };  // fn_005f3450
 
-s32 create_croatian_comps_3(RegionCompetitions *nation)
+s32 create_dutch_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13796,10 +13802,10 @@ s32 create_croatian_comps_3(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_005f7610(year, (s32)&competitions[DUTCH_KPN_TELECOMPETITION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_005f5490(year, (s32)&competitions[DUTCH_TOTO_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_005f3450(year, (s32)&competitions[DUTCH_AMSTEL_CUP]);
-    nation->competitions->field_c = (s32)new fn_005f8820(year, (s32)&competitions[DUTCH_SUPER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new DutchPremierDivisionObject(year, (s32)&competitions[DUTCH_KPN_TELECOMPETITION]);
+    nation->competitions->field_4 = (MonthAward *)new DutchTotoDivisionObject(year, (s32)&competitions[DUTCH_TOTO_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new DutchAmstelCupObject(year, (s32)&competitions[DUTCH_AMSTEL_CUP]);
+    nation->competitions->field_c = (s32)new DutchSuperCupObject(year, (s32)&competitions[DUTCH_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13809,14 +13815,14 @@ s32 create_croatian_comps_3(RegionCompetitions *nation)
 }
 
 // fn_00834e60 exact
-struct fn_00639bb0 { u8 body[0x120]; fn_00639bb0(u16, s32); };
-struct fn_006340a0 { u8 body[0xb2]; fn_006340a0(s16, s32); };
-struct fn_006364a0 { u8 body[0xb2]; fn_006364a0(s16, s32); };
-struct fn_006387a0 { u8 body[0xb2]; fn_006387a0(u16, s32); };
-struct fn_00639280 { u8 body[0xb2]; fn_00639280(u16, s32); };
-struct fn_00634c40 { u8 body[0xee]; fn_00634c40(u16, s32); };
-struct fn_0063acd0 { u8 body[0xee]; fn_0063acd0(s16, s32); };
-struct fn_00636dd0 { u8 body[0xf6]; fn_00636dd0(u16, s32); };
+struct IrishPremierDivisionObject { u8 body[0x120]; IrishPremierDivisionObject(u16, s32); };  // fn_00639bb0
+struct IrishSeniorChallengeCupObject { u8 body[0xb2]; IrishSeniorChallengeCupObject(s16, s32); };  // fn_006340a0
+struct IrishLeinsterCupObject { u8 body[0xb2]; IrishLeinsterCupObject(s16, s32); };  // fn_006364a0
+struct IrishMunsterCupObject { u8 body[0xb2]; IrishMunsterCupObject(u16, s32); };  // fn_006387a0
+struct IrishPresidentsCupObject { u8 body[0xb2]; IrishPresidentsCupObject(u16, s32); };  // fn_00639280
+struct IrishFirstDivisionObject { u8 body[0xee]; IrishFirstDivisionObject(u16, s32); };  // fn_00634c40
+struct IrishSuperCupObject { u8 body[0xee]; IrishSuperCupObject(s16, s32); };  // fn_0063acd0
+struct IrishLeagueCupObject { u8 body[0xf6]; IrishLeagueCupObject(u16, s32); };  // fn_00636dd0
 
 s32 create_irish_comps(RegionCompetitions *nation)
 {
@@ -13847,14 +13853,14 @@ s32 create_irish_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00639bb0(year, (s32)&competitions[IRISH_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_00634c40(year, (s32)&competitions[IRISH_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_006340a0(year, (s32)&competitions[IRISH_SENIOR_CHALLENGE_CUP]);
-    nation->competitions->field_c = (s32)new fn_00636dd0(year, (s32)&competitions[IRISH_LEAGUE_CUP]);
-    nation->competitions->field_10 = (s32)new fn_0063acd0(year, (s32)&competitions[IRISH_SUPER_CUP]);
-    *(s32 *)((s32)nation->competitions + 20) = (s32)new fn_00639280(year, (s32)&competitions[IRISH_PRESIDENTS_CUP]);
-    *(s32 *)((s32)nation->competitions + 24) = (s32)new fn_006387a0(year, (s32)&competitions[IRISH_MUNSTER_SENIOR_CUP]);
-    *(s32 *)((s32)nation->competitions + 28) = (s32)new fn_006364a0(year, (s32)&competitions[IRISH_LEINSTER_SENIOR_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new IrishPremierDivisionObject(year, (s32)&competitions[IRISH_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new IrishFirstDivisionObject(year, (s32)&competitions[IRISH_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new IrishSeniorChallengeCupObject(year, (s32)&competitions[IRISH_SENIOR_CHALLENGE_CUP]);
+    nation->competitions->field_c = (s32)new IrishLeagueCupObject(year, (s32)&competitions[IRISH_LEAGUE_CUP]);
+    nation->competitions->field_10 = (s32)new IrishSuperCupObject(year, (s32)&competitions[IRISH_SUPER_CUP]);
+    *(s32 *)((s32)nation->competitions + 20) = (s32)new IrishPresidentsCupObject(year, (s32)&competitions[IRISH_PRESIDENTS_CUP]);
+    *(s32 *)((s32)nation->competitions + 24) = (s32)new IrishMunsterCupObject(year, (s32)&competitions[IRISH_MUNSTER_SENIOR_CUP]);
+    *(s32 *)((s32)nation->competitions + 28) = (s32)new IrishLeinsterCupObject(year, (s32)&competitions[IRISH_LEINSTER_SENIOR_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13865,17 +13871,17 @@ s32 create_irish_comps(RegionCompetitions *nation)
 }
 
 // fn_00835320 exact
-struct fn_0063c5e0 { u8 body[0xb2]; fn_0063c5e0(u16, s32); };
-struct fn_0065f670 { u8 body[0xb2]; fn_0065f670(u16, s32); };
-struct fn_0064aa70 { u8 body[0xee]; fn_0064aa70(u16, s32); };
-struct fn_0064ec20 { u8 body[0xee]; fn_0064ec20(s16, s32); };
-struct fn_00652e90 { u8 body[0xee]; fn_00652e90(u16, s32); };
-struct fn_00657350 { u8 body[0xee]; fn_00657350(u16, s32); };
-struct fn_0065b4e0 { u8 body[0xee]; fn_0065b4e0(u16, s32); };
-struct fn_006406d0 { u8 body[0xef]; fn_006406d0(u16, s32); };
-struct fn_00645810 { u8 body[0xef]; fn_00645810(u16, s32); };
-struct fn_0063cc40 { u8 body[0xf6]; fn_0063cc40(u16, s32); };
-struct fn_0063e900 { u8 body[0xf6]; fn_0063e900(u16, s32); };
+struct ItalianSerieCSuperCupObject { u8 body[0xb2]; ItalianSerieCSuperCupObject(u16, s32); };  // fn_0063c5e0
+struct ItalianSuperCupObject { u8 body[0xb2]; ItalianSuperCupObject(u16, s32); };  // fn_0065f670
+struct ItalianSerieCOneAObject { u8 body[0xee]; ItalianSerieCOneAObject(u16, s32); };  // fn_0064aa70
+struct ItalianSerieCOneBObject { u8 body[0xee]; ItalianSerieCOneBObject(s16, s32); };  // fn_0064ec20
+struct ItalianSerieCTwoAObject { u8 body[0xee]; ItalianSerieCTwoAObject(u16, s32); };  // fn_00652e90
+struct ItalianSerieCTwoBObject { u8 body[0xee]; ItalianSerieCTwoBObject(u16, s32); };  // fn_00657350
+struct ItalianSerieCTwoCObject { u8 body[0xee]; ItalianSerieCTwoCObject(u16, s32); };  // fn_0065b4e0
+struct ItalianSerieAObject { u8 body[0xef]; ItalianSerieAObject(u16, s32); };  // fn_006406d0
+struct ItalianSerieBObject { u8 body[0xef]; ItalianSerieBObject(u16, s32); };  // fn_00645810
+struct ItalianSerieCCupObject { u8 body[0xf6]; ItalianSerieCCupObject(u16, s32); };  // fn_0063cc40
+struct ItalianCupObject { u8 body[0xf6]; ItalianCupObject(u16, s32); };  // fn_0063e900
 
 s32 create_italian_comps(NationCompetitions *nation)
 {
@@ -13910,21 +13916,21 @@ s32 create_italian_comps(NationCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions[0] = (s32)new fn_006406d0(year, (s32)&competitions[ITALIAN_SERIE_A]);
-    nation->competitions[1] = (s32)new fn_00645810(year, (s32)&competitions[ITALIAN_SERIE_B]);
-    nation->competitions[2] = (s32)new fn_0064aa70(year, (s32)&competitions[ITALIAN_SERIE_C1_A]);
-    nation->competitions[3] = (s32)new fn_0064ec20(year, (s32)&competitions[ITALIAN_SERIE_C1_B]);
+    nation->competitions[0] = (s32)new ItalianSerieAObject(year, (s32)&competitions[ITALIAN_SERIE_A]);
+    nation->competitions[1] = (s32)new ItalianSerieBObject(year, (s32)&competitions[ITALIAN_SERIE_B]);
+    nation->competitions[2] = (s32)new ItalianSerieCOneAObject(year, (s32)&competitions[ITALIAN_SERIE_C1_A]);
+    nation->competitions[3] = (s32)new ItalianSerieCOneBObject(year, (s32)&competitions[ITALIAN_SERIE_C1_B]);
     s8 count = 4;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
-        nation->competitions[4] = (s32)new fn_00652e90(year, (s32)&competitions[ITALIAN_SERIE_C2_A]);
-        nation->competitions[5] = (s32)new fn_00657350(year, (s32)&competitions[ITALIAN_SERIE_C2_B]);
-        nation->competitions[6] = (s32)new fn_0065b4e0(year, (s32)&competitions[ITALIAN_SERIE_C2_C]);
+        nation->competitions[4] = (s32)new ItalianSerieCTwoAObject(year, (s32)&competitions[ITALIAN_SERIE_C2_A]);
+        nation->competitions[5] = (s32)new ItalianSerieCTwoBObject(year, (s32)&competitions[ITALIAN_SERIE_C2_B]);
+        nation->competitions[6] = (s32)new ItalianSerieCTwoCObject(year, (s32)&competitions[ITALIAN_SERIE_C2_C]);
         count = 7;
     }
-    nation->competitions[count++] = (s32)new fn_0063e900(year, (s32)&competitions[ITALIAN_CUP]);
-    nation->competitions[count++] = (s32)new fn_0063cc40(year, (s32)&competitions[ITALIAN_SERIE_C_CUP]);
-    nation->competitions[count++] = (s32)new fn_0065f670(year, (s32)&competitions[ITALIAN_SUPER_CUP]);
-    nation->competitions[count++] = (s32)new fn_0063c5e0(year, (s32)&competitions[ITALIAN_SERIE_C1_SUPER_CUP]);
+    nation->competitions[count++] = (s32)new ItalianCupObject(year, (s32)&competitions[ITALIAN_CUP]);
+    nation->competitions[count++] = (s32)new ItalianSerieCCupObject(year, (s32)&competitions[ITALIAN_SERIE_C_CUP]);
+    nation->competitions[count++] = (s32)new ItalianSuperCupObject(year, (s32)&competitions[ITALIAN_SUPER_CUP]);
+    nation->competitions[count++] = (s32)new ItalianSerieCSuperCupObject(year, (s32)&competitions[ITALIAN_SERIE_C1_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13934,11 +13940,11 @@ s32 create_italian_comps(NationCompetitions *nation)
 }
 
 // fn_00835900 exact
-struct fn_00661d30 { u8 body[0xb2]; fn_00661d30(u16, s32); };
-struct fn_00665380 { u8 body[0xb2]; fn_00665380(u16, s32); };
-struct fn_00665d70 { u8 body[0xb2]; fn_00665d70(u16, s32); };
-struct fn_00662b30 { u8 body[0xee]; fn_00662b30(u16, s32); };
-struct fn_006644c0 { u8 body[0xee]; fn_006644c0(u16, s32); };
+struct JapaneseEmperorsCupObject { u8 body[0xb2]; JapaneseEmperorsCupObject(u16, s32); };  // fn_00661d30
+struct JapaneseLeagueCupObject { u8 body[0xb2]; JapaneseLeagueCupObject(u16, s32); };  // fn_00665380
+struct JapaneseSuperCupObject { u8 body[0xb2]; JapaneseSuperCupObject(u16, s32); };  // fn_00665d70
+struct JapaneseJLeagueOneObject { u8 body[0xee]; JapaneseJLeagueOneObject(u16, s32); };  // fn_00662b30
+struct JapaneseJLeagueTwoObject { u8 body[0xee]; JapaneseJLeagueTwoObject(u16, s32); };  // fn_006644c0
 
 s32 create_japanese_comps(RegionCompetitions *nation)
 {
@@ -13969,11 +13975,11 @@ s32 create_japanese_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00662b30(year, (s32)&competitions[JAPANESE_J_LEAGUE_1]);
-    nation->competitions->field_4 = (MonthAward *)new fn_006644c0(year, (s32)&competitions[JAPANESE_J_LEAGUE_2]);
-    nation->competitions->field_8 = (MonthAward *)new fn_00661d30(year, (s32)&competitions[JAPANESE_EMPEROR_S_CUP]);
-    nation->competitions->field_c = (s32)new fn_00665380(year, (s32)&competitions[JAPANESE_YAMAZAKI_NABISCO_CUP]);
-    nation->competitions->field_10 = (s32)new fn_00665d70(year, (s32)&competitions[JAPANESE_XEROX_SUPER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new JapaneseJLeagueOneObject(year, (s32)&competitions[JAPANESE_J_LEAGUE_1]);
+    nation->competitions->field_4 = (MonthAward *)new JapaneseJLeagueTwoObject(year, (s32)&competitions[JAPANESE_J_LEAGUE_2]);
+    nation->competitions->field_8 = (MonthAward *)new JapaneseEmperorsCupObject(year, (s32)&competitions[JAPANESE_EMPEROR_S_CUP]);
+    nation->competitions->field_c = (s32)new JapaneseLeagueCupObject(year, (s32)&competitions[JAPANESE_YAMAZAKI_NABISCO_CUP]);
+    nation->competitions->field_10 = (s32)new JapaneseSuperCupObject(year, (s32)&competitions[JAPANESE_XEROX_SUPER_CUP]);
     Date date(25, 0, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -13983,11 +13989,11 @@ s32 create_japanese_comps(RegionCompetitions *nation)
 }
 
 // fn_00835c90 exact
-struct fn_00789df0 { u8 body[0xb2]; fn_00789df0(u16, s32); };
-struct fn_0078a5b0 { u8 body[0xb2]; fn_0078a5b0(s16, s32); };
-struct fn_0078b010 { u8 body[0xee]; fn_0078b010(u16, s32); };
-struct fn_0078e070 { u8 body[0xee]; fn_0078e070(u16, s32); };
-struct fn_0078c780 { u8 body[0xf6]; fn_0078c780(u16, s32); };
+struct NorthernIrishCharityShieldObject { u8 body[0xb2]; NorthernIrishCharityShieldObject(u16, s32); };  // fn_00789df0
+struct NorthernIrishCupObject { u8 body[0xb2]; NorthernIrishCupObject(s16, s32); };  // fn_0078a5b0
+struct NorthernIrishFirstDivisionObject { u8 body[0xee]; NorthernIrishFirstDivisionObject(u16, s32); };  // fn_0078b010
+struct NorthernIrishPremierDivisionObject { u8 body[0xee]; NorthernIrishPremierDivisionObject(u16, s32); };  // fn_0078e070
+struct NorthernIrishLeagueCupObject { u8 body[0xf6]; NorthernIrishLeagueCupObject(u16, s32); };  // fn_0078c780
 
 s32 create_northern_irish_comps(RegionCompetitions *nation)
 {
@@ -14018,11 +14024,11 @@ s32 create_northern_irish_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_0078e070(year, (s32)&competitions[NORTHERN_IRELAND_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_0078b010(year, (s32)&competitions[NORTHERN_IRELAND_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_0078a5b0(year, (s32)&competitions[NORTHERN_IRISH_CUP]);
-    nation->competitions->field_c = (s32)new fn_0078c780(year, (s32)&competitions[NORTHERN_IRISH_LEAGUE_CUP]);
-    nation->competitions->field_10 = (s32)new fn_00789df0(year, (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD]);
+    nation->competitions->field_0 = (MonthAward *)new NorthernIrishPremierDivisionObject(year, (s32)&competitions[NORTHERN_IRELAND_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new NorthernIrishFirstDivisionObject(year, (s32)&competitions[NORTHERN_IRELAND_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new NorthernIrishCupObject(year, (s32)&competitions[NORTHERN_IRISH_CUP]);
+    nation->competitions->field_c = (s32)new NorthernIrishLeagueCupObject(year, (s32)&competitions[NORTHERN_IRISH_LEAGUE_CUP]);
+    nation->competitions->field_10 = (s32)new NorthernIrishCharityShieldObject(year, (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14033,11 +14039,11 @@ s32 create_northern_irish_comps(RegionCompetitions *nation)
 }
 
 // fn_00836050 exact
-struct fn_0078f020 { u8 body[0xb2]; fn_0078f020(u16, s32); };
-struct fn_0078fd40 { u8 body[0xee]; fn_0078fd40(u16, s32); };
-struct fn_00791500 { u8 body[0xee]; fn_00791500(u16, s32); };
+struct NorwegianCupObject { u8 body[0xb2]; NorwegianCupObject(u16, s32); };  // fn_0078f020
+struct NorwegianFirstDivisionObject { u8 body[0xee]; NorwegianFirstDivisionObject(u16, s32); };  // fn_0078fd40
+struct NorwegianPremierDivisionObject { u8 body[0xee]; NorwegianPremierDivisionObject(u16, s32); };  // fn_00791500
 
-s32 create_finnish_comps_setup(RegionCompetitions *nation)
+s32 create_norwegian_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14066,9 +14072,9 @@ s32 create_finnish_comps_setup(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00791500(year, (s32)&competitions[NORWEGIAN_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_0078fd40(year, (s32)&competitions[NORWEGIAN_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_0078f020(year, (s32)&competitions[NORWEGIAN_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new NorwegianPremierDivisionObject(year, (s32)&competitions[NORWEGIAN_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new NorwegianFirstDivisionObject(year, (s32)&competitions[NORWEGIAN_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new NorwegianCupObject(year, (s32)&competitions[NORWEGIAN_CUP]);
     Date date(27, 10, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14078,11 +14084,11 @@ s32 create_finnish_comps_setup(RegionCompetitions *nation)
 }
 
 // fn_00836350 exact
-struct fn_007c7d80 { u8 body[0xb2]; fn_007c7d80(u16, s32); };
-struct fn_007ca4e0 { u8 body[0xb2]; fn_007ca4e0(u16, s32); };
-struct fn_007cc920 { u8 body[0xb2]; fn_007cc920(u16, s32); };
-struct fn_007cb1d0 { u8 body[0xee]; fn_007cb1d0(u16, s32); };
-struct fn_007c8a80 { u8 body[0xf2]; fn_007c8a80(s16, s32); };
+struct PolishFaCupObject { u8 body[0xb2]; PolishFaCupObject(u16, s32); };  // fn_007c7d80
+struct PolishLeagueCupObject { u8 body[0xb2]; PolishLeagueCupObject(u16, s32); };  // fn_007ca4e0
+struct PolishSuperCupObject { u8 body[0xb2]; PolishSuperCupObject(u16, s32); };  // fn_007cc920
+struct PolishSecondDivisionObject { u8 body[0xee]; PolishSecondDivisionObject(u16, s32); };  // fn_007cb1d0
+struct PolishFirstDivisionObject { u8 body[0xf2]; PolishFirstDivisionObject(s16, s32); };  // fn_007c8a80
 
 s32 create_polish_comps(RegionCompetitions *nation)
 {
@@ -14113,11 +14119,11 @@ s32 create_polish_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_007c8a80(year, (s32)&competitions[POLISH_FIRST_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_007cb1d0(year, (s32)&competitions[POLISH_SECOND_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_007c7d80(year, (s32)&competitions[POLISH_FA_CUP]);
-    nation->competitions->field_c = (s32)new fn_007ca4e0(year, (s32)&competitions[POLISH_LEAGUE_CUP]);
-    nation->competitions->field_10 = (s32)new fn_007cc920(year, (s32)&competitions[POLISH_SUPER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new PolishFirstDivisionObject(year, (s32)&competitions[POLISH_FIRST_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new PolishSecondDivisionObject(year, (s32)&competitions[POLISH_SECOND_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new PolishFaCupObject(year, (s32)&competitions[POLISH_FA_CUP]);
+    nation->competitions->field_c = (s32)new PolishLeagueCupObject(year, (s32)&competitions[POLISH_LEAGUE_CUP]);
+    nation->competitions->field_10 = (s32)new PolishSuperCupObject(year, (s32)&competitions[POLISH_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14126,11 +14132,11 @@ s32 create_polish_comps(RegionCompetitions *nation)
 }
 
 // fn_008366e0 exact
-struct fn_007cd980 { u8 body[0xb2]; fn_007cd980(u16, s32); };
-struct fn_007d2e40 { u8 body[0xb2]; fn_007d2e40(u16, s32); };
-struct fn_007ce720 { u8 body[0xee]; fn_007ce720(u16, s32); };
-struct fn_007d0950 { u8 body[0xee]; fn_007d0950(u16, s32); };
-struct fn_007d1920 { u8 body[0xee]; fn_007d1920(u16, s32); };
+struct PortugueseCupObject { u8 body[0xb2]; PortugueseCupObject(u16, s32); };  // fn_007cd980
+struct PortugueseSuperCupObject { u8 body[0xb2]; PortugueseSuperCupObject(u16, s32); };  // fn_007d2e40
+struct PortuguesePremierDivisionObject { u8 body[0xee]; PortuguesePremierDivisionObject(u16, s32); };  // fn_007ce720
+struct PortugueseSecondDivisionObject { u8 body[0xee]; PortugueseSecondDivisionObject(u16, s32); };  // fn_007d0950
+struct PortugueseSecondBObject { u8 body[0xee]; PortugueseSecondBObject(u16, s32); };  // fn_007d1920
 
 s32 create_portuguese_comps(NationCompetitions *nation)
 {
@@ -14165,15 +14171,15 @@ s32 create_portuguese_comps(NationCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions[0] = (s32)new fn_007ce720(year, (s32)&competitions[PORTUGUESE_PREMIER_DIVISION]);
-    nation->competitions[1] = (s32)new fn_007d0950(year, (s32)&competitions[PORTUGUESE_SECOND_DIVISION]);
+    nation->competitions[0] = (s32)new PortuguesePremierDivisionObject(year, (s32)&competitions[PORTUGUESE_PREMIER_DIVISION]);
+    nation->competitions[1] = (s32)new PortugueseSecondDivisionObject(year, (s32)&competitions[PORTUGUESE_SECOND_DIVISION]);
     s8 count = 2;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
-        nation->competitions[2] = (s32)new fn_007d1920(year, (s32)&competitions[PORTUGUESE_SECOND_DIVISION_B]);
+        nation->competitions[2] = (s32)new PortugueseSecondBObject(year, (s32)&competitions[PORTUGUESE_SECOND_DIVISION_B]);
         count = 3;
     }
-    nation->competitions[count++] = (s32)new fn_007cd980(year, (s32)&competitions[PORTUGUESE_CUP]);
-    nation->competitions[count++] = (s32)new fn_007d2e40(year, (s32)&competitions[PORTUGUESE_SUPER_CUP]);
+    nation->competitions[count++] = (s32)new PortugueseCupObject(year, (s32)&competitions[PORTUGUESE_CUP]);
+    nation->competitions[count++] = (s32)new PortugueseSuperCupObject(year, (s32)&competitions[PORTUGUESE_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14183,9 +14189,9 @@ s32 create_portuguese_comps(NationCompetitions *nation)
 }
 
 // fn_00836ac0 exact
-struct fn_007e9210 { u8 body[0xb2]; fn_007e9210(u16, s32); };
-struct fn_007e9f30 { u8 body[0xee]; fn_007e9f30(u16, s32); };
-struct fn_007eaa80 { u8 body[0xef]; fn_007eaa80(u16, s32); };
+struct RussianCupObject { u8 body[0xb2]; RussianCupObject(u16, s32); };  // fn_007e9210
+struct RussianFirstDivisionObject { u8 body[0xee]; RussianFirstDivisionObject(u16, s32); };  // fn_007e9f30
+struct RussianPremierDivisionObject { u8 body[0xef]; RussianPremierDivisionObject(u16, s32); };  // fn_007eaa80
 
 s32 create_russian_comps(RegionCompetitions *nation)
 {
@@ -14217,9 +14223,9 @@ s32 create_russian_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_007eaa80(year, (s32)&competitions[RUSSIAN_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_007e9f30(year, (s32)&competitions[RUSSIAN_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_007e9210(next_year, (s32)&competitions[RUSSIAN_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new RussianPremierDivisionObject(year, (s32)&competitions[RUSSIAN_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new RussianFirstDivisionObject(year, (s32)&competitions[RUSSIAN_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new RussianCupObject(next_year, (s32)&competitions[RUSSIAN_CUP]);
     Date date(27, 11, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14229,13 +14235,13 @@ s32 create_russian_comps(RegionCompetitions *nation)
 }
 
 // fn_00836dc0 exact
-struct fn_007ec980 { u8 body[0xb2]; fn_007ec980(u16, s32); };
-struct fn_007ed310 { u8 body[0xb2]; fn_007ed310(u16, s32); };
-struct fn_007ef9e0 { u8 body[0xb3]; fn_007ef9e0(u16, s32); };
-struct fn_007edfc0 { u8 body[0xee]; fn_007edfc0(u16, s32); };
-struct fn_007f0b80 { u8 body[0xee]; fn_007f0b80(u16, s32); };
-struct fn_007f3250 { u8 body[0xee]; fn_007f3250(u16, s32); };
-struct fn_007f41f0 { u8 body[0xee]; fn_007f41f0(u16, s32); };
+struct ScottishChallengeCupObject { u8 body[0xb2]; ScottishChallengeCupObject(u16, s32); };  // fn_007ec980
+struct ScottishCupObject { u8 body[0xb2]; ScottishCupObject(u16, s32); };  // fn_007ed310
+struct ScottishLeagueCupObject { u8 body[0xb3]; ScottishLeagueCupObject(u16, s32); };  // fn_007ef9e0
+struct ScottishFirstDivisionObject { u8 body[0xee]; ScottishFirstDivisionObject(u16, s32); };  // fn_007edfc0
+struct ScottishPremierDivisionObject { u8 body[0xee]; ScottishPremierDivisionObject(u16, s32); };  // fn_007f0b80
+struct ScottishSecondDivisionObject { u8 body[0xee]; ScottishSecondDivisionObject(u16, s32); };  // fn_007f3250
+struct ScottishThirdDivisionObject { u8 body[0xee]; ScottishThirdDivisionObject(u16, s32); };  // fn_007f41f0
 
 s32 create_scottish_comps(RegionCompetitions *nation)
 {
@@ -14266,13 +14272,13 @@ s32 create_scottish_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_007f0b80(year, (s32)&competitions[SCOTTISH_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_007edfc0(year, (s32)&competitions[SCOTTISH_FIRST_DIVISION]);
-    nation->competitions->field_8 = (MonthAward *)new fn_007f3250(year, (s32)&competitions[SCOTTISH_SECOND_DIVISION]);
-    nation->competitions->field_c = (s32)new fn_007f41f0(year, (s32)&competitions[SCOTTISH_THIRD_DIVISION]);
-    nation->competitions->field_10 = (s32)new fn_007ed310(year, (s32)&competitions[SCOTTISH_CUP]);
-    *(s32 *)((s32)nation->competitions + 20) = (s32)new fn_007ef9e0(year, (s32)&competitions[SCOTTISH_LEAGUE_CUP]);
-    *(s32 *)((s32)nation->competitions + 24) = (s32)new fn_007ec980(year, (s32)&competitions[SCOTTISH_LEAGUE_CHALLENGE_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new ScottishPremierDivisionObject(year, (s32)&competitions[SCOTTISH_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new ScottishFirstDivisionObject(year, (s32)&competitions[SCOTTISH_FIRST_DIVISION]);
+    nation->competitions->field_8 = (MonthAward *)new ScottishSecondDivisionObject(year, (s32)&competitions[SCOTTISH_SECOND_DIVISION]);
+    nation->competitions->field_c = (s32)new ScottishThirdDivisionObject(year, (s32)&competitions[SCOTTISH_THIRD_DIVISION]);
+    nation->competitions->field_10 = (s32)new ScottishCupObject(year, (s32)&competitions[SCOTTISH_CUP]);
+    *(s32 *)((s32)nation->competitions + 20) = (s32)new ScottishLeagueCupObject(year, (s32)&competitions[SCOTTISH_LEAGUE_CUP]);
+    *(s32 *)((s32)nation->competitions + 24) = (s32)new ScottishChallengeCupObject(year, (s32)&competitions[SCOTTISH_LEAGUE_CHALLENGE_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = 2001;
@@ -14282,10 +14288,10 @@ s32 create_scottish_comps(RegionCompetitions *nation)
 }
 
 // fn_00837200 exact
-struct fn_0066a460 { u8 body[0xb2]; fn_0066a460(u16, s32); };
-struct fn_0066d820 { u8 body[0xb2]; fn_0066d820(u16, s32); };
-struct fn_0066ae70 { u8 body[0xee]; fn_0066ae70(u16, s32); };
-struct fn_0066bf00 { u8 body[0xf6]; fn_0066bf00(u16, s32); };
+struct SouthKoreanFaCupObject { u8 body[0xb2]; SouthKoreanFaCupObject(u16, s32); };  // fn_0066a460
+struct SouthKoreanSuperCupObject { u8 body[0xb2]; SouthKoreanSuperCupObject(u16, s32); };  // fn_0066d820
+struct SouthKoreanLeagueObject { u8 body[0xee]; SouthKoreanLeagueObject(u16, s32); };  // fn_0066ae70
+struct SouthKoreanLeagueCupObject { u8 body[0xf6]; SouthKoreanLeagueCupObject(u16, s32); };  // fn_0066bf00
 
 s32 create_south_korean_comps(RegionCompetitions *nation)
 {
@@ -14316,10 +14322,10 @@ s32 create_south_korean_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_0066ae70(year, (s32)&competitions[SOUTH_KOREA_LEAGUE]);
-    nation->competitions->field_4 = (MonthAward *)new fn_0066a460(year, (s32)&competitions[SOUTH_KOREA_FA_CUP]);
-    nation->competitions->field_8 = (MonthAward *)new fn_0066bf00(year, (s32)&competitions[SOUTH_KOREA_LEAGUE_CUP]);
-    nation->competitions->field_c = (s32)new fn_0066d820(year, (s32)&competitions[SOUTH_KOREA_SUPER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new SouthKoreanLeagueObject(year, (s32)&competitions[SOUTH_KOREA_LEAGUE]);
+    nation->competitions->field_4 = (MonthAward *)new SouthKoreanFaCupObject(year, (s32)&competitions[SOUTH_KOREA_FA_CUP]);
+    nation->competitions->field_8 = (MonthAward *)new SouthKoreanLeagueCupObject(year, (s32)&competitions[SOUTH_KOREA_LEAGUE_CUP]);
+    nation->competitions->field_c = (s32)new SouthKoreanSuperCupObject(year, (s32)&competitions[SOUTH_KOREA_SUPER_CUP]);
     Date date(20, 0, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14329,11 +14335,11 @@ s32 create_south_korean_comps(RegionCompetitions *nation)
 }
 
 // fn_00837560 exact
-struct fn_0084cf50 { u8 body[0xb2]; fn_0084cf50(u16, s32); };
-struct fn_008586b0 { u8 body[0xb2]; fn_008586b0(u16, s32); };
-struct fn_008539a0 { u8 body[0xee]; fn_008539a0(u16, s32); };
-struct fn_00855f40 { u8 body[0xee]; fn_00855f40(u16, s32); };
-struct fn_0084e130 { u8 body[0xf2]; fn_0084e130(u16, s32); };
+struct SpanishCupObject { u8 body[0xb2]; SpanishCupObject(u16, s32); };  // fn_0084cf50
+struct SpanishSuperCupObject { u8 body[0xb2]; SpanishSuperCupObject(u16, s32); };  // fn_008586b0
+struct SpanishSecondDivisionObject { u8 body[0xee]; SpanishSecondDivisionObject(u16, s32); };  // fn_008539a0
+struct SpanishSecondBObject { u8 body[0xee]; SpanishSecondBObject(u16, s32); };  // fn_00855f40
+struct SpanishFirstDivisionObject { u8 body[0xf2]; SpanishFirstDivisionObject(u16, s32); };  // fn_0084e130
 
 s32 create_spanish_comps(NationCompetitions *nation)
 {
@@ -14368,15 +14374,15 @@ s32 create_spanish_comps(NationCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions[0] = (s32)new fn_0084e130(year, (s32)&competitions[SPANISH_FIRST_DIVISION]);
-    nation->competitions[1] = (s32)new fn_008539a0(year, (s32)&competitions[SPANISH_SECOND_DIVISION]);
+    nation->competitions[0] = (s32)new SpanishFirstDivisionObject(year, (s32)&competitions[SPANISH_FIRST_DIVISION]);
+    nation->competitions[1] = (s32)new SpanishSecondDivisionObject(year, (s32)&competitions[SPANISH_SECOND_DIVISION]);
     if (nation->competition_count == 5) {
-        nation->competitions[2] = (s32)new fn_00855f40(year, (s32)&competitions[SPANISH_SECOND_DIVISION_B]);
-        nation->competitions[3] = (s32)new fn_0084cf50(year, (s32)&competitions[SPANISH_CUP]);
-        nation->competitions[4] = (u32)new fn_008586b0(year, (s32)&competitions[SPANISH_SUPER_CUP]);
+        nation->competitions[2] = (s32)new SpanishSecondBObject(year, (s32)&competitions[SPANISH_SECOND_DIVISION_B]);
+        nation->competitions[3] = (s32)new SpanishCupObject(year, (s32)&competitions[SPANISH_CUP]);
+        nation->competitions[4] = (u32)new SpanishSuperCupObject(year, (s32)&competitions[SPANISH_SUPER_CUP]);
     } else {
-        nation->competitions[2] = (s32)new fn_0084cf50(year, (s32)&competitions[SPANISH_CUP]);
-        nation->competitions[3] = (s32)new fn_008586b0(year, (s32)&competitions[SPANISH_SUPER_CUP]);
+        nation->competitions[2] = (s32)new SpanishCupObject(year, (s32)&competitions[SPANISH_CUP]);
+        nation->competitions[3] = (s32)new SpanishSuperCupObject(year, (s32)&competitions[SPANISH_SUPER_CUP]);
     }
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
@@ -14387,10 +14393,10 @@ s32 create_spanish_comps(NationCompetitions *nation)
 }
 
 // fn_008379f0 exact
-struct fn_008916f0 { u8 body[0x11e]; fn_008916f0(u16, s32); };
-struct fn_0088cbb0 { u8 body[0xb8]; fn_0088cbb0(s16, s32); };
-struct fn_0088e5e0 { u8 body[0xee]; fn_0088e5e0(s16, s32); };
-struct fn_0088fb10 { u8 body[0xee]; fn_0088fb10(u16, s32); };
+struct SwedishSecondDivisionObject { u8 body[0x11e]; SwedishSecondDivisionObject(u16, s32); };  // fn_008916f0
+struct SwedishCupObject { u8 body[0xb8]; SwedishCupObject(s16, s32); };  // fn_0088cbb0
+struct SwedishFirstDivisionObject { u8 body[0xee]; SwedishFirstDivisionObject(s16, s32); };  // fn_0088e5e0
+struct SwedishPremierDivisionObject { u8 body[0xee]; SwedishPremierDivisionObject(u16, s32); };  // fn_0088fb10
 
 s32 create_swedish_comps(NationCompetitions *nation)
 {
@@ -14426,14 +14432,14 @@ s32 create_swedish_comps(NationCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions[0] = (s32)new fn_0088fb10(year, (s32)&competitions[SWEDISH_PREMIER_DIVISION]);
-    nation->competitions[1] = (s32)new fn_0088e5e0(year, (s32)&competitions[SWEDISH_FIRST_DIVISION]);
+    nation->competitions[0] = (s32)new SwedishPremierDivisionObject(year, (s32)&competitions[SWEDISH_PREMIER_DIVISION]);
+    nation->competitions[1] = (s32)new SwedishFirstDivisionObject(year, (s32)&competitions[SWEDISH_FIRST_DIVISION]);
     s8 count = 2;
     if (nation->competition_count == 4) {
-        nation->competitions[2] = (s32)new fn_008916f0(year, (s32)&competitions[SWEDISH_SECOND_DIVISION]);
+        nation->competitions[2] = (s32)new SwedishSecondDivisionObject(year, (s32)&competitions[SWEDISH_SECOND_DIVISION]);
         count = 3;
     }
-    nation->competitions[count++] = (s32)new fn_0088cbb0(next_year, (s32)&competitions[SWEDISH_CUP]);
+    nation->competitions[count++] = (s32)new SwedishCupObject(next_year, (s32)&competitions[SWEDISH_CUP]);
     Date date(27, 11, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14443,12 +14449,12 @@ s32 create_swedish_comps(NationCompetitions *nation)
 }
 
 // fn_00837d70 exact
-struct fn_008fc3b0 { u8 body[0xb2]; fn_008fc3b0(u16, s32); };
-struct fn_008fcf60 { u8 body[0xee]; fn_008fcf60(u16, s32); };
-struct fn_008fe6f0 { u8 body[0xee]; fn_008fe6f0(u16, s32); };
-struct fn_008ff4c0 { u8 body[0xee]; fn_008ff4c0(u16, s32); };
+struct TurkishCupObject { u8 body[0xb2]; TurkishCupObject(u16, s32); };  // fn_008fc3b0
+struct TurkishPremierDivisionObject { u8 body[0xee]; TurkishPremierDivisionObject(u16, s32); };  // fn_008fcf60
+struct TurkishSecondCategoryAObject { u8 body[0xee]; TurkishSecondCategoryAObject(u16, s32); };  // fn_008fe6f0
+struct TurkishSecondCategoryBObject { u8 body[0xee]; TurkishSecondCategoryBObject(u16, s32); };  // fn_008ff4c0
 
-s32 create_croatian_comps_4(RegionCompetitions *nation)
+s32 create_turkish_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14477,10 +14483,10 @@ s32 create_croatian_comps_4(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_008fcf60(year, (s32)&competitions[TURKISH_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_008fe6f0(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_A]);
-    nation->competitions->field_8 = (MonthAward *)new fn_008ff4c0(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_B]);
-    nation->competitions->field_c = (s32)new fn_008fc3b0(year, (s32)&competitions[TURKISH_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new TurkishPremierDivisionObject(year, (s32)&competitions[TURKISH_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new TurkishSecondCategoryAObject(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_A]);
+    nation->competitions->field_8 = (MonthAward *)new TurkishSecondCategoryBObject(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_B]);
+    nation->competitions->field_c = (s32)new TurkishCupObject(year, (s32)&competitions[TURKISH_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14490,11 +14496,11 @@ s32 create_croatian_comps_4(RegionCompetitions *nation)
 }
 
 // fn_008380c0 exact
-struct fn_0090a150 { u8 body[0xb2]; fn_0090a150(u16, s32); };
-struct fn_0090aeb0 { u8 body[0xb2]; fn_0090aeb0(u16, s32); };
-struct fn_00906f80 { u8 body[0xee]; fn_00906f80(u16, s32); };
+struct MlsAllStarsObject { u8 body[0xb2]; MlsAllStarsObject(u16, s32); };  // fn_0090a150
+struct UsOpenCupObject { u8 body[0xb2]; UsOpenCupObject(u16, s32); };  // fn_0090aeb0
+struct UsaMlsObject { u8 body[0xee]; UsaMlsObject(u16, s32); };  // fn_00906f80
 
-s32 create_finnish_comps_2(RegionCompetitions *nation)
+s32 create_american_comps(RegionCompetitions *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14523,9 +14529,9 @@ s32 create_finnish_comps_2(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00906f80(year, (s32)&competitions[AMERICAN_MAJOR_LEAGUE]);
-    nation->competitions->field_4 = (MonthAward *)new fn_0090aeb0(year, (s32)&competitions[US_OPEN_CUP]);
-    nation->competitions->field_8 = (MonthAward *)new fn_0090a150(year, (s32)&competitions[AMERICAN_MLS_ALL_STARS]);
+    nation->competitions->field_0 = (MonthAward *)new UsaMlsObject(year, (s32)&competitions[AMERICAN_MAJOR_LEAGUE]);
+    nation->competitions->field_4 = (MonthAward *)new UsOpenCupObject(year, (s32)&competitions[US_OPEN_CUP]);
+    nation->competitions->field_8 = (MonthAward *)new MlsAllStarsObject(year, (s32)&competitions[AMERICAN_MLS_ALL_STARS]);
     Date date(20, 1, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14535,10 +14541,10 @@ s32 create_finnish_comps_2(RegionCompetitions *nation)
 }
 
 // fn_008383b0 exact
-struct fn_00924420 { u8 body[0xb2]; fn_00924420(u16, s32); };
-struct fn_00924e30 { u8 body[0xee]; fn_00924e30(u16, s32); };
-struct fn_00925e90 { u8 body[0xf6]; fn_00925e90(u16, s32); };
-struct fn_009277f0 { u8 body[0xf6]; fn_009277f0(u16, s32); };
+struct WelshCupObject { u8 body[0xb2]; WelshCupObject(u16, s32); };  // fn_00924420
+struct WelshPremierDivisionObject { u8 body[0xee]; WelshPremierDivisionObject(u16, s32); };  // fn_00924e30
+struct WelshLeagueCupObject { u8 body[0xf6]; WelshLeagueCupObject(u16, s32); };  // fn_00925e90
+struct WelshPremierCupObject { u8 body[0xf6]; WelshPremierCupObject(u16, s32); };  // fn_009277f0
 
 s32 create_welsh_comps(RegionCompetitions *nation)
 {
@@ -14569,10 +14575,10 @@ s32 create_welsh_comps(RegionCompetitions *nation)
         show_message(message_title, message_body, 0);
         return 0;
     }
-    nation->competitions->field_0 = (MonthAward *)new fn_00924e30(year, (s32)&competitions[WELSH_PREMIER_DIVISION]);
-    nation->competitions->field_4 = (MonthAward *)new fn_00924420(year, (s32)&competitions[WELSH_CUP]);
-    nation->competitions->field_8 = (MonthAward *)new fn_00925e90(year, (s32)&competitions[WELSH_LEAGUE_CUP]);
-    nation->competitions->field_c = (s32)new fn_009277f0(year, (s32)&competitions[WELSH_PREMIER_CUP]);
+    nation->competitions->field_0 = (MonthAward *)new WelshPremierDivisionObject(year, (s32)&competitions[WELSH_PREMIER_DIVISION]);
+    nation->competitions->field_4 = (MonthAward *)new WelshCupObject(year, (s32)&competitions[WELSH_CUP]);
+    nation->competitions->field_8 = (MonthAward *)new WelshLeagueCupObject(year, (s32)&competitions[WELSH_LEAGUE_CUP]);
+    nation->competitions->field_c = (s32)new WelshPremierCupObject(year, (s32)&competitions[WELSH_PREMIER_CUP]);
     Date date(20, 5, 2001, -1);
     nation->field_15 = date.day;
     nation->field_1b = year;
@@ -14614,7 +14620,7 @@ u32 build_competition_index()
             }
         }
         group += 18;
-    } while ((s32)group < (s32)g_00b64744);
+    } while ((s32)group < (s32)nation_competition_counts_end);
     friendly_manager->fill_friendly_competitions();
     return 1;
 }
@@ -14891,7 +14897,7 @@ u32 is_saved_game_version_valid(char *path)
         format_text(message_title, load_error_title);
         format_text(message_body, load_error_format, message_text);
         show_message(message_title, message_body, 0);
-        flush_buffered((u32)&frame.result);
+        close_buffered_file((u32)&frame.result);
         return 0;
     }
     if (abs(*(s32 *)(u8 (*)[4456])(s32)joined_0) < 0x3e027) {
@@ -14901,7 +14907,7 @@ u32 is_saved_game_version_valid(char *path)
             format_text(message_title, load_error_title);
             format_text(message_body, load_error_format, message_text);
             show_message(message_title, message_body, 0);
-            flush_buffered((u32)&frame.result);
+            close_buffered_file((u32)&frame.result);
             return 0;
         }
         *(s32 *)((u8 *)(u8 (*)[8])(s32)&joined_0[4464] + 4) = 0;
@@ -14911,7 +14917,7 @@ u32 is_saved_game_version_valid(char *path)
         format_text(message_title, load_error_title);
         format_text(message_body, load_error_format, message_text);
         show_message(message_title, message_body, 0);
-        flush_buffered((u32)&frame.result);
+        close_buffered_file((u32)&frame.result);
         return 0;
     }
     return strcmp(version_text(), (char *)((u8 *)(u8 (*)[4456])(s32)joined_0 + 2516)) == 0;
@@ -14934,14 +14940,14 @@ s16 check_quick_start_file(char *path)
 
 // fn_00839340 exact
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 s32 matches_nation_group(Nation *nation, char *group_name)
 {
-    if (here::fn_00945a60((s32)group_name, (u32)matches_nation_group_text_1) == 0) {
-        if (here::fn_00945a60((s32)group_name, (u32)matches_nation_group_text_2) == 0 && here::fn_00945a60((s32)group_name, (u32)matches_nation_group_text_3) == 0 && here::fn_00945a60((s32)group_name, (u32)find_named_record_indexes_text_572) != (s32)group_name) {
-            if (here::fn_00945a60((s32)group_name, (u32)matches_nation_group_text_4) != 0) {
+    if (here::find_substring((s32)group_name, (u32)matches_nation_group_text_1) == 0) {
+        if (here::find_substring((s32)group_name, (u32)matches_nation_group_text_2) == 0 && here::find_substring((s32)group_name, (u32)matches_nation_group_text_3) == 0 && here::find_substring((s32)group_name, (u32)find_named_record_indexes_text_572) != (s32)group_name) {
+            if (here::find_substring((s32)group_name, (u32)matches_nation_group_text_4) != 0) {
                 s32 nation_id = nation->id;
                 if (nation_id != RUSSIA) {
                     if (nation_id != CROATIA) {
@@ -14952,7 +14958,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
                 }
                 return 1;
             }
-            if (here::fn_00945a60((s32)group_name, (u32)matches_nation_group_text_5) != 0) {
+            if (here::find_substring((s32)group_name, (u32)matches_nation_group_text_5) != 0) {
                 s32 nation_id_2 = nation->id;
                 if (nation_id_2 != SWEDEN) {
                     if (nation_id_2 != NORWAY) {
@@ -14965,7 +14971,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
                 }
                 return 1;
             }
-            if (here::fn_00945a60((s32)group_name, (u32)matches_nation_group_text_6) != 0) {
+            if (here::find_substring((s32)group_name, (u32)matches_nation_group_text_6) != 0) {
                 s32 nation_id_3 = nation->id;
                 if (nation_id_3 != BRAZIL) {
                     if (nation_id_3 != ARGENTINA) {
@@ -14976,7 +14982,7 @@ s32 matches_nation_group(Nation *nation, char *group_name)
                 }
                 return 1;
             }
-            if (here::fn_00945a60((s32)group_name, (u32)find_named_record_indexes_text_571) != 0) {
+            if (here::find_substring((s32)group_name, (u32)find_named_record_indexes_text_571) != 0) {
                 s32 nation_id_4 = nation->id;
                 if (nation_id_4 != AUSTRALIA) {
                     if (nation_id_4 != JAPAN) {
@@ -15096,7 +15102,7 @@ void save_fifa_transfer_rules(char *path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&rules_file);
+        close_buffered_file((u32)&rules_file);
         return;
     }
     if (write_buffered(max_contract_years, 1, 1, rules_file) != 1) {
@@ -15110,10 +15116,10 @@ void save_fifa_transfer_rules(char *path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&rules_file);
+        close_buffered_file((u32)&rules_file);
         return;
     }
-    flush_buffered((u32)&rules_file);
+    close_buffered_file((u32)&rules_file);
 }
 
 // fn_00839760 exact
@@ -15159,7 +15165,7 @@ void load_fifa_transfer_rules(char *path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&archive);
+        close_buffered_file((u32)&archive);
         return;
     }
     if (read_buffered(max_contract_years, 1, 1, archive) != 1) {
@@ -15173,11 +15179,11 @@ void load_fifa_transfer_rules(char *path)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&archive);
+        close_buffered_file((u32)&archive);
         return;
     }
     if (fifa_transfer_rules_mode == 1) {
         max_contract_years[0] = 5;
     }
-    flush_buffered((u32)&archive);
+    close_buffered_file((u32)&archive);
 }

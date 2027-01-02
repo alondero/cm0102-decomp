@@ -3,8 +3,8 @@
 
 // fn_004c0aa0 exact
 namespace here {
-    s32 fn_009467ce(s32, s32) throw();
-    s32 fn_00946898(s32, s32) throw();
+    s32 start_file_search(s32, s32) throw();  // fn_009467ce
+    s32 continue_file_search(s32, s32) throw();  // fn_00946898
 }
 
 u32 find_first_matching_file(char *pattern, FileSearch *search, s32 attribute)
@@ -12,7 +12,7 @@ u32 find_first_matching_file(char *pattern, FileSearch *search, s32 attribute)
     s32 values[5];
     char text[260];
     search->attribute_filter = attribute;
-    s32 find_handle_2 = here::fn_009467ce((s32)pattern, (u32)values);
+    s32 find_handle_2 = here::start_file_search((s32)pattern, (u32)values);
     search->find_handle = find_handle_2;
     if (find_handle_2 != -1) {
         do {
@@ -20,18 +20,18 @@ u32 find_first_matching_file(char *pattern, FileSearch *search, s32 attribute)
                 s32 value_2 = values[4];
                 search->field_8 = values[0];
                 search->field_4 = value_2;
-                fn_009466d0((char *)((s32)search + 16), text, 255);
+                copy_text_padded((char *)((s32)search + 16), text, 255);
                 search->field_10f = 0;
                 return 0;
             }
-        } while (here::fn_00946898(search->find_handle, (u32)values) != -1);
+        } while (here::continue_file_search(search->find_handle, (u32)values) != -1);
     }
     return -1;
 }
 
 // fn_004c0b50 exact
 namespace here {
-    s32 fn_00946898(s32, s32) throw();
+    s32 continue_file_search(s32, s32) throw();  // fn_00946898
 }
 
 u32 find_next_matching_file(FileSearch *search)
@@ -42,18 +42,18 @@ u32 find_next_matching_file(FileSearch *search)
         s32 value = search->field_8;
         values[4] = search->field_4;
         values[0] = value;
-        fn_009466d0(text, (char *)((s32)search + 16), 256);
-        if (here::fn_00946898(search->find_handle, (u32)values) != -1) {
+        copy_text_padded(text, (char *)((s32)search + 16), 256);
+        if (here::continue_file_search(search->find_handle, (u32)values) != -1) {
             do {
                 s32 attributes = values[0];
                 if (search->attribute_filter == 16 && (s8)(attributes & 16) != 0 || search->attribute_filter == 0 && (s8)(attributes & 16) == 0) {
                     search->field_4 = values[4];
                     search->field_8 = attributes;
-                    fn_009466d0((char *)((s32)search + 16), text, 255);
+                    copy_text_padded((char *)((s32)search + 16), text, 255);
                     search->field_10f = 0;
                     return 0;
                 }
-            } while (here::fn_00946898(search->find_handle, (u32)values) != -1);
+            } while (here::continue_file_search(search->find_handle, (u32)values) != -1);
         }
     }
     return -1;
@@ -66,7 +66,7 @@ u32 close_file_search(s32 object)
     if (handle == 0xffffffffu) {
         return 0xffffffffu;
     }
-    fn_0094695d(handle);
+    end_file_search(handle);
     *(u32 *)object = 0xffffffffu;
     return 0;
 }
@@ -77,15 +77,57 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(u32); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(u32); };  // fn_0049ee70
 SLOT(15, V3c_0, u32, (u32, u32, u32, u32));
-struct fn_00518640_00518690 { virtual ~fn_00518640_00518690(); fn_00518640_00518690(); };
+struct CupObject { virtual ~CupObject(); CupObject(); };  // fn_00518640_00518690
 #pragma pack(push, 1)
-struct fn_004c0c40_004c0e30 : fn_00518640_00518690 { fn_004c0c40_004c0e30(u16, u32); virtual ~fn_004c0c40_004c0e30(); virtual void fn_0051a150(); virtual void fn_004c1440(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_004c1620(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_004c0f00(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_004c15f0(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+struct ConcacafChampionsCupObject : CupObject {  // fn_004c0c40_004c0e30
+    ConcacafChampionsCupObject(u16, u32);
+    virtual ~ConcacafChampionsCupObject();
+    virtual void apply_match_result();  // fn_0051a150
+    virtual void start_next_season();  // fn_004c1440
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_stage_complete();  // fn_00521e00
+    virtual void update_champion_cup();  // fn_004c1620
+    virtual void load_from_disk_2();  // fn_0051fc00
+    virtual void save_to_disk();  // fn_005210f0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void record_final_places();  // fn_00519a90
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void build_champion_cup_rounds();  // fn_004c0f00
+    virtual void send_cup_progress_news();  // fn_00519690
+    virtual void record_club_cup_outcome();  // fn_00519890
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_leg_numbers();  // fn_005221f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_teams();  // fn_005223a0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_entrant();  // fn_00522910
+    virtual void report_stage_club();  // fn_00522c50
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_fixtures_and_prize();  // fn_004c15f0
+    virtual void pick_lower_club();  // fn_00522360
+    virtual void map_fixture_tree_2();  // fn_00518790
+    virtual void decide_match_winner();  // fn_0051c020
+    virtual void decide_two_leg_winner();  // fn_0051f2f0
+};
 #pragma pack(pop)
 
-fn_004c0c40_004c0e30::fn_004c0c40_004c0e30(u16 year, u32 competition)
-    : fn_00518640_00518690()
+ConcacafChampionsCupObject::ConcacafChampionsCupObject(u16 year, u32 competition)
+    : CupObject()
 {
     Block182 *self = (Block182 *)this;
     char *value;
@@ -128,7 +170,7 @@ fn_004c0c40_004c0e30::fn_004c0c40_004c0e30(u16 year, u32 competition)
         }
         return;
     }
-    value = (char *)new fn_0049ee70((u32)self);
+    value = (char *)new CompetitionStatsObject((u32)self);
     self->field_8 = (u32)value;
     if (value == 0) {
         {
@@ -159,15 +201,56 @@ struct A1 {
     u32 handler;
     u32 state;
 };
-struct fn_00518690 { virtual ~fn_00518690(); };
+struct CupBase { virtual ~CupBase(); };  // fn_00518690
 #pragma pack(push, 1)
-struct fn_004c0e30 : fn_00518690 { virtual ~fn_004c0e30(); virtual void fn_0051a150(); virtual void fn_004c1440(); virtual void fn_0048ce10(); virtual void fn_00521e00(); virtual void fn_004c1620(); virtual void fn_0051fc00(); virtual void fn_005210f0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_005a8f60(); virtual void fn_0048ce70(); virtual void fn_00519a90(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_004c0f00(); virtual void fn_00519690(); virtual void fn_00519890(); virtual void fn_0048c6d0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_005221f0(); virtual void fn_0048e1c0(); virtual void fn_005223a0(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_0048e380(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_00522910(); virtual void fn_00522c50(); virtual void fn_005dce00_34(); virtual void fn_004c15f0(); virtual void fn_00522360(); virtual void fn_00518790(); virtual void fn_0051c020(); virtual void fn_0051f2f0(); };
+struct BraCupBase : CupBase {  // fn_004c0e30
+    virtual ~BraCupBase();
+    virtual void apply_match_result();  // fn_0051a150
+    virtual void start_next_season();  // fn_004c1440
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_stage_complete();  // fn_00521e00
+    virtual void update_champion_cup();  // fn_004c1620
+    virtual void load_from_disk();  // fn_0051fc00
+    virtual void save_to_disk();  // fn_005210f0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void do_nothing_at_all();  // fn_005a8f60
+    virtual void return_zero();  // fn_0048ce70
+    virtual void record_final_places();  // fn_00519a90
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void build_champion_cup_rounds();  // fn_004c0f00
+    virtual void send_cup_progress_news();  // fn_00519690
+    virtual void record_club_cup_outcome();  // fn_00519890
+    virtual void format_league_fate_news();  // fn_0048c6d0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_leg_numbers();  // fn_005221f0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_teams();  // fn_005223a0
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_stat_bytes();  // fn_0048e380
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_entrant();  // fn_00522910
+    virtual void report_stage_club();  // fn_00522c50
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_fixtures_and_prize();  // fn_004c15f0
+    virtual void pick_lower_club();  // fn_00522360
+    virtual void map_fixture_tree();  // fn_00518790
+    virtual void decide_match_winner();  // fn_0051c020
+    virtual void decide_two_leg_winner();  // fn_0051f2f0
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_004c0e30::~fn_004c0e30()
+BraCupBase::~BraCupBase()
 {
     ConChamp *self = (ConChamp *)this;
     char *child;
@@ -190,7 +273,7 @@ fn_004c0e30::~fn_004c0e30()
     }
     child = (char *)self->field_8;
     if (child != 0) {
-        ((T *)child)->fn_0049f450();
+        ((T *)child)->destroy_competition_stats();
         delete_object((s32)child);
     }
 }
@@ -274,7 +357,7 @@ ScheduledRound2 *ConChamp::build_champion_cup_rounds(s8 stage_index, s32 out_rou
 
 // fn_004c11a0 exact
 namespace here {
-    void fn_004afbd0(s32, s16, s32);
+    void shuffle_top_clubs(s32, s16, s32);  // fn_004afbd0
 }
 
 u32 Cup::pick_champion_cup_entrants()
@@ -297,7 +380,7 @@ u32 Cup::pick_champion_cup_entrants()
     u8 third_count = 0;
     s32 other_comp = ((s32 *)competition_objects)[US_OPEN_CUP];
     for (s32 index = 0; index < club_count; index++) {
-        if (is_human_club(&clubs_2[index]) != 0) {
+        if (is_national_team(&clubs_2[index]) != 0) {
             break;
         }
         nation = clubs_2[index].nation;
@@ -329,10 +412,10 @@ u32 Cup::pick_champion_cup_entrants()
             }
         }
     }
-    here::fn_004afbd0((u32)club_3, first_count, 2);
-    here::fn_004afbd0((u32)club_2, second_count, 3);
-    here::fn_004afbd0((u32)club_4, third_count, 1);
-    here::fn_004afbd0((u32)club, home_count, 1);
+    here::shuffle_top_clubs((u32)club_3, first_count, 2);
+    here::shuffle_top_clubs((u32)club_2, second_count, 3);
+    here::shuffle_top_clubs((u32)club_4, third_count, 1);
+    here::shuffle_top_clubs((u32)club, home_count, 1);
     self->entrants->field_c = (s32)club_3[0];
     self->entrants->field_12 = (s32)club_3[1];
     self->entrants->field_18 = (s32)club_2[0];

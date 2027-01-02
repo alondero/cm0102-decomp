@@ -53,10 +53,10 @@ extern "C" u8 human_managers[];  // g_00b63c98
 extern "C" u8 left_button_down[];  // g_00b67a34
 extern "C" u8 tactics_manager[];  // g_00de1d08
 s32 get_national_team(s32);  // fn_0053b3d0
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s32 get_acting_manager(s32);  // fn_0053ca90
 s32 is_youth_national_team(s32);  // fn_005409b0
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
@@ -68,11 +68,11 @@ extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 struct T {
     s32 get_current_tactics(s32);  // fn_005fbd00
-    void choose_active_profile(s32, s32, s32);  // fn_005fbe20
+    void choose_current_tactics(s32, s32, s32);  // fn_005fbe20
     s32 is_first_option_set(s32);  // fn_005fd480
     s32 is_second_option_set(s32, s32);  // fn_005fd6b0
     s8 set_up_match_manager(s32, s32, s32, s32, s8, s32, s32, s32, s32);  // fn_006db500
-    s8 fn_006dbb80();  // count_available_players
+    s8 count_available_players();  // fn_006dbb80
     s8 select_match_squad(s32, s32);  // fn_006dbc50
     void copy_club_record_out(s32, s32, s32);  // fn_008983f0
 };
@@ -100,7 +100,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (tactics == 0) {
@@ -113,7 +113,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (players == 0) {
@@ -126,7 +126,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (club == 0) {
@@ -139,7 +139,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (opponent == 0) {
@@ -152,7 +152,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (manager != 0) {
@@ -190,7 +190,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
         if (is_youth_national_team(club) != 0) {
             *(s32 *)(self + 27) = *(s32 *)(get_national_team(*(s32 *)(club + 83)) + 207);
         }
-        ((T *)*(s32 *)human_managers)->choose_active_profile(*(s8 *)(self + 25), club, *(s32 *)(club + 207));
+        ((T *)*(s32 *)human_managers)->choose_current_tactics(*(s8 *)(self + 25), club, *(s32 *)(club + 207));
         current_tactics = ((T *)*(s32 *)human_managers)->get_current_tactics(*(s32 *)(club + 207));
         if (current_tactics == 0 || *(s32 *)(self + 43) == 0) {
             {
@@ -202,11 +202,11 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
         memcpy((s32 *)*(s32 *)(self + 43), (s32 *)current_tactics, 0x18e3);
-        if (*(s8 *)(self + 25) != 0 && is_human_club(club) == 0) {
+        if (*(s8 *)(self + 25) != 0 && is_national_team(club) == 0) {
             if (((T *)*(s32 *)human_managers)->is_first_option_set(*(s32 *)(club + 207)) == 0) {
                 best_coach_3 = get_best_coach(*(s32 *)(self + 47));
                 *(s32 *)(self + 27) = best_coach_3;
@@ -217,9 +217,9 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
                 }
                 available_count = ((T *)self)->select_match_squad(opponent, 1);
             } else {
-                available_count = ((T *)self)->fn_006dbb80();
+                available_count = ((T *)self)->count_available_players();
             }
-        } else if (*(s8 *)(self + 25) != 0 && is_human_club(club) != 0 && ((T *)*(s32 *)human_managers)->is_second_option_set(*(s32 *)(club + 207), 0) == 0) {
+        } else if (*(s8 *)(self + 25) != 0 && is_national_team(club) != 0 && ((T *)*(s32 *)human_managers)->is_second_option_set(*(s32 *)(club + 207), 0) == 0) {
             best_coach_2 = get_best_coach(*(s32 *)(self + 47));
             *(s32 *)(self + 27) = best_coach_2;
             if (best_coach_2 != 0) {
@@ -229,7 +229,7 @@ s8 T::set_up_match_manager(s32 engine, s32 manager, s32 tactics, s32 players, s8
             }
             available_count = ((T *)self)->select_match_squad(opponent, 1);
         } else {
-            available_count = ((T *)self)->fn_006dbb80();
+            available_count = ((T *)self)->count_available_players();
         }
         *(s8 *)out_squad_size = ((Bits0_4 *)(fixture + 77))->field + 11;
     } else {
@@ -345,10 +345,10 @@ extern "C" s32 tactics_manager;
 extern "C" s32 all_transfers;
 s8 get_table_clash_type(s32, s32);  // fn_004b02e0
 s32 has_club_league_table(s32);  // fn_004b0700
-s32 fn_0053b900(s32);  // is_human_club
+s32 is_national_team(s32);  // fn_0053b900
 s8 count_club_squad(s32, s32, s32);  // fn_0053c590
 s32 get_linked_club(s32, s32, s32);  // fn_00540a50
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 is_managed_by_human(s32, s32, s32, s32, s32);  // fn_00600a50
@@ -366,15 +366,15 @@ extern "C" s32 *memset(s32 *, s32, u32);
 extern "C" s32 strcmp(s8 *, s8 *);
 struct T {
     Date copy_date(s32);  // fn_00417c10
-    s32 fn_0048f150(s32);  // is_club_still_competing
+    s32 is_club_still_competing(s32);  // fn_0048f150
     s32 find_club_record(s32);  // fn_004a4850
     s32 find_second_contract(s32);  // fn_004cf6d0
     Date add_days_to_date(s32);  // fn_0054c5b0
     s32 check_player_suspended(s32, s32, s32, s32);  // fn_0055d270
     s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
-    s16 get_slot_player(s8, s32);  // fn_005b2ae0
+    s16 get_slot_position(s8, s32);  // fn_005b2ae0
     void set_tactic_flag(s32);  // fn_005b50d0
-    s64 fn_005b5270(s32);
+    s64 get_slot_instructions(s32);  // fn_005b5270
     s8 get_man_status(s8);  // fn_005b57c0
     s32 get_holiday_value(s32);  // fn_005fd210
     s8 get_match_option(s8, s32);  // fn_005fea50
@@ -395,7 +395,7 @@ struct T {
     void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
     s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
     s8 check_signing_rules(s32, s32);  // fn_008cf5e0
-    s32 fn_008cf880(s32, s32, s32, s32, s32, s32);
+    s32 check_selection_player_limits(s32, s32, s32, s32, s32, s32);  // fn_008cf880
 };
 #pragma pack(1)
 
@@ -514,7 +514,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
     s8 candidate_total;
     s32 best_captain_person_2;
     s8 mode_copy;
-    s32 is_human_club;
+    s32 national_team;
     s32 club;
     s32 selection_competition_object;
     s32 selection_competition_id;
@@ -607,7 +607,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
     s32 own_club_for_home_rivals;
     s32 home_rival_candidate;
     Person *manager_person;
-    s32 is_club_still_competing;
+    s32 club_still_competing;
     s32 own_club_address;
     s32 competition_id;
     s16 stage_code;
@@ -634,7 +634,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         *(s32 *)left_button_down = 0;
                     }
                     shut_down_game();
-                    do_nothing_finland_awards();
+                    do_nothing_at_all();
                     exit_program(-1);
                 }
                 memset((s32 *)frame.text_98, 0, 300);
@@ -660,7 +660,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                             item = 0;
                             if (is_managed_by_human((s32)club_3, 0, 1, 0, 0) == 0) {
                                 item = 0;
-                                if (fn_0053b900((s32)self->club) == 0) {
+                                if (is_national_team((s32)self->club) == 0) {
                                     item = 0;
                                     if (club_squad_count > 30) {
                                         Date o_frame_8c = ((T *)(u32)game_date)->add_days_to_date(1);
@@ -706,9 +706,9 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                                                     scaled_match_weight = (s32)((double)scaled_match_weight * 1.5);
                                                 }
                                             }
-                                            is_club_still_competing = ((T *)*(s32 *)(competition_objects + *(s32 *)(s32)self->field_37 * 4))->fn_0048f150((s32)self->club);
-                                            if (is_club_still_competing == 0) {
-                                                self->field_16 = is_club_still_competing;
+                                            club_still_competing = ((T *)*(s32 *)(competition_objects + *(s32 *)(s32)self->field_37 * 4))->is_club_still_competing((s32)self->club);
+                                            if (club_still_competing == 0) {
+                                                self->field_16 = club_still_competing;
                                                 manager_person = (Person *)((s32)self->manager);
                                                 if (manager_person != 0) {
                                                     *(s32 *)&o_frame_c_plain = manager_person->sportsmanship;
@@ -793,7 +793,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                                                 next_match_weight = (s32)number_5;
                                                 *(s32 *)text = next_match_weight;
                                                 go_on_4:;
-                                                if (((T *)*(s32 *)(competition_objects + *(s32 *)item * 4))->fn_0048f150((s32)club_2) == 0) {
+                                                if (((T *)*(s32 *)(competition_objects + *(s32 *)item * 4))->is_club_still_competing((s32)club_2) == 0) {
                                                     *(s32 *)text = next_match_weight / 3;
                                                 } else if (has_club_league_table(*(s32 *)(s32)self->field_37) != 0) {
                                                     next_fixture_stage = *(s8 *)(item + 58);
@@ -906,7 +906,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         }
                     }
                 }
-                if (self->field_1a != 3 && is_managed_by_human((s32)self->club, 0, 1, 0, 0) == 0 && fn_0053b900((s32)self->club) == 0) {
+                if (self->field_1a != 3 && is_managed_by_human((s32)self->club, 0, 1, 0, 0) == 0 && is_national_team((s32)self->club) == 0) {
                     rotation_level = self->field_1a;
                     if (rotation_level != 0) {
                         if (rotation_level != 1) {
@@ -1012,7 +1012,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                                 *(s32 *)left_button_down = 0;
                             }
                             shut_down_game();
-                            do_nothing_finland_awards();
+                            do_nothing_at_all();
                             exit_program(-1);
                         }
                     }
@@ -1053,7 +1053,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         }
                         if (self->field_1a != 3) {
                             if (is_managed_by_human((s32)self->club, 0, 1, 0, 0) != 0) {
-                                if (fn_0053b900((s32)self->club) != 0) {
+                                if (is_national_team((s32)self->club) != 0) {
                                     if ((s8)(*(s8 *)(person_3 + 94) & 8) == 0) {
                                         goto next_round_2;
                                     }
@@ -1067,7 +1067,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                                     }
                                 }
                             } else if (*(s32 *)person_3 < *(s32 *)person_count) {
-                                if (fn_0053b900((s32)self->club) != 0) {
+                                if (is_national_team((s32)self->club) != 0) {
                                     if ((s8)(*(s8 *)(person_3 + 94) & 4) != 0) {
                                         goto next_round_2;
                                     }
@@ -1079,10 +1079,10 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                                     }
                                 }
                             }
-                        } else if (fn_0053b900((s32)self->club) != 0 && (s8)(*(s8 *)(person_3 + 94) & 8) != 0) {
+                        } else if (is_national_team((s32)self->club) != 0 && (s8)(*(s8 *)(person_3 + 94) & 8) != 0) {
                             goto next_round_2;
                         }
-                        is_human_club_2 = fn_0053b900((s32)self->club);
+                        is_human_club_2 = is_national_team((s32)self->club);
                         if (is_human_club_2 == 0 && ((T *)all_transfers)->is_work_permit_needed(person_3, (s32)self->club, is_human_club_2) != 0) {
                             if (!(mode_copy != 1 || ((T *)tactics_manager)->find_shirt_of_player((s32)self->club, person_3, self->field_19) <= -1)) {
                                 ((T *)tactics_manager)->remove_player_from_tactics((s32)self->club, person_3, self->field_19, 1);
@@ -1141,7 +1141,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                     mode_copy = 2;
                     mode = 2;
                 }
-                extra = fn_0053b900((s32)self->club) != 0 ? 0x208a09c : 0xca0ca;
+                extra = is_national_team((s32)self->club) != 0 ? 0x208a09c : 0xca0ca;
                 if (self->field_19 != 0) {
                     extra_flags_base = extra | 0x20100;
                     go_on_10:;
@@ -1158,19 +1158,19 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                     club = (s32)self->club;
                     if (((Club *)club)->reputation - opponent->reputation > random_below(3000) + 3000) {
                         extra = extra | 256;
-                        is_human_club = fn_0053b900(club);
+                        national_team = is_national_team(club);
                     } else {
                         if (self->field_1a == 3) {
                             selection_competition_id = *(s32 *)(s32)self->field_37;
                             if (selection_competition_id > -1) {
                                 selection_competition_object = *(s32 *)(competition_objects + selection_competition_id * 4);
-                                if (selection_competition_object != 0 && ((T *)selection_competition_object)->fn_0048f150(club) == 0) {
+                                if (selection_competition_object != 0 && ((T *)selection_competition_object)->is_club_still_competing(club) == 0) {
                                     extra_flags_base = extra | 256;
                                     goto go_on_10;
                                 }
                             }
-                            is_human_club = fn_0053b900((s32)self->club);
-                            if (is_human_club == 0) {
+                            national_team = is_national_team((s32)self->club);
+                            if (national_team == 0) {
                                 extra = extra | 0x10000;
                             }
                             goto go_on_12;
@@ -1178,7 +1178,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         extra_flags_base = extra | 256;
                         goto go_on_10;
                     }
-                    if (is_human_club == 0) {
+                    if (national_team == 0) {
                         extra = extra | 0x10000;
                     }
                 }
@@ -1199,7 +1199,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                             *(s32 *)left_button_down = 0;
                         }
                         shut_down_game();
-                        do_nothing_finland_awards();
+                        do_nothing_at_all();
                         exit_program(-1);
                     }
                     if ((extra & 0x80000) != 0) {
@@ -1261,13 +1261,13 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         if ((s8)mode == 1) {
                             if (*(s8 *)((u32)frame.values_40 + slot) == 0) {
                                 if (slot <= 10) {
-                                    slot_player_4 = ((T *)(s32)self->formation)->get_slot_player(slot, 0);
+                                    slot_player_4 = ((T *)(s32)self->formation)->get_slot_position(slot, 0);
                                     kept_formation_for_player = (s32)self->formation;
                                     *(s16 *)((u32)frame.text_98 + entry_count * 2) = slot_player_4;
-                                    slot_player_3 = ((T *)kept_formation_for_player)->get_slot_player(slot, 1);
+                                    slot_player_3 = ((T *)kept_formation_for_player)->get_slot_position(slot, 1);
                                     kept_formation_for_movement = (s32)self->formation;
                                     *(s16 *)((u32)frame.text_1c4 + entry_count * 2) = slot_player_3;
-                                    kept_slot_movement = ((T *)kept_formation_for_movement)->fn_005b5270(slot);
+                                    kept_slot_movement = ((T *)kept_formation_for_movement)->get_slot_instructions(slot);
                                     kept_formation_for_status = (s32)self->formation;
                                     *(s64 *)((u32)frame.text_56c + entry_count * 8) = kept_slot_movement;
                                     *(s8 *)((u32)frame.text_64 + entry_count) = ((T *)kept_formation_for_status)->get_man_status(slot);
@@ -1304,13 +1304,13 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         } else if (slot <= 10) {
                             entry_count = entry_count + 1;
                             starter_count = starter_count + 1;
-                            slot_player_2 = ((T *)(s32)self->formation)->get_slot_player(slot, use_pending);
+                            slot_player_2 = ((T *)(s32)self->formation)->get_slot_position(slot, use_pending);
                             formation_for_player = (s32)self->formation;
                             *(s16 *)((u32)frame.text_98 + slot * 2) = slot_player_2;
-                            slot_player = ((T *)formation_for_player)->get_slot_player(slot, 1);
+                            slot_player = ((T *)formation_for_player)->get_slot_position(slot, 1);
                             formation_for_movement = (s32)self->formation;
                             *(s16 *)((u32)frame.text_1c4 + slot * 2) = slot_player;
-                            slot_movement = ((T *)formation_for_movement)->fn_005b5270(slot);
+                            slot_movement = ((T *)formation_for_movement)->get_slot_instructions(slot);
                             formation_for_status = (s32)self->formation;
                             *(s64 *)((u32)frame.text_56c + slot * 8) = slot_movement;
                             *(s8 *)((u32)frame.text_64 + slot) = ((T *)formation_for_status)->get_man_status(slot);
@@ -1384,7 +1384,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                 rules_match_info = (Preferences *)((s32)self->field_37);
                 if (rules_match_info->id != -2) {
                     rules_pass = 0;
-                    if (((T *)all_transfers)->fn_008cf880((s32)self->club, (s32)rules_match_info, 0, (u32)frame.text_fc, 2, (u32)frame.text_28) != 0) {
+                    if (((T *)all_transfers)->check_selection_player_limits((s32)self->club, (s32)rules_match_info, 0, (u32)frame.text_fc, 2, (u32)frame.text_28) != 0) {
                         do {
                             if (rules_pass != 1 && rules_pass == 2) {
                                 break;
@@ -1450,7 +1450,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                             if (result_2 != 0) {
                                 free_memory(result_2);
                             }
-                        } while (((T *)all_transfers)->fn_008cf880((s32)self->club, (s32)self->field_37, 0, (u32)frame.text_fc, 2, (u32)frame.text_28) != 0);
+                        } while (((T *)all_transfers)->check_selection_player_limits((s32)self->club, (s32)self->field_37, 0, (u32)frame.text_fc, 2, (u32)frame.text_28) != 0);
                     }
                 }
                 if ((s8)mode == 1) {
@@ -1617,15 +1617,15 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
 
 // fn_006ddab0 plays
 struct T {
-    s64 fn_005b5270(s32);
+    s64 get_slot_instructions(s32);  // fn_005b5270
     s32 get_match_option(s8, s32);  // fn_005fea50
 };
 extern "C" double pow(double, double);
 #pragma optimize("p", on)
 namespace here {
-    s8 fn_005431e0(s32, s32);
-    s8 fn_00543f30(s32, s32);
-    s8 fn_00544410(s32, s32);
+    s8 get_player_attribute(s32, s32);  // fn_005431e0
+    s8 get_staff_attribute(s32, s32);  // fn_00543f30
+    s8 scale_staff_attribute(s32, s32);  // fn_00544410
 }
 // number 0x00800000
 
@@ -1775,59 +1775,59 @@ NonPlayer *MatchMan::set_tactical_instructions()
         slot_index = 0;
         while ((s32)slot_index < 20) {
             if (((MatchParticipant *)participant)->formation_slot >= 0) {
-                threshold = (((double)((self->manager_attributes->id + ((MatchParticipant *)participant)->player->id) % (-(here::fn_00544410((s32)self->manager_attributes, 11) / 2) + 13)) * 0.05 + 1.0) * aggression) * 1.2;
+                threshold = (((double)((self->manager_attributes->id + ((MatchParticipant *)participant)->player->id) % (-(here::scale_staff_attribute((s32)self->manager_attributes, 11) / 2) + 13)) * 0.05 + 1.0) * aggression) * 1.2;
                 if (threshold < 0.6) {
                     threshold = 0.6;
                 }
                 if ((self->formation->position_mask & 0x1c00000) == 0) {
                     if ((s8)(participant->get_player_flags() & 16) != 0 && (s16)(participant->get_player_flags() & 512) != 0) {
                         central_mid_player = ((MatchParticipant *)participant)->player;
-                        if (central_mid_player->attacking_midfielder > central_mid_player->midfielder - 1 && central_mid_player->central == 20 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 16.0) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 544, 0);
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 544, 1);
+                        if (central_mid_player->attacking_midfielder > central_mid_player->midfielder - 1 && central_mid_player->central == 20 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 16.0) {
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 544, 0);
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 544, 1);
                             goto go_on_2;
                         }
                     }
-                    if ((s8)(participant->get_player_flags() & 16) != 0 && (s8)(participant->get_player_flags_2() & 32) == 0 && (s16)(participant->get_player_flags() & 256) != 0) {
+                    if ((s8)(participant->get_player_flags() & 16) != 0 && (s8)(participant->get_secondary_player_flags() & 32) == 0 && (s16)(participant->get_player_flags() & 256) != 0) {
                         left_centre_mid_player = ((MatchParticipant *)participant)->player;
-                        if (left_centre_mid_player->attacking_midfielder >= left_centre_mid_player->midfielder - 1 && left_centre_mid_player->central == 20 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 16.0) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 544, 1);
+                        if (left_centre_mid_player->attacking_midfielder >= left_centre_mid_player->midfielder - 1 && left_centre_mid_player->central == 20 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 16.0) {
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 544, 1);
                             goto go_on_2;
                         }
                     }
-                    if ((s8)(participant->get_player_flags() & 16) != 0 && (s8)(participant->get_player_flags_2() & 32) == 0 && (s16)(participant->get_player_flags() & 1024) != 0) {
+                    if ((s8)(participant->get_player_flags() & 16) != 0 && (s8)(participant->get_secondary_player_flags() & 32) == 0 && (s16)(participant->get_player_flags() & 1024) != 0) {
                         right_centre_mid_player = ((MatchParticipant *)participant)->player;
-                        if (right_centre_mid_player->attacking_midfielder >= right_centre_mid_player->midfielder - 1 && right_centre_mid_player->central == 20 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 16.0) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 544, 1);
+                        if (right_centre_mid_player->attacking_midfielder >= right_centre_mid_player->midfielder - 1 && right_centre_mid_player->central == 20 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 16.0) {
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 544, 1);
                             goto go_on_2;
                         }
                     }
                     if ((s8)(participant->get_player_flags() & 64) != 0 && (s16)(participant->get_player_flags() & 512) != 0) {
                         central_forward_player = ((MatchParticipant *)participant)->player;
-                        if (central_forward_player->attacking_midfielder >= central_forward_player->attacker - 1 && central_forward_player->central == 20 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 544, 0);
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 576, 1);
+                        if (central_forward_player->attacking_midfielder >= central_forward_player->attacker - 1 && central_forward_player->central == 20 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0) {
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 544, 0);
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 576, 1);
                             goto go_on_2;
                         }
                     }
                     if ((s8)(participant->get_player_flags() & 64) != 0 && (s16)(participant->get_player_flags() & 256) != 0) {
                         left_centre_forward_player = ((MatchParticipant *)participant)->player;
-                        if (left_centre_forward_player->attacking_midfielder >= left_centre_forward_player->attacker - 1 && left_centre_forward_player->central == 20 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 288, 0);
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 320, 1);
+                        if (left_centre_forward_player->attacking_midfielder >= left_centre_forward_player->attacker - 1 && left_centre_forward_player->central == 20 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0) {
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 288, 0);
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 320, 1);
                             goto go_on_2;
                         }
                     }
                     if ((s8)(participant->get_player_flags() & 64) != 0 && (s16)(participant->get_player_flags() & 1024) != 0) {
                         right_centre_forward_player = ((MatchParticipant *)participant)->player;
-                        if (right_centre_forward_player->attacking_midfielder >= right_centre_forward_player->attacker - 1 && right_centre_forward_player->central == 20 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 1056, 0);
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 1088, 1);
+                        if (right_centre_forward_player->attacking_midfielder >= right_centre_forward_player->attacker - 1 && right_centre_forward_player->central == 20 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0) {
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 1056, 0);
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 1088, 1);
                         }
                     }
                 }
                 go_on_2:;
-                if (((s8)(participant->get_player_flags() & 2) != 0 || (s8)(participant->get_player_flags() & 32) != 0 || (s8)(participant->get_player_flags() & 64) != 0) && ((MatchParticipant *)participant)->field_4d > 8250.0 && ((MatchParticipant *)participant)->player->stamina > 12 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0 && ((MatchParticipant *)participant)->player->free_role > 15 && (double)(here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 20) + self->manager_attributes->free_roles * 3 - 30) > threshold * 40.0) {
+                if (((s8)(participant->get_player_flags() & 2) != 0 || (s8)(participant->get_player_flags() & 32) != 0 || (s8)(participant->get_player_flags() & 64) != 0) && ((MatchParticipant *)participant)->field_4d > 8250.0 && ((MatchParticipant *)participant)->player->stamina > 12 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) > threshold * 17.0 && ((MatchParticipant *)participant)->player->free_role > 15 && (double)(here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 20) + self->manager_attributes->free_roles * 3 - 30) > threshold * 40.0) {
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x200000, 0);
                     if (((MatchParticipant *)participant)->field_4d >= 8500.0) {
                         roaming_player = ((MatchParticipant *)participant)->player;
@@ -1838,14 +1838,14 @@ NonPlayer *MatchMan::set_tactical_instructions()
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x4000, 0);
                     }
                 } else {
-                    rating_part = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 20);
-                    rating_subtotal = rating_part + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 13);
-                    if ((double)(rating_subtotal + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) + self->manager_attributes->free_roles * 3 + ((MatchParticipant *)participant)->player->free_role * 3 - 60) < threshold * 40.0) {
+                    rating_part = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 20);
+                    rating_subtotal = rating_part + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 13);
+                    if ((double)(rating_subtotal + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) + self->manager_attributes->free_roles * 3 + ((MatchParticipant *)participant)->player->free_role * 3 - 60) < threshold * 40.0) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x100000, 0);
                     }
                 }
                 if ((s8)(participant->get_player_flags() & 32) != 0 && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0) {
-                    if ((u8)(((T *)self->formation)->fn_005b5270(((MatchParticipant *)participant)->formation_slot) & 1) != 0) {
+                    if ((u8)(((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 1) != 0) {
                         formation_5 = (s32)self->formation;
                         if ((s8)(*(s8 *)(formation_5 + 1412) & 8) != 0) {
                             ((Formation *)formation_5)->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 2, 0);
@@ -1856,8 +1856,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 4, 0);
                     }
                 }
-                if (((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7) < threshold * 16.0) {
-                    if ((u8)(((T *)self->formation)->fn_005b5270(((MatchParticipant *)participant)->formation_slot) & 1) != 0) {
+                if (((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) < threshold * 16.0) {
+                    if ((u8)(((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 1) != 0) {
                         midfielder_formation = (s32)self->formation;
                         if ((s8)(*(s8 *)(midfielder_formation + 1412) & 8) != 0) {
                             ((Formation *)midfielder_formation)->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 2, 0);
@@ -1871,15 +1871,15 @@ NonPlayer *MatchMan::set_tactical_instructions()
                     if (direct_opponent != -1) {
                         opponent_record = (s32)self->match_engine + direct_opponent * 446 + (((MatchParticipant *)participant)->formation_slot == 0) * 0x22d8 + 0x4796;
                         if (opponent_record != 0 && (s32)((MatchParticipant *)opponent_record)->person != 0) {
-                            if (((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((MatchScreens *)opponent_record)->get_player_flags_2() & 32) != 0) && ((s16)(((MatchScreens *)opponent_record)->get_player_flags() & 512) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 256) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 1024) != 0)) {
+                            if (((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((MatchScreens *)opponent_record)->get_secondary_player_flags() & 32) != 0) && ((s16)(((MatchScreens *)opponent_record)->get_player_flags() & 512) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 256) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 1024) != 0)) {
                                 own_reputation_key_mark = self->club->reputation;
-                                if ((own_reputation_key_mark < (s16)(self->opponent_club->reputation + 250) || (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) > own_reputation_key_mark) && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 17) > 10 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 31) > 10 && ((MatchParticipant *)participant)->player->defensive_midfielder == 20 && (s8)(participant->get_player_flags() & 16) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && here::fn_00543f30((s32)self->manager, 11) > (s8)(((Person *)(s32)((MatchParticipant *)opponent_record)->person)->id % 5 + 10)) {
+                                if ((own_reputation_key_mark < (s16)(self->opponent_club->reputation + 250) || (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) > own_reputation_key_mark) && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 17) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && ((MatchParticipant *)participant)->player->defensive_midfielder == 20 && (s8)(participant->get_player_flags() & 16) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && here::get_staff_attribute((s32)self->manager, 11) > (s8)(((Person *)(s32)((MatchParticipant *)opponent_record)->person)->id % 5 + 10)) {
                                     if ((s32)self->match_engine->fixture->home_club == (s32)self->club) {
-                                        if (here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 26) > 15) {
-                                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 520, 1);
+                                        if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 15) {
+                                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 520, 1);
                                         }
                                     } else {
-                                        self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 520, 1);
+                                        self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 520, 1);
                                     }
                                     marking_formation = (Formation *)(((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine + 0x91e2);
                                     if (marking_formation != 0) {
@@ -1889,14 +1889,14 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                 }
                             }
                             if ((s32)((MatchParticipant *)opponent_record)->person != 0) {
-                                if ((s8)(participant->get_player_flags() & 8) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && ((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((MatchScreens *)opponent_record)->get_player_flags_2() & 32) != 0) && (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 512) != 0) {
+                                if ((s8)(participant->get_player_flags() & 8) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && ((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((MatchScreens *)opponent_record)->get_secondary_player_flags() & 32) != 0) && (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 512) != 0) {
                                     reputation_3 = self->club->reputation;
                                     if (reputation_3 < (s16)(self->opponent_club->reputation + 250) || (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) > reputation_3) {
                                         switch (((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine) {
                                         default:
-                                            if (here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 28) > 15 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 26) > 10) {
+                                            if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 15 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 10) {
                                                 marked_person = (Person *)(s32)((MatchParticipant *)opponent_record)->person;
-                                                if (here::fn_00543f30((s32)self->manager, 11) > (s8)(marked_person->id % 5 + 7)) {
+                                                if (here::get_staff_attribute((s32)self->manager, 11) > (s8)(marked_person->id % 5 + 7)) {
                                                     ((Formation *)(((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine + 0x91e2))->set_slot_person(((MatchParticipant *)participant)->formation_slot, marked_person);
                                                     goto go_on_5;
                                                 }
@@ -1907,14 +1907,14 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                         }
                                     }
                                 }
-                                if ((s32)((MatchParticipant *)opponent_record)->person != 0 && ((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 16) != 0 || (s8)(((MatchScreens *)opponent_record)->get_player_flags_2() & 16) != 0) && ((s16)(((MatchScreens *)opponent_record)->get_player_flags() & 512) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 256) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 1024) != 0)) {
+                                if ((s32)((MatchParticipant *)opponent_record)->person != 0 && ((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 16) != 0 || (s8)(((MatchScreens *)opponent_record)->get_secondary_player_flags() & 16) != 0) && ((s16)(((MatchScreens *)opponent_record)->get_player_flags() & 512) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 256) != 0 || (s16)(((MatchScreens *)opponent_record)->get_player_flags() & 1024) != 0)) {
                                     own_reputation_midfielder_mark = self->club->reputation;
                                     if (own_reputation_midfielder_mark >= (s16)(self->opponent_club->reputation + 250) && (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) <= own_reputation_midfielder_mark) {
                                         goto go_on_5;
                                     }
                                     switch (((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine) {
                                     default:
-                                        if (here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 26) > 10 && here::fn_00543f30((s32)self->manager, 11) > (s8)(((Person *)(s32)((MatchParticipant *)opponent_record)->person)->id % 5 + 8)) {
+                                        if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 10 && here::get_staff_attribute((s32)self->manager, 11) > (s8)(((Person *)(s32)((MatchParticipant *)opponent_record)->person)->id % 5 + 8)) {
                                             rate_base_stat = player_stats->get_weighted_stat((Player *)((s32)((MatchParticipant *)opponent_record)->player), 6, 1, 6.5);
                                             first_rate_stat = player_stats->get_weighted_stat((Player *)((s32)((MatchParticipant *)opponent_record)->player), 6, 2, 6.5);
                                             second_rate_stat = player_stats->get_weighted_stat((Player *)((s32)((MatchParticipant *)opponent_record)->player), 6, 5, 6.5);
@@ -1927,10 +1927,10 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                             if (first_stat_rate <= 0.35 && second_stat_rate <= 0.4) {
                                                 goto go_on_5;
                                             }
-                                            if ((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((MatchScreens *)opponent_record)->get_player_flags_2() & 32) != 0) {
+                                            if ((s8)(((MatchScreens *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((MatchScreens *)opponent_record)->get_secondary_player_flags() & 32) != 0) {
                                                 marker_player = ((MatchParticipant *)participant)->player;
-                                                if ((marker_player->defensive_midfielder == 20 || marker_player->midfielder == 20) && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 26) > 14) {
-                                                    self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 520, 1);
+                                                if ((marker_player->defensive_midfielder == 20 || marker_player->midfielder == 20) && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 14) {
+                                                    self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 520, 1);
                                                 }
                                             }
                                             marked_person = (Person *)(s32)((MatchParticipant *)opponent_record)->person;
@@ -1949,14 +1949,14 @@ NonPlayer *MatchMan::set_tactical_instructions()
                 }
                 go_on_5:;
                 threshold_times_ten = threshold * 10.0;
-                if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 18) < threshold_times_ten) {
+                if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 18) < threshold_times_ten) {
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x10000000, 0);
-                } else if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 18) > threshold * 13.0) {
+                } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 18) > threshold * 13.0) {
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x20000000, 0);
                 }
-                if (((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 32) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 2) < (double)(self->manager_attributes->pressing / 5) + threshold_times_ten) {
-                    if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 31) < (double)(self->manager_attributes->pressing / 5) + threshold * 5.0) {
-                        if ((((T *)self->formation)->fn_005b5270(((MatchParticipant *)participant)->formation_slot) & 512) != 0) {
+                if (((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 32) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 2) < (double)(self->manager_attributes->pressing / 5) + threshold_times_ten) {
+                    if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) < (double)(self->manager_attributes->pressing / 5) + threshold * 5.0) {
+                        if ((((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 512) != 0) {
                             formation_low_rating = (s32)self->formation;
                             if ((s8)(*(s8 *)(formation_low_rating + 1412) & 32) != 0) {
                                 ((Formation *)formation_low_rating)->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 1024, 0);
@@ -1969,8 +1969,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                             self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x1000, 0);
                             self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x8000, 0);
                         }
-                    } else if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 31) < (double)(self->manager_attributes->pressing / 5) + threshold_times_ten) {
-                        if ((((T *)self->formation)->fn_005b5270(((MatchParticipant *)participant)->formation_slot) & 512) != 0) {
+                    } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) < (double)(self->manager_attributes->pressing / 5) + threshold_times_ten) {
+                        if ((((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 512) != 0) {
                             formation_medium_rating = (s32)self->formation;
                             if ((s8)(*(s8 *)(formation_medium_rating + 1412) & 32) != 0) {
                                 ((Formation *)formation_medium_rating)->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 1024, 0);
@@ -1982,29 +1982,29 @@ NonPlayer *MatchMan::set_tactical_instructions()
                         }
                     }
                 }
-                if (((MatchParticipant *)participant)->field_24 != 0 && here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 2) > self->manager_attributes->pressing / 4 + 8) {
+                if (((MatchParticipant *)participant)->field_24 != 0 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 2) > self->manager_attributes->pressing / 4 + 8) {
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 2048, 0);
                 }
                 if ((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0 || self->manager_attributes->attacking > 16 && (s8)(participant->get_player_flags() & 64) != 0) {
                     threshold_times_fourteen = threshold * 14.0;
-                    if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 20) > threshold_times_fourteen - (double)(self->manager_attributes->attacking / 4) && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 12) > threshold_times_fourteen - (double)(self->manager_attributes->attacking / 4) && ((MatchParticipant *)participant)->field_4d > 8000.0) {
+                    if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 20) > threshold_times_fourteen - (double)(self->manager_attributes->attacking / 4) && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 12) > threshold_times_fourteen - (double)(self->manager_attributes->attacking / 4) && ((MatchParticipant *)participant)->field_4d > 8000.0) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x800000, 0);
-                    } else if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 20) < threshold_times_ten - (double)(self->manager_attributes->attacking / 4) && (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 12) > threshold_times_ten - (double)(self->manager_attributes->attacking / 4) || ((MatchParticipant *)participant)->field_4d < 8000.0) {
+                    } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 20) < threshold_times_ten - (double)(self->manager_attributes->attacking / 4) && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 12) > threshold_times_ten - (double)(self->manager_attributes->attacking / 4) || ((MatchParticipant *)participant)->field_4d < 8000.0) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x400000, 0);
                     }
                 }
-                if ((s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 32) != 0 || (s8)(participant->get_player_flags() & 64) != 0 || (double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 11) > threshold * 16.0) {
-                    if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 11) <= threshold * 14.0) {
-                        upper_check_rating_part = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 21);
-                        if ((double)(upper_check_rating_part + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 11)) <= threshold * 34.0 - (double)(self->manager_attributes->attacking / 4)) {
+                if ((s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 32) != 0 || (s8)(participant->get_player_flags() & 64) != 0 || (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 11) > threshold * 16.0) {
+                    if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 11) <= threshold * 14.0) {
+                        upper_check_rating_part = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 21);
+                        if ((double)(upper_check_rating_part + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 11)) <= threshold * 34.0 - (double)(self->manager_attributes->attacking / 4)) {
                             goto go_on_6;
                         }
                     }
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x2000000, 0);
                 } else {
                     go_on_6:;
-                    lower_check_rating_part = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 21);
-                    if ((double)(lower_check_rating_part + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 11)) < threshold * 25.0 - (double)(self->manager_attributes->attacking / 4)) {
+                    lower_check_rating_part = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 21);
+                    if ((double)(lower_check_rating_part + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 11)) < threshold * 25.0 - (double)(self->manager_attributes->attacking / 4)) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x1000000, 0);
                     }
                 }
@@ -2012,45 +2012,45 @@ NonPlayer *MatchMan::set_tactical_instructions()
                     free_role_player = ((MatchParticipant *)participant)->player;
                     if (free_role_player->free_role > 12 && free_role_player->attacking_midfielder >= free_role_player->midfielder) {
                         if ((s8)(participant->get_player_flags() & 128) != 0 && ((MatchParticipant *)participant)->player->central > ((MatchParticipant *)participant)->player->left_side) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 288, 1);
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 288, 1);
                         } else if ((s16)(participant->get_player_flags() & 2048) != 0 && ((MatchParticipant *)participant)->player->central > ((MatchParticipant *)participant)->player->right_side) {
-                            self->formation->set_slot_player(((MatchParticipant *)participant)->formation_slot, 1056, 1);
+                            self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 1056, 1);
                         }
                     }
                 }
                 if ((s8)(participant->get_player_flags() & 64) != 0 && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0) {
-                    high_margin_rating_part = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 27);
-                    high_margin_step = high_margin_rating_part - here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 21);
-                    if (high_margin_step - here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 20) > 0) {
+                    high_margin_rating_part = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 27);
+                    high_margin_step = high_margin_rating_part - here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 21);
+                    if (high_margin_step - here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 20) > 0) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x8000000, 0);
                         goto go_on_8;
                     }
                 }
-                low_margin_rating_part = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 27);
-                low_margin_step = low_margin_rating_part - here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 21);
-                if (low_margin_step - here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 20) < -5) {
+                low_margin_rating_part = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 27);
+                low_margin_step = low_margin_rating_part - here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 21);
+                if (low_margin_step - here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 20) < -5) {
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x4000000, 0);
                 }
                 go_on_8:;
                 if ((s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0) {
                     target_bonus_central = (double)target_man_strength;
-                    if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 8) > threshold * 16.0 - target_bonus_central) {
+                    if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 8) > threshold * 16.0 - target_bonus_central) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 4);
-                    } else if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 8) < threshold_times_ten - target_bonus_central) {
+                    } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 8) < threshold_times_ten - target_bonus_central) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 8);
                     }
                 } else if ((s8)(participant->get_player_flags() & 8) == 0 && (s8)(participant->get_player_flags() & 16) == 0 && (s8)(participant->get_player_flags() & 32) == 0) {
                     target_bonus_flank_other = (double)target_man_strength;
-                    if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 8) > threshold * 13.0 - target_bonus_flank_other) {
+                    if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 8) > threshold * 13.0 - target_bonus_flank_other) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 4);
-                    } else if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 8) < threshold * 7.0 - target_bonus_flank_other) {
+                    } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 8) < threshold * 7.0 - target_bonus_flank_other) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 8);
                     }
                 } else {
                     target_bonus_flank_midfield = (double)target_man_strength;
-                    if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 8) > threshold_times_ten - target_bonus_flank_midfield) {
+                    if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 8) > threshold_times_ten - target_bonus_flank_midfield) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 4);
-                    } else if ((double)here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 8) < threshold * 5.0 - target_bonus_flank_midfield) {
+                    } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 8) < threshold * 5.0 - target_bonus_flank_midfield) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 8);
                     }
                 }
@@ -2063,8 +2063,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                 break;
                             case 272:
                             case 160:
-                                rating_part_listed_roles = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                                if ((double)(rating_part_listed_roles + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
+                                rating_part_listed_roles = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                                if ((double)(rating_part_listed_roles + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
                                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                                 }
                                 goto go_on_10;
@@ -2077,8 +2077,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                             default:
                                 break;
                             case 288:
-                                rating_part_listed_roles = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                                if ((double)(rating_part_listed_roles + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
+                                rating_part_listed_roles = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                                if ((double)(rating_part_listed_roles + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
                                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                                 }
                                 goto go_on_10;
@@ -2088,8 +2088,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                             }
                         }
                     } else {
-                        rating_part_listed_roles = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                        if ((double)(rating_part_listed_roles + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
+                        rating_part_listed_roles = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                        if ((double)(rating_part_listed_roles + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
                             self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                         }
                         goto go_on_10;
@@ -2101,8 +2101,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                     case 1056:
                     case 544:
                     case 1040:
-                        rating_part_listed_roles = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                        if ((double)(rating_part_listed_roles + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
+                        rating_part_listed_roles = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                        if ((double)(rating_part_listed_roles + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
                             self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                         }
                         goto go_on_10;
@@ -2112,8 +2112,8 @@ NonPlayer *MatchMan::set_tactical_instructions()
                 } else {
                     switch (role_flags) {
                     case 2080:
-                        rating_part_listed_roles = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                        if ((double)(rating_part_listed_roles + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
+                        rating_part_listed_roles = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                        if ((double)(rating_part_listed_roles + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) > threshold * 23.0) {
                             self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                         }
                         goto go_on_10;
@@ -2121,10 +2121,10 @@ NonPlayer *MatchMan::set_tactical_instructions()
                         goto otherwise_2;
                     }
                 }
-                rating_part_high_cut = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                if ((double)(rating_part_high_cut + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) <= threshold * 31.0) {
-                    rating_part_low_cut = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                    if ((double)(rating_part_low_cut + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) < threshold * 20.0) {
+                rating_part_high_cut = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                if ((double)(rating_part_high_cut + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) <= threshold * 31.0) {
+                    rating_part_low_cut = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                    if ((double)(rating_part_low_cut + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) < threshold * 20.0) {
                         self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 2);
                     }
                     goto go_on_10;
@@ -2132,16 +2132,16 @@ NonPlayer *MatchMan::set_tactical_instructions()
                 self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                 goto go_on_10;
                 otherwise_2:;
-                rating_part_middle_cut = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                if (!((double)(rating_part_middle_cut + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) <= threshold * 27.0)) {
+                rating_part_middle_cut = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                if (!((double)(rating_part_middle_cut + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) <= threshold * 27.0)) {
                     self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0, 1);
                 }
                 go_on_10:;
-                if (((s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 32) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (s8)(participant->get_player_flags_2() & 64) == 0) {
+                if (((s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 32) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (s8)(participant->get_secondary_player_flags() & 64) == 0) {
                     taker_club = self->club;
-                    taker_rating_part = here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 22);
-                    taker_rating_subtotal = taker_rating_part + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 9);
-                    if ((double)(taker_rating_subtotal + here::fn_005431e0((s32)((MatchParticipant *)participant)->person, 7)) > (double)(taker_club->reputation / 500) + threshold * 30.0) {
+                    taker_rating_part = here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 22);
+                    taker_rating_subtotal = taker_rating_part + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 9);
+                    if ((double)(taker_rating_subtotal + here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7)) > (double)(taker_club->reputation / 500) + threshold * 30.0) {
                         taker_person = ((MatchParticipant *)participant)->person;
                         if (self->field_6 == taker_person || self->field_a == taker_person || self->field_e == taker_person) {
                             tactics_manager->set_penalty_order_taker(taker_club, 0, taker_person, self->field_19);
@@ -2164,7 +2164,7 @@ extern "C" double pow(double, double);
 #pragma optimize("p", on)
 #pragma pack(1)
 namespace here {
-    s16 fn_006e86d0(s32, s32, s32, s32, s32);
+    s16 estimate_player_ability(s32, s32, s32, s32, s32);  // fn_006e86d0
 }
 
 u8 MatchMan::choose_team_mentality()
@@ -2294,9 +2294,9 @@ u8 MatchMan::choose_team_mentality()
             do {
                 if (*(s8 *)(player_slot - 80) >= 0) {
                     if (side_index == 0) {
-                        first_quality += here::fn_006e86d0((s32)self->manager, *(s32 *)player_slot, (s32)self->club, 2, -1);
+                        first_quality += here::estimate_player_ability((s32)self->manager, *(s32 *)player_slot, (s32)self->club, 2, -1);
                     } else {
-                        second_quality += here::fn_006e86d0((s32)self->manager, *(s32 *)player_slot, (s32)self->club, 2, -1);
+                        second_quality += here::estimate_player_ability((s32)self->manager, *(s32 *)player_slot, (s32)self->club, 2, -1);
                     }
                 }
                 player_slot += 446;
@@ -2698,9 +2698,9 @@ u8 MatchMan::choose_team_mentality()
 // fn_006e0230 plays alone
 #include "game.h"
 struct T {
-    s64 fn_005b5270(s32);
+    s64 get_slot_instructions(s32);  // fn_005b5270
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" double fabs(double);
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 extern "C" double pow(double, double);
@@ -2799,7 +2799,7 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     people_total = person_count;
                     person_id = club_manager->id;
                     if (person_id >= people_total - 16 && person_id < people_total && club_manager->classification != 0 && human_managers->get_holiday_value(club_manager) != 0 && human_managers->get_match_option(2, self->club->manager) != 0) {
-                        human_managers->choose_active_profile(0, self->club, self->club->manager);
+                        human_managers->choose_current_tactics(0, self->club, self->club->manager);
                         current_tactics = human_managers->get_current_tactics(self->club->manager);
                         goto go_on_6;
                     }
@@ -3029,11 +3029,11 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     defender_count = 0.0;
                     slot_formation = formation;
                     while (1) {
-                        slot_position_flags = slot_formation->get_slot_player(slot, 0);
-                        second_position_flags = slot_formation->get_slot_player(slot, 1);
+                        slot_position_flags = slot_formation->get_slot_position(slot, 0);
+                        second_position_flags = slot_formation->get_slot_position(slot, 1);
                         slot_column = -1;
                         if (self->manager_attributes != 0) {
-                            instruction_flags = ((T *)formation)->fn_005b5270(slot);
+                            instruction_flags = ((T *)formation)->get_slot_instructions(slot);
                             man_status = formation->get_man_status(slot);
                             if ((instruction_flags & 0x8000) != 0 && (formation_flags & 256) == 0) {
                                 formation_strength = (double)self->manager_attributes->pressing * 0.25 - 2.5 + formation_strength;
@@ -3155,15 +3155,15 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
     }
     REPORT_ERROR(match_man_source, 3101);
     shut_down_game();
-    do_nothing_finland_awards();
-    fn_00945934(-1);
+    do_nothing_at_all();
+    exit_program(-1);
 }
 
 // fn_006e0d00 exact
 struct T {
     u8 add_player_to_squad(s32, s32, s32);  // fn_006e0d00
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u8 T::add_player_to_squad(s32 slot, s32 person, s32 extra)
 {
@@ -3173,8 +3173,8 @@ u8 T::add_player_to_squad(s32 slot, s32 person, s32 extra)
         print_to_text(text_buffer, player_to_squad_text_1, (s8)slot);
         REPORT_ERROR(match_man_source, 3129);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (person == 0) {
         return 0;
@@ -3278,7 +3278,7 @@ s32 compare_players_by_condition(s32 left, s32 right)
 // fn_006e1090 plays alone
 #include "game.h"
 struct T {
-    s64 fn_005b5270(s32);
+    s64 get_slot_instructions(s32);  // fn_005b5270
     void add_match_event(s16, s32, s8, s8, s8, s8, s32);  // fn_006d6f70
     void set_captain_from_shirt(s32, s8, s32);  // fn_00897760
     void pick_starting_eleven(s8);  // fn_006e1090
@@ -3286,7 +3286,7 @@ struct T {
 extern "C" s32 *memset(s32 *, s32, u32);
 #pragma pack(1)
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 // number 0x00800000
 
@@ -3393,9 +3393,9 @@ void T::pick_starting_eleven(s8 keep_first)
             squad_player = (MatchPl *)&squad_player->markers[4];
         }
         if (current_player_count < 11) {
-            here::fn_00945333((u32)frame.values, current_player_count, 4, (u32)compare_substitutes);
+            here::sort_array((u32)frame.values, current_player_count, 4, (u32)compare_substitutes);
         } else {
-            here::fn_00945333((u32)frame.values, current_player_count, 4, (u32)compare_players_by_condition);
+            here::sort_array((u32)frame.values, current_player_count, 4, (u32)compare_players_by_condition);
         }
         if (current_player_count < places_to_fill) {
             places_to_fill = current_player_count;
@@ -3409,7 +3409,7 @@ void T::pick_starting_eleven(s8 keep_first)
                 player_flags = ((MatchScreens *)listed_player_address)->get_player_flags();
                 match_screens = (MatchScreens *)frame.values[i];
                 frame.values_3[i] = player_flags;
-                frame.values_2[i] = match_screens->get_player_flags_2();
+                frame.values_2[i] = match_screens->get_secondary_player_flags();
             }
             if (i == 0 && keep_first != 0) {
                 frame.text[0] = i;
@@ -3423,7 +3423,7 @@ void T::pick_starting_eleven(s8 keep_first)
                 }
             }
             slot_index = *(s8 *)((u32)frame.text + i);
-            position_info = ((T *)self->formation)->fn_005b5270(slot_index);
+            position_info = ((T *)self->formation)->get_slot_instructions(slot_index);
             formation = self->formation;
             ((s64 *)&frame.value_2)[i] = position_info;
             *(s8 *)((u32)frame.text_2 + i) = formation->get_man_status(slot_index);
@@ -3453,7 +3453,7 @@ void T::pick_starting_eleven(s8 keep_first)
                 list_offset = next_list_offset;
             } while (copies_left != 0);
         }
-        selection_flags = is_human_club(self->club) != 0 ? 0x208a09d : 0x8a0cb;
+        selection_flags = is_national_team(self->club) != 0 ? 0x208a09d : 0x8a0cb;
         if (self->field_19 != 0) {
             adjusted_flags = selection_flags | 0x20100;
             selection_flags = adjusted_flags ^ 0x80000;
@@ -3469,14 +3469,14 @@ void T::pick_starting_eleven(s8 keep_first)
             club = self->club;
             if (club->reputation - self->opponent_club->reputation > random_below(3000) + 3000) {
                 selection_flags = selection_flags | 256;
-                human_club_flag = is_human_club(club);
+                human_club_flag = is_national_team(club);
                 if (human_club_flag == 0) {
                     selection_flags = selection_flags | 0x10000;
                 }
             } else if (self->field_1a == 3) {
                 competition_id = self->field_37->id;
                 if (competition_id <= -1 || ((Comp2 *)*(s32 *)((s32)competition_objects + competition_id * 4))->is_club_still_competing(club) != 0) {
-                    human_club_flag = is_human_club(self->club);
+                    human_club_flag = is_national_team(self->club);
                     if (human_club_flag == 0) {
                         selection_flags = selection_flags | 0x10000;
                     }
@@ -3719,7 +3719,7 @@ void T::pick_starting_eleven(s8 keep_first)
 // fn_006e1940 plays
 #pragma optimize("p", on)
 namespace here {
-    s8 fn_00544410(s32, s32);
+    s8 scale_staff_attribute(s32, s32);  // fn_00544410
 }
 
 Person *MatchMan::find_best_captain_person(s32 persons, s8 count)
@@ -3739,7 +3739,7 @@ Person *MatchMan::find_best_captain_person(s32 persons, s8 count)
                 s16 score = rate_captain_suitability(person, 0, this->club);
                 non_player = this->manager_attributes;
                 if (non_player != 0) {
-                    if (here::fn_00544410((s32)non_player, non_player->judgement) < person->id % 20) {
+                    if (here::scale_staff_attribute((s32)non_player, non_player->judgement) < person->id % 20) {
                         score = (s32)((1.1 - (double)((s32)this->manager_attributes % 20) * 0.01) * (double)score);
                     }
                     best = person_2;
@@ -3783,7 +3783,7 @@ s8 MatchMan::find_best_captain_slot()
 // fn_006e1aa0 plays alone
 #include "game.h"
 struct T {
-    s64 fn_005b5270(s32);
+    s64 get_slot_instructions(s32);  // fn_005b5270
     s8 choose_formation(s32, s8, s32, s8);  // fn_006e0230
     s16 get_player_flags();  // fn_00717410
 };
@@ -3835,8 +3835,8 @@ void MatchMan::reorder_starting_eleven()
         if (*(s8 *)(player_address + 25) >= 0 && ((T *)player_address)->get_player_flags() != 1) {
             *(s8 *)((u32)frame.text + kept_count) = *(s8 *)(player_address + 25);
             frame.values[kept_count] = ((MatchScreens *)player_address)->get_player_flags();
-            frame.values_2[kept_count] = ((MatchScreens *)player_address)->get_player_flags_2();
-            value_4 = ((T *)this->formation)->fn_005b5270(*(s8 *)(player_address + 25));
+            frame.values_2[kept_count] = ((MatchScreens *)player_address)->get_secondary_player_flags();
+            value_4 = ((T *)this->formation)->get_slot_instructions(*(s8 *)(player_address + 25));
             formation = this->formation;
             ((s64 *)&frame.value)[kept_count] = value_4;
             *(s8 *)((u32)frame.text_c + kept_count) = formation->get_man_status(*(s8 *)(player_address + 25));
@@ -3919,7 +3919,7 @@ struct Bits4_4 {
     u8 field : 4;
 };
 namespace here {
-    s8 fn_0053ce90(s32, s32);
+    s8 get_contract_status_code(s32, s32);  // fn_0053ce90
 }
 
 s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
@@ -3934,7 +3934,7 @@ s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
     if (person == 0) {
         return -0x2710;
     }
-    double hidden_score = (float)here::fn_0053ce90((s32)person, (s32)club);
+    double hidden_score = (float)here::get_contract_status_code((s32)person, (s32)club);
     double reputation_bonus = (float)(person->player->world_reputation - club->reputation) * 0.002 + 1.5;
     if (-4.0 > reputation_bonus) {
         reputation_bonus = -4.0;
@@ -3972,7 +3972,7 @@ s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club)
             break;
         }
     }
-    if (is_human_club(club) != 0) {
+    if (is_national_team(club) != 0) {
         days_at_club = (float)(u8)person->international_caps * 75.0;
     } else {
         days_at_club = (float)((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap);
@@ -4010,8 +4010,8 @@ struct Bits0_1 {
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 namespace here {
-    s32 fn_006e2f20(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    s32 fn_009452ca(s32) throw();
+    s32 rate_player_for_position(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_006e2f20
+    s32 free_memory(s32) throw();  // fn_009452ca
 }
 
 s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s8 slot_count, s8 extra_count, s32 selected, s32 flags, s32 club, MatchMan *manager, s32 staff, s32 value, s32 fixed_slots, s32 fixed_flags, s32 style, s32 roles)
@@ -4181,17 +4181,17 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
         }
         value_45 = (u8)owns_fixed_flags;
         if ((s8)owns_fixed_flags != 0 && fixed_flags != 0) {
-            value_45 = here::fn_009452ca(fixed_flags);
+            value_45 = here::free_memory(fixed_flags);
         }
         value_44 = (u8)owns_fixed_slots;
         if ((s8)owns_fixed_slots != 0 && fixed_slots != 0) {
-            value_44 = here::fn_009452ca(fixed_slots);
+            value_44 = here::free_memory(fixed_slots);
         }
         value_43 = (u8)owns_roles;
         if ((s8)owns_roles != 0) {
             value_43 = roles;
             if (roles != 0) {
-                value_43 = here::fn_009452ca(roles);
+                value_43 = here::free_memory(roles);
             }
         }
         return 0;
@@ -4249,17 +4249,17 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
         memset((s32 *)selected, 0, all_slot_count * 4);
     }
     if (slot_count == 0 && extra_count == 0) {
-        here::fn_009452ca((s32)times_picked);
+        here::free_memory((s32)times_picked);
         if ((s8)owns_fixed_flags != 0 && fixed_flags != 0) {
-            here::fn_009452ca(fixed_flags);
+            here::free_memory(fixed_flags);
         }
         if ((s8)owns_fixed_slots != 0 && fixed_slots != 0) {
-            here::fn_009452ca(fixed_slots);
+            here::free_memory(fixed_slots);
         }
         if ((s8)owns_roles != 0 && roles != 0) {
-            here::fn_009452ca(roles);
+            here::free_memory(roles);
         }
-        here::fn_009452ca((s32)match_player_list);
+        here::free_memory((s32)match_player_list);
         return 0;
     }
     fill_pass_count = 0;
@@ -4289,10 +4289,10 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                                         person_14 = (Person **)selected;
                                         fixed_slot_cursor = (s32 *)fixed_slots;
                                         do {
-                                            candidate_rating = here::fn_006e2f20((s32)candidate_person, (s32)candidate_player, (s32)*match_pl_6, *position_cursor, flags, club, (s32)manager, staff, -1, *fixed_slot_cursor, fixed_slot_cursor[1], *fixed_flag_cursor, style, *(s16 *)(roles_offset_from_positions + (s32)position_cursor), (s32)saved_lineup);
+                                            candidate_rating = here::rate_player_for_position((s32)candidate_person, (s32)candidate_player, (s32)*match_pl_6, *position_cursor, flags, club, (s32)manager, staff, -1, *fixed_slot_cursor, fixed_slot_cursor[1], *fixed_flag_cursor, style, *(s16 *)(roles_offset_from_positions + (s32)position_cursor), (s32)saved_lineup);
                                             if ((s8)best_slot == -1 || candidate_rating > best_rating) {
                                                 slot_holder = *person_14;
-                                                if (slot_holder == 0 || here::fn_006e2f20((s32)slot_holder, (s32)slot_holder->player, (s32)*match_pl_6, *position_cursor, flags, club, (s32)manager, staff, -1, *fixed_slot_cursor, fixed_slot_cursor[1], *fixed_flag_cursor, style, *(s16 *)(roles_offset_from_positions + (s32)position_cursor), (s32)saved_lineup) < candidate_rating) {
+                                                if (slot_holder == 0 || here::rate_player_for_position((s32)slot_holder, (s32)slot_holder->player, (s32)*match_pl_6, *position_cursor, flags, club, (s32)manager, staff, -1, *fixed_slot_cursor, fixed_slot_cursor[1], *fixed_flag_cursor, style, *(s16 *)(roles_offset_from_positions + (s32)position_cursor), (s32)saved_lineup) < candidate_rating) {
                                                     best_slot = (u8)slot_index;
                                                     best_rating = candidate_rating;
                                                 }
@@ -4403,7 +4403,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                         if (rated_person != 0) {
                             rated_player = rated_person->player;
                             if (rated_player != 0) {
-                                pick_rating = here::fn_006e2f20((s32)rated_person, (s32)rated_player, (s32)*match_pl_5, *slot_position_cursor, flags, club, (s32)manager, staff, -1, *slot_fixed_cursor, slot_fixed_cursor[1], *slot_flag_cursor, style, *(s16 *)(roles + (s32)slot_position_cursor - positions), (s32)saved_lineup);
+                                pick_rating = here::rate_player_for_position((s32)rated_person, (s32)rated_player, (s32)*match_pl_5, *slot_position_cursor, flags, club, (s32)manager, staff, -1, *slot_fixed_cursor, slot_fixed_cursor[1], *slot_flag_cursor, style, *(s16 *)(roles + (s32)slot_position_cursor - positions), (s32)saved_lineup);
                                 if (best_person == 0 || pick_rating > top_rating) {
                                     best_person = rated_person;
                                     top_rating = pick_rating;
@@ -4453,7 +4453,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                             while (1) {
                                 if (repeated_person != 0 && *repeat_times_picked > 1) {
                                     if ((s32)repeated_person == ((s32 *)selected)[repeat_slot_index]) {
-                                        repeated_rating = here::fn_006e2f20((s32)repeated_person, (s32)repeated_person->player, (s32)*match_pl_4, ((s16 *)positions)[repeat_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + repeat_slot_index * 8), *(s32 *)(fixed_slots + repeat_slot_index * 8 + 4), *(s8 *)(repeat_slot_index + fixed_flags), style, ((s16 *)roles)[repeat_slot_index], (s32)saved_lineup);
+                                        repeated_rating = here::rate_player_for_position((s32)repeated_person, (s32)repeated_person->player, (s32)*match_pl_4, ((s16 *)positions)[repeat_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + repeat_slot_index * 8), *(s32 *)(fixed_slots + repeat_slot_index * 8 + 4), *(s8 *)(repeat_slot_index + fixed_flags), style, ((s16 *)roles)[repeat_slot_index], (s32)saved_lineup);
                                         best_substitute = 0;
                                         best_substitute_rating = 0;
                                         substitute_index = 0;
@@ -4464,7 +4464,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                                             if (substitute_person != 0) {
                                                 substitute_player = substitute_person->player;
                                                 if (substitute_player != 0 && substitute_person != repeated_person) {
-                                                    substitute_rating = here::fn_006e2f20((s32)substitute_person, (s32)substitute_player, (s32)*match_pl_3, ((s16 *)positions)[repeat_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + repeat_slot_index * 8), *(s32 *)(fixed_slots + repeat_slot_index * 8 + 4), *(s8 *)(repeat_slot_index + fixed_flags), style, ((s16 *)roles)[repeat_slot_index], (s32)saved_lineup);
+                                                    substitute_rating = here::rate_player_for_position((s32)substitute_person, (s32)substitute_player, (s32)*match_pl_3, ((s16 *)positions)[repeat_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + repeat_slot_index * 8), *(s32 *)(fixed_slots + repeat_slot_index * 8 + 4), *(s8 *)(repeat_slot_index + fixed_flags), style, ((s16 *)roles)[repeat_slot_index], (s32)saved_lineup);
                                                     if ((best_substitute == 0 || substitute_rating > best_substitute_rating) && (substitute_rating < repeated_rating || *substitute_picked_flag == 0)) {
                                                         best_substitute_rating = substitute_rating;
                                                         best_substitute = substitute_person;
@@ -4558,7 +4558,7 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                     }
                     slot_match_player = 0;
                 go_on_3:;
-                    slot_own_rating = here::fn_006e2f20((s32)slot_person, (s32)slot_player, (s32)slot_match_player, ((s16 *)positions)[i], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + i * 8), *(s32 *)(fixed_slots + i * 8 + 4), *(s8 *)(i + fixed_flags), style, ((s16 *)roles)[i], (s32)saved_lineup);
+                    slot_own_rating = here::rate_player_for_position((s32)slot_person, (s32)slot_player, (s32)slot_match_player, ((s16 *)positions)[i], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + i * 8), *(s32 *)(fixed_slots + i * 8 + 4), *(s8 *)(i + fixed_flags), style, ((s16 *)roles)[i], (s32)saved_lineup);
                     other_slot = i + 1;
                     other_slot_index = other_slot;
                     if (other_slot_index < all_slot_count) {
@@ -4583,15 +4583,15 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
                                     }
                                     other_match_player = 0;
                                 go_on_4:;
-                                    other_in_slot_rating = here::fn_006e2f20((s32)other_person, (s32)other_player, (s32)other_match_player, ((s16 *)positions)[i], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + i * 8), *(s32 *)(fixed_slots + i * 8 + 4), *(s8 *)(i + fixed_flags), style, ((s16 *)roles)[i], (s32)saved_lineup);
+                                    other_in_slot_rating = here::rate_player_for_position((s32)other_person, (s32)other_player, (s32)other_match_player, ((s16 *)positions)[i], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + i * 8), *(s32 *)(fixed_slots + i * 8 + 4), *(s8 *)(i + fixed_flags), style, ((s16 *)roles)[i], (s32)saved_lineup);
                                     if (other_slot >= slot_count) {
                                         if (slot_own_rating < other_in_slot_rating) {
                                         } else {
                                             goto go_on_5;
                                         }
                                     } else {
-                                        slot_person_in_other_rating = here::fn_006e2f20((s32)slot_person, (s32)slot_person->player, (s32)slot_match_player, ((s16 *)positions)[other_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + other_slot_index * 8), *(s32 *)(fixed_slots + other_slot_index * 8 + 4), *(s8 *)(other_slot_index + fixed_flags), style, ((s16 *)roles)[other_slot_index], (s32)saved_lineup);
-                                        if (here::fn_006e2f20((s32)other_person, (s32)other_person->player, (s32)other_match_player, ((s16 *)positions)[other_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + other_slot_index * 8), *(s32 *)(fixed_slots + other_slot_index * 8 + 4), *(s8 *)(other_slot_index + fixed_flags), style, ((s16 *)roles)[other_slot_index], (s32)saved_lineup) + slot_own_rating >= slot_person_in_other_rating + other_in_slot_rating) {
+                                        slot_person_in_other_rating = here::rate_player_for_position((s32)slot_person, (s32)slot_person->player, (s32)slot_match_player, ((s16 *)positions)[other_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + other_slot_index * 8), *(s32 *)(fixed_slots + other_slot_index * 8 + 4), *(s8 *)(other_slot_index + fixed_flags), style, ((s16 *)roles)[other_slot_index], (s32)saved_lineup);
+                                        if (here::rate_player_for_position((s32)other_person, (s32)other_person->player, (s32)other_match_player, ((s16 *)positions)[other_slot_index], flags, club, (s32)manager, staff, -1, *(s32 *)(fixed_slots + other_slot_index * 8), *(s32 *)(fixed_slots + other_slot_index * 8 + 4), *(s8 *)(other_slot_index + fixed_flags), style, ((s16 *)roles)[other_slot_index], (s32)saved_lineup) + slot_own_rating >= slot_person_in_other_rating + other_in_slot_rating) {
                                             goto go_on_5;
                                         }
                                     }
@@ -4612,24 +4612,24 @@ s32 assign_players_to_positions(s32 persons, s8 person_count_2, s32 positions, s
         }
         swap_pass_count++;
     } while (swapped_in_pass != 0 && swap_pass_count < 100);
-    here::fn_009452ca((s32)times_picked);
-    here::fn_009452ca((s32)match_player_list);
+    here::free_memory((s32)times_picked);
+    here::free_memory((s32)match_player_list);
     value_6 = (u8)owns_fixed_flags;
     if ((s8)owns_fixed_flags != 0) {
         value_6 = fixed_flags;
         if (fixed_flags != 0) {
-            value_6 = here::fn_009452ca(fixed_flags);
+            value_6 = here::free_memory(fixed_flags);
         }
     }
     value_4 = (u8)owns_fixed_slots;
     if ((s8)owns_fixed_slots != 0 && fixed_slots != 0) {
-        value_4 = here::fn_009452ca(fixed_slots);
+        value_4 = here::free_memory(fixed_slots);
     }
     value_2 = (u8)owns_roles;
     if ((s8)owns_roles != 0) {
         value_2 = roles;
         if (roles != 0) {
-            value_2 = here::fn_009452ca(roles);
+            value_2 = here::free_memory(roles);
         }
     }
     return 1;
@@ -4647,7 +4647,7 @@ struct Bits4_4 {
 struct Words2 {
     u32 at[2];
 };
-extern "C" u8 g_00a15cfc[];
+extern "C" u8 position_rating_score_adjustments[];  // g_00a15cfc
 extern "C" u8 contract_manager_2[];
 extern "C" u8 person_count[];
 extern "C" u8 game_date[];
@@ -4658,7 +4658,7 @@ extern "C" s32 injury_manager;
 extern "C" s32 player_stats;
 extern "C" s32 all_transfers;
 extern "C" s32 abs(s32);
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s32 get_reputation_seen_by(s32, s32, s32);  // fn_005407e0
 s32 has_first_contract_flag(s32, s32);  // fn_005444a0
 s32 is_favourite_person_of(s32, s32);  // fn_00547810
@@ -4669,7 +4669,7 @@ s16 get_player_position_mask(s32);  // fn_005b7d20
 s32 estimate_player_ability(s32, s32, s32, s32, s32);  // fn_006e86d0
 struct T {
     s32 find_contract_with_club(s32, s32);  // fn_004cf5f0
-    s32 fn_0054c8e0(s32, s32);
+    s32 subtract_days_from_date(s32, s32);  // fn_0054c8e0
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     s32 get_holiday_value(s32);  // fn_005fd210
     s32 is_first_option_set(s32);  // fn_005fd480
@@ -4681,11 +4681,11 @@ struct T {
     double get_weighted_stat(s32, s8, s8, float);  // fn_007c1e30
     s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     s32 find_work_permit(s32);  // fn_008c7260
-    s32 fn_008c7560(s32, s32, s32);  // is_work_permit_needed
+    s32 is_work_permit_needed(s32, s32, s32);  // fn_008c7560
 };
 
 #pragma optimize("p", on)
-u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 position, s32 flags, Club *club, MatchMan *manager, s32 staff, s32 slot, s32 wanted_first, u32 wanted_second, s8 wanted_third, s32 style, s32 role, s32 preselected)
+u32 rate_player_for_position(Person *person, Player *player, MatchPl *match_player, s16 position, s32 flags, Club *club, MatchMan *manager, s32 staff, s32 slot, s32 wanted_first, u32 wanted_second, s8 wanted_third, s32 style, s32 role, s32 preselected)  // fn_006e2f20
 {
     u8 whole_frame[48];
     s32 result;
@@ -4812,7 +4812,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
     Nation *unselected_nation;
     s32 club_2;
     u32 value_83;
-    s32 is_work_permit_needed;
+    s32 work_permit_needed;
     s32 club_3;
     u32 squad_status_case;
     s32 contract_flags;
@@ -4932,9 +4932,9 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
         } else if ((s8)(player_position_mask & 1) != 0) {
             value_3 = no_position_penalty - 200;
         } else if ((s8)(position & 2) != 0) {
-            value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + player->sweeper * 4);
+            value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + player->sweeper * 4);
         } else if ((s8)(position & 4) != 0) {
-            value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + player->defender * 4);
+            value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + player->defender * 4);
         } else if (position == 8) {
             wing_back_best = player->wing_back;
             wing_back_defender_rating = player->defender;
@@ -4949,12 +4949,12 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
             if (wing_back_midfield_rating > wing_back_best) {
                 wing_back_best = wing_back_midfield_rating;
             }
-            value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + wing_back_best * 4);
+            value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + wing_back_best * 4);
         } else if ((s8)(position & 8) != 0) {
             if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
-                value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + player->defensive_midfielder * 4);
+                value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + player->defensive_midfielder * 4);
             } else {
-                value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + player->wing_back * 4);
+                value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + player->wing_back * 4);
             }
         } else if ((s8)(position & 16) != 0) {
             if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
@@ -4974,7 +4974,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                         holding_best = holding_midfield_rating;
                     }
                     second_position = role;
-                    value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + holding_best * 4);
+                    value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + holding_best * 4);
                 } else {
                     midfield_rating = player->midfielder;
                     midfield_rating_copy = midfield_rating;
@@ -4992,7 +4992,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                         attack_mid_reduced = (u8)defensive_mid_reduced;
                     }
                     second_position = role;
-                    value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + (s8)attack_mid_reduced * 4);
+                    value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + (s8)attack_mid_reduced * 4);
                 }
             } else {
                 wide_attack_mid_rating = player->attacking_midfielder;
@@ -5000,7 +5000,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                 if (wide_attack_mid_rating <= wide_midfield_rating) {
                     wide_attack_mid_rating = wide_midfield_rating;
                 }
-                value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + wide_attack_mid_rating * 4);
+                value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + wide_attack_mid_rating * 4);
             }
         } else if ((s8)(position & 32) != 0) {
             if ((s16)(position & 2048) == 0 && (s8)(position & 128) == 0) {
@@ -5011,12 +5011,12 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                     number = *(double *)((*(u8 (*)[16])(whole_frame + 24)) + 8);
                 }
                 second_position = role;
-                value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + (s32)number * 4);
+                value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + (s32)number * 4);
             } else {
-                value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + player->attacking_midfielder * 4);
+                value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + player->attacking_midfielder * 4);
             }
         } else if ((s8)(position & 64) != 0) {
-            value_3 = no_position_penalty + *(s32 *)((u32)g_00a15cfc + player->attacker * 4);
+            value_3 = no_position_penalty + *(s32 *)((u32)position_rating_score_adjustments + player->attacker * 4);
         } else {
             value_3 = no_position_penalty + 100;
         }
@@ -5029,14 +5029,14 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                 } else if ((s8)(player_position_mask & 1) != 0) {
                     value_23 = -200;
                 } else if ((s8)(second_position & 2) != 0) {
-                    value_23 = *(s32 *)((u32)g_00a15cfc + player->sweeper * 4);
+                    value_23 = *(s32 *)((u32)position_rating_score_adjustments + player->sweeper * 4);
                 } else if ((s8)(second_position & 4) != 0) {
-                    value_23 = *(s32 *)((u32)g_00a15cfc + player->defender * 4);
+                    value_23 = *(s32 *)((u32)position_rating_score_adjustments + player->defender * 4);
                 } else if ((s8)(second_position & 8) != 0) {
                     if ((s16)(second_position & 2048) == 0 && (s8)(second_position & 128) == 0) {
-                        value_23 = *(s32 *)((u32)g_00a15cfc + player->defensive_midfielder * 4);
+                        value_23 = *(s32 *)((u32)position_rating_score_adjustments + player->defensive_midfielder * 4);
                     } else {
-                        value_23 = *(s32 *)((u32)g_00a15cfc + player->wing_back * 4);
+                        value_23 = *(s32 *)((u32)position_rating_score_adjustments + player->wing_back * 4);
                     }
                 } else if ((s8)(second_position & 16) != 0) {
                     second_midfield_rating = player->midfielder;
@@ -5055,7 +5055,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                         second_attack_mid_reduced = (u8)second_defensive_mid_reduced;
                     }
                     second_position = role;
-                    value_23 = *(s32 *)((u32)g_00a15cfc + (s8)second_attack_mid_reduced * 4);
+                    value_23 = *(s32 *)((u32)position_rating_score_adjustments + (s8)second_attack_mid_reduced * 4);
                 } else if ((s8)(second_position & 32) != 0) {
                     if ((s16)(second_position & 2048) == 0 && (s8)(second_position & 128) == 0) {
                         second_forward_mid_rating = player->attacking_midfielder;
@@ -5064,13 +5064,13 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                         if (number_2 <= *(double *)((*(u8 (*)[16])(whole_frame + 24)) + 8)) {
                             number_2 = *(double *)((*(u8 (*)[16])(whole_frame + 24)) + 8);
                         }
-                        value_23 = *(s32 *)((u32)g_00a15cfc + (s32)number_2 * 4);
+                        value_23 = *(s32 *)((u32)position_rating_score_adjustments + (s32)number_2 * 4);
                         second_position = role;
                     } else {
-                        value_23 = *(s32 *)((u32)g_00a15cfc + player->attacking_midfielder * 4);
+                        value_23 = *(s32 *)((u32)position_rating_score_adjustments + player->attacking_midfielder * 4);
                     }
                 } else if ((s8)(second_position & 64) != 0) {
-                    value_23 = *(s32 *)((u32)g_00a15cfc + player->attacker * 4);
+                    value_23 = *(s32 *)((u32)position_rating_score_adjustments + player->attacker * 4);
                 } else {
                     value_23 = 100;
                 }
@@ -5146,7 +5146,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
             *(s32 *)((*(u8 (*)[16])(whole_frame + 24)) + 8) = *(s32 *)(staff + 62);
             *(s32 *)((*(u8 (*)[16])(whole_frame + 24)) + 12) = staff_date_high;
             if (date_earlier((u32)((*(u8 (*)[16])(whole_frame + 24)) + 8), (s32)person + 62) != 0) {
-                year_later_date = ((T *)(u32)game_date)->fn_0054c8e0((u32)(*(u8 (*)[16])(whole_frame + 24)), 365);
+                year_later_date = ((T *)(u32)game_date)->subtract_days_from_date((u32)(*(u8 (*)[16])(whole_frame + 24)), 365);
                 year_later_high = *(s32 *)(year_later_date + 4);
                 *(s32 *)((*(u8 (*)[16])(whole_frame + 24)) + 8) = *(s32 *)year_later_date;
                 *(s32 *)((*(u8 (*)[16])(whole_frame + 24)) + 12) = year_later_high;
@@ -5213,7 +5213,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                                     } else {
                                         club_4 = (s32)engine->fixture->away_club;
                                     }
-                                    if (is_human_club(club_4) == 0) {
+                                    if (is_national_team(club_4) == 0) {
                                         rating_baseline = 0;
                                         role = 0;
                                         if (((T *)human_managers)->is_first_option_set(*(s32 *)(match_side_address + 0x904d)) == 0) {
@@ -5339,7 +5339,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
             *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)(staff + 62);
             if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 4)), (s32)person + 62) != 0) {
                 {
-                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)((T *)(u32)game_date)->fn_0054c8e0((u32)(*(u8 (*)[8])(whole_frame + 40)), 365);
+                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)((T *)(u32)game_date)->subtract_days_from_date((u32)(*(u8 (*)[8])(whole_frame + 40)), 365);
                 }
                 if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 4)), (s32)person + 62) != 0) {
                     number_8 = ((365.0 - (double)(game_year * 365 + *(s16 *)game_date - *(u16 *)((s32)person + 64) * 365 - *(s16 *)((s32)person + 62))) * 7.5 + (double)(game_year * 365 + *(s16 *)game_date - *(u16 *)((s32)person + 64) * 365 - *(s16 *)((s32)person + 62)) * number_8) * 0.0027397260273972603;
@@ -5400,7 +5400,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
             if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 4)), (s32)person + 62) != 0) {
                 {
                     u8 text[8];
-                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)((T *)(u32)game_date)->fn_0054c8e0((u32)text, 365);
+                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)((T *)(u32)game_date)->subtract_days_from_date((u32)text, 365);
                 }
                 if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 4)), (s32)person + 62) != 0) {
                     number_6 = ((365.0 - (double)(game_year * 365 + *(s16 *)game_date - *(u16 *)((s32)person + 64) * 365 - *(s16 *)((s32)person + 62))) * 7.5 + number_6 * (double)(game_year * 365 + *(s16 *)game_date - *(u16 *)((s32)person + 64) * 365 - *(s16 *)((s32)person + 62))) * 0.0027397260273972603;
@@ -6065,7 +6065,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                 work_permit_2 = ((T *)all_transfers)->find_work_permit((s32)person);
                 if (work_permit_2 != 0) {
                     club_3 = club_of((s32)person);
-                    is_work_permit_needed = ((T *)all_transfers)->fn_008c7560((s32)person, club_3, 1);
+                    work_permit_needed = ((T *)all_transfers)->is_work_permit_needed((s32)person, club_3, 1);
                     goto go_on_27;
                 }
                 goto go_on_29;
@@ -6078,9 +6078,9 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
             if ((flags & 0x800000) == 0) {
                 work_permit_2 = ((T *)all_transfers)->find_work_permit((s32)person);
                 if (work_permit_2 != 0) {
-                    is_work_permit_needed = ((T *)all_transfers)->fn_008c7560((s32)person, club_of((s32)person), 1);
+                    work_permit_needed = ((T *)all_transfers)->is_work_permit_needed((s32)person, club_of((s32)person), 1);
                     go_on_27:;
-                    if (is_work_permit_needed != 0) {
+                    if (work_permit_needed != 0) {
                         permit_first_count = *(u16 *)(work_permit_2 + 4);
                         permit_total_count = *(u16 *)(work_permit_2 + 6) + permit_first_count;
                         if (permit_total_count != 0) {
@@ -6116,7 +6116,7 @@ u32 fn_006e2f20(Person *person, Player *player, MatchPl *match_player, s16 posit
                     work_permit = ((T *)all_transfers)->find_work_permit((s32)person);
                     if (work_permit != 0) {
                         club_2 = club_of((s32)person);
-                        if (((T *)all_transfers)->fn_008c7560((s32)person, club_2, 1) != 0) {
+                        if (((T *)all_transfers)->is_work_permit_needed((s32)person, club_2, 1) != 0) {
                             status_permit_first_count = *(u16 *)(work_permit + 4);
                             status_permit_total_count = *(u16 *)(work_permit + 6) + status_permit_first_count;
                             if (status_permit_total_count != 0) {

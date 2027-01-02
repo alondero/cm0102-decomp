@@ -186,7 +186,7 @@ void open_physio_request_page(u32 *first, u32 *second)
     if (!first || !second) {
         return;
     }
-    if (!screens.open_page((u32)draw_physio_request_page, (char *)(u32)on_physio_request_click, 1, (char *)(u32)do_nothing_finland_awards, 0)) {
+    if (!screens.open_page((u32)draw_physio_request_page, (char *)(u32)on_physio_request_click, 1, (char *)(u32)do_nothing_at_all, 0)) {
         return;
     }
     screens.set_page_value(0, *first, 0);
@@ -195,11 +195,11 @@ void open_physio_request_page(u32 *first, u32 *second)
 
 // fn_007a2ab0 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
-    void fn_005ed070(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);
+    void draw_formatted_cell(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, ...);  // fn_005ed070
 }
 void before() {}
 
@@ -274,17 +274,17 @@ void draw_physio_request_page()
             format_person_name(chosen_physio, frame.out_2, 150, 1);
             format_person_name(player, frame.out, 150, 1);
             format_text(text_buffer, physio_request_page_text_2, frame.out_2, frame.out);
-            here::fn_005ed070(110, 140, 780, 545, 2, 0, frame.row[4], 3, light_grey_colour, (u32)text_buffer, 0);
+            here::draw_formatted_cell(110, 140, 780, 545, 2, 0, frame.row[4], 3, light_grey_colour, (u32)text_buffer, 0);
         } else {
             s32 columns = *(s32 *)&frame.row[4];
-            s32 result = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.row_data, columns, 0, 2, 0, -1);
+            s32 result = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 7, (u32)frame.row_data, columns, 0, 2, 0, -1);
             format_text(text_buffer, physio_request_page_text_3, frame.out);
             ((CompText *)&intro_text)->set_text(text_buffer);
             ((CompText *)&intro_text)->add_replacement(frame.out, 2007, (s32)player);
             ((CompText *)&intro_text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour, 0, 0);
             display = (Display *)page_displays[current_page].display;
             *(s32 *)frame.row += 2;
-            s16 list_area = display->draw_text(110, 140, 780, 545, 3, (char *)frame.part_c, columns, 0, 1, 0, -1);
+            s16 list_area = display->create_area(110, 140, 780, 545, 3, (char *)frame.part_c, columns, 0, 1, 0, -1);
             s32 count = physio_count;
             if (count > 0) {
                 entry = (Person **)frame.values;
@@ -304,7 +304,7 @@ void draw_physio_request_page()
             row_2 = 0;
         }
         draw_menubar(4, row_2);
-        s16 button_area = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.part_a, 1, row_2, 1, frame.colour, -1);
+        s16 button_area = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.part_a, 1, row_2, 1, frame.colour, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(button_area, (s32)row_2, (s32)row_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, (s32)row_2);
         format_text(text_buffer, confirm_label);
@@ -336,7 +336,7 @@ s32 on_physio_request_click(s32 widget)
     }
     s32 row = row_first_or_usual((u32)&screens, (s16)widget);
     if (row == 3) {
-        g_00b74344.send_physio_report(early_2, early_1);
+        shared_physio.send_physio_report(early_2, early_1);
         return -9;
     }
     s32 row_2 = row_first_or_usual((u32)&screens, (s16)widget);
@@ -368,297 +368,310 @@ void load_player_config(s32 type_mask, s32 show_errors)
 
 // fn_007a3140 exact
 namespace here {
-    s32 fn_00946fa0(s32, s32, s32) throw();
+    s32 compare_text_prefix(s32, s32, s32) throw();  // fn_00946fa0
 }
 
 u32 get_config_type_flag(char *name)
 {
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_1, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_1, 100) == 0) {
         return 1;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_2, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_2, 100) == 0) {
         return 2;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_3, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_3, 100) == 0) {
         return 512;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_4, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_4, 100) == 0) {
         return 4;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_5, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_5, 100) == 0) {
         return 8;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_6, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_6, 100) == 0) {
         return 16;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_7, 100) != 0 && here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_8, 100) != 0) {
-        if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_9, 100) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_7, 100) != 0 && here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_8, 100) != 0) {
+        if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_9, 100) == 0) {
             return 0x1000;
         }
-        if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_10, 100) == 0) {
+        if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_10, 100) == 0) {
             return 2048;
         }
-        if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_11, 100) == 0) {
+        if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_11, 100) == 0) {
             return 32;
         }
-        if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_12, 100) == 0) {
+        if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_12, 100) == 0) {
             return 0x2000;
         }
-        if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_13, 100) == 0) {
+        if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_13, 100) == 0) {
             return 1024;
         }
-        if (here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_14, 100) == 0) {
+        if (here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_14, 100) == 0) {
             return 128;
         }
-        return here::fn_00946fa0((s32)name, (u32)get_config_type_flag_text_15, 100) != 0 ? 0 : 64;
+        return here::compare_text_prefix((s32)name, (u32)get_config_type_flag_text_15, 100) != 0 ? 0 : 64;
     }
     return 256;
 }
 
 // fn_007a32e0 exact
 namespace here {
-    s32 fn_00946fa0(s32, s32, s32) throw();
+    s32 compare_text_prefix(s32, s32, s32) throw();  // fn_00946fa0
 }
 
 s8 get_injury_code(char *name)
 {
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_1, 4) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_1, 4) == 0) {
         return 0;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_2, 3) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_2, 3) == 0) {
         return 1;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_3, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_3, 5) == 0) {
         return 2;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_4, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_4, 10) == 0) {
         return 3;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_5, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_5, 10) == 0) {
         return 4;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_6, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_6, 10) == 0) {
         return 5;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_7, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_7, 10) == 0) {
         return 6;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_8, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_8, 10) == 0) {
         return 7;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_9, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_9, 10) == 0) {
         return 8;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_10, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_10, 10) == 0) {
         return 9;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_11, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_11, 10) == 0) {
         return 10;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_12, 15) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_12, 15) == 0) {
         return 11;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_13, 15) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_13, 15) == 0) {
         return 12;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_14, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_14, 10) == 0) {
         return 80;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_15, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_15, 10) == 0) {
         return 13;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_16, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_16, 10) == 0) {
         return 14;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_17, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_17, 10) == 0) {
         return 15;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_18, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_18, 10) == 0) {
         return 16;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_19, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_19, 10) == 0) {
         return 17;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_20, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_20, 10) == 0) {
         return 18;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_21, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_21, 10) == 0) {
         return 19;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_22, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_22, 10) == 0) {
         return 20;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_23, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_23, 10) == 0) {
         return 21;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_24, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_24, 10) == 0) {
         return 22;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_25, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_25, 10) == 0) {
         return 23;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_26, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_26, 10) == 0) {
         return 24;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_27, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_27, 10) == 0) {
         return 25;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_28, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_28, 10) == 0) {
         return 26;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_29, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_29, 10) == 0) {
         return 27;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_30, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_30, 10) == 0) {
         return 28;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_31, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_31, 10) == 0) {
         return 29;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_32, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_32, 10) == 0) {
         return 30;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_33, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_33, 10) == 0) {
         return 31;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_34, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_34, 10) == 0) {
         return 32;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_35, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_35, 10) == 0) {
         return 33;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_36, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_36, 10) == 0) {
         return 34;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_37, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_37, 10) == 0) {
         return 35;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_38, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_38, 10) == 0) {
         return 36;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_39, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_39, 5) == 0) {
         return 37;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_40, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_40, 10) == 0) {
         return 38;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_41, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_41, 10) == 0) {
         return 39;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_42, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_42, 10) == 0) {
         return 40;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_43, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_43, 10) == 0) {
         return 41;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_44, 14) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_44, 14) == 0) {
         return 42;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_45, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_45, 10) == 0) {
         return 43;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_46, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_46, 10) == 0) {
         return 44;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_47, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_47, 10) == 0) {
         return 45;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_48, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_48, 10) == 0) {
         return 46;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_49, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_49, 5) == 0) {
         return 47;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_50, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_50, 10) == 0) {
         return 48;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_51, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_51, 10) == 0) {
         return 49;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_52, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_52, 10) == 0) {
         return 50;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_53, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_53, 10) == 0) {
         return 52;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_54, 15) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_54, 15) == 0) {
         return 53;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_55, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_55, 5) == 0) {
         return 54;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_56, 13) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_56, 13) == 0) {
         return 55;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_57, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_57, 10) == 0) {
         return 56;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_58, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_58, 10) == 0) {
         return 57;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_59, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_59, 10) == 0) {
         return 58;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_60, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_60, 10) == 0) {
         return 59;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_61, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_61, 10) == 0) {
         return 60;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_62, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_62, 10) == 0) {
         return 61;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_63, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_63, 10) == 0) {
         return 62;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_64, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_64, 10) == 0) {
         return 63;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_65, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_65, 10) == 0) {
         return 64;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_66, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_66, 10) == 0) {
         return 65;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_67, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_67, 5) == 0) {
         return 66;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_68, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_68, 10) == 0) {
         return 67;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_69, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_69, 5) == 0) {
         return 68;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_70, 5) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_70, 5) == 0) {
         return 69;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_71, 13) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_71, 13) == 0) {
         return 70;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_72, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_72, 10) == 0) {
         return 71;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_73, 19) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_73, 19) == 0) {
         return 72;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_74, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_74, 10) == 0) {
         return 73;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_75, 10) == 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_75, 10) == 0) {
         return 74;
     }
-    if (here::fn_00946fa0((s32)name, (u32)get_injury_code_text_76, 8) != 0) {
+    if (here::compare_text_prefix((s32)name, (u32)get_injury_code_text_76, 8) != 0) {
         return 75;
     }
     return 76;
 }
 
 // fn_007a3a10 plays
-struct Held4t14 { u8 gap[0x4]; Date date; u8 rest[0x8]; Held4t14() {} ~Held4t14() {} };
-struct Held8x10t1a { u8 gap[0x8]; Date date; Date date_10; u8 rest[0x2]; Held8x10t1a() {} ~Held8x10t1a() {} };
+struct Held4t14 {
+    u8 gap[0x4];
+    Date date;
+    u8 rest[0x8];
+    Held4t14() {}
+    ~Held4t14() {}
+};
+struct Held8x10t1a {
+    u8 gap[0x8];
+    Date date;
+    Date date_10;
+    u8 rest[0x2];
+    Held8x10t1a() {}
+    ~Held8x10t1a() {}
+};
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
-    s32 fn_00946fa0(s32, s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
+    s32 compare_text_prefix(s32, s32, s32) throw();  // fn_00946fa0
 }
 void before() {}
 
@@ -848,7 +861,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                         result = 1;
                         return result;
                     }
-                    if (fn_00946fd8(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
+                    if (parse_formatted_string(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
                         year = *whole_frame;
                         month = whole_frame[1] -= 1;
                         if ((s16)year < 10) {
@@ -921,7 +934,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                             result = 1;
                             return result;
                         }
-                        if (fn_00946fd8(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
+                        if (parse_formatted_string(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
                             whole_frame_20 = *whole_frame;
                             first_ban_month = whole_frame[1] -= 1;
                             if ((s16)whole_frame_20 < 10) {
@@ -994,7 +1007,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                             result = 1;
                             return result;
                         }
-                        if (fn_00946fd8(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
+                        if (parse_formatted_string(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) == 3) {
                             whole_frame_17 = *whole_frame;
                             second_ban_month = whole_frame[1] -= 1;
                             if ((s16)whole_frame_17 < 10) {
@@ -1078,8 +1091,8 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                             }
                             quoted_field_3 = read_quoted_field(last_field, (u32)*(u8 (*)[10])(s32)&whole_frame[127]);
                             if (show_errors == 0 && player->player != 0) {
-                                if (here::fn_00945a60((u32)*(u8 (*)[10])(s32)&whole_frame[127], (u32)&read_player_config_line_text_10) != 0 && fn_00946fd8(quoted_field_3, (char *)&number_format, &whole_frame[2]) != 0) {
-                                    if (here::fn_00945a60((u32)*(u8 (*)[10])(s32)&whole_frame[127], (u32)&read_player_config_line_text_11) != 0) {
+                                if (here::find_substring((u32)*(u8 (*)[10])(s32)&whole_frame[127], (u32)&read_player_config_line_text_10) != 0 && parse_formatted_string(quoted_field_3, (char *)&number_format, &whole_frame[2]) != 0) {
+                                    if (here::find_substring((u32)*(u8 (*)[10])(s32)&whole_frame[127], (u32)&read_player_config_line_text_11) != 0) {
                                         *(s8 *)whole_frame = get_injury_code((char *)(u32)*(u8 (*)[83])((s32)whole_frame + 525));
                                         injury_manager->injure_player(*whole_frame, 0, player, 0, 1, -1, whole_frame[2], 1);
                                     } else {
@@ -1117,7 +1130,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 result = 1;
                                 return result;
                             }
-                            if (fn_00946fd8(last_field, (char *)&read_player_config_line_text_14, &whole_frame[17]) == 0) {
+                            if (parse_formatted_string(last_field, (char *)&read_player_config_line_text_14, &whole_frame[17]) == 0) {
                                 if (show_errors != 0) {
                                     print_to_text((char *)&text_buffer, (char *)&read_player_config_line_text_15, arguments);
                                     show_message((char *)&error_title, (char *)&text_buffer, 0);
@@ -1128,7 +1141,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                             }
                             club_11 = 0;
                             for (k = 0; k < club_count; k = k + 1, club_11 = club_11 + 1) {
-                                if (here::fn_00946fa0((s32)get_club_name((Club *)((s32)club_11 + (s32)clubs)), (u32)*(u8 (*)[100])(s32)&whole_frame[100], 51) == 0) {
+                                if (here::compare_text_prefix((s32)get_club_name((Club *)((s32)club_11 + (s32)clubs)), (u32)*(u8 (*)[100])(s32)&whole_frame[100], 51) == 0) {
                                     club_10 = &clubs[k];
                                     if (club_10 == 0) {
                                         break;
@@ -1169,7 +1182,7 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                                 result = 1;
                                 return result;
                             }
-                            if (fn_00946fd8(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) != 3) {
+                            if (parse_formatted_string(last_field, (char *)&config_line_format, &whole_frame[2], &whole_frame[1], whole_frame) != 3) {
                                 if (show_errors != 0) {
                                     print_to_text((char *)&text_buffer, (char *)&read_player_config_line_text_19, arguments);
                                     show_message((char *)&error_title, (char *)&text_buffer, 0);
@@ -1286,12 +1299,12 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                             quoted_field_2 = read_quoted_field(last_field, (u32)*(u8 (*)[100])(s32)&whole_frame[100]);
                             club_5 = 0;
                             for (j = 0; j < club_count; j = j + 1, club_5 = club_5 + 1) {
-                                if (here::fn_00946fa0((s32)get_club_name((Club *)((s32)club_5 + (s32)clubs)), (u32)*(u8 (*)[100])(s32)&whole_frame[100], 51) == 0) {
+                                if (here::compare_text_prefix((s32)get_club_name((Club *)((s32)club_5 + (s32)clubs)), (u32)*(u8 (*)[100])(s32)&whole_frame[100], 51) == 0) {
                                     club_4 = &clubs[j];
                                     if (club_4 == 0) {
                                         break;
                                     }
-                                    if (fn_00946fd8(quoted_field_2, (char *)&read_player_config_line_text_25, &whole_frame[24], &whole_frame[2], &whole_frame[1], values, &whole_frame[22], whole_frame) == 6) {
+                                    if (parse_formatted_string(quoted_field_2, (char *)&read_player_config_line_text_25, &whole_frame[24], &whole_frame[2], &whole_frame[1], values, &whole_frame[22], whole_frame) == 6) {
                                         whole_frame_12 = whole_frame[24];
                                         month_2 = whole_frame[2] -= 1;
                                         if ((s16)whole_frame_12 >= 1 && (s16)whole_frame_12 <= 31 && (s16)month_2 >= 0 && (s16)month_2 <= 11 && *(s16 *)whole_frame <= 10) {
@@ -1364,12 +1377,12 @@ u8 read_player_config_line(char *file, char *line, s32 type_mask, s32 show_error
                             quoted_field = read_quoted_field(last_field, (u32)*(u8 (*)[100])(s32)&whole_frame[100]);
                             club_2 = 0;
                             for (i = 0; i < club_count; i = i + 1, club_2 = club_2 + 1) {
-                                if (here::fn_00946fa0((s32)get_club_name((Club *)((s32)club_2 + (s32)clubs)), (u32)*(u8 (*)[100])(s32)&whole_frame[100], 51) == 0) {
+                                if (here::compare_text_prefix((s32)get_club_name((Club *)((s32)club_2 + (s32)clubs)), (u32)*(u8 (*)[100])(s32)&whole_frame[100], 51) == 0) {
                                     club = &clubs[i];
                                     if (club == 0) {
                                         break;
                                     }
-                                    if (fn_00946fd8(quoted_field, (char *)&read_player_config_line_text_31, &whole_frame[23], &whole_frame[20], &whole_frame[16], &whole_frame[21], &whole_frame[15], &whole_frame[14]) != 6) {
+                                    if (parse_formatted_string(quoted_field, (char *)&read_player_config_line_text_31, &whole_frame[23], &whole_frame[20], &whole_frame[16], &whole_frame[21], &whole_frame[15], &whole_frame[14]) != 6) {
                                         if (show_errors != 0) {
                                             print_to_text((char *)&text_buffer, (char *)&player_config_error_text, arguments);
                                             show_message((char *)&error_title, (char *)&text_buffer, 0);

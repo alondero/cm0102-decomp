@@ -62,8 +62,8 @@ u32 Cash::set_from_preset(s8 index)
 {
     Cash *self = this;
     if (index >= 0 && index < 7) {
-        if (g_0098b1e0 != 0) {
-            s32 base_amount = (s32)((double)(s64)((double)((s32 *)g_0098b1e0)[index] * preset_money_multiplier) / exchange_rate);
+        if (preset_cash_amounts != 0) {
+            s32 base_amount = (s32)((double)(s64)((double)((s32 *)preset_cash_amounts)[index] * preset_money_multiplier) / exchange_rate);
             self->amount = base_amount;
             return base_amount;
         }
@@ -122,7 +122,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 46;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 2:
@@ -137,7 +137,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 3:
@@ -152,7 +152,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_5);
         thousands_separator = 46;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 4:
@@ -167,7 +167,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 46;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 5:
@@ -183,7 +183,7 @@ u32 set_currency(s8 currency)
         thousands_separator = 46;
         decimal_separator = 44;
         current_currency = currency;
-        g_00ad9ca4 = 1;
+        is_currency_symbol_trailing = 1;
         return 1;
     case 6:
         exchange_rate = 11.88;
@@ -197,7 +197,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_14);
         thousands_separator = 46;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 7:
@@ -212,7 +212,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 8:
@@ -228,7 +228,7 @@ u32 set_currency(s8 currency)
         thousands_separator = 44;
         decimal_separator = 46;
         current_currency = currency;
-        g_00ad9ca4 = 1;
+        is_currency_symbol_trailing = 1;
         return 1;
     case 9:
         exchange_rate = 10.45;
@@ -243,7 +243,7 @@ u32 set_currency(s8 currency)
         thousands_separator = 46;
         decimal_separator = 44;
         current_currency = currency;
-        g_00ad9ca4 = 1;
+        is_currency_symbol_trailing = 1;
         return 1;
     case 10:
         exchange_rate = 3.11;
@@ -258,7 +258,7 @@ u32 set_currency(s8 currency)
         thousands_separator = 46;
         decimal_separator = 44;
         current_currency = currency;
-        g_00ad9ca4 = 1;
+        is_currency_symbol_trailing = 1;
         return 1;
     case 11:
         exchange_rate = 3.51;
@@ -272,7 +272,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 46;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 12:
@@ -287,7 +287,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 13:
@@ -302,7 +302,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 14:
@@ -317,7 +317,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 46;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 25:
@@ -332,7 +332,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_39);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 15:
@@ -347,7 +347,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 16:
@@ -362,7 +362,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 44;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 17:
@@ -377,7 +377,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 46;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 18:
@@ -392,7 +392,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_50);
         thousands_separator = 46;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 19:
@@ -407,7 +407,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, spaced_trillion_suffix);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 20:
@@ -422,7 +422,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_57);
         thousands_separator = 46;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 21:
@@ -437,7 +437,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_59);
         thousands_separator = 32;
         decimal_separator = 44;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 0:
@@ -452,7 +452,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 22:
@@ -468,7 +468,7 @@ u32 set_currency(s8 currency)
         thousands_separator = 44;
         decimal_separator = 46;
         current_currency = currency;
-        g_00ad9ca4 = 1;
+        is_currency_symbol_trailing = 1;
         return 1;
     case 23:
         exchange_rate = 932755.62;
@@ -482,7 +482,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, set_currency_text_68);
         thousands_separator = 46;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     case 24:
@@ -497,7 +497,7 @@ u32 set_currency(s8 currency)
         strcpy(trillion_suffix, trillion_letter);
         thousands_separator = 44;
         decimal_separator = 46;
-        g_00ad9ca4 = 0;
+        is_currency_symbol_trailing = 0;
         current_currency = currency;
         return 1;
     default:
@@ -654,8 +654,8 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             break;
         }
         s32 digit_offset = digit_count * 8;
-        s64 place_value = *(s64 *)((u32)g_0098b148 + digit_offset);
-        s8 digit = (s8)(amount % *(s64 *)((u32)g_0098b150 + digit_offset) / place_value);
+        s64 place_value = *(s64 *)((u32)money_digit_place_values + digit_offset);
+        s8 digit = (s8)(amount % *(s64 *)((u32)money_digit_upper_limits + digit_offset) / place_value);
         digit_count++;
         if (digit_count > 0) {
             s32 count_2 = digit_count;
@@ -707,7 +707,7 @@ u32 format_money_amount(s32 out, s16 size, s64 amount, s8 flags)
             print_to_text((char *)out, money_format_4, currency_symbol, digit_char, frame.text[1], thousands_separator, frame.text[2], frame.text[3], frame.text[4], currency_suffix);
             break;
         case 3:
-            if (g_00ad9ca4 == 0) {
+            if (is_currency_symbol_trailing == 0) {
                 print_to_text((char *)out, money_format_3, currency_symbol, digit_char, thousands_separator, frame.text[1], frame.text[2], frame.text[3], currency_suffix);
                 break;
             }

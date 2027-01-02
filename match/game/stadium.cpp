@@ -10,12 +10,12 @@ extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 clubs[];  // g_00ae23b4
 s32 is_youth_national_team(s32);  // fn_005409b0
 struct T {
-    s32 fn_0085b670();  // construct
-    s32 fn_0085ba40();  // load
+    s32 construct();  // fn_0085b670
+    s32 load();  // fn_0085ba40
     void build_stadium_list();  // fn_0085dfc0
 };
 
-s32 T::fn_0085b670()
+s32 T::construct()  // fn_0085b670
 {
     s32 self = (s32)this;
     u8 unused[200];
@@ -34,7 +34,7 @@ L9_l:;
     *(s32 *)(self + 12) = 0;
     *(s32 *)(self + 16) = 0;
     *(s32 *)(self + 20) = 0;
-    if (((T *)self)->fn_0085ba40() == 0) {
+    if (((T *)self)->load() == 0) {
         club_total = *(s32 *)club_count;
         i = club_total - 1;
         if (i >= club_total - *(s32 *)nation_count) {
@@ -52,7 +52,7 @@ L9_l:;
 
 // fn_0085b7f0 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 char *StadiumObject::release_memory()
@@ -62,11 +62,11 @@ char *StadiumObject::release_memory()
     char *second;
     result = (char *)*self;
     if (result != 0) {
-        result = (char *)here::fn_009452ca((u32)result);
+        result = (char *)here::free_memory((u32)result);
     }
     second = (char *)self[3];
     if (second != 0) {
-        result = (char *)here::fn_009452ca((u32)second);
+        result = (char *)here::free_memory((u32)second);
     }
     return result;
 }
@@ -77,7 +77,7 @@ struct Words2 {
 };
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void StadiumObject::update_daily(Date *today)
@@ -132,7 +132,7 @@ void StadiumObject::update_daily(Date *today)
                         memcpy((s32 *)bookings, (s32 *)((s32)bookings + this->pending_count * 12 - expired * 12 - 12), expired * 12);
                     }
                     s32 remaining = this->pending_count -= expired;
-                    here::fn_00945333((s32)this->bookings, remaining, 12, (u32)compare_bookings);
+                    here::sort_array((s32)this->bookings, remaining, 12, (u32)compare_bookings);
                 }
             }
         }
@@ -335,7 +335,7 @@ struct OwnSearch {
     u8 b[79];
 };
 namespace here {
-    s32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    s32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 // unplaced: objects overlap
 
@@ -389,7 +389,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
             choice = 4;
         } else if (choice != 4) {
             if (choice == 0) {
-                if (*(u16 *)&frame[2] < 2003 && is_human_club(fixture->home_club) != 0 && fixture->home_club->nation->id == ENGLAND) {
+                if (*(u16 *)&frame[2] < 2003 && is_national_team(fixture->home_club) != 0 && fixture->home_club->nation->id == ENGLAND) {
                     choice = 32;
                 }
                 home_club = fixture->home_club;
@@ -402,7 +402,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                         if (this->bookings != 0) {
                             *(s32 *)&frame[20] = national_stadium->id;
                             ((T *)&frame[24])->copy_date((u32)&frame[40], (u32)frame);
-                            if (here::fn_00946464((u32)&frame[20], (s32)this->bookings, this->pending_count, 12, (u32)compare_bookings) != 0) {
+                            if (here::search_sorted_array((u32)&frame[20], (s32)this->bookings, this->pending_count, 12, (u32)compare_bookings) != 0) {
                                 goto again;
                             }
                         }
@@ -427,7 +427,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                         nation_3 = host_club->nation;
                         if ((s32)nation_3 != stadium_2) {
                             nation_id = nation_3->id;
-                            if ((nation_id == ITALY || nation_id == FRANCE) && friendly_manager->is_friendly_club_valid(fixture->competition) != 0) {
+                            if ((nation_id == ITALY || nation_id == FRANCE) && friendly_manager->is_any_friendly_competition(fixture->competition) != 0) {
                                 goto go_on_2;
                             }
                         }
@@ -437,7 +437,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                         return;
                     }
                 }
-                if (is_human_club(fixture->home_club) == 0) {
+                if (is_national_team(fixture->home_club) == 0) {
                     fixture->stadium = (Stadium *)stadium_2;
                     fixture->stadium_id = (Club *)-1;
                     return;
@@ -450,7 +450,7 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
         competition_3 = fixture->competition;
         if (competition_3 != 0) {
             competition_nation = competition_3->nation;
-            if (competition_nation != 0 && competition_nation->id == ENGLAND && is_human_club(fixture->home_club) == 0 && *(s32 *)special_stadium_index != -1) {
+            if (competition_nation != 0 && competition_nation->id == ENGLAND && is_national_team(fixture->home_club) == 0 && *(s32 *)special_stadium_index != -1) {
                 fixture->field_3c = 1;
                 stadium_4 = nations[WALES].national_stadium;
                 fixture->stadium = stadium_4;
@@ -515,13 +515,13 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
                 venue_nation = competition_2->nation;
                 second_nation = 0;
             }
-            if ((s8)(choice & 32) != 0 && is_human_club(fixture->home_club) != 0) {
+            if ((s8)(choice & 32) != 0 && is_national_team(fixture->home_club) != 0) {
                 venue_nation = fixture->home_club->nation;
             }
             if ((s8)(choice & 4) != 0 && venue_nation != 0) {
                 stadium = venue_nation->national_stadium;
                 if (stadium == 0) {
-                    choice = is_human_club(fixture->home_club) != 0 ? 32 : 64;
+                    choice = is_national_team(fixture->home_club) != 0 ? 32 : 64;
                 } else {
                     fixture->stadium = stadium;
                     fixture->stadium_id = (Club *)stadium->id;
@@ -558,8 +558,8 @@ void StadiumObject::assign_match_stadium(s32 choice, MatchFixture *fixture, s32 
 
 // fn_0085c800 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
-    u32 fn_00946464(s32, s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
+    u32 search_sorted_array(s32, s32, s32, s32, s32) throw();  // fn_00946464
 }
 
 Stadium *StadiumObject::find_stadium(s32 choice, Continent *continent, Nation *nation, Date *date, Club *home_club, Club *away_club, MatchFixture *fixture)
@@ -579,7 +579,7 @@ Stadium *StadiumObject::find_stadium(s32 choice, Continent *continent, Nation *n
     tried = 0;
     if (nation != 0) {
         if (this->sort_order != 1) {
-            here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_nation_capacity);
+            here::sort_array((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_nation_capacity);
             this->sort_order = 1;
         }
         comparator = (u32)compare_by_nation_capacity;
@@ -589,7 +589,7 @@ Stadium *StadiumObject::find_stadium(s32 choice, Continent *continent, Nation *n
         sort_order = this->sort_order;
         if (continent != 0) {
             if (sort_order != 2) {
-                here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_continent_capacity);
+                here::sort_array((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_continent_capacity);
                 this->sort_order = 2;
             }
             comparator = (u32)compare_by_continent_capacity;
@@ -597,14 +597,14 @@ Stadium *StadiumObject::find_stadium(s32 choice, Continent *continent, Nation *n
             values[3] = 0;
         } else {
             if (sort_order != 3) {
-                here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_capacity);
+                here::sort_array((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_capacity);
                 this->sort_order = 3;
             }
             entry = (s32 *)this->stadium_entries;
             goto go_on;
         }
     }
-    entry = (s32 *)here::fn_00946464((u32)values, (s32)this->stadium_entries, this->entry_count, 16, comparator);
+    entry = (s32 *)here::search_sorted_array((u32)values, (s32)this->stadium_entries, this->entry_count, 16, comparator);
     none = 0;
     if (entry != 0) {
         while (1) {
@@ -634,7 +634,7 @@ Stadium *StadiumObject::find_stadium(s32 choice, Continent *continent, Nation *n
                 break;
             }
             if (((Stadium *)entry[3])->id != *(s32 *)special_stadium_index) {
-                if (home_club != 0 && away_club != 0 && is_human_club(home_club) == 0 && choice < 64) {
+                if (home_club != 0 && away_club != 0 && is_national_team(home_club) == 0 && choice < 64) {
                     stadium = (Stadium *)entry[3];
                     if (stadium == home_club->stadium || stadium == away_club->stadium) {
                         tried++;
@@ -688,7 +688,7 @@ Stadium *StadiumObject::find_stadium(s32 choice, Continent *continent, Nation *n
 // fn_0085cba0 plays
 #pragma optimize("p", on)
 struct T {
-    s32 fn_007e6f20(s32);
+    s32 is_minor_competition(s32);  // fn_007e6f20
 };
 
 u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
@@ -783,7 +783,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     s8 fixture_kind;
     double competition_weight;
     if (fixture == 0) {
-        return g_00a835ac;
+        return default_attendance_estimate;
     }
     home_reputation_level = ((Club *)(fixture->home_club))->reputation / 500;
     home_level = (u8)home_reputation_level;
@@ -817,13 +817,13 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         if (fixture_kind == 8 || fixture_kind == 10 || fixture_kind == 6) {
             *(double *)side_factor_address = *(double *)side_factor_address + 2.0;
         }
-        if (friendly_manager->is_friendly_club_valid(match_competition) == 0) {
+        if (friendly_manager->is_any_friendly_competition(match_competition) == 0) {
             competition_table_2 = (char *)competition_objects;
             if (competition_table_2 != 0) {
                 listed_competition = fixture->competition;
                 if (((s32 *)competition_table_2)[listed_competition->id] != 0) {
                     reserve_fixture_manager_2 = reserve_fixture_manager;
-                    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->fn_007e6f20((s32)listed_competition) == 0) {
+                    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->is_minor_competition((s32)listed_competition) == 0) {
                         competition_object_bytes = (s8 *)*(s32 *)((s32)competition_objects + fixture->competition->id * 4);
                         if (competition_object_bytes[67] != 2) {
                             factor_adjustment = (double)(s8)(fixture->field_34 - competition_object_bytes[60]);
@@ -1468,7 +1468,7 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, C
     if ((s8)(choice & 32) != 0) {
         expected_crowd = 0x2710;
         if (fixture != 0) {
-            if (is_human_club(fixture->home_club) != 0) {
+            if (is_national_team(fixture->home_club) != 0) {
                 expected_crowd = 0xea60;
             } else {
                 away_attendance = ((Club *)(fixture->away_club))->attendance;
@@ -1516,7 +1516,7 @@ struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
 };
 namespace here {
-    u32 fn_00946464(u32, u32, u32, s32, void *) throw();
+    u32 search_sorted_array(u32, u32, u32, s32, void *) throw();  // fn_00946464
 }
 
 u32 StadiumObject::is_stadium_free(Stadium *stadium, Date *date)
@@ -1529,7 +1529,7 @@ u32 StadiumObject::is_stadium_free(Stadium *stadium, Date *date)
     }
     frame[2] = stadium->id;
     ((T *)&frame[3])->copy_date(&frame[0], (u16 *)date);
-    u32 status = here::fn_00946464((u32)&frame[2], *self, self[1], 12, (void *)(u32)compare_bookings);
+    u32 status = here::search_sorted_array((u32)&frame[2], *self, self[1], 12, (void *)(u32)compare_bookings);
     return (u32)(status == 0);
 }
 
@@ -1538,7 +1538,7 @@ struct T {
     void copy_date(s32, s32);  // fn_00417c10
 };
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void StadiumObject::book_stadium(Stadium *stadium, Date *date)
@@ -1571,7 +1571,7 @@ void StadiumObject::book_stadium(Stadium *stadium, Date *date)
         } else {
             s32 room = self[2];
             if (self[1] == room) {
-                grown = (char *)fn_00945667((s32)bookings, room * 12 + 360);
+                grown = (char *)resize_memory_block((s32)bookings, room * 12 + 360);
                 *self = (s32)grown;
                 if (grown == 0) {
                     {
@@ -1593,7 +1593,7 @@ void StadiumObject::book_stadium(Stadium *stadium, Date *date)
         ((T *)(*self + self[1] * 12 + 4))->copy_date((u32)text, (s32)date);
         entries = (char *)*self;
         s32 count = self[1] += 1;
-        here::fn_00945333((s32)entries, count, 12, (u32)compare_bookings);
+        here::sort_array((s32)entries, count, 12, (u32)compare_bookings);
         return;
     }
     {
@@ -1610,7 +1610,7 @@ void StadiumObject::book_stadium(Stadium *stadium, Date *date)
 
 // fn_0085dfc0 exact
 namespace here {
-    s32 fn_00945333(s32, s32, s32, s32) throw();
+    s32 sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 StadiumObject::build_stadium_list()
@@ -1668,7 +1668,7 @@ u32 StadiumObject::build_stadium_list()
                     this->entry_capacity = 30;
                 } else {
                     if (this->entry_count == this->entry_capacity) {
-                        grown = (char *)fn_00945667((s32)this->stadium_entries, this->entry_capacity * 16 + 480);
+                        grown = (char *)resize_memory_block((s32)this->stadium_entries, this->entry_capacity * 16 + 480);
                         this->stadium_entries = grown;
                         if (grown == 0) {
                             {
@@ -1692,7 +1692,7 @@ u32 StadiumObject::build_stadium_list()
             }
         }
     }
-    s32 result_2 = here::fn_00945333((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_nation_capacity);
+    s32 result_2 = here::sort_array((s32)this->stadium_entries, this->entry_count, 16, (u32)compare_by_nation_capacity);
     this->sort_order = 1;
     return result_2;
 }

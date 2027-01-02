@@ -83,7 +83,7 @@ float OfficialsManager::get_official_rating(u32 key)
     OfficialsManager *self = this;
     char *base;
     if (key == 0) {
-        return g_00969084;
+        return default_official_rating;
     }
     u32 index = *(u32 *)key;
     base = (char *)self->officials;
@@ -147,14 +147,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_0079d680(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_old_finland_awards_2();  // fn_0079d680
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_0079d540 : fn_00768290_007682b0 { fn_0079d540(u32); virtual void fn_0079db30(); virtual void fn_005a96b0(); virtual void fn_0079dcb0(); virtual void fn_0079dcd0(); };
+struct OldFinnishAwardsObject : NationAwardsObject {  // fn_0079d540
+    OldFinnishAwardsObject(u32);
+    virtual void give_old_france_awards_on_date();  // fn_0079db30
+    virtual void apply_if_enabled();  // fn_005a96b0
+    virtual void give_old_france_monthly_awards();  // fn_0079dcb0
+    virtual void check_award_winner_old_france_awards();  // fn_0079dcd0
+};
 #pragma pack(pop)
 
-fn_0079d540::fn_0079d540(u32 input)
-    : fn_00768290_007682b0()
+OldFinnishAwardsObject::OldFinnishAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -170,7 +180,7 @@ fn_0079d540::fn_0079d540(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(old_finland_awards_source, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -184,9 +194,9 @@ fn_0079d540::fn_0079d540(u32 input)
 }
 
 // fn_0079d680 exact
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s16, s32, s16, s32, s32); };  // fn_00766e10
 
 void OldFinlandAwards::create_old_finland_awards(char *save_file)
 {
@@ -200,16 +210,16 @@ void OldFinlandAwards::create_old_finland_awards(char *save_file)
     if (award_list == 0) {
         REPORT_ERROR(old_finland_awards_source, 117);
     } else {
-        this->awards[0] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[1] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)save_file, 1);
-        this->awards[3] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)save_file, 0);
-        this->awards[4] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)save_file, 1);
-        this->awards[5] = (s32)new fn_00766e10(owner, award_count++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)save_file, 1);
-        this->awards[6] = (s32)new fn_008af520(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
-        this->awards[7] = (s32)new fn_008af520(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
-        this->awards[8] = (s32)new fn_0092fe80(owner, award_count++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)save_file, 1);
-        this->awards[9] = (s32)new fn_008af520(owner, award_count++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
-        this->awards[10] = (s32)new fn_008af520(owner, award_count, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[0] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_PLAYER_OF_THE_YEAR, 3000, 1500, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[1] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_YOUNG_PLAYER_OF_THE_YEAR, 1500, 1000, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_GOALKEEPER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)save_file, 1);
+        this->awards[3] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_MANAGER_OF_THE_YEAR, 2000, 1000, -1, 0, 0, 0, (s32)save_file, 0);
+        this->awards[4] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_TOP_GOALSCORER, 2500, 1250, FINNISH_PREMIER_DIVISION, 0, 0, 1, (s32)save_file, 1);
+        this->awards[5] = (s32)new MonthlyAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH, 1000, 500, FINNISH_PREMIER_DIVISION, 4, year, 9, year, (s32)save_file, 1);
+        this->awards[6] = (s32)new TeamSelectionAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[7] = (s32)new TeamSelectionAwardObject(owner, award_count++, FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_PREMIER_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[8] = (s32)new YearlyAwardObject(owner, award_count++, FINNISH_FIRST_DIVISION_TOP_GOALSCORER, 1200, 600, FINNISH_FIRST_DIVISION, 0, 0, 1, (s32)save_file, 1);
+        this->awards[9] = (s32)new TeamSelectionAwardObject(owner, award_count++, FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
+        this->awards[10] = (s32)new TeamSelectionAwardObject(owner, award_count, FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK, 0, 0, FINNISH_FIRST_DIVISION, 0, 0, (s32)save_file, 1);
     }
 }

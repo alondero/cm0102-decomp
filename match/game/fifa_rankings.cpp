@@ -8,10 +8,10 @@ struct A1 {
     u32 state;
 };
 #pragma pack(push, 1)
-struct fn_0058cea0 { u8 gap_0[0x5]; Date m_5; fn_0058cea0(u32); };
+struct FifaRankingsObject { u8 gap_0[0x5]; Date m_5; FifaRankingsObject(u32); };  // fn_0058cea0
 #pragma pack(pop)
 
-fn_0058cea0::fn_0058cea0(u32 argument)
+FifaRankingsObject::FifaRankingsObject(u32 argument)
 {
     FifaRankings *self = (FifaRankings *)this;
     u32 result = ((DbFiles *)&game_start_date)->month_index();
@@ -42,7 +42,7 @@ void FifaRankings::destroy_fifa_rankings()
 
 // fn_0058cf70 plays
 struct T {
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
 };
 #pragma optimize("p", on)
 
@@ -110,7 +110,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                             match_weight = 1.25;
                         } else {
                             continental_competition = match->competition;
-                            if (continental_competition->continent != 0 && ((T *)competition_manager)->fn_0076d940((s32)continental_competition) != 0) {
+                            if (continental_competition->continent != 0 && ((T *)competition_manager)->is_major_international_tournament((s32)continental_competition) != 0) {
                                 s32 competition_id = match->competition->id;
                                 match_weight = 1.25;
                                 if (competition_id != FIFA_WORLD_CUP) {
@@ -121,8 +121,8 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                                 }
                             } else if (get_competition_detail_level(match->competition, 0) != 1) {
                                 checked_competition = match->competition;
-                                if (checked_competition->continent != 0 || ((T *)competition_manager)->fn_0076d940((s32)checked_competition) == 0) {
-                                    if (friendly_manager->is_friendly_club_valid(match->competition) == 0) {
+                                if (checked_competition->continent != 0 || ((T *)competition_manager)->is_major_international_tournament((s32)checked_competition) == 0) {
+                                    if (friendly_manager->is_any_friendly_competition(match->competition) == 0) {
                                         REPORT_ERROR(fifa_rankings_source, 222);
                                         return;
                                     }
@@ -268,7 +268,7 @@ struct T {
     void copy_date(s32, s32);  // fn_00417c10
 };
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void FifaRankings::update_rankings_for_date(Date *date)
@@ -304,7 +304,7 @@ void FifaRankings::update_rankings_for_date(Date *date)
                     results_left--;
                 } while (results_left != 0);
             }
-            here::fn_00945333(this->nation_rankings[nation].results, this->nation_rankings[nation].result_count, 5, (u32)compare_results_by_points);
+            here::sort_array(this->nation_rankings[nation].results, this->nation_rankings[nation].result_count, 5, (u32)compare_results_by_points);
         }
         s32 nation_total = nation_count;
         if (current_month == (u8)this->update_month && ((Date *)date_ptr)->year != game_start_year) {
@@ -343,7 +343,7 @@ void FifaRankings::update_rankings_for_date(Date *date)
 
 // fn_0058d610 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 u32 FifaRankings::get_ranked_nations(s32 count_out)
@@ -373,7 +373,7 @@ u32 FifaRankings::get_ranked_nations(s32 count_out)
             continent++;
         } while (count_3 < nation_count);
     }
-    here::fn_00945333(list, count_2, 4, (u32)compare_nations_by_rating);
+    here::sort_array(list, count_2, 4, (u32)compare_nations_by_rating);
     *(s32 *)count_out = count_2;
     return list;
 }
@@ -456,7 +456,7 @@ u32 FifaRankings::load_fifa_rankings(char *save_name)
         REPORT_ERROR(fifa_rankings_source, 637);
         return 0;
     }
-    flush_buffered((u32)&file);
+    close_buffered_file((u32)&file);
     return 1;
 }
 
@@ -492,7 +492,7 @@ void FifaRankings::save_fifa_rankings(char *save_name)
         REPORT_ERROR(fifa_rankings_source, 704);
         return;
     }
-    flush_buffered((u32)&file);
+    close_buffered_file((u32)&file);
 }
 
 // fn_0058dd50 plays
@@ -558,7 +558,7 @@ void FifaRankings::add_ranking_result(Nation *nation, s16 points, MatchFixture *
     if (this->nation_rankings[nation->id].result_count == this->nation_rankings[nation->id].result_capacity) {
         this->nation_rankings[nation->id].result_capacity = this->nation_rankings[nation->id].result_capacity + 5;
         if (this->nation_rankings[nation->id].results != 0) {
-            allocate_2 = fn_00945667(this->nation_rankings[nation->id].results, this->nation_rankings[nation->id].result_capacity * 5);
+            allocate_2 = resize_memory_block(this->nation_rankings[nation->id].results, this->nation_rankings[nation->id].result_capacity * 5);
         } else {
             allocate_2 = allocate(this->nation_rankings[nation->id].result_capacity * 5);
         }
@@ -578,7 +578,7 @@ struct Words2 {
 #pragma optimize("p", on)
 #pragma pack(1)
 struct T {
-    s32 fn_0054c8e0(s32, s32);
+    s32 subtract_days_from_date(s32, s32);  // fn_0054c8e0
 };
 
 void FifaRankings::recalculate_ranking_ratings()
@@ -628,7 +628,7 @@ void FifaRankings::recalculate_ranking_ratings()
             pointer[5] = recent_sum;
         }
         *(Words2 *)(s32)frame.text = *(Words2 *)&game_start_date;
-        if (date_later((u32)frame.text, ((T *)&game_date)->fn_0054c8e0((u32)frame.text_2, 365)) != 0) {
+        if (date_later((u32)frame.text, ((T *)&game_date)->subtract_days_from_date((u32)frame.text_2, 365)) != 0) {
             rankings_base = (char *)this->nation_rankings;
             discipline = (Discipline *)(rank_offset + (s32)rankings_base);
             if (((NationRankingHistory *)(rank_offset + (s32)rankings_base))->result_count < 9) {

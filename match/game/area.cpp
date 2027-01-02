@@ -65,7 +65,7 @@ void Area::hide_and_restore()
 
 // fn_00402e70 plays
 namespace here {
-    void fn_005e5df0(s32, s32, s32, s32, s32, s32, s32);
+    void draw_panel(s32, s32, s32, s32, s32, s32, s32);  // fn_005e5df0
 }
 
 void Area::draw_area(s32 redraw)
@@ -88,7 +88,7 @@ void Area::draw_area(s32 redraw)
     if (self->field_20e != -1 && self->saved_image == 0) {
         self->saved_image = copy_screen_area((s32)self->left, self->top, (s32)self->right, self->bottom, 0);
     }
-    here::fn_005e5df0((s32)self->left, self->top, (s32)self->right, self->bottom, self->flags, self->field_20c, 0);
+    here::draw_panel((s32)self->left, self->top, (s32)self->right, self->bottom, self->flags, self->field_20c, 0);
     if ((self->flags & 0x80000) != 0) {
         for (s32 line = 1; line < (s16)self->visible_lines; line++) {
             s32 top_y = self->top;
@@ -604,7 +604,7 @@ void Area::draw_scrollbar()
         value_4 = 2;
     }
     draw_panel(this->bar_left, this->thumb_bottom + 1, this->bar_right, this->bar_bottom, style_2, grey_colour, 0);
-    draw_mask((Block42 *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + value_4), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)g_009cd6dc);
+    draw_mask((Block42 *)((-scroll_up_arrow_mask[0] + 20) / 2 + this->bar_left + value_4), (-scroll_arrow_height + 20) / 2 + this->thumb_bottom + thumb_inset + 1, black_colour, (u32)down_triangle_mask);
 }
 
 // fn_00403ee0 plays

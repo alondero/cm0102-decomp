@@ -2,14 +2,14 @@
 #include "game.h"
 
 // fn_0068dbc0 exact
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 s32 quit_game()
 {
     shut_down_game();
-    (*(void (__stdcall **)(s32))g_009670ec)(instance_mutex);
-    (*(void (__stdcall **)(s32, s32))g_009670d4)((*(s32 (**)())g_009670cc)(), 10);
-    fn_00945934(0);
+    (*(void (__stdcall **)(s32))close_handle_import)(instance_mutex);
+    (*(void (__stdcall **)(s32, s32))execute_program_import)((*(s32 (**)())get_command_line_import)(), 10);
+    exit_program(0);
 }
 
 // fn_0068dbf0 exact alone
@@ -24,7 +24,7 @@ extern "C" u8 manager_manager_source[];  // g_009f18a4
 extern "C" u8 club_count[];  // g_00ae235c
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
@@ -34,7 +34,7 @@ extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 struct T {
     void delete_all_items();  // fn_0068d040
     s32 init_manager_manager(s32);  // fn_0068dbf0
@@ -48,11 +48,11 @@ s32 T::init_manager_manager(s32 save_path)
     u8 frame[4];
     check_disc();
     ;
-    *(s32 *)(self + 8) = (s32)(u32)new fn_0068d020();
-    *(s32 *)(self + 4) = (s32)(u32)new fn_0068d020();
-    *(s32 *)(self + 12) = (s32)(u32)new fn_0068d020();
-    *(s32 *)(self + 16) = (s32)(u32)new fn_0068d020();
-    *(s32 *)(self + 20) = (s32)(u32)new fn_0068d020();
+    *(s32 *)(self + 8) = (s32)(u32)new ListObject();
+    *(s32 *)(self + 4) = (s32)(u32)new ListObject();
+    *(s32 *)(self + 12) = (s32)(u32)new ListObject();
+    *(s32 *)(self + 16) = (s32)(u32)new ListObject();
+    *(s32 *)(self + 20) = (s32)(u32)new ListObject();
     if (save_path == 0) {
         s32 memory = allocate(*(s32 *)club_count * 73);
         *(s32 *)self = memory;
@@ -66,7 +66,7 @@ s32 T::init_manager_manager(s32 save_path)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
     } else {
@@ -120,14 +120,14 @@ s32 T::init_manager_manager(s32 save_path)
                 *(s32 *)left_button_down = 0;
             }
             shut_down_game();
-            do_nothing_finland_awards();
+            do_nothing_at_all();
             exit_program(-1);
         }
-        *(s32 *)(self + 8) = (s32)(u32)new fn_0068d020();
-        *(s32 *)(self + 4) = (s32)(u32)new fn_0068d020();
-        *(s32 *)(self + 12) = (s32)(u32)new fn_0068d020();
-        *(s32 *)(self + 16) = (s32)(u32)new fn_0068d020();
-        *(s32 *)(self + 20) = (s32)(u32)new fn_0068d020();
+        *(s32 *)(self + 8) = (s32)(u32)new ListObject();
+        *(s32 *)(self + 4) = (s32)(u32)new ListObject();
+        *(s32 *)(self + 12) = (s32)(u32)new ListObject();
+        *(s32 *)(self + 16) = (s32)(u32)new ListObject();
+        *(s32 *)(self + 20) = (s32)(u32)new ListObject();
     }
     ((T *)self)->reset_club_boards();
     return self;
@@ -263,7 +263,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
             result = (ZipArchive *)open_zip_entry(save_path, load_manager_config_text_1, 0, 22, 4);
             if (result != 0) {
                 if (read_buffered((char *)&frame__0, 4, 1, result) != 1) {
-                    flush_buffered((u32)&result);
+                    close_buffered_file((u32)&result);
                     result_2 = 0;
                     return result_2;
                 }
@@ -272,14 +272,14 @@ u32 ManagerManager::load_manager_config(char *save_path)
                     allocate_3 = (char *)allocate(frame__0_3 * 73);
                     *self = (s32)allocate_3;
                     if (allocate_3 == 0) {
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         result_2 = 0;
                         return result_2;
                     }
                     if (abs(save_version) > 0x3e040) {
                         buffered_2 = read_buffered(allocate_3, 73, *(s32 *)&frame__0, result);
                         if (buffered_2 != *(s32 *)&frame__0) {
-                            flush_buffered((u32)&result);
+                            close_buffered_file((u32)&result);
                             result_2 = 0;
                             return result_2;
                         }
@@ -287,7 +287,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                         allocate_2 = (char *)allocate(*(s32 *)&frame__0 * 65);
                         *(s32 *)((u8 *)&frame__0 + 4) = (s32)allocate_2;
                         if (allocate_2 == 0) {
-                            flush_buffered((u32)&result);
+                            close_buffered_file((u32)&result);
                             result_2 = 0;
                             return result_2;
                         }
@@ -295,7 +295,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                         frame__0_2 = *(s32 *)&frame__0;
                         if (buffered != frame__0_2) {
                             free_memory((s32)allocate_2);
-                            flush_buffered((u32)&result);
+                            close_buffered_file((u32)&result);
                             result_2 = 0;
                             return result_2;
                         }
@@ -347,13 +347,13 @@ u32 ManagerManager::load_manager_config(char *save_path)
                         free_memory((s32)allocate_2);
                     }
                     if (read_buffered((char *)(u8 *)(u8 (*)[8])(s32)&record_c[8], 4, 1, result) != 1) {
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         result_2 = 0;
                         return result_2;
                     }
                     for (index = 0; index < *(s32 *)(u8 (*)[8])(s32)&record_c[8]; index++) {
                         if (read_buffered((char *)&held16x1e, 38, 1, result) != 1) {
-                            flush_buffered((u32)&result);
+                            close_buffered_file((u32)&result);
                             result_2 = 0;
                             return result_2;
                         }
@@ -362,7 +362,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                     if (read_buffered((char *)((u8 *)&frame__0 + 8), 4, 1, result) == 1) {
                         for (n = 0; n < *(s32 *)((u8 *)&frame__0 + 8); n++) {
                             if (read_buffered((char *)(u8 *)(u8 (*)[8])(s32)&text[8], 6, 1, result) != 1) {
-                                flush_buffered((u32)&result);
+                                close_buffered_file((u32)&result);
                                 result_2 = 0;
                                 return result_2;
                             }
@@ -371,7 +371,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                         if (read_buffered((char *)((u8 *)(u8 (*)[8])(s32)&record_c[8] + 4), 4, 1, result) == 1) {
                             for (m = 0; m < *(s32 *)((u8 *)(u8 (*)[8])(s32)&record_c[8] + 4); m++) {
                                 if (read_buffered((char *)&held4te, 14, 1, result) != 1) {
-                                    flush_buffered((u32)&result);
+                                    close_buffered_file((u32)&result);
                                     result_2 = 0;
                                     return result_2;
                                 }
@@ -379,13 +379,13 @@ u32 ManagerManager::load_manager_config(char *save_path)
                             }
                             if (abs(save_version) > 0x3e033) {
                                 if (read_buffered((char *)((u8 *)&frame__0 + 4), 4, 1, result) != 1) {
-                                    flush_buffered((u32)&result);
+                                    close_buffered_file((u32)&result);
                                     result_2 = 0;
                                     return result_2;
                                 }
                                 for (k = 0; k < *(s32 *)((u8 *)&frame__0 + 4); k++) {
                                     if (read_buffered((char *)&o_frame_50_plain, 4, 1, result) != 1) {
-                                        flush_buffered((u32)&result);
+                                        close_buffered_file((u32)&result);
                                         result_2 = 0;
                                         return result_2;
                                     }
@@ -393,7 +393,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                                 }
                                 Held5t19 o_frame_1c;
                                 if (read_buffered((char *)&saved_count, 4, 1, result) != 1) {
-                                    flush_buffered((u32)&result);
+                                    close_buffered_file((u32)&result);
                                     result_2 = 0;
                                     return result_2;
                                 }
@@ -401,7 +401,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                                     for (j = 0; j < *(s32 *)&saved_count; j++) {
                                         Held5t15 held5t15;
                                         if (read_buffered((char *)&held5t15, 21, 1, result) != 1) {
-                                            flush_buffered((u32)&result);
+                                            close_buffered_file((u32)&result);
                                             result_2 = 0;
                                             return result_2;
                                         }
@@ -425,7 +425,7 @@ u32 ManagerManager::load_manager_config(char *save_path)
                                 } else {
                                     for (i = 0; i < *(s32 *)&saved_count; i++) {
                                         if (read_buffered((char *)&o_frame_1c, 25, 1, result) != 1) {
-                                            flush_buffered((u32)&result);
+                                            close_buffered_file((u32)&result);
                                             result_2 = 0;
                                             return result_2;
                                         }
@@ -433,16 +433,16 @@ u32 ManagerManager::load_manager_config(char *save_path)
                                     }
                                 }
                             }
-                            flush_buffered((u32)&result);
+                            close_buffered_file((u32)&result);
                             result_2 = 1;
                             return result_2;
                         }
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         result_2 = 0;
                         return result_2;
                     }
                 }
-                flush_buffered((u32)&result);
+                close_buffered_file((u32)&result);
             }
         }
     }
@@ -486,102 +486,102 @@ char *ManagerManager::save_manager_config(char *save_path)
     }
     if (write_buffered((char *)&club_count, 4, 1, file) != 1) {
         REPORT_ERROR(manager_manager_source, 552);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     if (club_count == 0) {
         REPORT_ERROR(manager_manager_source, 558);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     if (write_buffered((char *)this->club_records, 73, club_count, file) != club_count) {
         REPORT_ERROR(manager_manager_source, 564);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     s32 vacancies = this->vacancies->item_count;
     if (write_buffered((char *)&vacancies, 4, 1, file) != 1) {
         REPORT_ERROR(manager_manager_source, 573);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     this->vacancies->current_node = this->vacancies->head_node;
     for (s32 i = 0; i < this->vacancies->item_count; i++) {
         item_5 = (char *)this->vacancies->next_item();
         if (item_5 == 0) {
             REPORT_ERROR(manager_manager_source, 583);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
         if (write_buffered(item_5, 38, 1, file) != 1) {
             REPORT_ERROR(manager_manager_source, 589);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
     }
     s32 pending_sackings = this->pending_sackings->item_count;
     if (write_buffered((char *)&pending_sackings, 4, 1, file) != 1) {
         REPORT_ERROR(manager_manager_source, 598);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     this->pending_sackings->current_node = this->pending_sackings->head_node;
     for (s32 j = 0; j < this->pending_sackings->item_count; j++) {
         item_4 = (char *)this->pending_sackings->next_item();
         if (item_4 == 0) {
             REPORT_ERROR(manager_manager_source, 608);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
         if (write_buffered(item_4, 6, 1, file) != 1) {
             REPORT_ERROR(manager_manager_source, 614);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
     }
     s32 item_total = this->field_c->item_count;
     if (write_buffered((char *)&item_total, 4, 1, file) != 1) {
         REPORT_ERROR(manager_manager_source, 623);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     this->field_c->current_node = this->field_c->head_node;
     for (s32 k = 0; k < this->field_c->item_count; k++) {
         item_3 = (char *)this->field_c->next_item();
         if (item_3 == 0) {
             REPORT_ERROR(manager_manager_source, 633);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
         if (write_buffered(item_3, 14, 1, file) != 1) {
             REPORT_ERROR(manager_manager_source, 639);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
     }
     s32 job_offers = this->job_offers->item_count;
     if (write_buffered((char *)&job_offers, 4, 1, file) != 1) {
         REPORT_ERROR(manager_manager_source, 648);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     this->job_offers->current_node = this->job_offers->head_node;
     for (s32 m = 0; m < this->job_offers->item_count; m++) {
         item_2 = (char *)this->job_offers->next_item();
         if (item_2 == 0) {
             REPORT_ERROR(manager_manager_source, 658);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
         if (write_buffered(item_2, 4, 1, file) != 1) {
             REPORT_ERROR(manager_manager_source, 664);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
     }
     s32 hearings = this->hearings->item_count;
     if (write_buffered((char *)&hearings, 4, 1, file) != 1) {
         REPORT_ERROR(manager_manager_source, 674);
-        return flush_buffered((u32)&file);
+        return close_buffered_file((u32)&file);
     }
     this->hearings->current_node = this->hearings->head_node;
     for (s32 n = 0; n < this->hearings->item_count; n++) {
         item = (char *)this->hearings->next_item();
         if (item == 0) {
             REPORT_ERROR(manager_manager_source, 684);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
         if (write_buffered(item, 25, 1, file) != 1) {
             REPORT_ERROR(manager_manager_source, 690);
-            return flush_buffered((u32)&file);
+            return close_buffered_file((u32)&file);
         }
     }
-    return flush_buffered((u32)&file);
+    return close_buffered_file((u32)&file);
 }
 
 // fn_0068f130 plays alone
@@ -679,7 +679,7 @@ void ManagerManager::reset_club_boards()
     if (initial_club_count > 0) {
         s32 club_offset = 0;
         do {
-            if (is_human_club(club) == 0 || ((human_club_nation = club->nation) != 0 && human_club_nation->continent != 0)) {
+            if (is_national_team(club) == 0 || ((human_club_nation = club->nation) != 0 && human_club_nation->continent != 0)) {
                 if (is_youth_national_team(club) != 0) {
                     youth_team_nation = club->nation;
                     if (youth_team_nation != 0 && club->reputation > youth_team_nation->reputation * 200) {
@@ -841,7 +841,7 @@ void ManagerManager::reset_club_boards()
                     ((ClubBoardStanding *)((s32)this->club_records + club_offset))->field_3 = ((ClubBoardStanding *)((s32)this->club_records + club_offset))->field_3 & 254;
                     ((ClubBoardStanding *)((s32)this->club_records + club_offset))->field_40 = ((Bits0_3 *)((s32)this->club_records + club_offset + 64))->field;
                     ((ClubBoardStanding *)((s32)this->club_records + club_offset))->field_40 = ((ClubBoardStanding *)((s32)this->club_records + club_offset))->field_40 & 248;
-                    if (is_in_running_competition(club) != 0 || (is_human_club(club) == 0 && (competition_objects_address = (char *)competition_objects) != 0 && (division = club->division) != 0 && (nation = club->nation) != 0 && ((s32 *)competition_objects_address)[division->id] != 0 && ((Bits0_2 *)&nation->league_selected)->field != 0)) {
+                    if (is_in_running_competition(club) != 0 || (is_national_team(club) == 0 && (competition_objects_address = (char *)competition_objects) != 0 && (division = club->division) != 0 && (nation = club->nation) != 0 && ((s32 *)competition_objects_address)[division->id] != 0 && ((Bits0_2 *)&nation->league_selected)->field != 0)) {
                         reset_club_board_state(club, 1);
                         open_manager_vacancy(club, 0);
                     }
@@ -859,7 +859,7 @@ void ManagerManager::reset_club_boards()
 
 // fn_0068f9c0 plays
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 struct Held1d { u8 gap[0x1d]; Date date; Held1d() {} ~Held1d() {} };
 void before() {}
@@ -897,16 +897,16 @@ void ManagerManager::update_managers_daily()
     Club *club_cursor;
     Nation *human_club_nation;
     s8 current_month;
-    Date half_year_ago = ((T *)&game_date)->fn_0054c8e0(180);
-    if (g_009f18a0 != 0) {
+    Date half_year_ago = ((T *)&game_date)->subtract_days_from_date(180);
+    if (is_tenure_news_month_unset != 0) {
         last_month_index = ((DbFiles *)&game_date)->month_index();
-        g_009f18a0 = 0;
+        is_tenure_news_month_unset = 0;
     } else if (((DbFiles *)&game_date)->month_index() != last_month_index) {
         current_month = ((DbFiles *)&game_date)->month_index();
         club_cursor = clubs;
         last_month_index = current_month;
         for (i = 0; i < club_count; i = i + 1, club_cursor = club_cursor + 1) {
-            if (is_human_club(club_cursor) != 0) {
+            if (is_national_team(club_cursor) != 0) {
                 human_club_nation = club_cursor->nation;
                 if (human_club_nation == 0 || human_club_nation->continent == 0) {
                     continue;
@@ -978,7 +978,7 @@ void ManagerManager::update_managers_daily()
                             vacancy = (SquadStatistics *)this->vacancies->next_item();
                             continue;
                         }
-                        if (is_human_club(vacancy_club) != 0) {
+                        if (is_national_team(vacancy_club) != 0) {
                             appointee_record = &persons[vacancy->field_6];
                             previous_job_club = (Club *)appointee_record->national_job_nation;
                             if (previous_job_club == 0 || appointee_record->national_job == 11) {
@@ -999,13 +999,13 @@ void ManagerManager::update_managers_daily()
                         if (appointee->non_player == 0) {
                             REPORT_ERROR(manager_manager_source, 1506);
                         }
-                        if (is_human_club(vacancy_club) == 0) {
+                        if (is_national_team(vacancy_club) == 0) {
                             if (previous_job_club != 0 && previous_job_club == appointee->club) {
                                 club_job_offset = appointee->club_job - 5;
                                 switch ((s32)club_job_offset) {
                                 case 10:
                                     if (appointee->player != 0) {
-                                        drop_extra_duty(appointee, previous_job_club);
+                                        remove_from_playing_squad(appointee, previous_job_club);
                                     }
                                     break;
                                 case 1:
@@ -1013,14 +1013,14 @@ void ManagerManager::update_managers_daily()
                                     break;
                                 case 6:
                                     if (appointee->player != 0) {
-                                        drop_extra_duty(appointee, previous_job_club);
+                                        remove_from_playing_squad(appointee, previous_job_club);
                                     }
                                     announce_manager_appointment(appointee, previous_job_club, vacancy_club, 1);
                                     contract_manager_2->clear_first_contract(appointee);
                                     goto go_on_5;
                                 case 7:
                                     if (appointee->player != 0) {
-                                        drop_extra_duty(appointee, previous_job_club);
+                                        remove_from_playing_squad(appointee, previous_job_club);
                                     }
                                 case 0:
                                     if (appointee->non_player != 0) {
@@ -1036,7 +1036,7 @@ void ManagerManager::update_managers_daily()
                                         appointee->club_job = 11;
                                     }
                                     if (appointee->player != 0) {
-                                        drop_extra_duty(appointee, previous_job_club);
+                                        remove_from_playing_squad(appointee, previous_job_club);
                                     } else {
                                         appointee->club_job = appointee->non_player != 0 ? 8 : 0;
                                     }
@@ -1088,7 +1088,7 @@ void ManagerManager::update_managers_daily()
                                         appointee->club_job = 11;
                                     }
                                     if (appointee->player != 0) {
-                                        drop_extra_duty(appointee, previous_job_club);
+                                        remove_from_playing_squad(appointee, previous_job_club);
                                         announce_manager_appointment(appointee, previous_job_club, vacancy_club, 2);
                                         contract_manager_2->clear_first_contract(appointee);
                                         goto go_on_5;
@@ -1114,7 +1114,7 @@ void ManagerManager::update_managers_daily()
                                 if (appointee->player == 0) {
                                     REPORT_ERROR(manager_manager_source, 1723);
                                 } else {
-                                    drop_extra_duty(appointee, previous_job_club);
+                                    remove_from_playing_squad(appointee, previous_job_club);
                                 }
                                 break;
                             case 1:
@@ -1122,16 +1122,16 @@ void ManagerManager::update_managers_daily()
                                 break;
                             case 6:
                                 if (appointee->player != 0) {
-                                    drop_extra_duty(appointee, previous_job_club);
+                                    remove_from_playing_squad(appointee, previous_job_club);
                                 }
                                 announce_manager_appointment(appointee, previous_job_club, vacancy_club, 1);
-                                if (is_human_club(previous_job_club) == 0) {
+                                if (is_national_team(previous_job_club) == 0) {
                                     contract_manager_2->clear_first_contract(appointee);
                                 }
                                 goto go_on_5;
                             case 7:
                                 if (appointee->player != 0) {
-                                    drop_extra_duty(appointee, previous_job_club);
+                                    remove_from_playing_squad(appointee, previous_job_club);
                                 }
                                 break;
                             case 0:
@@ -1139,7 +1139,7 @@ void ManagerManager::update_managers_daily()
                                     remove_from_staff(appointee, previous_job_club);
                                 }
                                 announce_manager_appointment(appointee, previous_job_club, vacancy_club, 3);
-                                if (is_human_club(previous_job_club) == 0) {
+                                if (is_national_team(previous_job_club) == 0) {
                                     contract_manager_2->clear_first_contract(appointee);
                                 }
                                 goto go_on_5;
@@ -1150,14 +1150,14 @@ void ManagerManager::update_managers_daily()
                                     appointee->national_job = 11;
                                 }
                                 if (appointee->player != 0) {
-                                    drop_extra_duty(appointee, previous_job_club);
+                                    remove_from_playing_squad(appointee, previous_job_club);
                                 } else if (appointee->non_player == 0) {
                                     appointee->club_job = 0;
                                 } else {
                                     appointee->club_job = 8;
                                 }
                                 announce_manager_appointment(appointee, previous_job_club, vacancy_club, 2);
-                                if (is_human_club(previous_job_club) == 0) {
+                                if (is_national_team(previous_job_club) == 0) {
                                     contract_manager_2->clear_first_contract(appointee);
                                 }
                                 goto go_on_5;
@@ -1166,14 +1166,14 @@ void ManagerManager::update_managers_daily()
                                 remove_from_staff(appointee, previous_job_club);
                             }
                             announce_manager_appointment(appointee, previous_job_club, vacancy_club, 2);
-                            if (is_human_club(previous_job_club) == 0) {
+                            if (is_national_team(previous_job_club) == 0) {
                                 contract_manager_2->clear_first_contract(appointee);
                             }
                         } else {
                             announce_manager_appointment(appointee, 0, vacancy_club, 2);
                         }
                         go_on_5:;
-                        if (appointee->player != 0 && previous_job_club != 0 && is_human_club(previous_job_club) == 0 && vacancy_club != 0 && is_human_club(vacancy_club) == 0) {
+                        if (appointee->player != 0 && previous_job_club != 0 && is_national_team(previous_job_club) == 0 && vacancy_club != 0 && is_national_team(vacancy_club) == 0) {
                             Held1d transfer_record;
                             previous_club_id = previous_job_club->id;
                             *(s32 *)((u8 *)&transfer_record + 16) = vacancy_club->id;
@@ -1203,13 +1203,13 @@ void ManagerManager::update_managers_daily()
                             *(s32 *)((u8 *)&transfer_record + 24) = 0;
                             transfers->add_past_transfer((u32)&transfer_record);
                         }
-                        if (is_human_club(vacancy_club) != 0) {
+                        if (is_national_team(vacancy_club) != 0) {
                             ((ClubRecords2 *)&appointee->joined_nation)->copy_date(&game_date);
                         } else {
                             ((ClubRecords2 *)&appointee->joined_club)->copy_date(&game_date);
                         }
                         vacancy_club->manager = appointee;
-                        if (is_human_club(vacancy_club) == 0) {
+                        if (is_national_team(vacancy_club) == 0) {
                             appointee_player = appointee->player;
                             appointee->club = vacancy_club;
                             if (appointee_player != 0 && appointee_player->current_reputation + 750 > vacancy_club->reputation && count_club_squad(vacancy_club, 0, 0) < 45) {
@@ -1222,7 +1222,7 @@ void ManagerManager::update_managers_daily()
                                             if (squad_slot < 50) {
                                                 vacancy_club->squad[squad_slot] = appointee;
                                                 appointee->club_job = 12;
-                                                if (is_human_club(vacancy_club) == 0) {
+                                                if (is_national_team(vacancy_club) == 0) {
                                                     contract_manager_2->clear_first_contract(appointee);
                                                     contract_manager_2->add_staff_contract(appointee, appointee->value);
                                                     squad_numbers->set_squad_number(appointee, vacancy_club, 0);
@@ -1261,13 +1261,13 @@ void ManagerManager::update_managers_daily()
                         vacancy = (SquadStatistics *)this->vacancies->next_item();
                         continue;
                         otherwise_3:;
-                        if (is_human_club(vacancy_club) == 0) {
+                        if (is_national_team(vacancy_club) == 0) {
                             previous_job_club = persons[vacancy->field_6].club;
                             if (previous_job_club != 0) {
                                 goto again;
                             }
                         }
-                        if (appointee->id < person_count - 16 && is_human_club(vacancy_club) != 0 && is_youth_national_team(vacancy_club) == 0 && vacancy_club->reputation > 0x1770) {
+                        if (appointee->id < person_count - 16 && is_national_team(vacancy_club) != 0 && is_youth_national_team(vacancy_club) == 0 && vacancy_club->reputation > 0x1770) {
                             previous_job_club = persons[vacancy->field_6].club;
                             if (previous_job_club != 0) {
                                 if (previous_job_club->manager == appointee && is_in_running_competition(previous_job_club) != 0) {
@@ -1304,7 +1304,7 @@ void ManagerManager::update_managers_daily()
 }
 
 // fn_00690730 exact
-void ManagerManager::drop_extra_duty(Person *person, Club *club)
+void ManagerManager::remove_from_playing_squad(Person *person, Club *club)
 {
     Person *contract;
     s8 keeps_nation_job;
@@ -1630,7 +1630,7 @@ u8 ManagerManager::get_fan_mood_band(Club *club)
 }
 
 // fn_00690c30 exact
-void __stdcall fn_00690c30(s32 club, s32 kind_out, s32 value_out)
+void __stdcall get_club_recent_streak(s32 club, s32 kind_out, s32 value_out)  // fn_00690c30
 {
     CompStats *comp_stats;
     Competition *competition;
@@ -1679,7 +1679,7 @@ void __stdcall fn_00690c30(s32 club, s32 kind_out, s32 value_out)
 // fn_00690d80 plays
 #pragma pack(1)
 struct T {
-    void fn_00690c30(s32, s32, s32);
+    void get_club_recent_streak(s32, s32, s32);  // fn_00690c30
 };
 
 u32 ManagerManager::format_board_verdict(Club *club, s32 percent_played, char *text_out, s32 value)
@@ -1899,8 +1899,8 @@ u32 ManagerManager::format_board_verdict(Club *club, s32 percent_played, char *t
     frame.out_3[0] = 0;
     fan_mood_band = get_fan_mood_band(club);
     confidence_band = get_confidence_band(club);
-    ((T *)this)->fn_00690c30((s32)club, (u32)&frame.recent_run_kind, (u32)&frame.recent_run_length);
-    if (is_human_club(club) == 0) {
+    ((T *)this)->get_club_recent_streak((s32)club, (u32)&frame.recent_run_kind, (u32)&frame.recent_run_length);
+    if (is_national_team(club) == 0) {
         wealth_rating = ((Finance *)finance_manager->get_club_finances(club))->get_wealth_rating();
         if (percent_played < 30) {
             result_3 = wealth_rating + 2;
@@ -3745,7 +3745,7 @@ u8 ManagerManager::format_board_player_views(char *out, Club *club, s32 players_
     if (out != 0 && club != 0) {
         chairman = club->chairman;
         if (chairman != 0 && chairman->non_player != 0) {
-            human_club_flag = is_human_club(club);
+            human_club_flag = is_national_team(club);
             if (human_club_flag == 0) {
                 club_squad_count = count_club_squad(club, human_club_flag, human_club_flag);
                 if (club_squad_count < 15) {
@@ -4356,7 +4356,7 @@ s32 ManagerManager::reset_board_confidence(Club *club)
             squad++;
         }
     }
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         club_finances = (Finance *)finance_manager->get_club_finances(club);
         if (club_finances != 0) {
             wealth_rating = ((T *)club_finances)->get_wealth_rating();
@@ -4389,7 +4389,7 @@ void ManagerManager::rate_match_for_boards(MatchSummary *record, char *arg)
 // fn_00695240 plays
 struct T {
     s32 consider_sacking(s32, s8);  // fn_0069aba0
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 extern "C" double fabs(double);
 extern "C" double sqrt(double);
@@ -4538,8 +4538,8 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         importance_estimate = 0.01;
     } else if (((Comp2 *)*(s32 *)((s32)competition_objects + (s32)match->competition_id * 4))->is_club_still_competing(club) == 0) {
         importance_estimate = 0.2;
-    } else if (friendly_manager->is_friendly_club_valid(match->field_14) != 0) {
-        if (is_human_club(match->field_1c) != 0) {
+    } else if (friendly_manager->is_any_friendly_competition(match->field_14) != 0) {
+        if (is_national_team(match->field_1c) != 0) {
             importance_estimate = 0.67;
         } else {
             importance_estimate = 0.05;
@@ -4572,7 +4572,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
     }
     match_weight = importance_estimate;
     venue_address = (s32)&match->field_18;
-    if (is_human_club(club) != 0) {
+    if (is_national_team(club) != 0) {
         if (*(s32 *)venue_address != 0) {
             venue_city = ((Stadium *)*(s32 *)venue_address)->city;
             if (venue_city != 0 && *(s32 *)&venue_city->name[27] == (s32)club->nation) {
@@ -4800,7 +4800,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         compared_points = result_points;
         if (disliked_club_3 != 0) {
             compared_points = initial_points;
-            if (friendly_manager->is_friendly_club_valid(disliked_club_3) == 0) {
+            if (friendly_manager->is_any_friendly_competition(disliked_club_3) == 0) {
                 losing_margin = goals_against - goals_for;
                 if (losing_margin > 10) {
                     fivefold_points = result_points * 5;
@@ -5022,7 +5022,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
     }
     if (is_youth_national_team(club) != 0) {
         match_weight = match_weight * 0.5;
-    } else if (is_human_club(club) != 0) {
+    } else if (is_national_team(club) != 0) {
         match_weight += match_weight;
     }
     if (match->field_3a == 8) {
@@ -5072,7 +5072,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
         reaction_flags = reaction_flags | 2;
     }
     match_flags = match->field_38;
-    if ((s8)(match_flags & 16) == 0 && (s16)(match_flags & 2048) == 0 && (s16)(match_flags & 0x2000) == 0 && write_match_reaction_text(club, opponent, match->field_14, reaction_flags, empty_text, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0) != 0 && ((T *)news_manager)->fn_007875e0((s32)club) != 0) {
+    if ((s8)(match_flags & 16) == 0 && (s16)(match_flags & 2048) == 0 && (s16)(match_flags & 0x2000) == 0 && write_match_reaction_text(club, opponent, match->field_14, reaction_flags, empty_text, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0) != 0 && ((T *)news_manager)->does_club_have_human_manager((s32)club) != 0) {
         confidence_rating_2 = this->club_records[club->id].confidence_rating;
         if (confidence_rating_2 > 0x1a5e) {
             if ((s8)(reaction_flags & 1) != 0) {
@@ -5531,7 +5531,7 @@ struct Bits0_6 {
 extern "C" double pow(double, double);
 #pragma optimize("p", on)
 namespace here {
-    s8 fn_00544410(s32, s32);
+    s8 scale_staff_attribute(s32, s32);  // fn_00544410
 }
 
 u32 ManagerManager::judge_player_loss(Person *person, Club *club, s32 fee, s8 check_injury)
@@ -5587,17 +5587,17 @@ u32 ManagerManager::judge_player_loss(Person *person, Club *club, s32 fee, s8 ch
             while (physio_index < 3) {
                 physio = (Person *)(*physio_entry);
                 if (physio != 0 && (s32)physio->non_player != 0) {
-                    fn_009469fa((person->id + 1) * (physio->id + 1));
+                    set_runtime_random_seed((person->id + 1) * (physio->id + 1));
                     has_reseeded = 1;
                     if (player_regen->find_retirement(person, 1) != 0) {
-                        retirement_roll = random_below(here::fn_00544410((s32)physio->non_player, physio->non_player->physiotherapy));
+                        retirement_roll = random_below(here::scale_staff_attribute((s32)physio->non_player, physio->non_player->physiotherapy));
                         if (retirement_roll != 0 || player_regen->find_retirement(person, retirement_roll) != 0) {
                             return 0x2000;
                         }
                     }
                     current_physio = physio;
                     if (current_injury->field_28 > random_below(200) + 25) {
-                        severe_physio_rating = here::fn_00544410((s32)physio->non_player, physio->non_player->physiotherapy);
+                        severe_physio_rating = here::scale_staff_attribute((s32)physio->non_player, physio->non_player->physiotherapy);
                         severity_roll = random_below(-(severe_physio_rating * 5) + 205);
                         if (severity_roll >= random_below(current_injury->field_28)) {
                             current_physio = physio;
@@ -5606,7 +5606,7 @@ u32 ManagerManager::judge_player_loss(Person *person, Club *club, s32 fee, s8 ch
                         }
                     }
                     if (injury_manager->get_recurring_level(person) != 0) {
-                        physio_rating = here::fn_00544410((s32)current_physio->non_player, current_physio->non_player->physiotherapy);
+                        physio_rating = here::scale_staff_attribute((s32)current_physio->non_player, current_physio->non_player->physiotherapy);
                         recurring_roll = random_below(physio_rating + injury_manager->get_recurring_level(person));
                         if (recurring_roll <= random_below(10)) {
                             current_physio = physio;
@@ -5614,8 +5614,8 @@ u32 ManagerManager::judge_player_loss(Person *person, Club *club, s32 fee, s8 ch
                             return 0x2000;
                         }
                     }
-                    if (random_below((s32)(pow((double)here::fn_00544410((s32)current_physio->non_player, current_physio->non_player->physiotherapy), 3.0) + 100.0)) != 0) {
-                        skill_roll = random_below(here::fn_00544410((s32)current_physio->non_player, current_physio->non_player->physiotherapy));
+                    if (random_below((s32)(pow((double)here::scale_staff_attribute((s32)current_physio->non_player, current_physio->non_player->physiotherapy), 3.0) + 100.0)) != 0) {
+                        skill_roll = random_below(here::scale_staff_attribute((s32)current_physio->non_player, current_physio->non_player->physiotherapy));
                         if (skill_roll > random_below(200)) {
                             proneness_roll = random_below(person->player->injury_proneness);
                             if (proneness_roll > random_below(200)) {
@@ -5630,7 +5630,7 @@ u32 ManagerManager::judge_player_loss(Person *person, Club *club, s32 fee, s8 ch
                 physio_entry++;
             }
             if (has_reseeded != 0) {
-                fn_009469fa(fn_00946ebb((u32)&seed_time));
+                set_runtime_random_seed(get_current_time_seconds((u32)&seed_time));
             }
         }
     }
@@ -6023,7 +6023,7 @@ void ManagerManager::apply_transfer_reaction(TransferOffer *offer)
     }
     if (man->club != 0) {
         s32 club = man->club->id;
-        if (is_human_club(man->club) == 0) {
+        if (is_national_team(man->club) == 0) {
             Row80 *club_finances = finance_manager->get_club_finances(man->club);
             if (club_finances == 0 || *(s8 *)((s32)club_finances + 357) != 1) {
                 if (other.b0 != 0) {
@@ -6113,7 +6113,7 @@ extern "C" s32 media_manager;
 extern "C" s32 competition_manager;
 extern "C" s32 all_transfers;
 s32 get_national_team(s32);  // fn_0053b3d0
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s8 is_in_running_competition(s32);  // fn_00544820
 s32 does_club_favour_person(s32, s32);  // fn_00547790
 s32 fn_005477d0(s32, s32);  // does_club_dislike_person
@@ -6132,7 +6132,7 @@ struct T {
     s32 find_club_record(s32);  // fn_004a4850
     void get_club_status_values(s32, s32, s32, s32);  // fn_004ae300
     Date add_days_to_date(s32);  // fn_0054c5b0
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
     s32 get_days_since(s32, s32);  // fn_0054cdb0
     s32 month_index();  // fn_0054cfb0
     s8 get_wealth_rating();  // fn_005986b0
@@ -6141,11 +6141,52 @@ struct T {
     s32 pick_random_pundit(s32, s32);  // fn_0072b810
     s32 pick_rival_manager(s32);  // fn_0072b940
     s32 ask_manager_for_comment(s32, s8, s32, s32, s8, s32);  // fn_0074b060
-    s32 fn_0076d940(s32);
+    s32 is_major_international_tournament(s32);  // fn_0076d940
     s32 get_nation_competition(s32);  // fn_007751e0
     void get_past_transfers(s32, s32, s32, s32, s32, s32);  // fn_008cc030
 };
-struct V9c_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual s64 call(); };
+struct V9c_0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual s64 call();
+};
 
 #pragma optimize("p", on)
 void T::update_board_confidence()
@@ -6516,7 +6557,7 @@ void T::update_board_confidence()
         expectation_comment_asked = 0;
         title_comment_asked = 0;
         do {
-            if (is_human_club(club) != 0) {
+            if (is_national_team(club) != 0) {
                 human_club_nation = (Nation *)((s32)((Club *)club)->nation);
                 if (human_club_nation == 0 || (s32)human_club_nation->continent == 0) {
                     goto next_round;
@@ -6554,7 +6595,7 @@ void T::update_board_confidence()
                 *(s16 *)(standing_offset + (s32)self->club_records + 22) += *(s16 *)(standing_offset + (s32)self->club_records + 6) - *(s16 *)((*(u8 (*)[32])(whole_frame + 16)) + 20);
                 if (club == get_national_team((s32)((Club *)club)->nation) && random_below(10) == 0) {
                     nation_competition = (Competition *)(((T *)competition_manager)->get_nation_competition((s32)((Club *)club)->nation));
-                    if (((T *)competition_manager)->fn_0076d940((s32)nation_competition) != 0 && *(s32 *)(competition_objects + nation_competition->id * 4) != 0) {
+                    if (((T *)competition_manager)->is_major_international_tournament((s32)nation_competition) != 0 && *(s32 *)(competition_objects + nation_competition->id * 4) != 0) {
                         {
                             Date result_36 = ((T *)(u32)game_date)->add_days_to_date(10);
                             soon_date_address = (u32)&result_36;
@@ -6677,7 +6718,7 @@ void T::update_board_confidence()
                                         number_25 = 0.25;
                                     }
                                     number_22 = number_25 * number_22;
-                                    if (is_human_club(club) == 0) {
+                                    if (is_national_team(club) == 0) {
                                         spending_standing = (ClubBoardStanding *)((s32)self->club_records + standing_offset);
                                         if (spending_standing->transfer_balance > spending_standing->field_30) {
                                             number_26 = spending_standing->transfer_balance / spending_standing->field_30;
@@ -6758,7 +6799,7 @@ void T::update_board_confidence()
                                                     detail = -1;
                                                     if (*(s32 *)(*(s32 *)(competition_objects + result_division->id * 4) + 28) == -1 && (*(u8 *)(club_record + 114) < teams_in_division / 4 || ((Club *)club)->reputation > random_below(2000) + 0x1964)) {
                                                         {
-                                                            Date date = *(Date *)(s32 *)(u32)&(((T *)(u32)game_date)->fn_0054c8e0(100));
+                                                            Date date = *(Date *)(s32 *)(u32)&(((T *)(u32)game_date)->subtract_days_from_date(100));
                                                             first_year = *(s32 *)((u8 *)&date + 2);
                                                             manager_date_address = (s32)((Club *)club)->manager + 62;
                                                             *(Words2 *)(*(u8 (*)[8])(whole_frame + 84)) = *(Words2 *)manager_date_address;
@@ -7780,7 +7821,7 @@ void T::update_board_confidence()
                                                 confidence_change = (s32)((double)confidence_change * number_15);
                                             }
                                         }
-                                        if (is_human_club((s32)club_2) == 0) {
+                                        if (is_national_team((s32)club_2) == 0) {
                                             balance_records_base = (s32)self->club_records;
                                             balance_standing = (ClubBoardStanding *)(standing_offset + balance_records_base);
                                             if (((ClubBoardStanding *)(standing_offset + balance_records_base))->transfer_balance > ((ClubBoardStanding *)(standing_offset + balance_records_base))->field_30) {
@@ -7992,7 +8033,7 @@ void T::update_board_confidence()
                     if ((s16)current_weight == 0) {
                         current_weight = 1;
                     }
-                    if (is_human_club(club) == 0 && (s32)((Club *)club)->nation != *(s32 *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) + 26)) {
+                    if (is_national_team(club) == 0 && (s32)((Club *)club)->nation != *(s32 *)(*(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) + 26)) {
                         home_weight = -(((Club *)club)->reputation / 500) + 23;
                     } else {
                         home_weight = (u16)home_weight_base - 19;
@@ -8000,7 +8041,7 @@ void T::update_board_confidence()
                     if ((s16)home_weight == 0) {
                         home_weight = 1;
                     }
-                    if (is_human_club(club) != 0) {
+                    if (is_national_team(club) != 0) {
                         world_weight = (u16)(s8)world_weight_base_floored - 19;
                     } else {
                         world_weight = -(((Club *)club)->reputation / 500) + 23;
@@ -8121,7 +8162,7 @@ void T::update_board_confidence()
                     manager_record->current_reputation = (s16)target_current_reputation / 2 + *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 4) / 2;
                     manager_record->home_reputation = target_home_reputation / 2 + *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 20) / 2;
                     manager_record->world_reputation = target_world_reputation / 2 + *(s32 *)((*(u8 (*)[32])(whole_frame + 16)) + 8) / 2;
-                    if (is_human_club(club) == 0) {
+                    if (is_national_team(club) == 0) {
                         club_finances = ((T *)finance_manager)->get_club_finances(club);
                         if (club_finances != 0) {
                             wealth_level = ((T *)club_finances)->get_wealth_rating() + 2;
@@ -8245,7 +8286,7 @@ void T::update_board_confidence()
 SLOT(38, V98_0, s32, ());
 #pragma optimize("p", on)
 struct T {
-    s32 fn_00456770(s32, s32);
+    s32 is_date_before(s32, s32);  // fn_00456770
 };
 
 void ManagerManager::consider_sacking(Club *club, s8 extra_check)
@@ -8303,7 +8344,7 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
     ManagerPerson *appointed_manager;
     s16 appointed_reputation;
     NonPlayer *manager_attributes;
-    if (((T *)&game_date)->fn_00456770(*(s32 *)&game_start_date, (s32)game_start_date_second_word) == 0 && (s8)(this->club_records[club->id].field_2 & 2) == 0 && (extra_check == 0 || remove_pending_job_offer(club) == 0) && this->club_records[club->id].confidence_rating <= 0x10b3 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&club->manager->joined_club, (Person *)club->manager->joined_club.leap) >= 150) {
+    if (((T *)&game_date)->is_date_before(*(s32 *)&game_start_date, (s32)game_start_date_second_word) == 0 && (s8)(this->club_records[club->id].field_2 & 2) == 0 && (extra_check == 0 || remove_pending_job_offer(club) == 0) && this->club_records[club->id].confidence_rating <= 0x10b3 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&club->manager->joined_club, (Person *)club->manager->joined_club.leap) >= 150) {
         appointed_manager = (ManagerPerson *)club->manager;
         if (appointed_manager != 0) {
             manager_attributes = appointed_manager->attributes;
@@ -8431,7 +8472,7 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
         }
         chairman = club->chairman;
         if (chairman != 0 && chairman->non_player != 0) {
-            if ((is_human_club(club) != 0 || club->division != 0) && random_below(club->chairman->non_player->patience) < 5 && random_below(20) != 0) {
+            if ((is_national_team(club) != 0 || club->division != 0) && random_below(club->chairman->non_player->patience) < 5 && random_below(20) != 0) {
                 manager_4 = club->manager;
                 if (manager_4 != 0 && manager_4->non_player != 0) {
                     candidate_score = rate_manager_candidate(manager_4, club, 0, 5);
@@ -8470,7 +8511,7 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
                 return;
             }
         } else {
-            if ((is_human_club(club) != 0 || club->division != 0) && random_below(3) == 0) {
+            if ((is_national_team(club) != 0 || club->division != 0) && random_below(3) == 0) {
                 manager_2 = club->manager;
                 if (manager_2 != 0 && manager_2->non_player != 0) {
                     manager_score = rate_manager_candidate(manager_2, club, 0, 5);
@@ -8517,13 +8558,13 @@ void ManagerManager::consider_sacking(Club *club, s8 extra_check)
 
 // fn_0069b350 plays
 struct T {
-    void fn_00690c30(s32, s32, s32);
+    void get_club_recent_streak(s32, s32, s32);  // fn_00690c30
 };
 SLOT(39, V9c_0, s32, ());
 #pragma optimize("p", on)
 #pragma pack(1)
 namespace here {
-    s32 fn_00547770(s32, s32);
+    s32 get_club_default_lookup(s32, s32);  // fn_00547770
 }
 
 u8 ManagerManager::pick_sacking_reason(s32 club_id)
@@ -8547,9 +8588,9 @@ u8 ManagerManager::pick_sacking_reason(s32 club_id)
     Person **squad;
     s32 club_offset = club_id * 581;
     club = (Club *)(club_offset + (s32)clubs);
-    if (is_human_club(club) == 0) {
-        s32 value_7 = here::fn_00547770((s32)club, (u32)&game_date);
-        ((T *)this)->fn_00690c30((s32)club, (u32)&frame.value, (u32)&frame.value_2);
+    if (is_national_team(club) == 0) {
+        s32 value_7 = here::get_club_default_lookup((s32)club, (u32)&game_date);
+        ((T *)this)->get_club_recent_streak((s32)club, (u32)&frame.value, (u32)&frame.value_2);
         s8 count = 0;
         squad = club->squad;
         for (s32 left = 50; left != 0; left--) {
@@ -8670,7 +8711,7 @@ void ManagerManager::carry_out_sackings()
 }
 
 // fn_0069b780 exact
-void __stdcall fn_0069b780(u32 value)
+void __stdcall forward_to_job_application_screen(u32 value)  // fn_0069b780
 {
     open_job_apply_confirm_manager_screens(value);
 }
@@ -8685,14 +8726,14 @@ extern "C" u8 fine_manager[];
 extern "C" u8 game_date[];
 extern "C" u8 news_manager[];
 extern "C" u8 staff_records[];
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s32 find_contract(s32);  // fn_004cf5a0
     void clear_first_contract(s32);  // fn_004d0b50
     void clear_fine_flag(s32);  // fn_005a5960
-    void drop_extra_duty(s32, s32);  // fn_00690730
+    void remove_from_playing_squad(s32, s32);  // fn_00690730
     void remove_from_staff(s32, s32);  // fn_00690890
     void remove_manager(Club *, s8, s8, s32);  // fn_0069b790
     void announce_manager_exit(s32, s8, s8, s32, s8);  // fn_006a1b00
@@ -8720,7 +8761,7 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
         if (is_managed_by_human((s32)club, 1, 1, 0, 0) != 0) {
             ((T *)*(s32 *)news_manager)->answer_all_news(person, (s32)club);
         }
-        if (is_human_club((s32)club) != 0) {
+        if (is_national_team((s32)club) != 0) {
             {
                 u8 text[8];
                 ((T *)(person + 41))->copy_date((u32)text, (u32)game_date);
@@ -8732,9 +8773,9 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
             }
         }
         if (value >= 12 && (value <= 13 || value == 15)) {
-            ((T *)self)->drop_extra_duty(person, (s32)club);
+            ((T *)self)->remove_from_playing_squad(person, (s32)club);
             ((T *)self)->remove_from_staff(person, (s32)club);
-            if (is_human_club((s32)club) == 0) {
+            if (is_national_team((s32)club) == 0) {
                 ((T *)*(s32 *)contract_manager_2)->clear_first_contract(person);
             }
             if (reason != 3) {
@@ -8745,7 +8786,7 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
             }
         } else {
             ((T *)self)->remove_from_staff(person, (s32)club);
-            if (is_human_club((s32)club) == 0) {
+            if (is_national_team((s32)club) == 0) {
                 ((T *)*(s32 *)contract_manager_2)->clear_first_contract(person);
             }
             if (reason != 3) {
@@ -8764,7 +8805,7 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
         if (value_2 != 0) {
             ((T *)value_2)->clear_fine_flag((s32)club);
         }
-        if (is_human_club((s32)club) == 0) {
+        if (is_national_team((s32)club) == 0) {
             s32 value_3 = (s32)club + 215;
             s32 count = 50;
             do {
@@ -8818,9 +8859,15 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
 #include "game.h"
 struct T {
     s8 would_accept_job(s32, s32, s32, s32);  // fn_0069f810
-    s8 fn_0069fc60(s32);
+    s8 is_person_in_vacancy_list(s32);  // fn_0069fc60
 };
-struct Held16x1e { u8 gap[0x16]; Date date; Date date_1e; Held16x1e() {} ~Held16x1e() {} };
+struct Held16x1e {
+    u8 gap[0x16];
+    Date date;
+    Date date_1e;
+    Held16x1e() {}
+    ~Held16x1e() {}
+};
 struct Bits0_3 {
     u8 field : 3;
 };
@@ -8899,10 +8946,10 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
     Held16x1e vacancy_record;
     zero_value = 0;
     best_full_search_score = -0xf4240;
-    human_club_flag = is_human_club(club);
+    human_club_flag = is_national_team(club);
     result = human_club_flag;
     if (human_club_flag != 0 || club->division != 0 || club->reputation >= 0x1388) {
-        if (is_human_club(club) != 0) {
+        if (is_national_team(club) != 0) {
             if (is_youth_national_team(club) != 0) {
                 nation = club->nation;
                 result = (s32)nation;
@@ -8957,13 +9004,13 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
             do {
                 if (candidate->non_player != 0) {
                     human_slot_start = person_total - 16;
-                    if ((search_index < human_slot_start || candidate->classification != 0) && previous_manager != candidate && (search_index < human_slot_start || is_human_club(club) == 0 || candidate->nation == club->nation || candidate->non_player->world_reputation >= 4000) && (search_index < person_count - 16 || is_in_running_competition(club) != 0) && (s8)(*(s8 *)(*(s32 *)text + (s32)person_contract_index + 11) & 48) == 0 && contract_manager_2->find_second_contract(candidate) == 0 && ((T *)this)->fn_0069fc60((s32)candidate) == 0) {
+                    if ((search_index < human_slot_start || candidate->classification != 0) && previous_manager != candidate && (search_index < human_slot_start || is_national_team(club) == 0 || candidate->nation == club->nation || candidate->non_player->world_reputation >= 4000) && (search_index < person_count - 16 || is_in_running_competition(club) != 0) && (s8)(*(s8 *)(*(s32 *)text + (s32)person_contract_index + 11) & 48) == 0 && contract_manager_2->find_second_contract(candidate) == 0 && ((T *)this)->is_person_in_vacancy_list((s32)candidate) == 0) {
                         club_nation = club->nation;
                         if (club_nation != 0) {
                             candidate_nation = candidate->nation;
                             if (candidate_nation != 0 && (club_nation == candidate_nation || candidate->non_player->current_reputation >= 3750) && (club_nation->region == candidate_nation->region || candidate->non_player->world_reputation >= 0x109a && club->reputation >= 0x128e) && ((T *)this)->would_accept_job((s32)candidate, (s32)club, 0, 0x400c0000) != 0) {
                                 if (!(candidate->player != 0 && candidate->club != 0 && ((candidate_job = candidate->club_job) == 11 || candidate_job == 12 || candidate_job == 13 || candidate_job == 15) && (candidate_contract = (s8 *)contract_manager_2->find_contract(candidate)) != 0 && (candidate_contract[73] != 0 || candidate_contract[32] == 0))) {
-                                    if (is_human_club(club) == 0 || candidate->club_job == 5) {
+                                    if (is_national_team(club) == 0 || candidate->club_job == 5) {
                                         full_search_score = rate_manager_candidate(candidate, club, 0, 5);
                                         if (full_search_score > best_full_search_score) {
                                             *(s32 *)((u8 *)&vacancy_record + 6) = search_index;
@@ -9032,7 +9079,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                                             *(s32 *)((u8 *)&vacancy_record + 6) = -1;
                                             continue;
                                         }
-                                        if (((T *)this)->fn_0069fc60((s32)&persons[*(s32 *)((u8 *)&vacancy_record + 6)]) != 0) {
+                                        if (((T *)this)->is_person_in_vacancy_list((s32)&persons[*(s32 *)((u8 *)&vacancy_record + 6)]) != 0) {
                                             *(s32 *)((u8 *)&vacancy_record + 6) = -1;
                                             continue;
                                         }
@@ -9045,7 +9092,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                                 *(s32 *)((u8 *)&vacancy_record + 6) = -1;
                             }
                         }
-                        if (is_human_club(club) == 0) {
+                        if (is_national_team(club) == 0) {
                             stand_in_again = &persons[*(s32 *)((u8 *)&vacancy_record + 6)];
                             stand_in_club = stand_in_again->club;
                             if (stand_in_club != 0 && (((stand_in_club_nation = stand_in_club->nation) != 0 && stand_in_club_nation->league_selected != 0 && (stand_in_division = stand_in_club->division) != 0 && *(s32 *)((s32)competition_objects + stand_in_division->id * 4) != 0) || stand_in_club->reputation > 0x1964) && stand_in_again->club_job == 5) {
@@ -9065,7 +9112,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
         *(s8 *)((u8 *)&vacancy_record + 1) = 0;
         *(s8 *)&vacancy_record = 0;
         *(s32 *)((u8 *)&vacancy_record + 2) = -1;
-        if (is_human_club(club) != 0 || club->reputation > 0x1194 && club->reputation > random_below(2000) + 0x1194) {
+        if (is_national_team(club) != 0 || club->reputation > 0x1194 && club->reputation > random_below(2000) + 0x1194) {
             random_search_total = person_count;
             best_random_search_score = -0xf4240;
             *(s32 *)text = 0;
@@ -9076,7 +9123,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
                     random_person_list = persons;
                     random_person_slot = &random_person_list[random_person_index];
                     random_person = random_person_slot;
-                    if (random_person_slot->non_player != 0 && previous_manager != random_person && (s8)(*(s8 *)(contract_index_offset + (s32)person_contract_index + 11) & 48) == 0 && ((T *)this)->would_accept_job((s32)random_person, (s32)club, 0x33333333, 0x40093333) != 0 && (random_person->id < person_count - 16 || random_person->classification != 0) && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&random_person->joined_club, (Person *)random_person->joined_club.leap) >= 150 && ((T *)this)->fn_0069fc60((s32)random_person) == 0) {
+                    if (random_person_slot->non_player != 0 && previous_manager != random_person && (s8)(*(s8 *)(contract_index_offset + (s32)person_contract_index + 11) & 48) == 0 && ((T *)this)->would_accept_job((s32)random_person, (s32)club, 0x33333333, 0x40093333) != 0 && (random_person->id < person_count - 16 || random_person->classification != 0) && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&random_person->joined_club, (Person *)random_person->joined_club.leap) >= 150 && ((T *)this)->is_person_in_vacancy_list((s32)random_person) == 0) {
                         random_search_score = rate_manager_candidate(random_person, club, 0, 5);
                         if (random_search_score > best_random_search_score) {
                             *(s8 *)&vacancy_record = 1;
@@ -9157,7 +9204,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
         if (acting_manager == 0) {
             result = is_in_running_competition(club);
             if (result != 0) {
-                acting_club_human_flag = is_human_club(club);
+                acting_club_human_flag = is_national_team(club);
                 result = acting_club_human_flag;
                 if (acting_club_human_flag == 0) {
                     person_total_after = person_count;
@@ -9187,7 +9234,7 @@ s8 ManagerManager::open_manager_vacancy(Club *club, Person *previous_manager)
 // fn_0069c540 exact
 struct T {
     s8 would_accept_job(s32, s32, s32, s32);  // fn_0069f810
-    s8 fn_0069fc60(s32);
+    s8 is_person_in_vacancy_list(s32);  // fn_0069fc60
 };
 
 s32 ManagerManager::find_best_candidate_score(Club *club, Person *excluded)
@@ -9205,7 +9252,7 @@ s32 ManagerManager::find_best_candidate_score(Club *club, Person *excluded)
     person = persons;
     best_score = -0x2710;
     for (; index < person_count; index++, person++) {
-        if (person->non_player != 0 && (index < person_count - 16 || person->classification != 0) && excluded != person && (s8)(((PersonContractIndex *)person_contract_index)[index].retirement_flags & 48) == 0 && contract_manager_2->find_second_contract(person) == 0 && ((T *)this)->fn_0069fc60((s32)person) == 0) {
+        if (person->non_player != 0 && (index < person_count - 16 || person->classification != 0) && excluded != person && (s8)(((PersonContractIndex *)person_contract_index)[index].retirement_flags & 48) == 0 && contract_manager_2->find_second_contract(person) == 0 && ((T *)this)->is_person_in_vacancy_list((s32)person) == 0) {
             nation_2 = club->nation;
             nation = person->nation;
             if ((nation_2 == nation || person->non_player->current_reputation >= 3750) && nation_2 != 0 && nation != 0 && (nation_2->region == nation->region || person->non_player->world_reputation >= 0x109a && club->reputation >= 0x128e)) {
@@ -9394,7 +9441,7 @@ void ManagerManager::apply_for_vacancy(Club *club, Person *person)
     s8 loyalty;
     Held16x1e vacancy_copy;
     if (person->club != 0 && random_below(4) != 0) {
-        if (is_human_club(club) == 0) {
+        if (is_national_team(club) == 0) {
             if (person->club != 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 180) {
                 loyalty = person->loyalty;
                 if (loyalty > 1) {
@@ -9910,7 +9957,7 @@ s32 T::rate_manager_candidate(Person *person, Club *club, Person *chairman, s8 j
                 candidate_score = (s32)((double)candidate_score * 0.6);
                 go_on_4:;
                 if (candidate_age > 59) {
-                    if (is_human_club(club) != 0 && club->reputation > 0x1b58) {
+                    if (is_national_team(club) != 0 && club->reputation > 0x1b58) {
                         age_adjusted_score = (double)candidate_score * 0.875;
                         candidate_score = (s32)age_adjusted_score;
                     } else {
@@ -10065,7 +10112,7 @@ s32 T::rate_manager_candidate(Person *person, Club *club, Person *chairman, s8 j
             }
         }
         go_on_10:;
-        if (is_human_club(club) != 0) {
+        if (is_national_team(club) != 0) {
             human_club_nation = club->nation;
             if (person->nation == human_club_nation) {
                 home_floor_score = candidate_score + 2000;
@@ -10219,7 +10266,7 @@ s32 T::rate_manager_candidate(Person *person, Club *club, Person *chairman, s8 j
 // fn_0069eb50 exact
 u8 ManagerManager::is_club_in_crisis(Club *club)
 {
-    if (club != 0 && is_in_running_competition(club) != 0 && is_human_club(club) == 0) {
+    if (club != 0 && is_in_running_competition(club) != 0 && is_national_team(club) == 0) {
         s32 club_finances = (s32)finance_manager->get_club_finances(club);
         if (this->club_records[club->id].field_8 < 3000 && club_finances != 0 && *(s64 *)club_finances < 0) {
             return 1;
@@ -10260,15 +10307,15 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
     Nation *nation_3;
     s8 club_job_2;
     s8 national_job_2;
-    if ((is_human_club(club) != 0 && (club_2 = (Club *)person->national_job_nation) != 0 && ((national_job_2 = person->national_job) == 5 || national_job_2 == 12)) || (is_human_club(club) == 0 && (club_2 = person->club) != 0)) {
-        if (is_human_club(club) == 0 && ((club_job_2 = person->club_job) == 5 || club_job_2 == 12) && club_2 == person->club) {
+    if ((is_national_team(club) != 0 && (club_2 = (Club *)person->national_job_nation) != 0 && ((national_job_2 = person->national_job) == 5 || national_job_2 == 12)) || (is_national_team(club) == 0 && (club_2 = person->club) != 0)) {
+        if (is_national_team(club) == 0 && ((club_job_2 = person->club_job) == 5 || club_job_2 == 12) && club_2 == person->club) {
             if ((nation_3 = club_2->nation) != 0 && nation_3->league_selected != 0 && (division = club_2->division) != 0 && *(s32 *)((s32)competition_objects + division->id * 4) != 0) {
                 open_manager_vacancy(club_2, person);
             }
-        } else if (is_human_club(club) != 0 && !((national_job = person->national_job) != 5 && national_job != 12 || (s32)club_2 != (s32)person->national_job_nation || club_2->reputation <= 3500 || club_2->nation->continent != 0)) {
+        } else if (is_national_team(club) != 0 && !((national_job = person->national_job) != 5 && national_job != 12 || (s32)club_2 != (s32)person->national_job_nation || club_2->reputation <= 3500 || club_2->nation->continent != 0)) {
             open_manager_vacancy(club_2, person);
         }
-        if (is_human_club(club) == 0) {
+        if (is_national_team(club) == 0) {
             s8 club_job = person->club_job;
             if ((club_job == 15 || club_job == 12) && (club_job == 12 || club_job == 15)) {
                 contract_manager_2->clear_first_contract(person);
@@ -10288,13 +10335,13 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
     }
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         if (club_2 != 0 && club_2 == person->club) {
             u32 club_job_case = person->club_job - 5;
             switch ((s32)club_job_case) {
             case 10:
                 if (person->player != 0) {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                 } else {
                     REPORT_ERROR(manager_manager_source, 0x3491);
                 }
@@ -10308,7 +10355,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
                 break;
             case 6:
                 if (person->player != 0) {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                     announce_manager_appointment(person, club_2, club, 1);
                     break;
                 }
@@ -10319,7 +10366,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
                 if (person->player == 0) {
                     REPORT_ERROR(manager_manager_source, 0x34a9);
                 } else {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                 }
                 if (person->non_player != 0) {
                     remove_from_staff(person, club_2);
@@ -10353,7 +10400,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
                     remove_from_staff(person, club_2);
                 }
                 if (person->player != 0) {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                 }
                 announce_manager_appointment(person, club_2, club, 2);
                 break;
@@ -10367,7 +10414,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
             switch ((s32)national_job_case) {
             case 10:
                 if (person->player != 0) {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                 } else {
                     REPORT_ERROR(manager_manager_source, 0x34f5);
                 }
@@ -10381,7 +10428,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
                 break;
             case 6:
                 if (person->player != 0) {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                     announce_manager_appointment(person, club_2, club, 1);
                     break;
                 }
@@ -10392,7 +10439,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
                 if (person->player == 0) {
                     REPORT_ERROR(manager_manager_source, 0x350d);
                 } else {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                 }
                 if (person->non_player != 0) {
                     remove_from_staff(person, club_2);
@@ -10426,7 +10473,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
                     remove_from_staff(person, club_2);
                 }
                 if (person->player != 0) {
-                    drop_extra_duty(person, club_2);
+                    remove_from_playing_squad(person, club_2);
                 }
                 announce_manager_appointment(person, club_2, club, 2);
                 break;
@@ -10473,13 +10520,13 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
             club->nation->league_selected = club->nation->league_selected | 2;
         }
     }
-    if (is_human_club(club) != 0) {
+    if (is_national_team(club) != 0) {
         ((T *)&person->joined_nation)->copy_date((u32)frame.text, (u32)&game_date);
     } else {
         ((T *)&person->joined_club)->copy_date((u32)frame.text, (u32)&game_date);
     }
     club->manager = person;
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         player = person->player;
         person->club = club;
         if (player != 0 && player->current_reputation + 750 > club->reputation) {
@@ -10507,7 +10554,7 @@ void ManagerManager::appoint_manager(Club *club, Person *person)
         training_manager->assign_squad_schedules((s32 *)person, club_2, club);
     }
     reset_board_confidence(club);
-    if (is_human_club(club) == 0) {
+    if (is_national_team(club) == 0) {
         squad = club->squad;
         for (s32 left = 50; left != 0; left--) {
             person_2 = *squad;
@@ -10592,7 +10639,7 @@ u8 ManagerManager::would_accept_job(Person *person, Club *club, double min_inter
             }
         }
         if (non_player_2->home_reputation <= 0x186a || person->nation == club->nation || person->club_job != 5 || club->reputation >= 0x1676) {
-            if (is_human_club(club) != 0) {
+            if (is_national_team(club) != 0) {
                 preferences_2 = person->preferences;
                 if (preferences_2 != 0 && (preferences_2->disliked_clubs[0] == club || preferences_2->disliked_clubs[1] == club || preferences_2->disliked_clubs[2] == club)) {
                     return 0;
@@ -10628,7 +10675,7 @@ u8 ManagerManager::would_accept_job(Person *person, Club *club, double min_inter
                     if (club->reputation < 2500 && person->nation == club->nation && person->non_player->home_reputation < 1500 && person->club == 0 && person->national_job_nation == 0) {
                         return 1;
                     }
-                    if (is_human_club(club) != 0 && person->nation == club->nation) {
+                    if (is_national_team(club) != 0 && person->nation == club->nation) {
                         if (person->non_player->current_reputation < 0x1a5e) {
                             return 1;
                         }
@@ -10684,10 +10731,10 @@ u8 ManagerManager::would_accept_job(Person *person, Club *club, double min_inter
 
 // fn_0069fc60 exact
 struct T {
-    bool fn_0069fc60(s32);
+    bool is_person_in_vacancy_list(s32);  // fn_0069fc60
 };
 
-bool T::fn_0069fc60(s32 person)
+bool T::is_person_in_vacancy_list(s32 person)  // fn_0069fc60
 {
     char unused[256];
     char unused_2[256];
@@ -10753,7 +10800,7 @@ void ManagerManager::announce_manager_interest(Person *person, Club *club)
 
 // fn_0069fef0 exact
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 void ManagerManager::format_job_link_news(NewsObject *news, s32 full_text, CompText *comp_text)
@@ -10846,7 +10893,7 @@ void ManagerManager::format_job_link_news(NewsObject *news, s32 full_text, CompT
             comp_text->add_replacement(text_2, 2010, (s32)&persons[person_index_2]);
         }
     }
-    if (here::fn_00945a60((u32)text_buffer, (s32)clubs[club_index_2].name) != 0) {
+    if (here::find_substring((u32)text_buffer, (s32)clubs[club_index_2].name) != 0) {
         comp_text->add_replacement(clubs[club_index_2].name, 2005, (s32)&clubs[club_index_2]);
     }
     comp_text->add_replacement(clubs[other_club_index].name, 2005, (s32)&clubs[other_club_index]);
@@ -10931,13 +10978,13 @@ struct Words2 {
     u32 at[2];
 };
 struct T {
-    s32 fn_007875e0(s32);
+    s32 does_club_have_human_manager(s32);  // fn_007875e0
 };
 
 void ManagerManager::send_player_exit_news(Person *person, Club *club, s16 flags)
 {
     char text[8];
-    if (person != 0 && club != 0 && ((T *)news_manager)->fn_007875e0((s32)club) != 0) {
+    if (person != 0 && club != 0 && ((T *)news_manager)->does_club_have_human_manager((s32)club) != 0) {
         *(Words2 *)text = *(Words2 *)&game_start_date;
         if (date_later((u32)text, (u32)&game_date) == 0) {
             Message message(0x1778, 0);
@@ -11032,7 +11079,7 @@ void ManagerManager::format_player_exit_news(NewsObject *news, s32 full_text, Co
 // fn_006a0e70 exact
 struct OwnDay { s16 day; u16 year; s32 more; };
 namespace here {
-    s8 fn_00544410(s32, s8);
+    s8 scale_staff_attribute(s32, s8);  // fn_00544410
 }
 inline s32 operator>(const OwnDay &a, const OwnDay &b)
 {
@@ -11088,7 +11135,7 @@ void ManagerManager::announce_board_statement(Club *club, s8 is_second_kind)
                 ((NewsObject *)&news)->set_value(9, is_second_kind);
                 s32 result = random_below(10);
                 non_player = manager->non_player;
-                if (non_player != 0 && here::fn_00544410((s32)non_player, non_player->motivating) > 10) {
+                if (non_player != 0 && here::scale_staff_attribute((s32)non_player, non_player->motivating) > 10) {
                     result = 1;
                 }
                 ((NewsObject *)&news)->set_value(11, result);
@@ -11154,7 +11201,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                         char out_2[100];
                         get_nation_adjective(clubs[club_index_2].nation, out_2, 100, 9);
                         if (value_21 == 1) {
-                            if (is_human_club(&clubs[club_index_2]) != 0 && clubs[club_index_2].nation != 0) {
+                            if (is_national_team(&clubs[club_index_2]) != 0 && clubs[club_index_2].nation != 0) {
                                 format_text(text_buffer, board_statement_news_text_1, 100, 100, 100, out_2, text);
                             } else {
                                 format_text(text_buffer, board_statement_news_text_2, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, 100, out, text);
@@ -11163,7 +11210,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                             if (value_20 == 0 && club_index_3 != 0 && value_18 == 0) {
                                 format_text(text_buffer, board_statement_news_text_3, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, out, text);
                             }
-                            if (is_human_club(&clubs[club_index_2]) != 0 && clubs[club_index_2].nation != 0) {
+                            if (is_national_team(&clubs[club_index_2]) != 0 && clubs[club_index_2].nation != 0) {
                                 format_text(text_buffer, board_statement_news_text_4, 100, 100, out_2, text);
                             } else {
                                 format_text(text_buffer, board_statement_news_text_5, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, out, text);
@@ -11205,7 +11252,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                         text_2[0] = 0;
                     }
                     if (value_9 == 1) {
-                        if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                        if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                             format_text(text_buffer, board_statement_news_text_6, 100, 100, out_3, text);
                         } else {
                             switch (value_6) {
@@ -11227,7 +11274,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                                 format_text(text_buffer, board_statement_news_text_10, clubs[value].name_gender, clubs[value].name_gender, 100, out, text_2, text);
                                 break;
                             }
-                            if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                            if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                                 format_text(text_buffer, board_statement_news_text_11, 100, 100, 100, out_3, text);
                             } else {
                                 format_text(text_buffer, board_statement_news_text_12, clubs[value].name_gender, clubs[value].name_gender, 100, out, text);
@@ -11238,7 +11285,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                                 format_text(text_buffer, board_statement_news_text_13, clubs[value].name_gender, clubs[value].name_gender, 100, out, text_2, text);
                                 break;
                             }
-                            if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                            if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                                 format_text(text_buffer, board_statement_news_text_14, 100, 100, 100, out_3, text);
                             } else {
                                 format_text(text_buffer, board_statement_news_text_15, clubs[value].name_gender, clubs[value].name_gender, 100, out, text);
@@ -11249,7 +11296,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                                 format_text(text_buffer, board_statement_news_text_16, clubs[value].name_gender, clubs[value].name_gender, 100, out, text_2, text);
                                 break;
                             }
-                            if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                            if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                                 format_text(text_buffer, board_statement_news_text_17, 100, 100, 100, out_3, text);
                             } else {
                                 format_text(text_buffer, board_statement_news_text_18, clubs[value].name_gender, clubs[value].name_gender, 100, out, text);
@@ -11260,7 +11307,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                                 format_text(text_buffer, board_statement_news_text_19, clubs[value].name_gender, clubs[value].name_gender, 100, out, text_2, text);
                                 break;
                             }
-                            if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                            if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                                 format_text(text_buffer, board_statement_news_text_20, 100, 100, 100, out_3, text);
                             } else {
                                 format_text(text_buffer, board_statement_news_text_21, clubs[value].name_gender, clubs[value].name_gender, 100, out, text);
@@ -11274,7 +11321,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                                     format_text(text_buffer, board_statement_news_text_23, clubs[value].name_gender, clubs[value].name_gender, 100, out, text_2, text);
                                 }
                             } else {
-                                if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                                if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                                     format_text(text_buffer, board_statement_news_text_24, 100, 100, 100, out_3, text);
                                 } else {
                                     format_text(text_buffer, board_statement_news_text_25, clubs[value].name_gender, clubs[value].name_gender, 100, out, text);
@@ -11287,7 +11334,7 @@ char *ManagerManager::format_board_statement_news(NewsObject *news, s32 full_tex
                     if (matches_person_identity(&persons[person_index], first_index_2, second_index_2, common_index_2, 0) != 0) {
                         comp_text->add_replacement(text, 2007, (s32)&persons[person_index]);
                     }
-                    if (is_human_club(&clubs[value]) != 0 && clubs[value].nation != 0) {
+                    if (is_national_team(&clubs[value]) != 0 && clubs[value].nation != 0) {
                         return comp_text->add_replacement(out_3, 2005, (s32)&clubs[value]);
                     }
                 }
@@ -11359,7 +11406,7 @@ void ManagerManager::announce_manager_exit(Person *person, s8 reason, s8 detail,
                 news_manager->send_to_all((char *)&news);
             } else {
                 if (is_in_running_competition(club) != 0) {
-                    if (is_human_club(club) == 0 && club->reputation <= 0x1c52) {
+                    if (is_national_team(club) == 0 && club->reputation <= 0x1c52) {
                         nation = club->nation;
                         if (nation != 0) {
                             news_manager->send_to_nation((char *)&news, nation);
@@ -11376,7 +11423,7 @@ void ManagerManager::announce_manager_exit(Person *person, s8 reason, s8 detail,
 // fn_006a1d60 plays
 #pragma pack(1)
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 void ManagerManager::format_manager_exit_news(NewsObject2 *news, s32 full_text, CompText *comp_text)
@@ -11521,7 +11568,7 @@ void ManagerManager::format_manager_exit_news(NewsObject2 *news, s32 full_text, 
         } else {
             frame.other_person_name[0] = 0;
         }
-        if (is_human_club((Club *)(club_record_offset + (s32)clubs)) != 0) {
+        if (is_national_team((Club *)(club_record_offset + (s32)clubs)) != 0) {
             if (is_youth_national_team((Club *)(club_record_offset + (s32)clubs)) != 0) {
                 switch (exit_kind) {
                 default:
@@ -11721,11 +11768,11 @@ void ManagerManager::format_manager_exit_news(NewsObject2 *news, s32 full_text, 
         if (matches_person_identity((Person *)(person_offset + (s32)persons), first_name_index, second_name_index, common_name_index, 0) != 0) {
             comp_text->add_replacement(frame.manager_name, 2007, person_offset + (s32)persons);
         }
-        if (here::fn_00945a60((u32)text_buffer, (u32)club_name) != 0) {
+        if (here::find_substring((u32)text_buffer, (u32)club_name) != 0) {
             comp_text->add_replacement(club_name, 2005, club_record_offset + (s32)clubs);
         }
     }
-    if (here::fn_00945a60((u32)text_buffer, (u32)frame.nation_adjective) != 0) {
+    if (here::find_substring((u32)text_buffer, (u32)frame.nation_adjective) != 0) {
         comp_text->add_replacement(frame.nation_adjective, 2005, club_record_offset + (s32)clubs);
     }
 }
@@ -11753,7 +11800,7 @@ void ManagerManager::announce_manager_appointment(Person *person, Club *old_club
         when = *(Day *)&game_start_date;
         if (!(when > *(Day *)&game_date) && kind != 5) {
             nation_2 = new_club->nation;
-            if (!(nation_2 != 0 && nation_2->league_selected != 0 && (division = new_club->division) != 0 && ((s32 *)competition_objects)[division->id] != 0) && (is_human_club(new_club) == 0 || new_club->nation->league_selected == 0)) {
+            if (!(nation_2 != 0 && nation_2->league_selected != 0 && (division = new_club->division) != 0 && ((s32 *)competition_objects)[division->id] != 0) && (is_national_team(new_club) == 0 || new_club->nation->league_selected == 0)) {
                 return;
             }
             Message news(0x1787, 0);
@@ -11769,7 +11816,7 @@ void ManagerManager::announce_manager_appointment(Person *person, Club *old_club
             ((NewsObject *)&news)->set_value(5, new_club->id);
             ((NewsObject *)&news)->set_value(6, kind);
             if (old_club != 0) {
-                if (is_human_club(old_club) != 0) {
+                if (is_national_team(old_club) != 0) {
                     ((NewsObject *)&news)->set_value(7, person->national_job);
                 } else {
                     ((NewsObject *)&news)->set_value(7, person->club_job);
@@ -11785,7 +11832,7 @@ void ManagerManager::announce_manager_appointment(Person *person, Club *old_club
                 news_manager->send_to_all((char *)&news);
             } else {
                 if (is_in_running_competition(new_club) != 0) {
-                    if (is_human_club(new_club) == 0 && new_club->reputation <= 0x1c52) {
+                    if (is_national_team(new_club) == 0 && new_club->reputation <= 0x1c52) {
                         nation = new_club->nation;
                         if (nation != 0) {
                             news_manager->send_to_nation((char *)&news, nation);
@@ -11936,7 +11983,7 @@ char *ManagerManager::describe_manager_appointment(NewsObject2 *news, s32 want_b
     comp_text->set_text(text_buffer);
     s32 person_offset_body = club_index * 110;
     if (matches_person_identity((Person *)((s32)persons + person_offset_body), club_a, club_b, extra_text, 0) != 0) {
-        if (new_club_index > -1 && new_club_index < club_count && is_human_club(&clubs[new_club_index]) != 0) {
+        if (new_club_index > -1 && new_club_index < club_count && is_national_team(&clubs[new_club_index]) != 0) {
             comp_text->add_replacement(frame.out_name, 2012, person_offset_body + (s32)persons);
         } else {
             comp_text->add_replacement(frame.out_name, 2007, person_offset_body + (s32)persons);
@@ -11969,7 +12016,7 @@ extern "C" s32 fine_manager;
 extern "C" u8 game_date[];
 extern "C" s32 competition_manager;
 extern "C" s32 uefa_seeding_2;
-s32 is_human_club(s32);  // fn_0053b900
+s32 is_national_team(s32);  // fn_0053b900
 s32 is_youth_national_team(s32);  // fn_005409b0
 s32 random_below(s32);  // fn_0090cfc0
 struct T {
@@ -12126,7 +12173,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
     ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->transfer_balance = ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->transfer_balance * 0.25;
     ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->field_0 = 0;
     days_as_manager = 0;
-    if (((Bits0_1 *)(current_club->id * 73 + (s32)self->club_records + 2))->field == 0 && (s32)current_club->manager != 0 && is_human_club((s32)current_club) == 0) {
+    if (((Bits0_1 *)(current_club->id * 73 + (s32)self->club_records + 2))->field == 0 && (s32)current_club->manager != 0 && is_national_team((s32)current_club) == 0) {
         days_as_manager = ((T *)(u32)game_date)->get_days_since(*(s32 *)((s32)current_club->manager + 62), *(s32 *)((s32)current_club->manager + 66));
         if (days_as_manager > 3650 && ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->confidence_rating < 3500) {
             chairman = (Person *)((s32)current_club->chairman);
@@ -12166,7 +12213,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         ((T *)(s32)self->pending_sackings)->append_item((u32)frame.text_8, 6);
     }
     go_on:;
-    if (is_human_club((s32)current_club) != 0) {
+    if (is_national_team((s32)current_club) != 0) {
         if (is_youth_national_team((s32)current_club) == 0) {
             nation_league = (Competition *)(((T *)competition_manager)->get_nation_competition((s32)current_club->nation));
             if (nation_league != 0) {
@@ -12508,7 +12555,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         *(s32 *)((u8 *)&club + 4) = ((ClubBoardStanding *)(fourth_rating_offset + fourth_rating_records))->field_c;
         *(s16 *)fourth_rating_address = (s32)(((double)*(s32 *)((u8 *)&club + 4) * 5.0 + 25000.0) * 0.1);
     }
-    if (is_human_club((s32)current_club) == 0) {
+    if (is_national_team((s32)current_club) == 0) {
         club_finances = ((T *)finance_manager)->get_club_finances((s32)current_club);
         if (club_finances != 0) {
             ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->wealth_rating = ((T *)club_finances)->get_wealth_rating();
@@ -12785,7 +12832,7 @@ void ManagerManager::post_manager_tenure_news(Club *club)
 
 // fn_006a4d40 plays
 namespace here {
-    s32 fn_00945a60(s32, s32) throw();
+    s32 find_substring(s32, s32) throw();  // fn_00945a60
 }
 
 char *ManagerManager::describe_board_confidence(NewsObject *news, s32 want_body, CompText *comp_text)
@@ -12819,7 +12866,7 @@ char *ManagerManager::describe_board_confidence(NewsObject *news, s32 want_body,
     {
         char out_3[5000];
         if (want_body == 0) {
-            if (is_human_club(&clubs[club_index]) != 0) {
+            if (is_national_team(&clubs[club_index]) != 0) {
                 {
                     format_text(out_3, board_confidence_text_1);
                 }
@@ -12852,7 +12899,7 @@ char *ManagerManager::describe_board_confidence(NewsObject *news, s32 want_body,
                     s32 person_index = *entry;
                     if (person_index != -1) {
                         format_person_name(&persons[person_index], out, 150, 1);
-                        if (here::fn_00945a60((u32)out_3, (u32)out) != 0) {
+                        if (here::find_substring((u32)out_3, (u32)out) != 0) {
                             comp_text->add_replacement(out, 2011, (s32)&persons[*entry]);
                         }
                     }
@@ -12860,7 +12907,7 @@ char *ManagerManager::describe_board_confidence(NewsObject *news, s32 want_body,
                     remaining--;
                 } while (remaining != 0);
             }
-            result = (char *)here::fn_00945a60((u32)out_3, (s32)&clubs->name[club_offset]);
+            result = (char *)here::find_substring((u32)out_3, (s32)&clubs->name[club_offset]);
         }
     }
     if (result != 0) {
@@ -12887,7 +12934,7 @@ u32 ManagerManager::post_job_offer_news(Club *club, Person *person)
     ((NewsObject *)&message)->set_value(0, club->id);
     s32 result = ((NewsObject *)&message)->set_value(1, 0);
     if (club->manager == 0) {
-        if (is_human_club(club) == 0) {
+        if (is_national_team(club) == 0) {
             balance = (Finance3 *)finance_manager->get_club_finances(club);
             s32 club_offset = club->id * 73;
             text = (char *)this->club_records;
@@ -12951,7 +12998,7 @@ s32 ManagerManager::describe_job_offer(NewsObject *a1, s32 a2, CompText *a3)
         s32 club_offset = club_index * 581;
         get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)clubs))->nation, frame.text_0, 100, 9);
         if (offer_kind == 0) {
-            if (is_human_club((Club *)(club_offset + (s32)clubs)) != 0) {
+            if (is_national_team((Club *)(club_offset + (s32)clubs)) != 0) {
                 s32 is_youth_national_team_now_2 = is_youth_national_team((Club *)(club_offset + (s32)clubs));
                 clubs_6 = clubs;
                 s32 appointment_nation_field = club_offset + (s32)clubs_6 + 83;
@@ -12996,7 +13043,7 @@ s32 ManagerManager::describe_job_offer(NewsObject *a1, s32 a2, CompText *a3)
         } else {
             club = (Club *)(club_offset + (s32)clubs);
             if (offer_kind == 1) {
-                if (is_human_club(club) != 0) {
+                if (is_national_team(club) != 0) {
                     s32 is_youth_national_team_now = is_youth_national_team((Club *)(club_offset + (s32)clubs));
                     clubs_5 = clubs;
                     s32 second_kind_nation_field = club_offset + (s32)clubs_5 + 83;
@@ -13014,7 +13061,7 @@ s32 ManagerManager::describe_job_offer(NewsObject *a1, s32 a2, CompText *a3)
                 } else {
                     format_text(frame.text_258, job_offer_text_10, ((Club *)(club_offset + (s32)clubs))->name_gender, ((Club *)(club_offset + (s32)clubs))->name_gender, &clubs->name[club_offset]);
                 }
-            } else if (is_human_club(club) != 0) {
+            } else if (is_national_team(club) != 0) {
                 s32 is_youth_national_team_now_3 = is_youth_national_team((Club *)(club_offset + (s32)clubs));
                 clubs_4 = clubs;
                 s32 other_kind_nation_field = club_offset + (s32)clubs_4 + 83;
@@ -13558,7 +13605,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
     u32 second_round_case_offset;
     u32 value_22;
     if (competition != 0) {
-        if (is_human_club(subject_club) != 0) {
+        if (is_national_team(subject_club) != 0) {
             get_nation_adjective(subject_club->nation, frame.out_2, 100, 9);
             format_text(frame.out, match_reaction_text_text_1, 100, 100, frame.out_2);
         } else {
@@ -13581,7 +13628,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                                 case 64:
                                     goto otherwise_3;
                                 case 0:
-                                    if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                                    if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                                         format_text(frame.text_cc, match_reaction_text_text_16, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                                         goto go_on_8;
                                     }
@@ -13615,7 +13662,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                             case 191:
                                 goto otherwise_3;
                             case 127:
-                                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                                     format_text(frame.text_cc, match_reaction_text_text_16, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                                     goto go_on_8;
                                 }
@@ -13624,7 +13671,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                             case 2:
                                 goto otherwise_7;
                             case 0:
-                                if (friendly_manager->is_friendly_club_valid(competition) == 0) {
+                                if (friendly_manager->is_any_friendly_competition(competition) == 0) {
                                     format_text(frame.text_cc, match_reaction_text_text_23, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                                     goto go_on_8;
                                 }
@@ -13638,28 +13685,28 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                                 goto otherwise_24;
                             }
                         }
-                        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                             format_text(frame.text_cc, match_reaction_text_text_3, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                             goto go_on_8;
                         }
                         format_text(frame.text_cc, match_reaction_text_text_4, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
                         goto go_on_8;
                         otherwise:;
-                        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                             format_text(frame.text_cc, match_reaction_text_text_5, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                             goto go_on_8;
                         }
                         format_text(frame.text_cc, match_reaction_text_text_6, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
                         goto go_on_8;
                         otherwise_2:;
-                        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                             format_text(frame.text_cc, match_reaction_text_text_7, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                             goto go_on_8;
                         }
                         format_text(frame.text_cc, match_reaction_text_text_8, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                         goto go_on_8;
                         otherwise_3:;
-                        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                             format_text(frame.text_cc, match_reaction_text_text_9, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                             goto go_on_8;
                         }
@@ -13667,7 +13714,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                         goto go_on_8;
                     }
                     go_on:;
-                    if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                    if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                         format_text(frame.text_cc, match_reaction_text_text_12, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                         goto go_on_8;
                     }
@@ -13687,7 +13734,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                                 case 2:
                                     goto otherwise_7;
                                 case 0:
-                                    if (friendly_manager->is_friendly_club_valid(competition) == 0) {
+                                    if (friendly_manager->is_any_friendly_competition(competition) == 0) {
                                         format_text(frame.text_cc, match_reaction_text_text_23, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                                         goto go_on_8;
                                     }
@@ -13761,49 +13808,49 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                 format_text(frame.text_cc, match_reaction_text_text_16, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                 goto go_on_8;
                 otherwise_5:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_17, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
                 format_text(frame.text_cc, match_reaction_text_text_18, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                 goto go_on_8;
                 otherwise_6:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_19, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
                 format_text(frame.text_cc, match_reaction_text_text_20, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                 goto go_on_8;
                 otherwise_7:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_21, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
                 format_text(frame.text_cc, match_reaction_text_text_22, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
                 goto go_on_8;
                 otherwise_9:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_24, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
                 format_text(frame.text_cc, match_reaction_text_text_25, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                 goto go_on_8;
                 otherwise_10:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_26, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
                 format_text(frame.text_cc, match_reaction_text_text_27, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                 goto go_on_8;
                 otherwise_11:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_28, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
                 format_text(frame.text_cc, match_reaction_text_text_29, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, board_club->name, competition->short_name);
                 goto go_on_8;
                 otherwise_12:;
-                if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                     format_text(frame.text_cc, match_reaction_text_text_30, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                     goto go_on_8;
                 }
@@ -13858,7 +13905,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                             goto go_on_8;
                         }
                     } else {
-                        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+                        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                             format_text(frame.text_cc, match_reaction_text_text_33, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                             goto go_on_8;
                         }
@@ -13964,7 +14011,7 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
                     goto go_on_8;
                 }
             }
-            if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+            if (friendly_manager->is_any_friendly_competition(competition) != 0) {
                 format_text(frame.text_cc, match_reaction_text_text_41, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
                 goto go_on_8;
             }
@@ -13972,77 +14019,77 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
             goto go_on_8;
         }
         go_on_4:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_43, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_44, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_13:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_45, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_46, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_14:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_47, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_48, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_15:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_49, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_50, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_16:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_51, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_52, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_18:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_54, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_55, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_19:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_56, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_57, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_20:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_58, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_59, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_21:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_60, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_61, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_22:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_62, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_63, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_23:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_64, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
@@ -14062,42 +14109,42 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
         format_text(text_buffer, match_reaction_text_text_68, name_gender, name_gender, short_name_gender, short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         return 0;
         otherwise_25:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_69, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_70, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_26:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_71, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_72, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_28:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_74, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_75, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_30:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_77, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_78, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_31:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_79, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
             goto go_on_8;
         }
         format_text(frame.text_cc, match_reaction_text_text_80, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
         goto go_on_8;
         otherwise_32:;
-        if (friendly_manager->is_friendly_club_valid(competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition(competition) != 0) {
             format_text(frame.text_cc, match_reaction_text_text_81, board_club->name_gender, board_club->name_gender, frame.out, score_text, board_club->name);
         } else {
             format_text(frame.text_cc, match_reaction_text_text_82, board_club->name_gender, board_club->name_gender, competition->short_name_gender, competition->short_name_gender, frame.out, score_text, board_club->name, competition->short_name);
@@ -14214,23 +14261,23 @@ u32 ManagerManager::write_match_reaction_text(Club *subject_club, Club *board_cl
 }
 
 // fn_006a8770 exact
-u32 __stdcall fn_006a8770(s8 request, s32 out, s16 size)
+u32 __stdcall format_board_request_label(s8 request, s32 out, s16 size)  // fn_006a8770
 {
     if (out != 0 && size >= 15) {
         u32 request_index = request - 1;
         switch ((s32)request_index) {
         case 0:
-            return (s32)format_text((char *)out, g_00a0fd70);
+            return (s32)format_text((char *)out, board_request_text_stadium_expansion);
         case 1:
-            return (s32)format_text((char *)out, g_00a0fd54);
+            return (s32)format_text((char *)out, board_request_text_youth_investment);
         case 2:
-            return (s32)format_text((char *)out, g_00a0fd30);
+            return (s32)format_text((char *)out, board_request_text_transfer_funds);
         case 3:
-            return (s32)format_text((char *)out, g_00a0fd08);
+            return (s32)format_text((char *)out, board_request_text_wage_funds);
         case 4:
-            return (s32)format_text((char *)out, g_00a0fce8);
+            return (s32)format_text((char *)out, board_request_text_rebuild_time);
         case 5:
-            out = (s32)format_text((char *)out, g_00a0fcc8);
+            out = (s32)format_text((char *)out, board_request_text_win_bonus);
             break;
         }
     }
@@ -14314,7 +14361,7 @@ void ManagerManager::answer_board_request(Club *club, s8 request)
     nation_slot = 0;
     if (club != 0 && club->division != 0) {
         manager = club->manager;
-        if (manager != 0 && manager->non_player != 0 && is_human_club(club) == 0) {
+        if (manager != 0 && manager->non_player != 0 && is_national_team(club) == 0) {
             this->club_records[club->id].board_request_count++;
             limit_chairman = club->chairman;
             if (limit_chairman != 0 && limit_chairman->non_player != 0) {
@@ -14916,17 +14963,17 @@ char *ManagerManager::describe_board_answer(NewsObject *news, s32 want_body, Com
 }
 
 // fn_006a9e20 exact
-void __stdcall fn_006a9e20(s8 kind, u32 destination, s16 capacity)
+void __stdcall format_association_meeting_option(s8 kind, u32 destination, s16 capacity)  // fn_006a9e20
 {
     if (destination == 0 || capacity < 15) {
         return;
     }
     switch (kind) {
     case 1:
-        format_text((char *)destination, g_00a1153c);
+        format_text((char *)destination, complaint_request_text_referee);
         break;
     case 2:
-        format_text((char *)destination, g_00a11558);
+        format_text((char *)destination, complaint_request_text_postponement);
         break;
     }
 }
@@ -14934,8 +14981,8 @@ void __stdcall fn_006a9e20(s8 kind, u32 destination, s16 capacity)
 // fn_006a9e60 plays alone
 #include "game.h"
 struct T {
-    Date fn_0054c770(s32);
-    Date fn_0054cab0(s32);
+    Date add_weeks_to_date(s32);  // fn_0054c770
+    Date subtract_weeks_from_date(s32);  // fn_0054cab0
     void collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     void post_referee_complaint_news(s32, s32, s8);  // fn_006aa7d0
     void post_association_answer_news(s32, s8, s8, s8);  // fn_006aaa90
@@ -14943,7 +14990,7 @@ struct T {
     s8 get_last_official_mark(s32);  // fn_0079d3b0
     void answer_association_request(Club *, s8);  // fn_006a9e60
 };
-struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
+struct RowsObject { u8 body[0x625]; RowsObject(); ~RowsObject(); };  // fn_00453c30_00453c10
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 #pragma optimize("p", on)
 void before() {}
@@ -14970,7 +15017,7 @@ void T::answer_association_request(Club *club, s8 request_type)
     Finance2 *club_finances;
     Person *club_manager;
     s32 request_limit = 2;
-    fn_00453c30_00453c10 o_local_c69[2];
+    RowsObject o_local_c69[2];
     s8 called_up_count = 0;
     s8 injured_count = 0;
     List list;
@@ -14978,7 +15025,7 @@ void T::answer_association_request(Club *club, s8 request_type)
     if (club != 0 && club->division != 0) {
         club_manager = club->manager;
         if (club_manager != 0 && club_manager->non_player != 0) {
-            if (is_human_club(club) == 0) {
+            if (is_national_team(club) == 0) {
                 ((ManagerManager *)this)->club_records[club->id].field_0 += 1;
                 s16 reputation = club->reputation;
                 if (reputation > 3250) {
@@ -15047,9 +15094,9 @@ void T::answer_association_request(Club *club, s8 request_type)
                     switch (request_type) {
                     case 2:
                         club_nation_slot = get_club_nation_slot(club);
-                        window_end_year = (&((T *)&game_date)->fn_0054c770(8))->year;
+                        window_end_year = (&((T *)&game_date)->add_weeks_to_date(8))->year;
                         ;
-                        fixture_manager->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, window_end_year, club->id, (LinkedList *)&list, -1, -2, 1);
+                        fixture_manager->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->add_weeks_to_date(8).day, window_end_year, club->id, (LinkedList *)&list, -1, -2, 1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
                             upcoming_fixture = (MatchFixture *)((LinkedList *)&list)->next_item();
@@ -15109,9 +15156,9 @@ void T::answer_association_request(Club *club, s8 request_type)
                         break;
                     case 1:
                         current_year = game_year;
-                        window_start_year = (&((T *)&game_date)->fn_0054cab0(8))->year;
+                        window_start_year = (&((T *)&game_date)->subtract_weeks_from_date(8))->year;
                         ;
-                        fixture_manager->collect_club_fixtures(((T *)&game_date)->fn_0054cab0(8).day, window_start_year, game_date.day, current_year, club->id, (LinkedList *)&list, -1, -2, 1);
+                        fixture_manager->collect_club_fixtures(((T *)&game_date)->subtract_weeks_from_date(8).day, window_start_year, game_date.day, current_year, club->id, (LinkedList *)&list, -1, -2, 1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
                             s32 past_fixture_address = (s32)((LinkedList *)&list)->previous_item();
@@ -15378,7 +15425,7 @@ void ManagerManager::find_blamed_and_praised_players(MatchFixture *derby_data, C
     }
     if (club != 0) {
         chairman = club->chairman;
-        if (chairman != 0 && chairman->non_player != 0 && is_human_club(club) == 0) {
+        if (chairman != 0 && chairman->non_player != 0 && is_national_team(club) == 0) {
             s32 result = random_below(club->chairman->non_player->interference);
             if (result >= random_below(10)) {
                 *(s8 *)out_same_division = 0;
@@ -15639,9 +15686,9 @@ void ManagerManager::write_blame_or_praise_text(s32 person_ids, s8 is_praise, ch
 
 // fn_006ab670 plays alone
 #include "game.h"
-struct fn_00453c30_00453c10 { u8 body[0x625]; fn_00453c30_00453c10(); ~fn_00453c30_00453c10(); };
+struct RowsObject { u8 body[0x625]; RowsObject(); ~RowsObject(); };  // fn_00453c30_00453c10
 #pragma pack(push, 1)
-struct Held { u8 head[287]; fn_00453c30_00453c10 sides[2]; u8 tail[17]; };
+struct Held { u8 head[287]; RowsObject sides[2]; u8 tail[17]; };
 #pragma pack(pop)
 void before() {}
 
@@ -15656,7 +15703,7 @@ u8 ManagerManager::get_player_match_rating_sign(Person *person, Club *club)
     s32 player_index;
     Person *person_2;
     Held held;
-    if (person != 0 && match_stats->read_match_record_2(club, (TacticsScreens2 *)&held) != 0) {
+    if (person != 0 && match_stats->read_match_stats_record(club, (TacticsScreens2 *)&held) != 0) {
         person_2 = persons;
         team_base = (u32)&held + 400;
         for (team = 0; team < 2; team++) {
@@ -15693,7 +15740,16 @@ u8 ManagerManager::get_player_match_rating_sign(Person *person, Club *club)
 #include "classes.h"
 void before() {}
 #pragma pack(push, 1)
-struct Request { s32 id; s8 status; Date date; s8 a3, a4, a5, a6, a7, a8; s16 a9; s8 reason; s16 amount; s8 a10; };
+struct Request {
+    s32 id;
+    s8 status;
+    Date date;
+    s8 a3, a4, a5, a6, a7, a8;
+    s16 a9;
+    s8 reason;
+    s16 amount;
+    s8 a10;
+};
 #pragma pack(pop)
 
 extern "C" s32 AUSTRALIA;
@@ -15707,10 +15763,14 @@ extern "C" s32 officials_2;
 s8 is_foreign_nation_club(s32);  // fn_005487b0
 s8 is_outside_three_nations(s32);  // fn_005487d0
 s32 random_below(s32);  // fn_0090cfc0
-struct Plain { s16 day, year; s32 leap; Plain fn_0054c5b0(s16); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain add_days_to_date(s16);  // fn_0054c5b0
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
-    Date fn_0054c5b0(s32);  // add_days_to_date
+    Date add_days_to_date(s32);  // fn_0054c5b0
     void append_item(s32, s32);  // fn_0068d0d0
     s8 queue_disciplinary_hearing(Person *, s8, s8, s8, s8, s8, s8, s8, s16, s8, s32);  // fn_006ab800
     void add_manager_criticism_news(s32, s32, s8, s8, s16, s8);  // fn_00758de0
@@ -15734,7 +15794,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
             request.status = 0;
             request.amount = -1;
             request.reason = -1;
-            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
+            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
         } else {
             if (decide_now != 0) {
                 request.status = 0;
@@ -15744,7 +15804,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                 request.status = 0;
                 request.amount = -1;
                 request.reason = -1;
-                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
+                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
             } else {
                 Person *manager = (Person *)((s32)club->manager);
                 if (manager != 0) {
@@ -15789,7 +15849,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                             request.status = 0;
                             request.amount = -1;
                             request.reason = -1;
-                            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
+                            ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
                             request.id = person->id;
                             request.a7 = kind_e;
                             request.a8 = severity;
@@ -15881,7 +15941,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                             request.amount = -1;
                             request.reason = -1;
                         }
-                        ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
+                        ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
                         request.id = person->id;
                         request.a9 = date_value;
                         request.a8 = severity;
@@ -15900,7 +15960,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
                 request.status = 0;
                 request.amount = -1;
                 request.reason = -1;
-                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054c5b0(2)));
+                ((T *)(u32)&request.date)->copy_date((u32)&(((Plain *)(u32)game_date)->add_days_to_date(2)));
             }
         }
         request.id = person->id;
@@ -15921,7 +15981,7 @@ s8 T::queue_disciplinary_hearing(Person *person, s8 decide_now, s8 kind_a, s8 ki
 
 // fn_006abef0 plays
 struct T {
-    s32 fn_00456740(s32, s32);
+    s32 is_date_after(s32, s32);  // fn_00456740
 };
 
 void ManagerManager::apply_due_hearings()
@@ -15936,7 +15996,7 @@ void ManagerManager::apply_due_hearings()
             REPORT_ERROR(manager_manager_source, 0x57f5);
             return;
         }
-        if (((T *)((s32)entry + 5))->fn_00456740(*(s32 *)&game_date, (s32)game_date_second_word) == 0) {
+        if (((T *)((s32)entry + 5))->is_date_after(*(s32 *)&game_date, (s32)game_date_second_word) == 0) {
             person = &persons[entry->field_0];
             if (entry->field_4 != 0) {
                 match_slot = (s8 *)((s32)entry + 13);
@@ -16105,7 +16165,7 @@ u8 ManagerManager::remove_pending_job_offer(Club *club)
 
 // fn_006ac560 plays
 struct T {
-    Date fn_0054c770(s32);
+    Date add_weeks_to_date(s32);  // fn_0054c770
 };
 void before() {}
 
@@ -16117,9 +16177,9 @@ u8 ManagerManager::bring_forward_board_match(Club *club)
     List fixture_list;
     if (club != 0 && club->manager != 0 && club->division != 0) {
         get_club_nation_slot(club);
-        s16 year = (&((T *)&game_date)->fn_0054c770(8))->year;
+        s16 year = (&((T *)&game_date)->add_weeks_to_date(8))->year;
         ;
-        fixture_manager->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->fn_0054c770(8).day, year, club->id, (LinkedList *)&fixture_list, -1, -2, 1);
+        fixture_manager->collect_club_fixtures(game_date.day, game_year, ((T *)&game_date)->add_weeks_to_date(8).day, year, club->id, (LinkedList *)&fixture_list, -1, -2, 1);
         if (*(s16 *)&fixture_list != 0) {
             *(s32 *)((u8 *)&fixture_list + 10) = *(s32 *)((u8 *)&fixture_list + 2);
             MatchFixture *fixture = (MatchFixture *)((LinkedList *)&fixture_list)->next_item();

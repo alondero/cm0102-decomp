@@ -45,7 +45,7 @@ void AsiaClubChamp::write_deadline_news(NewsObject *news_item, s32 part, CompTex
 
 // fn_00794ad0 exact
 extern "C" s32 abs(s32);
-struct fn_0068d020 { u8 body[0xe]; fn_0068d020(); };
+struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
 Notes *Notes::set_up_notes(char *save_file)
 {
@@ -56,7 +56,7 @@ Notes *Notes::set_up_notes(char *save_file)
     for (s32 i = 16; i != 0; i--) {
         s32 j = 2;
         do {
-            list = (LinkedList *)new fn_0068d020();
+            list = (LinkedList *)new ListObject();
             slot->notes = list;
             slot = (Notes *)&slot->field_4;
             j--;
@@ -113,32 +113,32 @@ u8 Notes::load_notes(char *save_file)
             for (s32 manager_index = 0; manager_index < 16; manager_index++, self += 2) {
                 if (read_buffered((char *)&out, 4, 1, (ZipArchive *)result) != 1) {
                     REPORT_ERROR(notes_source, 115);
-                    flush_buffered((u32)&result);
+                    close_buffered_file((u32)&result);
                     return 0;
                 }
                 for (s32 i = 0; i < out; i++) {
                     if (read_buffered((char *)(u32)frame__0.a, 276, 1, (ZipArchive *)result) != 1) {
                         REPORT_ERROR(notes_source, 125);
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         return 0;
                     }
                     ((LinkedList *)*self)->append_item((u32)frame__0.a, 276);
                 }
                 if (read_buffered((char *)&out, 4, 1, (ZipArchive *)result) != 1) {
                     REPORT_ERROR(notes_source, 136);
-                    flush_buffered((u32)&result);
+                    close_buffered_file((u32)&result);
                     return 0;
                 }
                 for (s32 j = 0; j < out; j++) {
                     if (read_buffered((char *)(u32)frame__114.a, 268, 1, (ZipArchive *)result) != 1) {
                         REPORT_ERROR(notes_source, 145);
-                        flush_buffered((u32)&result);
+                        close_buffered_file((u32)&result);
                         return 0;
                     }
                     ((LinkedList *)self[1])->append_item((u32)frame__114.a, 268);
                 }
             }
-            flush_buffered((u32)&result);
+            close_buffered_file((u32)&result);
             return 1;
         }
     }
@@ -167,7 +167,7 @@ u8 Notes::save_notes(char *save_file)
         s32 entry_count = ((LinkedList *)*self)->item_count;
         if (write_buffered((char *)&entry_count, 4, 1, file) != 1) {
             REPORT_ERROR(notes_source, 196);
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
             return 0;
         }
         ((LinkedList *)*self)->current_node = ((LinkedList *)*self)->head_node;
@@ -175,19 +175,19 @@ u8 Notes::save_notes(char *save_file)
             note = (char *)((LinkedList *)*self)->next_item();
             if (note == 0) {
                 REPORT_ERROR(notes_source, 206);
-                flush_buffered((u32)&file);
+                close_buffered_file((u32)&file);
                 return 0;
             }
             if (write_buffered(note, 276, 1, file) != 1) {
                 REPORT_ERROR(notes_source, 212);
-                flush_buffered((u32)&file);
+                close_buffered_file((u32)&file);
                 return 0;
             }
         }
         entry_count = ((LinkedList *)self[1])->item_count;
         if (write_buffered((char *)&entry_count, 4, 1, file) != 1) {
             REPORT_ERROR(notes_source, 221);
-            flush_buffered((u32)&file);
+            close_buffered_file((u32)&file);
             return 0;
         }
         ((LinkedList *)self[1])->current_node = ((LinkedList *)self[1])->head_node;
@@ -195,25 +195,25 @@ u8 Notes::save_notes(char *save_file)
             reminder = (char *)((LinkedList *)self[1])->next_item();
             if (reminder == 0) {
                 REPORT_ERROR(notes_source, 231);
-                flush_buffered((u32)&file);
+                close_buffered_file((u32)&file);
                 return 0;
             }
             if (write_buffered(reminder, 268, 1, file) != 1) {
                 REPORT_ERROR(notes_source, 237);
-                flush_buffered((u32)&file);
+                close_buffered_file((u32)&file);
                 return 0;
             }
         }
         manager_index++;
         self += 2;
     }
-    flush_buffered((u32)&file);
+    close_buffered_file((u32)&file);
     return 1;
 }
 
 // fn_00795360 exact
 struct T {
-    s32 fn_004a7f20(s32, s32);
+    s32 is_same_date(s32, s32);  // fn_004a7f20
 };
 
 void Notes::check_due_reminders()
@@ -226,7 +226,7 @@ void Notes::check_due_reminders()
         if (this[manager_index].notes->item_count > 0) {
             do {
                 s32 note = this[manager_index].notes->next_item();
-                if (((T *)(note + 267))->fn_004a7f20(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
+                if (((T *)(note + 267))->is_same_date(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
                     send_reminder_news(manager_index, (s32 *)note);
                 }
                 i++;
@@ -239,7 +239,7 @@ void Notes::check_due_reminders()
 
 // fn_007953d0 plays
 struct T {
-    Date fn_0054c770(s32);
+    Date add_weeks_to_date(s32);  // fn_0054c770
 };
 #pragma pack(push, 1)
 struct Note {
@@ -259,7 +259,7 @@ void Notes::add_staff_note(Person *manager, Person *person, char *note_text, s8 
     s32 manager_slot = person_count - manager->id - 1;
     if (manager_slot >= 0 && manager_slot < 16) {
         note.staff = person->id;
-        fn_009466d0((char *)(u32)note.text, note_text, 255);
+        copy_text_padded((char *)(u32)note.text, note_text, 255);
         note.text[254] = 0;
         ((ClubRecords2 *)(T *)&note.made)->copy_date(&game_date);
         note.reason = reason_2;
@@ -268,10 +268,10 @@ void Notes::add_staff_note(Person *manager, Person *person, char *note_text, s8 
             ((ClubRecords2 *)(T *)&note.reminder)->copy_date((Date *)(u32)&Date(23, 7, 1971, -1));
             break;
         case 2:
-            ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->fn_0054c770(4));
+            ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->add_weeks_to_date(4));
             break;
         case 1:
-            ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->fn_0054c770(1));
+            ((ClubRecords2 *)(T *)&note.reminder)->copy_date(&((T *)&game_date)->add_weeks_to_date(1));
             break;
         }
         this[manager_slot].notes->append_item((u32)&note, sizeof note);
@@ -300,7 +300,7 @@ void Notes::add_dated_staff_note(Person *manager, Person *person, char *note_tex
     s32 manager_slot = person_count - manager->id - 1;
     if (manager_slot >= 0 && manager_slot < 16) {
         note.staff = person->id;
-        fn_009466d0((char *)(u32)note.text, note_text, 255);
+        copy_text_padded((char *)(u32)note.text, note_text, 255);
         note.text[254] = 0;
         ((ClubRecords2 *)(T *)&note.made)->copy_date(made_date);
         note.reason = reason_2;
@@ -472,7 +472,7 @@ char *Notes::format_staff_note(Person *manager, Person *person, char *out_text)
                                 }
                             }
                             if (frame.arguments[0] == 0) {
-                                fn_009466d0(out_text, (char *)(note + 4), 255);
+                                copy_text_padded(out_text, (char *)(note + 4), 255);
                                 out_text[254] = 0;
                                 return out_text;
                             }
@@ -514,7 +514,7 @@ char *Notes::set_draft_text(Person *manager, char *text)
     s32 manager_slot = person_count - manager->id - 1;
     if (manager_slot >= 0) {
         if (manager_slot < 16) {
-            result = fn_009466d0((char *)(manager_slot * 255 + (s32)this + 128), text, 255);
+            result = copy_text_padded((char *)(manager_slot * 255 + (s32)this + 128), text, 255);
             *(s8 *)(manager_slot * 255 + (s32)this + 382) = 0;
             return result;
         }
@@ -804,7 +804,7 @@ void open_staff_note_page(Person *person)
     s8 reason;
     Person *manager;
     s32 days;
-    if (screens.open_page((u32)draw_staff_note_page, (char *)(u32)on_staff_note_click, 1, (char *)(u32)do_nothing_finland_awards, 0) != 0) {
+    if (screens.open_page((u32)draw_staff_note_page, (char *)(u32)on_staff_note_click, 1, (char *)(u32)do_nothing_at_all, 0) != 0) {
         manager = (Person *)page_managers[current_page].field_0;
         note = staff_note_manager->find_staff_note(manager, person);
         if (note == 0) {
@@ -843,11 +843,11 @@ void open_staff_note_page(Person *person)
 
 // fn_00796340 plays
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_005e5cd0(s32);
+    s32 get_font_height(s32);  // fn_005e5cd0
 }
 void before() {}
 
@@ -921,9 +921,9 @@ void draw_staff_note_page()
         format_text(text_buffer, staff_note_page_text_2);
     }
     screens.draw_heading(text_buffer, 1);
-    frame.row[8] = 405 / here::fn_005e5cd0(3);
+    frame.row[8] = 405 / here::get_font_height(3);
     s32 lines_per_page = *(s32 *)&frame.row[8];
-    s32 wide_area = ((T *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 7, (u32)frame.heading_columns, lines_per_page, 0, 2, 0, -1);
+    s32 wide_area = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 7, (u32)frame.heading_columns, lines_per_page, 0, 2, 0, -1);
     format_text(text_buffer, staff_note_page_text_3, 100, frame.out);
     ((CompText *)&intro_text)->set_text(text_buffer);
     ((CompText *)&intro_text)->add_replacement(frame.out, 2007, (s32)person);
@@ -932,7 +932,7 @@ void draw_staff_note_page()
     ((CompText *)&intro_text)->draw_wrapped_text(wide_area, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
     s32 display_offset_step = current_page * 3;
     *(s32 *)frame.row += 2;
-    s16 note_area = ((Display *)*(s32 *)((u32)page_displays + display_offset_step * 256))->draw_text(110, 140, 780, 545, 3, (char *)frame.note_columns, lines_per_page, 0, 1, 0, -1);
+    s16 note_area = ((Display *)*(s32 *)((u32)page_displays + display_offset_step * 256))->create_area(110, 140, 780, 545, 3, (char *)frame.note_columns, lines_per_page, 0, 1, 0, -1);
     format_text(text_buffer, staff_note_page_text_4);
     ((SearchEditSession *)&screens)->add_label(note_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
     ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 0, 0, 0, 0, 2, *(s32 *)frame.row, 1, 0, 0, 1, 3, pale_cyan_colour, note_text, 254, 8, 0, note_area);
@@ -940,7 +940,7 @@ void draw_staff_note_page()
     format_text(text_buffer, staff_note_page_text_5);
     ((SearchEditSession *)&screens)->add_button(wide_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
     *(s32 *)frame.row += 2;
-    s16 options_area = ((Display *)page_displays[current_page].display)->draw_text(110, 140, 780, 545, 2, (char *)&frame.period_columns, lines_per_page, 0, 1, 0, -1);
+    s16 options_area = ((Display *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (char *)&frame.period_columns, lines_per_page, 0, 1, 0, -1);
     s8 period_index = 0;
     frame.row[8] = 0;
     s32 period_button_value = 0;
@@ -990,7 +990,7 @@ void draw_staff_note_page()
     draw_menubar(4, 0);
     s32 button_background = frame.background_colour;
     if (frame.row[6] != 0) {
-        s16 delete_button_area = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 3, (char *)frame.delete_button_columns, 1, 0, 1, button_background, -1);
+        s16 delete_button_area = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)frame.delete_button_columns, 1, 0, 1, button_background, -1);
         format_text(text_buffer, delete_button_text);
         ((SearchEditSession *)&screens)->add_button(delete_button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 6, 0);
         format_text(text_buffer, cancel_label);
@@ -998,7 +998,7 @@ void draw_staff_note_page()
         format_text(text_buffer, confirm_label);
         ((SearchEditSession *)&screens)->add_button(delete_button_area, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     } else {
-        s16 table_2 = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)&frame.value_2, 1, 0, 1, button_background, -1);
+        s16 table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.value_2, 1, 0, 1, button_background, -1);
         format_text(text_buffer, cancel_label);
         ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, confirm_label);

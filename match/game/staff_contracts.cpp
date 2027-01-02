@@ -55,18 +55,18 @@ s32 compare_by_capacity(s32 first, s32 second)
 
 // fn_0085e380 exact
 struct T {
-    s32 fn_00456740(s32, s32);
-    s32 fn_00456770(s32, s32);
+    s32 is_date_after(s32, s32);  // fn_00456740
+    s32 is_date_before(s32, s32);  // fn_00456770
 };
 
 u32 compare_bookings(s32 first, s32 second)
 {
     ClubScreens *first_date;
     first_date = (ClubScreens *)(first + 4);
-    if (((T *)first_date)->fn_00456770(*(s32 *)(second + 4), *(s32 *)(second + 8)) != 0) {
+    if (((T *)first_date)->is_date_before(*(s32 *)(second + 4), *(s32 *)(second + 8)) != 0) {
         return -1;
     }
-    if (((T *)first_date)->fn_00456740(*(s32 *)(second + 4), *(s32 *)(second + 8)) != 0) {
+    if (((T *)first_date)->is_date_after(*(s32 *)(second + 4), *(s32 *)(second + 8)) != 0) {
         return 1;
     }
     return *(s32 *)first - *(s32 *)second;
@@ -75,7 +75,7 @@ u32 compare_bookings(s32 first, s32 second)
 // fn_0085e3d0 exact
 void init_default_date()
 {
-    g_00dd7ef8.set_date(23, 6, 1971, -1);
+    contract_default_date.set_date(23, 6, 1971, -1);
     at_exit((u32)destroy_default_date);
 }
 
@@ -91,10 +91,10 @@ struct A1 {
     s32 state;
 };
 #pragma pack(push, 1)
-struct fn_0085e410 { u8 gap_0[0x25]; Date m_25; Date m_2d; fn_0085e410(); };
+struct BlankContractObject { u8 gap_0[0x25]; Date m_25; Date m_2d; BlankContractObject(); };  // fn_0085e410
 #pragma pack(pop)
 
-fn_0085e410::fn_0085e410()
+BlankContractObject::BlankContractObject()
 {
     StaffContracts *self = (StaffContracts *)this;
     self->club_index = (Club *)0xffffffffu;
@@ -110,7 +110,7 @@ fn_0085e410::fn_0085e410()
 // fn_0085e480 exact
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
-    s32 fn_0054c770(s32, s32);
+    s32 add_weeks_to_date(s32, s32);  // fn_0054c770
 };
 
 void StaffContracts::set_trial_contract(Person *person, Club *club, s32 days)
@@ -124,7 +124,7 @@ void StaffContracts::set_trial_contract(Person *person, Club *club, s32 days)
     self->field_8 = 0;
     self->wage = 200;
     ((T *)&self->start_date)->copy_date((u32)text, (u32)&game_date);
-    ((T *)&self->expiry_date)->copy_date((u32)trial_end, ((T *)&game_date)->fn_0054c770((u32)text, days));
+    ((T *)&self->expiry_date)->copy_date((u32)trial_end, ((T *)&game_date)->add_weeks_to_date((u32)text, days));
     s8 old_contract_type = self->contract_type;
     self->field_36 = 200;
     self->field_3a = 0;
@@ -349,18 +349,103 @@ extern "C" s32 game_start_date_second_word;
 s32 get_linked_club(s32, s32, s32);  // fn_00540a50
 void clear_person_links(s32);  // fn_00549c90
 s32 random_below(s32);  // fn_0090cfc0
-struct Plain { s16 day, year; s32 leap; Plain fn_0054cc30(s32, s32); };
+struct Plain {
+    s16 day, year;
+    s32 leap;
+    Plain get_span_between_dates(s32, s32);  // fn_0054cc30
+};
 struct T {
     Date copy_date(s32);  // fn_00417c10
     s32 calculate_player_value(s32, s32, s32, s32, s32);  // fn_004d0c60
-    Date fn_0054cc30(s32, s32);
+    Date get_span_between_dates(s32, s32);  // fn_0054cc30
     void get_days_since(s32, s32);  // fn_0054cdb0
     s8 get_language_level(s32, s32, u8, s32);  // fn_007c6830
     void set_new_contract(Person *, s32);  // fn_0085e960
     double calculate_demanded_wage(s32, s32, s32, s32, s32, s32);  // fn_00864550
 };
-struct V98_0 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual s32 call(); };
-struct V9c_1 { virtual void v0(); virtual void v1(); virtual void v2(); virtual void v3(); virtual void v4(); virtual void v5(); virtual void v6(); virtual void v7(); virtual void v8(); virtual void v9(); virtual void v10(); virtual void v11(); virtual void v12(); virtual void v13(); virtual void v14(); virtual void v15(); virtual void v16(); virtual void v17(); virtual void v18(); virtual void v19(); virtual void v20(); virtual void v21(); virtual void v22(); virtual void v23(); virtual void v24(); virtual void v25(); virtual void v26(); virtual void v27(); virtual void v28(); virtual void v29(); virtual void v30(); virtual void v31(); virtual void v32(); virtual void v33(); virtual void v34(); virtual void v35(); virtual void v36(); virtual void v37(); virtual void v38(); virtual s32 call(); };
+struct V98_0 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual s32 call();
+};
+struct V9c_1 {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+    virtual void v5();
+    virtual void v6();
+    virtual void v7();
+    virtual void v8();
+    virtual void v9();
+    virtual void v10();
+    virtual void v11();
+    virtual void v12();
+    virtual void v13();
+    virtual void v14();
+    virtual void v15();
+    virtual void v16();
+    virtual void v17();
+    virtual void v18();
+    virtual void v19();
+    virtual void v20();
+    virtual void v21();
+    virtual void v22();
+    virtual void v23();
+    virtual void v24();
+    virtual void v25();
+    virtual void v26();
+    virtual void v27();
+    virtual void v28();
+    virtual void v29();
+    virtual void v30();
+    virtual void v31();
+    virtual void v32();
+    virtual void v33();
+    virtual void v34();
+    virtual void v35();
+    virtual void v36();
+    virtual void v37();
+    virtual void v38();
+    virtual s32 call();
+};
 
 #pragma optimize("p", on)
 inline void *operator new(unsigned int, void *place) { return place; }
@@ -538,7 +623,7 @@ void T::set_new_contract(Person *person, s32 wage)
                 joined_date_address = (s32)person + 62;
                 self->contract_type = self->contract_type & 194 | 2;
                 ((T *)(u32)game_date)->get_days_since(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4));
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4))));
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)joined_date_address, *(s32 *)(joined_date_address + 4))));
                 ((T *)((s32)self + 37))->copy_date(joined_date_address);
                 years_since_joined = *(u16 *)((u8 *)&date + 2);
                 if (kept_wage > 32500.0 && years_since_joined > 1) {
@@ -590,7 +675,7 @@ void T::set_new_contract(Person *person, s32 wage)
             if (date_earlier((u32)(u8 *)&joined_date_copy, (u32)game_date) != 0) {
                 start_date_address = (s32)self + 37;
                 ((T *)start_date_address)->copy_date((s32)person + 62);
-                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->fn_0054cc30(*(s32 *)start_date_address, *(s32 *)(start_date_address + 4))));
+                ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)game_date)->get_span_between_dates(*(s32 *)start_date_address, *(s32 *)(start_date_address + 4))));
                 if (*(u16 *)((u8 *)&date + 2) > 2) {
                     *(s16 *)((s32)self + 39) = *(s16 *)game_year - 1;
                 }
@@ -966,29 +1051,29 @@ void StaffContracts::format_bonus(s8 bonus, char *out, u32 flags, s8 name_only)
 // fn_0085f940 exact alone
 #include "match.h"
 
-extern "C" u8 g_00a83788[];
-extern "C" u8 g_00a8379c[];
-extern "C" u8 g_00a837b8[];
-extern "C" u8 g_00a837d4[];
-extern "C" u8 g_00a837f0[];
-extern "C" u8 g_00a8380c[];
+extern "C" u8 get_release_clause_name_text_6[];  // g_00a83788
+extern "C" u8 get_release_clause_name_text_5[];  // g_00a8379c
+extern "C" u8 get_release_clause_name_text_4[];  // g_00a837b8
+extern "C" u8 get_release_clause_name_text_3[];  // g_00a837d4
+extern "C" u8 get_release_clause_name_text_2[];  // g_00a837f0
+extern "C" u8 get_release_clause_name_text_1[];  // g_00a8380c
 s8 *format_text(s32, s8 *);  // fn_0066f4e0
 
 s8 *__stdcall fn_0085f940(s8 sel, s32 val, u32 unused_a, u32 unused_b)
 {
     switch (sel) {
     case 0:
-        return format_text(val, (s8 *)g_00a8380c);
+        return format_text(val, (s8 *)get_release_clause_name_text_1);
     case 1:
-        return format_text(val, (s8 *)g_00a837f0);
+        return format_text(val, (s8 *)get_release_clause_name_text_2);
     case 2:
-        return format_text(val, (s8 *)g_00a837d4);
+        return format_text(val, (s8 *)get_release_clause_name_text_3);
     case 3:
-        return format_text(val, (s8 *)g_00a837b8);
+        return format_text(val, (s8 *)get_release_clause_name_text_4);
     case 4:
-        return format_text(val, (s8 *)g_00a8379c);
+        return format_text(val, (s8 *)get_release_clause_name_text_5);
     default:
-        return format_text(val, (s8 *)g_00a83788);
+        return format_text(val, (s8 *)get_release_clause_name_text_6);
     }
 }
 
@@ -2527,7 +2612,7 @@ s32 StaffContracts::set_offer_terms(Person *person, Club *club, s32 wage, s8 squ
                     all_transfers->find_next_window_date((TransferOffer *)offer_slot->id, (ClubRecords2 *)&self->start_date);
                 }
             } else {
-                all_transfers->find_next_window_date_2(club, (ClubRecords2 *)&self->start_date);
+                all_transfers->find_next_club_window_date(club, (ClubRecords2 *)&self->start_date);
             }
         }
         ((ClubRecords2 *)&self->start_date)->copy_date(&game_date);
@@ -2838,7 +2923,7 @@ u32 StaffContracts::set_demanded_wage(s32 *person)
 {
     s32 *this_ = (s32 *)this;
     ((T *)this_)->calculate_wage(person, *(u32 *)((s8 *)person + 0x39), 1, -1, 0xb, 0);
-    u32 demanded_wage = (u32)fn_00945640();
+    u32 demanded_wage = (u32)truncate_float_to_integer();
     *(u32 *)(this_ + 3) = demanded_wage;
     if ((s32)demanded_wage < 0x37) {
         *(u32 *)(this_ + 3) = 0x37;
@@ -2856,8 +2941,8 @@ struct Bits0_6 {
 extern "C" double pow(double, double);
 #pragma optimize("p", on)
 namespace here {
-    s32 fn_00547770(s32, s32);
-    s32 fn_00946a04() throw();
+    s32 get_club_default_lookup(s32, s32);  // fn_00547770
+    s32 next_runtime_random() throw();  // fn_00946a04
 }
 
 double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_budget, u8 flags, s8 job, s8 extra)
@@ -3524,7 +3609,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
             }
             if (person->club == 0 && (age < 33 || person->international_caps == 0 || player->work_rate + person->determination > 30 || person->id % 15 == 0 || club->reputation > 0x1194)) {
                 days_since = (double)((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap);
-                if (here::fn_00547770((s32)club, (u32)&game_date) != 0) {
+                if (here::get_club_default_lookup((s32)club, (u32)&game_date) != 0) {
                     days_since += 60.0;
                 }
                 number_18 = 1.375 - days_since * 0.012500000186264515;
@@ -3536,7 +3621,7 @@ double StaffContracts::calculate_wage(Person *person, Club *club, s32 ignore_bud
             goto go_on_26;
         }
         print_to_text(text_buffer, calculate_wage_text_1, person->first_name, person->second_name, person_id);
-        wage = (double)(s32)((s64)here::fn_00946a04() * 4 / 0x8000) * 550.0;
+        wage = (double)(s32)((s64)here::next_runtime_random() * 4 / 0x8000) * 550.0;
         goto go_on_26;
     }
     if (job == 11 || job == 6) {
@@ -4051,8 +4136,8 @@ struct Bits0_6 {
 extern "C" double pow(double, double);
 #pragma optimize("p", on)
 namespace here {
-    s32 fn_00547770(s32, s32);
-    s32 fn_00946a04() throw();
+    s32 get_club_default_lookup(s32, s32);  // fn_00547770
+    s32 next_runtime_random() throw();  // fn_00946a04
 }
 
 double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget, s32 flags, s8 job, s8 extra)
@@ -4799,7 +4884,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
                 if (days_since > 250.0) {
                     days_since = 250.0;
                 }
-                if (here::fn_00547770((s32)club, (u32)&game_date) != 0) {
+                if (here::get_club_default_lookup((s32)club, (u32)&game_date) != 0) {
                     days_since += 60.0;
                 }
                 if (days_since > 30.0) {
@@ -4814,7 +4899,7 @@ double T::calculate_demanded_wage(Person *person, Club *club, s32 ignore_budget,
             goto go_on_32;
         }
         print_to_text(text_buffer, calculate_wage_text_1, (s32)person->first_name, (s32)person->second_name, person_id);
-        wage = (double)(s32)((s64)here::fn_00946a04() * 4 / 0x8000) * 550.0;
+        wage = (double)(s32)((s64)here::next_runtime_random() * 4 / 0x8000) * 550.0;
         goto go_on_32;
     }
     if (job == 11 || job == 6) {
@@ -5983,7 +6068,7 @@ struct T {
 void T::check_transfer_request(s32 date)
 {
     StaffContracts *self = (StaffContracts *)((s32)this);
-    s32 club = (*(s32 *)found_contract = ((Entries *)*(s32 *)contract_manager_2)->fn_004cf5a0(*(s32 *)persons + (s32)self->person_id * 110)) != 0 && (*(u8 *)(*(s32 *)found_contract + 0x35) & 0x3f) != 5 ? *(s32 *)clubs + (s32)((PersonContract *)(*(s32 *)found_contract))->club_id * 581 : 0;
+    s32 club = (*(s32 *)found_contract = ((Entries *)*(s32 *)contract_manager_2)->find_contract(*(s32 *)persons + (s32)self->person_id * 110)) != 0 && (*(u8 *)(*(s32 *)found_contract + 0x35) & 0x3f) != 5 ? *(s32 *)clubs + (s32)((PersonContract *)(*(s32 *)found_contract))->club_id * 581 : 0;
     Person *person = (Person *)(*(s32 *)persons + (s32)self->person_id * 110);
     if (club != 0 && (s32)person->player != 0 && (s32)self->club_index == *(s32 *)club && (s8)(self->flags & 8) != 0 && self->field_49 == 0) {
         s32 unsettled = ((T *)(s32)self)->wants_to_leave();
@@ -6118,7 +6203,7 @@ u32 StaffContracts::get_concerns()
 
 // fn_00867700 exact
 namespace here {
-    s32 fn_00549cf0(s32, s32, s32);
+    s32 add_person_link(s32, s32, s32);  // fn_00549cf0
 }
 
 Person *StaffContracts::add_complaint(s32 complaint, Person *report)
@@ -6166,7 +6251,7 @@ Person *StaffContracts::add_complaint(s32 complaint, Person *report)
     }
     if (report != 0) {
         if ((complaint & 0xe0000000u) != 0) {
-            return (Person *)here::fn_00549cf0((s32)&persons[(s32)this->person_id], (s32)report, complaint);
+            return (Person *)here::add_person_link((s32)&persons[(s32)this->person_id], (s32)report, complaint);
         }
     }
     return report;
@@ -6257,10 +6342,10 @@ u32 is_clause_allowed(Person *person, Club *club, s8 clause)
 
 // fn_00867b50 exact
 struct T {
-    u32 fn_00867b50();
+    u32 has_active_release_clause();  // fn_00867b50
 };
 
-u32 T::fn_00867b50()
+u32 T::has_active_release_clause()  // fn_00867b50
 {
     if (*(s8 *)((s32)this + 28) != 2) {
         if (*(s8 *)((s32)this + 29) != 1) {
@@ -6328,10 +6413,10 @@ struct A1 {
 extern "C" u8 game_settings[];  // g_00ae3138
 struct T {
     void step_amount_down(u32);  // fn_0043f580
-    void round_wage_to_currency_2();  // fn_00867c50
+    void round_wage_down_to_currency();  // fn_00867c50
 };
 
-void T::round_wage_to_currency_2()
+void T::round_wage_down_to_currency()
 {
     u32 self = (u32)this;
     u32 result;
@@ -6361,8 +6446,8 @@ struct Bits0_6 {
     u8 field : 6;
 };
 struct T {
-    s32 fn_00456740(s32, s32);
-    s32 fn_004a7f20(s32, s32);
+    s32 is_date_after(s32, s32);  // fn_00456740
+    s32 is_same_date(s32, s32);  // fn_004a7f20
 };
 
 u8 StaffContracts::get_expiry_urgency()
@@ -6371,49 +6456,49 @@ u8 StaffContracts::get_expiry_urgency()
         return 14;
     }
     s32 end_date = (s32)&this->expiry_date;
-    if (((T *)end_date)->fn_00456740(*(s32 *)&game_date, (s32)game_date_second_word) == 0) {
+    if (((T *)end_date)->is_date_after(*(s32 *)&game_date, (s32)game_date_second_word) == 0) {
         return 14;
     }
     if (((Bits0_6 *)&this->contract_type)->field != 2) {
         return 0;
     }
-    if (((T *)end_date)->fn_00456740(*(s32 *)&date_six_months_ahead, (s32)g_00ae1094) != 0) {
+    if (((T *)end_date)->is_date_after(*(s32 *)&date_six_months_ahead, (s32)six_months_ahead_leap_flag) != 0) {
         return 0;
     }
-    if (((T *)end_date)->fn_00456740(*(s32 *)&date_three_months_ahead, (s32)g_00ae1014) != 0) {
-        if (((T *)end_date)->fn_00456740(*(s32 *)&date_four_months_ahead, (s32)g_00ae1064) != 0) {
-            if (((T *)end_date)->fn_00456740(*(s32 *)&date_five_months_ahead, (s32)g_00ae1044) != 0) {
-                if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_six_months_ahead, (s32)g_00ae1094) != 0) {
+    if (((T *)end_date)->is_date_after(*(s32 *)&date_three_months_ahead, (s32)three_months_ahead_leap_flag) != 0) {
+        if (((T *)end_date)->is_date_after(*(s32 *)&date_four_months_ahead, (s32)four_months_ahead_leap_flag) != 0) {
+            if (((T *)end_date)->is_date_after(*(s32 *)&date_five_months_ahead, (s32)five_months_ahead_leap_flag) != 0) {
+                if (((T *)end_date)->is_same_date(*(s32 *)&date_six_months_ahead, (s32)six_months_ahead_leap_flag) != 0) {
                     return 1;
                 }
                 return 2;
             }
-            if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_five_months_ahead, (s32)g_00ae1044) != 0) {
+            if (((T *)end_date)->is_same_date(*(s32 *)&date_five_months_ahead, (s32)five_months_ahead_leap_flag) != 0) {
                 return 3;
             }
             return 4;
         }
-        if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_four_months_ahead, (s32)g_00ae1064) != 0) {
+        if (((T *)end_date)->is_same_date(*(s32 *)&date_four_months_ahead, (s32)four_months_ahead_leap_flag) != 0) {
             return 5;
         }
         return 6;
     }
-    if (((T *)end_date)->fn_00456740(*(s32 *)&date_month_ahead, (s32)g_00ae1034) != 0) {
-        if (((T *)end_date)->fn_00456740(*(s32 *)&date_two_months_ahead, (s32)g_00ae105c) != 0) {
-            if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_three_months_ahead, (s32)g_00ae1014) != 0) {
+    if (((T *)end_date)->is_date_after(*(s32 *)&date_month_ahead, (s32)month_ahead_leap_flag) != 0) {
+        if (((T *)end_date)->is_date_after(*(s32 *)&date_two_months_ahead, (s32)two_months_ahead_leap_flag) != 0) {
+            if (((T *)end_date)->is_same_date(*(s32 *)&date_three_months_ahead, (s32)three_months_ahead_leap_flag) != 0) {
                 return 7;
             }
             return 8;
         }
-        if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_two_months_ahead, (s32)g_00ae105c) != 0) {
+        if (((T *)end_date)->is_same_date(*(s32 *)&date_two_months_ahead, (s32)two_months_ahead_leap_flag) != 0) {
             return 9;
         }
         return 10;
     }
-    if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_month_ahead, (s32)g_00ae1034) != 0) {
+    if (((T *)end_date)->is_same_date(*(s32 *)&date_month_ahead, (s32)month_ahead_leap_flag) != 0) {
         return 11;
     }
-    if (((T *)end_date)->fn_004a7f20(*(s32 *)&date_week_ahead, (s32)g_00ae104c) == 0) {
+    if (((T *)end_date)->is_same_date(*(s32 *)&date_week_ahead, (s32)week_ahead_leap_flag) == 0) {
         return 12;
     }
     return 13;

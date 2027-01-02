@@ -3,16 +3,16 @@
 
 // fn_00778e90 exact
 struct T {
-    s32 fn_00456740(s32, s32);
-    s32 fn_00456770(s32, s32);
+    s32 is_date_after(s32, s32);  // fn_00456740
+    s32 is_date_before(s32, s32);  // fn_00456770
 };
 
 u32 compare_release_dates(ClubScreens *left, s32 right)
 {
-    if (((T *)left)->fn_00456770(*(s32 *)right, *(s32 *)(right + 4)) != 0) {
+    if (((T *)left)->is_date_before(*(s32 *)right, *(s32 *)(right + 4)) != 0) {
         return -1;
     }
-    return ((T *)left)->fn_00456740(*(s32 *)right, *(s32 *)(right + 4)) != 0;
+    return ((T *)left)->is_date_after(*(s32 *)right, *(s32 *)(right + 4)) != 0;
 }
 
 // fn_00778ed0 exact
@@ -182,7 +182,7 @@ void draw_squad_change_screen()
             }
         }
         draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
-        button_box = ((Display *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (char *)layout, 1, 0, 1, 0, -1);
+        button_box = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((T *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
         format_text(text_buffer, yes_label);
@@ -202,8 +202,8 @@ void draw_squad_change_screen()
 
 // fn_00779610 plays
 struct T {
-    s8 fn_0076d810(s32, s32, s32);
-    void fn_007762f0(s32, s32, s32);
+    s8 get_candidate_position_group(s32, s32, s32);  // fn_0076d810
+    void remove_player_from_national_squad(s32, s32, s32);  // fn_007762f0
 };
 
 s32 run_squad_change_click(s32 widget)
@@ -235,7 +235,7 @@ s32 run_squad_change_click(s32 widget)
         s32 needs_replacement = 0;
         if (person->national_job_nation != 0) {
             old_type = screens.get_page_value(3);
-            ((T *)competition_manager)->fn_007762f0(*(s32 *)(team + 83), old_type, (s32)person);
+            ((T *)competition_manager)->remove_player_from_national_squad(*(s32 *)(team + 83), old_type, (s32)person);
             needs_replacement = 0;
             position_group = nation_record_3;
             if (competition_manager->is_squad_picked((Nation *)*(s32 *)(team + 83), old_type) != 0) {
@@ -246,7 +246,7 @@ s32 run_squad_change_click(s32 widget)
                     position_group = nation_record_low_byte;
                     if (human_managers->is_second_option_set(human, 0) == 0) {
                         needs_replacement = 1;
-                        position_group = ((T *)competition_manager)->fn_0076d810((s32)person, nation_record, (s8)(old_type == 2));
+                        position_group = ((T *)competition_manager)->get_candidate_position_group((s32)person, nation_record, (s8)(old_type == 2));
                     }
                 }
             }
@@ -312,7 +312,7 @@ void open_squad_confirm_screen(Person *person, s32 news_id)
 
 // fn_00779a50 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 void draw_squad_confirm_screen()
@@ -333,7 +333,7 @@ void draw_squad_confirm_screen()
     get_club_colours(team, 1, (u32)&title_colour, (u32)&second_colour);
     screens.draw_title_bar(second_colour, title_colour, text_buffer);
     s8 max_size = competition_manager->get_max_squad_size(team, is_youth);
-    s8 min_size = competition_manager->get_max_squad_size_2(team, is_youth);
+    s8 min_size = competition_manager->get_min_squad_size(team, is_youth);
     {
         char squad_name[200];
         if (squad_total <= max_size && squad_total >= min_size) {
@@ -344,7 +344,7 @@ void draw_squad_confirm_screen()
                 format_text(text_buffer, squad_confirm_screen_text_2, team->short_name_gender, team->short_name_gender, squad_name);
             }
             draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
-            s32 button_box = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
+            s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
             format_text(text_buffer, no_label);
             ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
             format_text(text_buffer, yes_label);
@@ -377,7 +377,7 @@ void draw_squad_confirm_screen()
 
 // fn_00779df0 exact
 struct T {
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 
 s32 run_squad_confirm_click(s32 widget)
@@ -413,7 +413,7 @@ s32 run_squad_confirm_click(s32 widget)
         if (announce == 0) {
             List fixtures;
             Date match_date((s16)screens.get_page_value(6), (s16)screens.get_page_value(7));
-            Date day_before = ((T *)&match_date)->fn_0054c8e0(1);
+            Date day_before = ((T *)&match_date)->subtract_days_from_date(1);
             fixture_manager->collect_club_fixtures(*(s32 *)&day_before, *(s32 *)&day_before.year, *(s32 *)&match_date, *(s32 *)&match_date.year, team->id, (LinkedList *)&fixtures, -1, -2, -1);
             *(s32 *)((u8 *)&fixtures + 10) = *(s32 *)((u8 *)&fixtures + 2);
             ScheduledMatch *fixture = (ScheduledMatch *)((LinkedList *)&fixtures)->next_item();
@@ -436,7 +436,7 @@ s32 run_squad_confirm_click(s32 widget)
 
 // fn_0077a140 exact
 namespace here {
-    s8 fn_0053c590(s32, u8, s32);
+    s8 count_club_squad(s32, u8, s32);  // fn_0053c590
 }
 
 void open_squad_update_screen(Person *person, s32 news_id)
@@ -447,7 +447,7 @@ void open_squad_update_screen(Person *person, s32 news_id)
         news_manager->find_news(person, news_id, (NewsObject2 *)&news);
         team = &clubs[((NewsObject *)&news)->get_value(4)];
         s32 is_youth = ((NewsObject *)&news)->get_value(5);
-        s8 squad_total = here::fn_0053c590((s32)team, (s8)(is_youth != 0 ? 8 : 4), 0);
+        s8 squad_total = here::count_club_squad((s32)team, (s8)(is_youth != 0 ? 8 : 4), 0);
         screens.set_page_value(0, (s32)team, 0);
         screens.set_page_value(1, is_youth, 0);
         screens.set_page_value(2, (s32)person, 0);
@@ -458,7 +458,7 @@ void open_squad_update_screen(Person *person, s32 news_id)
 
 // fn_0077a270 exact
 struct T {
-    s32 draw_text(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
+    s32 create_area(s32, s32, s32, s32, u8, s32, u8, s32, s32, s16, s16);  // fn_0055fba0
 };
 
 void draw_squad_update_screen()
@@ -480,14 +480,14 @@ void draw_squad_update_screen()
     get_club_colours(team, 1, (u32)&title_colour_pair, (u32)&second_colour);
     screens.draw_title_bar(second_colour, title_colour_pair, squad_name);
     s8 max_size = competition_manager->get_max_squad_size(team, is_youth);
-    s8 min_size = competition_manager->get_max_squad_size_2(team, is_youth);
+    s8 min_size = competition_manager->get_min_squad_size(team, is_youth);
     if (squad_total <= max_size && squad_total >= min_size) {
         format_text(text_buffer, squad_confirm_screen_text_1);
         screens.draw_heading(text_buffer, 1);
         format_team_name(team, is_youth, squad_name, 200, 3, 1);
         format_text(text_buffer, squad_confirm_screen_text_2, team->short_name_gender, team->short_name_gender, squad_name);
         draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
-        s32 button_box = ((T *)page_displays[current_page].display)->draw_text(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
+        s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, yes_label);
@@ -517,7 +517,7 @@ void draw_squad_update_screen()
 
 // fn_0077a610 plays
 struct T {
-    s32 fn_004a7f20(s32, s32);
+    s32 is_same_date(s32, s32);  // fn_004a7f20
     s32 get_squad_type(s32, s32);  // fn_0076d780
 };
 
@@ -536,7 +536,7 @@ s32 run_squad_update_click(s32 widget)
         slot = team->squad;
         for (s32 slots_left = 50; slots_left != 0; slots_left--) {
             member = *slot;
-            if (member != 0 && member->id < person_count && (s8)(member->playing_squad & (is_youth != 0 ? 8 : 4)) != 0 && ((T *)&member->joined_nation)->fn_004a7f20(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
+            if (member != 0 && member->id < person_count && (s8)(member->playing_squad & (is_youth != 0 ? 8 : 4)) != 0 && ((T *)&member->joined_nation)->is_same_date(*(s32 *)&game_date, (s32)game_date_second_word) != 0) {
                 competition_manager->add_call_up_news(member, team->nation, competition_manager->get_squad_type(team, is_youth));
             }
             slot++;

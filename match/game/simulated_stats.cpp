@@ -33,7 +33,7 @@ extern "C" s32 competition_manager;
 extern "C" s32 is_game_in_progress;
 s32 find_first_matching_file(s32, s32, s32);  // fn_004c0aa0
 void close_file_search(s32);  // fn_004c0c10
-void do_nothing_finland_awards();  // fn_005a8f60
+void do_nothing_at_all();  // fn_005a8f60
 void shut_down_game();  // fn_005cc7d0
 void show_message(s32, s32, s32);  // fn_005e8290
 void format_text(s32, s32, ...);  // fn_0066f4e0
@@ -45,13 +45,13 @@ extern "C" s32 allocate(s32);  // fn_00944e46
 extern "C" void free_memory(s32);  // fn_009452ca
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 struct T {
-    s32 fn_00775790(s32);
-    s32 fn_0084b940(s32);  // init
-    void fn_0084c510(s32);  // load
+    s32 is_human_or_all_star_club(s32);  // fn_00775790
+    s32 init(s32);  // fn_0084b940
+    void load(s32);  // fn_0084c510
 };
 #pragma pack(1)
 
-s32 T::fn_0084b940(s32 save_file)
+s32 T::init(s32 save_file)  // fn_0084b940
 {
     struct Frame {
         char message_body_2[256];
@@ -128,7 +128,7 @@ s32 T::fn_0084b940(s32 save_file)
     }
 go_on:;
     if (save_file != 0) {
-        ((T *)self)->fn_0084c510(save_file);
+        ((T *)self)->load(save_file);
         return self;
     }
     club_list = allocate(*(s32 *)club_count * 4);
@@ -142,7 +142,7 @@ go_on:;
             *(s32 *)left_button_down = 0;
         }
         shut_down_game();
-        do_nothing_finland_awards();
+        do_nothing_at_all();
         exit_program(-1);
     }
     if (*(s32 *)club_count > 0) {
@@ -153,7 +153,7 @@ go_on:;
             division = *(s32 *)(reserve_division_address - 9);
             if (division == 0 || *(s32 *)(competition_objects + *(s32 *)division * 4) == 0) {
                 reserve_division = *(s32 *)reserve_division_address;
-                if ((reserve_division == 0 || *(s32 *)(competition_objects + *(s32 *)reserve_division * 4) == 0) && ((T *)competition_manager)->fn_00775790(i * 581 + *(s32 *)clubs) == 0) {
+                if ((reserve_division == 0 || *(s32 *)(competition_objects + *(s32 *)reserve_division * 4) == 0) && ((T *)competition_manager)->is_human_or_all_star_club(i * 581 + *(s32 *)clubs) == 0) {
                     club_total++;
                     next_write_address = list_write_address + 4;
                     *(s32 *)list_write_address = ((Club *)(i * 581 + *(s32 *)clubs))->id;
@@ -269,21 +269,21 @@ void SimulatedStats::free_groups()
 // fn_0084be20 plays
 struct T {
     Date add_days_to_date(s32);  // fn_0054c5b0
-    Date fn_0054c8e0(s32);
+    Date subtract_days_from_date(s32);  // fn_0054c8e0
     s16 collect_club_fixtures(s32, u16, u16, u16, s32, s32, s32, s8, s8);  // fn_005acbe0
     s8 set_up_match(s32, s32, s32, s32);  // fn_006b7f20
-    void fn_006b97a0();
+    void destroy_match_engine();  // fn_006b97a0
 };
 #include "never_set.h"
 struct Words2 {
     u32 at[2];
 };
-extern "C" void __stdcall fn_009463af(s32, s32, s32, s32, s32);
-struct fn_006b7e50 { u8 body[0xf63b]; fn_006b7e50(); };
+extern "C" void __stdcall construct_object_array(s32, s32, s32, s32, s32);  // fn_009463af
+struct MatchEngineObject { u8 body[0xf63b]; MatchEngineObject(); };  // fn_006b7e50
 #pragma pack(1)
 namespace here {
-    void fn_00453c10();
-    void fn_00453c30();
+    void destroy_rows();  // fn_00453c10
+    void construct_rows();  // fn_00453c30
 }
 void before() {}
 
@@ -356,10 +356,10 @@ u32 SimulatedStats::simulate_weekly_matches()
     s8 screen_guard_bits;
     NEVER_SET(*(u16 *)&frame.fixture[56], 0x2a20);
     NEVER_SET(*(u8 *)&frame.fixture[78], 0x51);
-    screen_guard_bits = g_00dd7160;
+    screen_guard_bits = weekly_matches_static_guard;
     if ((s8)(screen_guard_bits & 1) == 0) {
-        g_00dd7160 = screen_guard_bits | 1;
-        fn_009463af((u32)simulate_weekly_matches_text_1, 1573, 2, (u32)here::fn_00453c30, (u32)here::fn_00453c10);
+        weekly_matches_static_guard = screen_guard_bits | 1;
+        construct_object_array((u32)simulate_weekly_matches_text_1, 1573, 2, (u32)here::construct_rows, (u32)here::destroy_rows);
         at_exit((u32)destroy_static_screens);
     }
     for (swap_index = 0; swap_index < this->group_count; swap_index++) {
@@ -389,7 +389,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                 club_id_slot = &frame.value_2;
                 do {
                     *club_id_slot = *(s32 *)(entry_offset + (s32)this->groups);
-                    Date date = ((T *)&game_date)->fn_0054c8e0(2);
+                    Date date = ((T *)&game_date)->subtract_days_from_date(2);
                     start_date_words = (s32 *)&date;
                     start_day = *start_date_words;
                     start_second_word = start_date_words[1];
@@ -508,7 +508,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                     frame.fixture[76] = -1;
                     frame.fixture[77] = 0;
                     squad_filler->fill_fixture_squads((MatchFixture *)frame.fixture, -2, 0);
-                    match = (MatchEng *)new fn_006b7e50();
+                    match = (MatchEng *)new MatchEngineObject();
                     if (match == 0) {
                         REPORT_ERROR(simulated_stats_source, 350);
                     } else if (((T *)match)->set_up_match((u32)frame.fixture, 1, 0, 0) != 0) {
@@ -519,7 +519,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                         injury_manager->apply_match_fatigue((MatchFixture *)(u32)frame.fixture, simulate_weekly_matches_text_2);
                         award_manager->record_match_ratings((StaffContracts *)frame.fixture, simulate_weekly_matches_text_2);
                         all_transfers->record_match_appearances((MatchFixture *)(u32)frame.fixture, simulate_weekly_matches_text_2);
-                        ((T *)match)->fn_006b97a0();
+                        ((T *)match)->destroy_match_engine();
                         delete_object((s32)match);
                         virtual_staff->remove_fixture_squads((MatchFixture *)(Preferences *)frame.fixture);
                         pair_index += 2;
@@ -562,7 +562,7 @@ u32 SimulatedStats::load(char *path)
             REPORT_ERROR(simulated_stats_source, 495);
             return 0;
         }
-        flush_buffered((u32)&value);
+        close_buffered_file((u32)&value);
         return 1;
     }
     return 0;
@@ -613,7 +613,7 @@ void SimulatedStats::save(char *path)
         left_button_down = 0;
         return;
     }
-    flush_buffered((u32)&file_handle);
+    close_buffered_file((u32)&file_handle);
 }
 
 // fn_0084c7d0 exact
@@ -628,14 +628,14 @@ void exit_hook()
 }
 
 // fn_0084c7f0 exact
-s32 __stdcall fn_00944c10(s32, s32, s32, s32, s32, s32, s32);
+s32 __stdcall enumerate_printers(s32, s32, s32, s32, s32, s32, s32);  // fn_00944c10
 
 s8 has_printer()
 {
     s32 value;
     s32 value_2;
     char text[20];
-    if (fn_00944c10(2, 0, 5, (u32)text, 20, (u32)&value_2, (u32)&value) != 0) {
+    if (enumerate_printers(2, 0, 5, (u32)text, 20, (u32)&value_2, (u32)&value) != 0) {
         return (u32)value > 0;
     }
     return 0;
@@ -654,7 +654,7 @@ extern "C" __declspec(dllimport) void __stdcall DeleteObject(s32);
 extern "C" __declspec(dllimport) s32 __stdcall EndDoc(s32);
 extern "C" __declspec(dllimport) s32 __stdcall StartDocA(s32, s32);
 #pragma pack(1)
-s32 __stdcall fn_00944c16(s32);
+s32 __stdcall show_print_dialog(s32);  // fn_00944c16
 
 u32 SimulatedStats::print_text_lines(s32 lines, s32 count, s16 lines_per_inch)
 {
@@ -694,17 +694,17 @@ u32 SimulatedStats::print_text_lines(s32 lines, s32 count, s16 lines_per_inch)
     *(s32 *)&frame.text[54] = 0;
     *(s32 *)&frame.text[58] = 0;
     *(s32 *)&frame.text[62] = 0;
-    have_printer = fn_00944c16((u32)frame.text);
+    have_printer = show_print_dialog((u32)frame.text);
     if (have_printer != 0) {
         frame.values[0] = 20;
-        frame.values[1] = (u32)g_00a827dc;
+        frame.values[1] = (u32)printout_document_name;
         frame.values[2] = 0;
         frame.values[3] = 0;
         frame.values[4] = 0;
         job = StartDocA(*(s32 *)&frame.text[16], (u32)frame.values);
         if (job > 0) {
             if (lines != 0) {
-                font = CreateFontA(0, GetDeviceCaps(*(s32 *)&frame.text[16], 8) / lines_per_inch, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (u32)g_00a827d4);
+                font = CreateFontA(0, GetDeviceCaps(*(s32 *)&frame.text[16], 8) / lines_per_inch, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (u32)printout_font_name);
                 if (font != 0) {
                     if (GetTextMetricsA(*(s32 *)&frame.text[16], (u32)frame.values_2) != 0) {
                         i = 0;
@@ -755,14 +755,14 @@ u32 SimulatedStats::print_text_lines(s32 lines, s32 count, s16 lines_per_inch)
 
 // fn_0084ca80 exact
 extern "C" s32 *memset(s32 *, s32, u32);
-s32 __stdcall fn_00944c22(s32, s32, s32);
+s32 __stdcall create_direct_sound(s32, s32, s32);  // fn_00944c22
 
 SimulatedStats *SimulatedStats::init_sound_device()
 {
     this->field_2c = 0;
     memset((s32 *)this, 0, 40);
     s32 device = (s32)this + 40;
-    if (fn_00944c22(0, device, 0) != 0) {
+    if (create_direct_sound(0, device, 0) != 0) {
         *(s32 *)device = 0;
         return this;
     }

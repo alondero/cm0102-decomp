@@ -84,7 +84,7 @@ void LinkedList::clear_list()
 struct T {
     u32 append_item(s32, s32);  // fn_0068d0d0
 };
-struct fn_0068cfc0 { u8 body[0xe]; fn_0068cfc0(s32, s32); };
+struct ListNodeObject { u8 body[0xe]; ListNodeObject(s32, s32); };  // fn_0068cfc0
 void before() {}
 
 u32 T::append_item(s32 value, s32 size)
@@ -96,13 +96,13 @@ u32 T::append_item(s32 value, s32 size)
     ListNode *old_next_node;
     ListNode *new_node;
     if (self->item_count == 0) {
-        result = (ListNode *)new fn_0068cfc0(value, size);
+        result = (ListNode *)new ListNodeObject(value, size);
         self->head_node = result;
         if (result == 0) {
             return (s32)result;
         }
     } else {
-        new_node = (ListNode *)new fn_0068cfc0(value, size);
+        new_node = (ListNode *)new ListNodeObject(value, size);
         self->tail_node->next_node = new_node;
         list_node = self->tail_node;
         old_next_node = list_node->next_node;
@@ -284,8 +284,8 @@ void LinkedList::copy_list_from(LinkedList *source)
 struct T {
     u32 run_game(s32, u32, s32, u32);  // fn_0068d370
 };
-extern "C" u8 g_009670e8[];
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" u8 get_last_error_import[];  // g_009670e8
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::run_game(s32 instance, u32 previous_instance, s32 command_line, u32 show_mode)
 {
@@ -297,14 +297,14 @@ u32 T::run_game(s32 instance, u32 previous_instance, s32 command_line, u32 show_
     s32 value_2 = 260;
     s32 value_3 = 1;
     arguments[0] = 0;
-    instance_mutex = (*(s32 (__stdcall **)(s32, s32, s32))g_00967080)(0, 0, (u32)g_009f183c);
-    if ((*(s32 (**)())g_009670e8)() == 183) {
+    instance_mutex = (*(s32 (__stdcall **)(s32, s32, s32))create_mutex_import)(0, 0, (u32)instance_mutex_name);
+    if ((*(s32 (**)())get_last_error_import)() == 183) {
         show_message(run_game_text_1, run_game_text_2, 0);
-        fn_00945934(-1);
+        exit_program(-1);
     }
     set_cursor_hiding(1);
-    if ((*(s32 (__stdcall **)(s32, s32, s32, s32, s32))g_00967000)(-0x7ffffffe, (u32)g_009f17ac, 0, 0xf003f, (u32)&value) == 0 && (*(s32 (__stdcall **)(s32, s32, s32, s32, s32, s32))g_00967004)(value, (u32)g_009f17a0, 0, (u32)&value_3, (u32)arguments, (u32)&value_2) == 0) {
-        if (fn_00953344((u32)arguments) == 0) {
+    if ((*(s32 (__stdcall **)(s32, s32, s32, s32, s32))registry_open_key_import)(-0x7ffffffe, (u32)game_registry_key_path, 0, 0xf003f, (u32)&value) == 0 && (*(s32 (__stdcall **)(s32, s32, s32, s32, s32, s32))registry_query_value_import)(value, (u32)install_location_registry_value, 0, (u32)&value_3, (u32)arguments, (u32)&value_2) == 0) {
+        if (change_current_directory((u32)arguments) == 0) {
             print_to_text(text_buffer, run_game_text_3, arguments);
         } else {
             print_to_text(text_buffer, run_game_text_4, arguments);
@@ -323,7 +323,7 @@ u32 T::run_game(s32 instance, u32 previous_instance, s32 command_line, u32 show_
     shut_down_game();
     s32 instance_mutex_2 = instance_mutex;
     if (instance_mutex_2 != 0) {
-        (*(void (__stdcall **)(s32))g_009670ec)(instance_mutex_2);
+        (*(void (__stdcall **)(s32))close_handle_import)(instance_mutex_2);
         instance_mutex = 0;
     }
     return 0;
@@ -342,7 +342,7 @@ extern "C" u8 g_009671e4[];
 extern "C" u8 g_009671f0[];
 extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
-extern "C" u8 g_009f1734[];
+extern "C" u8 run_game_text_5[];  // g_009f1734
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 current_tick_count[];  // g_00b67a08
 extern "C" u8 left_button_down[];  // g_00b67a34
@@ -353,9 +353,9 @@ s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
 extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
-extern "C" s32 fn_00947299();
+extern "C" s32 get_elapsed_milliseconds();  // fn_00947299
 
-s32 fn_0068d520()
+s32 pump_messages()  // fn_0068d520
 {
     u8 text[28];
     u8 unused[256];
@@ -377,7 +377,7 @@ s32 fn_0068d520()
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((u32)g_009f1734, 0, 0, (s32)file_name, (s32)file_type);
+                    split_path((u32)run_game_text_5, 0, 0, (s32)file_name, (s32)file_type);
                     print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 276);
                     show_message((u32)error_title, (u32)message_text, 0);
                     *(s32 *)left_button_down = 0;
@@ -387,7 +387,7 @@ s32 fn_0068d520()
             }
         }
     }
-    s32 result = fn_00947299();
+    s32 result = get_elapsed_milliseconds();
     *(s32 *)current_tick_count = result;
     return result;
 }
@@ -420,22 +420,22 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
                 command_code = word_param - 33;
                 switch ((s32)command_code) {
                 case 0:
-                    screens.set_display_pair(3, 1);
+                    screens.click_saved_spot(3, 1);
                     return 0;
                 case 1:
-                    screens.set_display_pair(2, 1);
+                    screens.click_saved_spot(2, 1);
                     return 0;
                 case 2:
-                    screens.set_display_pair(4, 1);
+                    screens.click_saved_spot(4, 1);
                     return 0;
                 case 3:
-                    screens.set_display_pair(5, 1);
+                    screens.click_saved_spot(5, 1);
                     return 0;
                 case 5:
-                    screens.set_display_pair(1, 1);
+                    screens.click_saved_spot(1, 1);
                     return 0;
                 case 7:
-                    screens.set_display_pair(0, 1);
+                    screens.click_saved_spot(0, 1);
                     break;
                 }
                 return 0;
@@ -465,7 +465,7 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
                 if (word_param == 0) {
                     if (is_fullscreen() != 0 && is_display_disabled == 0) {
                         ChangeDisplaySettingsA(0, 0);
-                        do_nothing_finland_awards();
+                        do_nothing_at_all();
                         CloseWindow(main_window);
                         return 0;
                     }
@@ -509,7 +509,7 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
                 if (wheel_steps <= 0) {
                     second = -second;
                 }
-                screens.set_display_pair(wheel_steps > 0, second);
+                screens.click_saved_spot(wheel_steps > 0, second);
             }
             return 1;
         case 0:
@@ -521,7 +521,7 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
         case 3:
             if (input_block_timer == 0) {
                 right_button_down = 1;
-                g_00b67a1c = 1;
+                is_right_click_pending = 1;
             }
             return 0;
         case 1:

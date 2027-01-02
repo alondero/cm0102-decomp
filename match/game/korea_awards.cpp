@@ -7,14 +7,24 @@ struct A1 {
     u32 handler;
     s32 state;
 };
-struct fn_00767af0 { u8 body[0xf]; fn_00767af0(u32); };
-struct fn_00768290_007682b0 { virtual void fn_0066e170(); fn_00768290_007682b0(); ~fn_00768290_007682b0(); };
+struct MonthRatingsObject { u8 body[0xf]; MonthRatingsObject(u32); };  // fn_00767af0
+struct NationAwardsObject {  // fn_00768290_007682b0
+    virtual void create_awards_2();  // fn_0066e170
+    NationAwardsObject();
+    ~NationAwardsObject();
+};
 #pragma pack(push, 1)
-struct fn_0066e030 : fn_00768290_007682b0 { fn_0066e030(u32); virtual void fn_0066e4d0(); virtual void fn_007683a0(); virtual void fn_0066e610(); virtual void fn_0048cea0(); };
+struct SouthKoreanAwardsObject : NationAwardsObject {  // fn_0066e030
+    SouthKoreanAwardsObject(u32);
+    virtual void give_awards_on_date_korea_rules();  // fn_0066e4d0
+    virtual void add_match_ratings();  // fn_007683a0
+    virtual void pick_monthly_winners();  // fn_0066e610
+    virtual void ignore_value();  // fn_0048cea0
+};
 #pragma pack(pop)
 
-fn_0066e030::fn_0066e030(u32 input)
-    : fn_00768290_007682b0()
+SouthKoreanAwardsObject::SouthKoreanAwardsObject(u32 input)
+    : NationAwardsObject()
 {
     u32 self = (u32)this;
     char scratch__108[256];
@@ -30,7 +40,7 @@ fn_0066e030::fn_0066e030(u32 input)
             return;
         }
     }
-    result = (MonthRatings *)new fn_00767af0(0);
+    result = (MonthRatings *)new MonthRatingsObject(0);
     *(u32 *)(self + 0x0a) = (u32)result;
     if (result == 0) {
         split_path(korea_awards_create_awards_text_1, 0, 0, (char *)&scratch__108, (char *)&scratch__8);
@@ -45,9 +55,9 @@ fn_0066e030::fn_0066e030(u32 input)
 
 // fn_0066e170 exact
 extern "C" s32 abs(s32);
-struct fn_008af520 { u8 body[0x25d]; fn_008af520(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_0092fe80 { u8 body[0x2b]; fn_0092fe80(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };
-struct fn_00766e10 { u8 body[0xa2]; fn_00766e10(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };
+struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
+struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
+struct MonthlyAwardObject { u8 body[0xa2]; MonthlyAwardObject(s32, s32, s32, s32, s32, s32, s32, u16, s32, u16, s32, s32); };  // fn_00766e10
 
 MonthAward *KoreaAwards::create_awards(char *file)
 {
@@ -74,13 +84,13 @@ MonthAward *KoreaAwards::create_awards(char *file)
         if (abs(save_version) < 0x3e047) {
             last_file = 0;
         }
-        this->awards[0] = (s32)new fn_008af520(nation, award_count++, SOUTH_KOREA_BEST_11_OF_THE_YEAR, 2500, 1200, -1, 0, 0, (s32)file, 1);
-        this->awards[1] = (s32)new fn_00766e10(nation, award_count++, SOUTH_KOREA_PLAYER_OF_THE_MONTH, 1500, 750, -1, 2, year, 10, year, (s32)file, 1);
-        this->awards[2] = (s32)new fn_0092fe80(nation, award_count++, SOUTH_KOREA_MANAGER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)file, 0);
-        this->awards[3] = (s32)new fn_0092fe80(nation, award_count++, SOUTH_KOREA_PLAYER_OF_THE_YEAR, 1500, 500, -1, 0, 0, 0, (s32)file, 1);
-        this->awards[4] = (s32)new fn_0092fe80(nation, award_count++, SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 1, (s32)last_file, 1);
-        this->awards[5] = (s32)new fn_0092fe80(nation, award_count++, SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR, 500, 400, -1, 0, 0, 0, (s32)file, 1);
-        result = (MonthAward *)new fn_0092fe80(nation, award_count, SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)last_file, 1);
+        this->awards[0] = (s32)new TeamSelectionAwardObject(nation, award_count++, SOUTH_KOREA_BEST_11_OF_THE_YEAR, 2500, 1200, -1, 0, 0, (s32)file, 1);
+        this->awards[1] = (s32)new MonthlyAwardObject(nation, award_count++, SOUTH_KOREA_PLAYER_OF_THE_MONTH, 1500, 750, -1, 2, year, 10, year, (s32)file, 1);
+        this->awards[2] = (s32)new YearlyAwardObject(nation, award_count++, SOUTH_KOREA_MANAGER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)file, 0);
+        this->awards[3] = (s32)new YearlyAwardObject(nation, award_count++, SOUTH_KOREA_PLAYER_OF_THE_YEAR, 1500, 500, -1, 0, 0, 0, (s32)file, 1);
+        this->awards[4] = (s32)new YearlyAwardObject(nation, award_count++, SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 1, (s32)last_file, 1);
+        this->awards[5] = (s32)new YearlyAwardObject(nation, award_count++, SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR, 500, 400, -1, 0, 0, 0, (s32)file, 1);
+        result = (MonthAward *)new YearlyAwardObject(nation, award_count, SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR, 1000, 500, -1, 0, 0, 0, (s32)last_file, 1);
         this->awards[6] = (s32)result;
     }
     return result;

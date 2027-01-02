@@ -49,13 +49,31 @@ struct A2 {
     u32 saved_object;
     A1 seh;
 };
-struct fn_008e84a0_008e8540 { virtual void fn_00583470(); fn_008e84a0_008e8540(u32, s32, s32, u32, u32); ~fn_008e84a0_008e8540(); };
+struct TransferRulesObject {  // fn_008e84a0_008e8540
+    virtual void ignore_value();  // fn_00583470
+    TransferRulesObject(u32, s32, s32, u32, u32);
+    ~TransferRulesObject();
+};
 #pragma pack(push, 1)
-struct fn_007d3d80 : fn_008e84a0_008e8540 { fn_007d3d80(u32, s32, s32, u32, u32); virtual void fn_00583470_1(); virtual void fn_00583470_2(); virtual void fn_007d4040(); virtual void fn_007d3ef0(); virtual void fn_0040a5f0(); virtual void fn_0066e770(); virtual void fn_007d43c0(); virtual void fn_0040a600(); virtual void fn_0040a610(); virtual void fn_008e8bd0(); virtual void fn_008e9080(); virtual void fn_008e91b0(); };
+struct PortugalTransferRulesObject : TransferRulesObject {  // fn_007d3d80
+    PortugalTransferRulesObject(u32, s32, s32, u32, u32);
+    virtual void ignore_value_1();  // fn_00583470_1
+    virtual void ignore_value_2();  // fn_00583470_2
+    virtual void check_offer_foreigner_limit();  // fn_007d4040
+    virtual void check_foreigner_limit();  // fn_007d3ef0
+    virtual void get_slot5_value();  // fn_0040a5f0
+    virtual void is_cup_tied_korea_rules();  // fn_0066e770
+    virtual void set_match_rules();  // fn_007d43c0
+    virtual void get_slot8_value();  // fn_0040a600
+    virtual void get_slot9_value();  // fn_0040a610
+    virtual void get_loan_period();  // fn_008e8bd0
+    virtual void post_deadline_news();  // fn_008e9080
+    virtual void compose_deadline_news();  // fn_008e91b0
+};
 #pragma pack(pop)
 
-fn_007d3d80::fn_007d3d80(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
-    : fn_008e84a0_008e8540(value, value_2, value_3, value_4, value_5)
+PortugalTransferRulesObject::PortugalTransferRulesObject(u32 value, s32 value_2, s32 value_3, u32 value_4, u32 value_5)
+    : TransferRulesObject(value, value_2, value_3, value_4, value_5)
 {
     PortugalRules *self = (PortugalRules *)this;
     self->set_transfer_windows();

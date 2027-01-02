@@ -211,11 +211,11 @@ s32 compare_average_ratings_zipdir(s32 left, s32 right)
 // fn_00932590 exact alone
 #include "match.h"
 #include "records.h"
-extern "C" float g_009713cc[];
+extern "C" float reputation_score_scale[];  // g_009713cc
 
 extern "C" u8 persons[];
 
-s32 fn_00932590(s32 first, s32 second)
+s32 compare_character_rating(s32 first, s32 second)  // fn_00932590
 {
     s8 first_games = *(s8 *)(first + 14);
     if (first_games < 3) {
@@ -230,11 +230,11 @@ s32 fn_00932590(s32 first, s32 second)
     float first_score = (float)(*(s16 *)(first + 15) * 5 + *(s16 *)(first + 17) * 3 + *(s16 *)(first + 12)) / (float)first_games;
     float second_score = (float)(*(s16 *)(second + 15) * 5 + *(s16 *)(second + 17) * 3 + *(s16 *)(second + 12)) / (float)second_games;
     if ((s32)first_person->player != 0) {
-        first_score *= (float)((float)first_person->player->current_reputation * g_009713cc[0] + 4.0);
+        first_score *= (float)((float)first_person->player->current_reputation * reputation_score_scale[0] + 4.0);
     }
     Player *second_player = (Player *)((s32)second_person->player);
     if (second_player != 0) {
-        second_score *= (float)((float)second_player->current_reputation * g_009713cc[0] + 4.0);
+        second_score *= (float)((float)second_player->current_reputation * reputation_score_scale[0] + 4.0);
     }
     if (first_person->determination < 10 || first_person->loyalty < 10 || first_person->sportsmanship < 10) {
         first_score *= 0.5f;
@@ -258,9 +258,9 @@ extern "C" u8 error_title[];  // g_009870e0
 extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 binary_read_mode[];  // g_0098f928
 extern "C" u8 file_write_mode[];  // g_009c7848
-extern "C" u8 g_00ad6a70[];
-extern "C" u8 g_00ad6a90[];
-extern "C" u8 g_00ad6aac[];
+extern "C" u8 open_zip_entry_text_3[];  // g_00ad6a70
+extern "C" u8 open_zip_entry_text_2[];  // g_00ad6a90
+extern "C" u8 open_zip_entry_text_1[];  // g_00ad6aac
 extern "C" u8 zipdir_source[];  // g_00ad6ab0
 extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
@@ -275,12 +275,12 @@ extern "C" void close_file(s32);  // fn_00945a09
 extern "C" s32 open_file(s32, s32);  // fn_00945b00
 extern "C" s32 read_file(s32, s32, s32, s32);  // fn_00945bfe
 extern "C" void write_file(s32, s32, s32, s32);  // fn_00945ce6
-extern "C" void fn_00946a22(s32, s32, s32);
-extern "C" s32 fn_00946aae(s32);
+extern "C" void seek_in_file(s32, s32, s32);  // fn_00946a22
+extern "C" s32 get_file_offset(s32);  // fn_00946aae
 extern "C" s32 strcmp(s8 *, s8 *);
 extern "C" s8 *strcpy(s8 *, s8 *);
 
-u32 fn_009326e0(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_value)
+u32 open_zip_entry(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_value)  // fn_009326e0
 {
     char unused[512];
 
@@ -324,7 +324,7 @@ u32 fn_009326e0(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_va
             file = open_file(zip_path, (u32)file_write_mode);
             *(s32 *)zip = file;
             if (file == 0) {
-                new_file = open_file(zip_path, (u32)g_00ad6aac);
+                new_file = open_file(zip_path, (u32)open_zip_entry_text_1);
                 *(s32 *)zip = new_file;
                 if (new_file == 0) {
                     delete_object(zip);
@@ -391,18 +391,18 @@ u32 fn_009326e0(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_va
         if (mode == 0) {
             if (found != 0) {
                 *(s32 *)(zip + 12) = i;
-                fn_00946a22(*(s32 *)zip, *(s32 *)(zip + i * 268 + 37), 0);
+                seek_in_file(*(s32 *)zip, *(s32 *)(zip + i * 268 + 37), 0);
                 *(s32 *)(zip + 8) = 0;
                 return zip;
             }
-            print_to_text((u32)text_buffer, (u32)g_00ad6a90, entry_name);
+            print_to_text((u32)text_buffer, (u32)open_zip_entry_text_2, entry_name);
             close_file(*(s32 *)zip);
             *(s32 *)zip = 0;
             delete_object(zip);
             return 0;
         }
         if (found != 0) {
-            print_to_text((u32)text_buffer, (u32)g_00ad6a70, entry_name);
+            print_to_text((u32)text_buffer, (u32)open_zip_entry_text_3, entry_name);
             close_file(*(s32 *)zip);
             *(s32 *)zip = 0;
             delete_object(zip);
@@ -419,8 +419,8 @@ u32 fn_009326e0(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_va
         scaled_index = entry_index * 33;
         *(s32 *)(zip + 33) = entry_count + 1;
         strcpy((s8 *)(zip + entry_index * 4 + scaled_index * 8 + 45), (s8 *)entry_name);
-        fn_00946a22(*(s32 *)zip, 0, 2);
-        *(s32 *)(zip + *(s32 *)(zip + 12) * 268 + 37) = fn_00946aae(*(s32 *)zip);
+        seek_in_file(*(s32 *)zip, 0, 2);
+        *(s32 *)(zip + *(s32 *)(zip + 12) * 268 + 37) = get_file_offset(*(s32 *)zip);
         *(s32 *)(zip + *(s32 *)(zip + 12) * 268 + 41) = 0;
         *(s32 *)(zip + 8) = 0;
         return zip;
@@ -429,7 +429,7 @@ u32 fn_009326e0(s32 zip_path, s32 entry_name, s32 mode, s32 version, s32 user_va
 }
 
 // fn_00932b00 exact
-char *flush_buffered(s32 file)
+char *close_buffered_file(s32 file)
 {
     char *result;
     s32 handle_ptr = file;
@@ -459,7 +459,7 @@ char *flush_buffered(s32 file)
                     }
                 }
             }
-            fn_00946a22(*(s32 *)*(s32 *)handle_ptr, 0, 0);
+            seek_in_file(*(s32 *)*(s32 *)handle_ptr, 0, 0);
             write_file(*(s32 *)handle_ptr + 25, 0x416ec, 1, (char *)*(s32 *)*(s32 *)handle_ptr);
         }
         close_file(*(s32 *)*(s32 *)handle_ptr);
@@ -687,7 +687,7 @@ u32 write_buffered(char *text, s32 size, s32 count, BufferedFile *file)
 
 // fn_00933080 exact
 namespace here {
-    s32 fn_00946aae(s32) throw();
+    s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
 u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
@@ -710,7 +710,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
             position = base + *(s32 *)((u32 *)&zip + 1);
             break;
         case 1:
-            position = here::fn_00946aae(handle->file_handle) + *(s32 *)((u32 *)&zip + 1);
+            position = here::get_file_offset(handle->file_handle) + *(s32 *)((u32 *)&zip + 1);
             break;
         case 0:
             base = handle[handle->current_entry].data_offset;
@@ -723,7 +723,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
         if (position < (s32)entry->field_29 + (s32)start && position >= (s32)start) {
             handle->position = position - (s32)start;
             if (handle->field_19 == 4) {
-                fn_00946a22(handle->file_handle, entry->field_25, 0);
+                seek_in_file(handle->file_handle, entry->field_25, 0);
                 handle->run_length = 0;
                 handle->run_used = 0;
                 if (handle->position > 0) {
@@ -734,7 +734,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
                 }
                 return 0;
             }
-            return fn_00946a22(handle->file_handle, position, 0);
+            return seek_in_file(handle->file_handle, position, 0);
         }
     }
     return -1;
@@ -742,7 +742,7 @@ u32 seek_zip_entry(ZipArchive *zip, Person *offset, u32 origin)
 
 // fn_00933170 exact
 namespace here {
-    s32 fn_00946aae(u32) throw();
+    s32 get_file_offset(u32) throw();  // fn_00946aae
 }
 
 u32 tell_zip_entry(ZipArchive *object)
@@ -759,7 +759,7 @@ u32 tell_zip_entry(ZipArchive *object)
         value = object->position;
         return *(u32 *)((u32)object + offset + 0x25u) + value;
     }
-    value = (u32)here::fn_00946aae((u32)object->file_handle);
+    value = (u32)here::get_file_offset((u32)object->file_handle);
     index = object->current_entry;
     offset = object[index].data_offset;
     return value - offset;
@@ -849,7 +849,7 @@ u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
                     frame.result = (s32)open_zip_entry(zip_path, current, 0, 21, 4);
                     if (frame.result != 0) {
                         found = 1;
-                        fn_00945b13(frame.text, 0, out_folder, current, 0);
+                        join_path_parts(frame.text, 0, out_folder, current, 0);
                         out_file = open_file(frame.text, binary_write_mode);
                         if (out_file != 0) {
                             read_count = read_buffered((char *)(frame.result + 0x72445), 1, 0x30d40, (ZipArchive *)(char *)frame.result);
@@ -860,7 +860,7 @@ u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
                                 } while (read_count > 0);
                             }
                             close_file((s32)out_file);
-                            flush_buffered((u32)&frame.result);
+                            close_buffered_file((u32)&frame.result);
                         } else {
                             break;
                         }
@@ -919,7 +919,7 @@ u32 extract_matching_files(char *zip_path, char *out_folder, char *pattern)
         }
     }
     if (frame.result != zero) {
-        flush_buffered((u32)&frame.result);
+        close_buffered_file((u32)&frame.result);
     }
     return 0;
 }
@@ -937,14 +937,14 @@ u32 add_files_to_zip(char *zip_path, char *folder, char *pattern, s32 version, s
         u8 unused_2[256];
     } frame;
     char *file;
-    fn_00945b13(frame.pattern_2, 0, folder, pattern, 0);
+    join_path_parts(frame.pattern_2, 0, folder, pattern, 0);
     s32 find_error = find_first_matching_file(frame.pattern_2, (FileSearch *)(u32)frame.search, 0);
     frame.values[1] = find_error == 0;
     if (find_error != 0) {
         return 0;
     }
     while (1) {
-        fn_00945b13(frame.pattern_2, 0, folder, &frame.search[16], 0);
+        join_path_parts(frame.pattern_2, 0, folder, &frame.search[16], 0);
         file = open_file(frame.pattern_2, binary_read_mode);
         if (file == 0) {
             REPORT_ERROR(zipdir_source, 797);
@@ -964,7 +964,7 @@ u32 add_files_to_zip(char *zip_path, char *folder, char *pattern, s32 version, s
             } while (read_count > 0);
         }
         close_file((s32)file);
-        flush_buffered((u32)frame.values);
+        close_buffered_file((u32)frame.values);
         if (find_next_matching_file((FileSearch *)(u32)frame.search) != 0) {
             break;
         }
@@ -1022,8 +1022,8 @@ s32 sum_matching_sizes(char *zip_path, char *pattern)
 
 // fn_00933a00 plays
 namespace here {
-    s8 fn_0090c2f0(s32);
-    s32 fn_00946540(s32, s32) throw();
+    s8 strip_accent(s32);  // fn_0090c2f0
+    s32 find_character_in_text(s32, s32) throw();  // fn_00946540
 }
 
 u32 match_wildcard(char *pattern, char *name)
@@ -1036,7 +1036,7 @@ u32 match_wildcard(char *pattern, char *name)
                 s8 symbol = *(s8 *)(pattern_pos + (s32)pattern);
                 if (symbol == 42) {
                     if (*(s8 *)(pattern_pos + (s32)pattern + 1) == 46) {
-                        while (*(s8 *)(name_pos + (s32)name) != 46 || here::fn_00946540(name_pos + (s32)name + 1, 46) != 0) {
+                        while (*(s8 *)(name_pos + (s32)name) != 46 || here::find_character_in_text(name_pos + (s32)name + 1, 46) != 0) {
                             if (*(s8 *)(name_pos + (s32)name) == 0) {
                                 return 0;
                             }
@@ -1047,8 +1047,8 @@ u32 match_wildcard(char *pattern, char *name)
                         return *(s8 *)(pattern_pos + (s32)pattern + 1) == 0;
                     }
                 } else {
-                    s8 folded = here::fn_0090c2f0(*(s8 *)(name_pos + (s32)name));
-                    if (here::fn_0090c2f0(symbol) != folded) {
+                    s8 folded = here::strip_accent(*(s8 *)(name_pos + (s32)name));
+                    if (here::strip_accent(symbol) != folded) {
                         return 0;
                     }
                 }
@@ -1531,7 +1531,7 @@ void round_point_if_set(AutoHinter *unused, GlyphOutline *object, u32 flag, u32 
 // fn_00934460 exact
 struct S28 { u8 p[28]; s32 *t; };
 
-void fn_00934460(u32 hinter, S28 *outline, s16 enabled, s32 point, u32 value)
+void round_hinted_y_if_set(u32 hinter, S28 *outline, s16 enabled, s32 point, u32 value)  // fn_00934460
 {
     if (enabled != 0) {
         s32 *t = outline->t;
@@ -1901,7 +1901,7 @@ u32 hint_glyph_checked(AutoHinter *hinter, GlyphOutline *outline, s32 direction,
 
 // fn_00934b60 plays
 namespace here {
-    s16 fn_00933b20(s32, s32);
+    s16 find_blue_zone(s32, s32);  // fn_00933b20
 }
 
 u32 run_auto_hinter(AutoHinter *hinter, GlyphOutline *outline, s16 direction, u32 mode, s16 command, s32 out_x, s32 x_count, s32 out_y, s32 y_count)
@@ -2003,7 +2003,7 @@ u32 run_auto_hinter(AutoHinter *hinter, GlyphOutline *outline, s16 direction, u3
                 if (start < end) {
                     flag_ptr = (s8 *)(flags + start * 2);
                     do {
-                        if ((s8)(*flag_ptr & 2) != 0 && here::fn_00933b20((s32)hinter, start) >= 0) {
+                        if ((s8)(*flag_ptr & 2) != 0 && here::find_blue_zone((s32)hinter, start) >= 0) {
                             *flag_ptr = *flag_ptr | 64;
                         }
                         start++;
@@ -2177,7 +2177,7 @@ struct Bits0_1 {
     u8 field : 1;
 };
 
-u32 fn_00935140(AutoHinter *hinter)
+u32 classify_outline_points(AutoHinter *hinter)  // fn_00935140
 {
     s32 last_point;
     s32 next_point;
@@ -3043,7 +3043,7 @@ u32 find_stem_partners(AutoHinter *hinter)
 #include "records.h"
 
 
-s32 fn_00935f90(AutoHinter *hinter, s32 from, s32 to, s32 dir_x, s32 dir_y)
+s32 is_facing_point(AutoHinter *hinter, s32 from, s32 to, s32 dir_x, s32 dir_y)  // fn_00935f90
 {
     s32 dx = *(s16 *)(hinter->font_unit_x + to * 2) - *(s16 *)(hinter->font_unit_x + from * 2);
     s32 dy = *(s16 *)(hinter->font_unit_y + to * 2) - *(s16 *)(hinter->font_unit_y + from * 2);
@@ -3841,7 +3841,7 @@ s32 super_round_diagonal(BytecodeInterpreter *context, s32 distance, s32 compens
 #include "records.h"
 extern "C" s32 _setjmp(s32 *);
 s32 multiply_fixed(s32, s32);  // fn_009446e0
-extern "C" void fn_0094791c(s32 *, s32);
+extern "C" void jump_to_saved_state(s32 *, s32);  // fn_0094791c
 void move_point_x();  // fn_00937260
 void project_x();  // fn_00937290
 void read_control_value();  // fn_009372a0
@@ -3852,7 +3852,7 @@ void run_traced_instructions(s32, s32, s32);  // fn_00937410
 void run_instructions(s32, s32, s32);  // fn_00937500
 void set_vectors_to_y();  // fn_00937550
 
-extern "C" s32 fn_00937090(s32 zone, s32 start, s32 end, Finance *font, s32 debug_hook)
+extern "C" s32 run_bytecode(s32 zone, s32 start, s32 end, Finance *font, s32 debug_hook)  // fn_00937090
 {
     u8 state[0x9c];
     u8 *self = state;
@@ -3907,7 +3907,7 @@ extern "C" s32 fn_00937090(s32 zone, s32 start, s32 end, Finance *font, s32 debu
     font->field_c0 = (s32)font->field_8c + 0x400;
     font->field_c4 = font->field_c0 + 0xa0;
     if (*(s32 *)(font->field_c0 + 0xc) != 0x2d413ccd) {
-        fn_0094791c((s32 *)(self + 0x5a), 0x1102);
+        jump_to_saved_state((s32 *)(self + 0x5a), 0x1102);
     }
     *(s32 *)(self + 0x2c) = debug_hook;
     void (*interpret)(s32, s32, s32) = run_traced_instructions;             // stops at once without a function to call before each instruction
@@ -3967,7 +3967,7 @@ s32 get_pixels_per_em(BytecodeInterpreter *context)
 
 // fn_00937360 plays
 namespace here {
-    s32 fn_009447e0(s32, s32);
+    s32 multiply_by_fraction(s32, s32);  // fn_009447e0
 }
 
 s32 get_stretched_pixels_per_em(BytecodeInterpreter *context)
@@ -3978,8 +3978,8 @@ s32 get_stretched_pixels_per_em(BytecodeInterpreter *context)
     s16 x_part = context->projection_vector_x;
     if (y_part != 0) {
         if (x_part != 0) {
-            s32 y_square = here::fn_009447e0((s32)font->y_stretch, (s16)(y_part * y_part + 0x2000 >> 14));
-            return multiply_fixed((s32)context->field_28->field_60, here::fn_009447e0((s32)font->x_stretch, (s16)(x_part * x_part + 0x2000 >> 14)) + y_square);
+            s32 y_square = here::multiply_by_fraction((s32)font->y_stretch, (s16)(y_part * y_part + 0x2000 >> 14));
+            return multiply_fixed((s32)context->field_28->field_60, here::multiply_by_fraction((s32)font->x_stretch, (s16)(x_part * x_part + 0x2000 >> 14)) + y_square);
         }
         return multiply_fixed((s32)context->field_28->field_60, (s32)font->y_stretch);
     }
@@ -4125,19 +4125,19 @@ void set_minimum_distance();  // fn_00938790
 void set_control_cut_in();  // fn_009387b0
 void set_single_width_cut_in();  // fn_009387d0
 void set_single_width();  // fn_009387f0
-void fn_00938820();
+void set_reference_point_or_loop();  // fn_00938820
 void set_zone_pointers();  // fn_00938880
-void fn_009388d0();
-void fn_00938900();
+void set_super_rounding();  // fn_009388d0
+void set_diagonal_super_rounding();  // fn_00938900
 void set_rounding_mode();  // fn_00938930
-void fn_00938b80();
+void push_glyph_advance_width();  // fn_00938b80
 void duplicate_top();  // fn_00938bc0
 void clear_stack();  // fn_00938be0
-void fn_00938bf0();
+void swap_top_two_values();  // fn_00938bf0
 void push_stack_depth();  // fn_00938c10
 void copy_indexed_value();  // fn_00938c40
 void move_indexed_value();  // fn_00938c60
-void fn_00938ca0();
+void roll_top_three_values();  // fn_00938ca0
 void round_point_in_place();  // fn_00938cc0
 void move_point_to_control_value();  // fn_00938d40
 void interpolate_untouched();  // fn_00938e20
@@ -4154,10 +4154,10 @@ void flip_points();  // fn_00939860
 void set_points_on_curve();  // fn_009398a0
 void set_points_off_curve();  // fn_009398e0
 void set_scan_control();  // fn_00939920
-void fn_00939950();
+void set_scan_type();  // fn_00939950
 void set_instruction_control();  // fn_009399a0
 void adjust_angle();  // fn_00939a00
-void fn_00939d10();
+void push_inline_bytes();  // fn_00939d10
 void push_counted_bytes();  // fn_00939d50
 void push_words();  // fn_00939d90
 void push_counted_words();  // fn_00939de0
@@ -4166,7 +4166,7 @@ void read_storage();  // fn_00939e60
 void write_control_value();  // fn_00939e90
 void write_control_value_units();  // fn_00939ef0
 void push_control_value();  // fn_00939f20
-void fn_00939f50();
+void push_point_coordinate();  // fn_00939f50
 void set_point_coordinate();  // fn_00939fc0
 void push_point_distance();  // fn_0093a020
 void push_pixels_per_em();  // fn_0093a0d0
@@ -4183,11 +4183,11 @@ void end_if();  // fn_0093a710
 void jump_relative();  // fn_0093a720
 void jump_if_true();  // fn_0093a740
 void jump_if_false();  // fn_0093a770
-void fn_0093a7a0();
+void round_top_value();  // fn_0093a7a0
 void keep_top_value();  // fn_0093a7d0
 void move_relative_point();  // fn_0093a7e0
 void move_relative_to_control_value();  // fn_0093a960
-void fn_0093abf0();
+void call_bytecode_function();  // fn_0093abf0
 void define_function();  // fn_0093ac30
 void loop_call_function();  // fn_0093ad80
 void run_user_instruction();  // fn_0093adf0
@@ -4202,7 +4202,7 @@ void apply_value_delta_low();  // fn_0093b250
 void apply_value_delta_middle();  // fn_0093b2a0
 void apply_value_delta_high();  // fn_0093b2d0
 
-void fn_009375d0(Finance *graphics)
+void init_opcode_table(Finance *graphics)  // fn_009375d0
 {
     s32 *undefined_opcode_slot;
     s32 *push_bytes_slot;
@@ -4242,13 +4242,11 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)move_point_to_intersection;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938820;
+    *(s32 *)table_slot = (u32)set_reference_point_or_loop;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938820;
+    *(s32 *)table_slot = (u32)set_reference_point_or_loop;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938820;
-    table_slot += 4;
-    *(s32 *)table_slot = (u32)set_zone_pointers;
+    *(s32 *)table_slot = (u32)set_reference_point_or_loop;
     table_slot += 4;
     *(s32 *)table_slot = (u32)set_zone_pointers;
     table_slot += 4;
@@ -4256,7 +4254,9 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)set_zone_pointers;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938820;
+    *(s32 *)table_slot = (u32)set_zone_pointers;
+    table_slot += 4;
+    *(s32 *)table_slot = (u32)set_reference_point_or_loop;
     table_slot += 4;
     *(s32 *)table_slot = (u32)set_rounding_mode;
     table_slot += 4;
@@ -4276,11 +4276,11 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)duplicate_top;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938820;
+    *(s32 *)table_slot = (u32)set_reference_point_or_loop;
     table_slot += 4;
     *(s32 *)table_slot = (u32)clear_stack;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938bf0;
+    *(s32 *)table_slot = (u32)swap_top_two_values;
     table_slot += 4;
     *(s32 *)table_slot = (u32)push_stack_depth;
     table_slot += 4;
@@ -4290,13 +4290,13 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)align_two_points;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938b80;
+    *(s32 *)table_slot = (u32)push_glyph_advance_width;
     table_slot += 4;
     *(s32 *)table_slot = (u32)untouch_point;
     table_slot += 4;
     *(s32 *)table_slot = (u32)loop_call_function;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_0093abf0;
+    *(s32 *)table_slot = (u32)call_bytecode_function;
     table_slot += 4;
     *(s32 *)table_slot = (u32)define_function;
     table_slot += 4;
@@ -4350,9 +4350,9 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)push_control_value;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00939f50;
+    *(s32 *)table_slot = (u32)push_point_coordinate;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00939f50;
+    *(s32 *)table_slot = (u32)push_point_coordinate;
     table_slot += 4;
     *(s32 *)table_slot = (u32)set_point_coordinate;
     table_slot += 4;
@@ -4418,13 +4418,13 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)apply_unary_operator;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    *(s32 *)table_slot = (u32)round_top_value;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    *(s32 *)table_slot = (u32)round_top_value;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    *(s32 *)table_slot = (u32)round_top_value;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_0093a7a0;
+    *(s32 *)table_slot = (u32)round_top_value;
     table_slot += 4;
     *(s32 *)table_slot = (u32)keep_top_value;
     table_slot += 4;
@@ -4446,9 +4446,9 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)apply_value_delta_high;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_009388d0;
+    *(s32 *)table_slot = (u32)set_super_rounding;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938900;
+    *(s32 *)table_slot = (u32)set_diagonal_super_rounding;
     table_slot += 4;
     *(s32 *)table_slot = (u32)jump_if_true;
     table_slot += 4;
@@ -4486,13 +4486,13 @@ void fn_009375d0(Finance *graphics)
     table_slot += 4;
     *(s32 *)table_slot = (u32)define_instruction;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00938ca0;
+    *(s32 *)table_slot = (u32)roll_top_three_values;
     table_slot += 4;
     *(s32 *)table_slot = (u32)apply_binary_operator;
     table_slot += 4;
     *(s32 *)table_slot = (u32)apply_binary_operator;
     table_slot += 4;
-    *(s32 *)table_slot = (u32)fn_00939950;
+    *(s32 *)table_slot = (u32)set_scan_type;
     table_slot += 4;
     *(s32 *)table_slot = (u32)set_instruction_control;
     table_slot += 4;
@@ -4506,7 +4506,7 @@ void fn_009375d0(Finance *graphics)
     push_bytes_slot = (s32 *)push_bytes_start;
     s32 push_bytes_left = 8;
     for (; push_bytes_left > 0; push_bytes_left--) {
-        *push_bytes_slot++ = (u32)fn_00939d10;
+        *push_bytes_slot++ = (u32)push_inline_bytes;
     }
     s32 move_relative_start = push_words_start + 32;
     push_words_slot = (s32 *)push_words_start;
@@ -4649,11 +4649,11 @@ void fn_009375d0(Finance *graphics)
 // fn_00937d70 exact alone
 #include "match.h"
 
-extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
+extern "C" __declspec(noreturn) void jump_to_saved_state(s32, s32);  // fn_0094791c
 
-void fn_00937d70(s32 context)
+void raise_bad_opcode(s32 context)  // fn_00937d70
 {
-    fn_0094791c(context + 90, 0x1101);
+    jump_to_saved_state(context + 90, 0x1101);
 }
 
 // fn_00937d90 exact
@@ -4751,7 +4751,7 @@ struct Bits0_1 {
     u8 field : 1;
 };
 namespace here {
-    s32 fn_00944840(s32, s32);
+    s32 divide_fixed(s32, s32);  // fn_00944840
 }
 
 u32 set_projection_to_line(BytecodeInterpreter *context)
@@ -4768,8 +4768,8 @@ u32 set_projection_to_line(BytecodeInterpreter *context)
     s32 dy = ((s32 *)first_zone[1])[(s32)first_point] * 1024 - ((s32 *)second_zone[1])[second_point] * 1024;
     s32 dx = ((s32 *)*first_zone)[(s32)first_point] * 1024 - ((s32 *)*second_zone)[second_point] * 1024;
     s32 length = get_vector_length(dx, dy);
-    s32 unit_x = here::fn_00944840(dx, length) >> 2;
-    s32 unit_y = here::fn_00944840(dy, length);
+    s32 unit_x = here::divide_fixed(dx, length) >> 2;
+    s32 unit_y = here::divide_fixed(dy, length);
     context->projection_vector_x = unit_x;
     context->projection_vector_y = unit_y >> 2;
     if (((Bits0_1 *)&context->current_opcode)->field != 0) {
@@ -4861,7 +4861,7 @@ struct Bits0_1 {
     u8 field : 1;
 };
 namespace here {
-    s32 fn_00944840(s32, s32);
+    s32 divide_fixed(s32, s32);  // fn_00944840
 }
 
 u32 set_freedom_to_line(BytecodeInterpreter *context)
@@ -4878,8 +4878,8 @@ u32 set_freedom_to_line(BytecodeInterpreter *context)
     s32 dy = ((s32 *)first_zone[1])[(s32)first_point] * 1024 - ((s32 *)second_zone[1])[second_point] * 1024;
     s32 dx = ((s32 *)*first_zone)[(s32)first_point] * 1024 - ((s32 *)*second_zone)[second_point] * 1024;
     s32 length = get_vector_length(dx, dy);
-    s32 unit_x = here::fn_00944840(dx, length) >> 2;
-    s32 unit_y = here::fn_00944840(dy, length);
+    s32 unit_x = here::divide_fixed(dx, length) >> 2;
+    s32 unit_y = here::divide_fixed(dy, length);
     context->freedom_vector_x = unit_x;
     context->freedom_vector_y = unit_y >> 2;
     if (((Bits0_1 *)&context->current_opcode)->field != 0) {
@@ -5077,7 +5077,7 @@ s32 move_point_to_intersection(BytecodeInterpreter *context)
 #include "match.h"
 
 
-void fn_00938790(s32 context)
+void set_minimum_distance(s32 context)  // fn_00938790
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s32 *)(*(s32 *)(context + 40) + 108) = *(s32 *)stack_top;
@@ -5087,7 +5087,7 @@ void fn_00938790(s32 context)
 #include "match.h"
 
 
-void fn_009387b0(s32 context)
+void set_control_cut_in(s32 context)  // fn_009387b0
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s32 *)(*(s32 *)(context + 40) + 88) = *(s32 *)stack_top;
@@ -5097,7 +5097,7 @@ void fn_009387b0(s32 context)
 #include "match.h"
 
 
-void fn_009387d0(s32 context)
+void set_single_width_cut_in(s32 context)  // fn_009387d0
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s32 *)(*(s32 *)(context + 40) + 92) = *(s32 *)stack_top;
@@ -5107,7 +5107,7 @@ void fn_009387d0(s32 context)
 #include "match.h"
 
 
-void fn_009387f0(s32 context)
+void set_single_width(s32 context)  // fn_009387f0
 {
     s32 graphics = *(s32 *)(context + 40);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
@@ -5117,9 +5117,23 @@ void fn_009387f0(s32 context)
 }
 
 // fn_00938820 exact
-struct Ctx { u8 *code; s32 op; u8 *prog; u8 p[20]; s32 *sp; u8 *p24; u8 *obj; u8 p2c[4]; s32 x30; s32 x34; s32 x38; s16 x3c; s16 x3e; };
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 *prog;
+    u8 p[20];
+    s32 *sp;
+    u8 *p24;
+    u8 *obj;
+    u8 p2c[4];
+    s32 x30;
+    s32 x34;
+    s32 x38;
+    s16 x3c;
+    s16 x3e;
+};
 
-void fn_00938820(Ctx *c)
+void set_reference_point_or_loop(Ctx *c)  // fn_00938820
 {
     s32 v = *--c->sp;
     switch (c->op - 16) {
@@ -5134,7 +5148,7 @@ void fn_00938820(Ctx *c)
 #include "match.h"
 
 
-void fn_00938880(s32 context)
+void set_zone_pointers(s32 context)  // fn_00938880
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     s32 zone = *(s32 *)(context + 36) + *(s32 *)stack_top * 44;
@@ -5159,9 +5173,16 @@ void fn_00938880(s32 context)
 }
 
 // fn_009388d0 exact
-struct Ctx { u8 *code; s32 op; u8 p8[24]; s32 *sp; s32 p24; u8 *obj; };
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 p8[24];
+    s32 *sp;
+    s32 p24;
+    u8 *obj;
+};
 
-void fn_009388d0(Ctx *c)
+void set_super_rounding(Ctx *c)  // fn_009388d0
 {
     s32 v = *--c->sp;
     u8 *o = (u8 *)(c->obj + 88);
@@ -5170,9 +5191,16 @@ void fn_009388d0(Ctx *c)
 }
 
 // fn_00938900 exact
-struct Ctx { u8 *code; s32 op; u8 p8[24]; s32 *sp; s32 p24; u8 *obj; };
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 p8[24];
+    s32 *sp;
+    s32 p24;
+    u8 *obj;
+};
 
-void fn_00938900(Ctx *c)
+void set_diagonal_super_rounding(Ctx *c)  // fn_00938900
 {
     s32 v = *--c->sp;
     u8 *o = (u8 *)(c->obj + 88);
@@ -5280,10 +5308,24 @@ GraphicsState *parse_super_rounding(BytecodeInterpreter *context, s32 selector, 
 }
 
 // fn_00938b80 exact
-struct Stk { u8 p0[8]; s32 *tbl; u8 p1[16]; s16 n; u8 p2[6]; s16 *st; };
-struct Ctx { u8 *code; s32 op; u8 p8[24]; s32 *sp; u8 *p24; u8 *obj; };
+struct Stk {
+    u8 p0[8];
+    s32 *tbl;
+    u8 p1[16];
+    s16 n;
+    u8 p2[6];
+    s16 *st;
+};
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 p8[24];
+    s32 *sp;
+    u8 *p24;
+    u8 *obj;
+};
 
-void fn_00938b80(Ctx *c)
+void push_glyph_advance_width(Ctx *c)  // fn_00938b80
 {
     Stk *k = (Stk *)(c->p24 + 44);
     s32 *t = k->tbl;
@@ -5309,8 +5351,15 @@ void clear_stack(BytecodeInterpreter *context)
 #include "match.h"
 
 
-struct Ctx { u8 *code; s32 op; u8 p8[24]; s32 *sp; s32 p24; u8 *obj; };
-void fn_00938bf0(Ctx *c)
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 p8[24];
+    s32 *sp;
+    s32 p24;
+    u8 *obj;
+};
+void swap_top_two_values(Ctx *c)  // fn_00938bf0
 {
     s32 *sp = c->sp;
     s32 a = *--sp;
@@ -5323,7 +5372,7 @@ void fn_00938bf0(Ctx *c)
 #include "match.h"
 
 
-void fn_00938c10(s32 context)
+void push_stack_depth(s32 context)  // fn_00938c10
 {
     *(s32 *)*(s32 *)(context + 32) = *(s32 *)(context + 32) - *(s32 *)*(s32 *)(context + 40) >> 2;
     *(s32 *)(context + 32) += 4;
@@ -5341,7 +5390,7 @@ s32 copy_indexed_value(BytecodeInterpreter *context)
 #include "match.h"
 
 
-u32 fn_00938c60(u32 self)
+u32 move_indexed_value(u32 self)  // fn_00938c60
 {
     u32 head = *(u32 *)(self + 0x20u) - 4u;
     u32 count = *(u32 *)head;
@@ -5365,8 +5414,15 @@ u32 fn_00938c60(u32 self)
 #include "match.h"
 
 
-struct Ctx { u8 *code; s32 op; u8 p8[24]; s32 *sp; s32 p24; u8 *obj; };
-void fn_00938ca0(Ctx *c)
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 p8[24];
+    s32 *sp;
+    s32 p24;
+    u8 *obj;
+};
+void roll_top_three_values(Ctx *c)  // fn_00938ca0
 {
     s32 *sp = c->sp;
     s32 x = *--sp;
@@ -5388,7 +5444,7 @@ typedef s32 (*Scale)(s32, s32);
 #define AT(zone, kind, point) (*(s32 **)((zone) + (kind)))[point]
 #define FIRST(zone, kind, point) (*(s16 **)((zone) + (kind)))[point]
 
-extern "C" void fn_00938cc0(s32 self)
+extern "C" void round_point_in_place(s32 self)  // fn_00938cc0
 {
     s32 rounding = *(s32 *)(self + 0x28) + 0x58;
     s32 zone = *(s32 *)(self + 8);
@@ -5411,7 +5467,7 @@ struct Bits0_1 {
     u8 field : 1;
 };
 namespace here {
-    s32 fn_009447e0(s32, s32);
+    s32 multiply_by_fraction(s32, s32);  // fn_009447e0
 }
 
 s32 move_point_to_control_value(BytecodeInterpreter *context)
@@ -5430,9 +5486,9 @@ s32 move_point_to_control_value(BytecodeInterpreter *context)
     context->reference_point_one = point;
     context->reference_point_zero = point;
     if ((s32)zone == context->twilight_zone) {
-        ((s32 *)zone[2])[(s32)point] = here::fn_009447e0((s32)distance, context->projection_vector_x);
+        ((s32 *)zone[2])[(s32)point] = here::multiply_by_fraction((s32)distance, context->projection_vector_x);
         ((s32 *)*zone)[(s32)point] = ((s32 *)zone[2])[(s32)point];
-        ((s32 *)zone[3])[(s32)point] = here::fn_009447e0((s32)distance, context->projection_vector_y);
+        ((s32 *)zone[3])[(s32)point] = here::multiply_by_fraction((s32)distance, context->projection_vector_y);
         ((s32 *)zone[1])[(s32)point] = ((s32 *)zone[3])[(s32)point];
     }
     current = (TeamAward *)((s32 (*)(s32, s32, s32))context->project_function)((s32)context, ((s32 *)*zone)[(s32)point], ((s32 *)zone[1])[(s32)point]);
@@ -5916,7 +5972,7 @@ typedef s32 (*Scale)(s32, s32);
 s32 divide_fixed(s32, s32);  // fn_00944840
 s32 multiply_fixed(s32, s32);  // fn_009446e0
 
-extern "C" void fn_00939540(s32 self)
+extern "C" void interpolate_points_between(s32 self)  // fn_00939540
 {
     s32 scale = 0x10000;
     s32 far_zone = *(s32 *)(self + 0xc);
@@ -5942,7 +5998,7 @@ extern "C" void fn_00939540(s32 self)
 
 // fn_00939670 plays
 namespace here {
-    s32 fn_009447e0(s32, s32);
+    s32 multiply_by_fraction(s32, s32);  // fn_009447e0
 }
 
 s8 move_point_to_stack_distance(BytecodeInterpreter *context)
@@ -5960,8 +6016,8 @@ s8 move_point_to_stack_distance(BytecodeInterpreter *context)
     context->stack_pointer = lower_slot;
     TeamAward *point = lower_slot->field_0;
     if ((s32)zone == context->twilight_zone) {
-        ((s32 *)zone[2])[(s32)point] = here::fn_009447e0((s32)distance, context->projection_vector_x) + ((s32 *)reference_zone[2])[(s32)reference_point];
-        ((s32 *)zone[3])[(s32)point] = here::fn_009447e0((s32)distance, context->projection_vector_y) + ((s32 *)reference_zone[3])[(s32)reference_point];
+        ((s32 *)zone[2])[(s32)point] = here::multiply_by_fraction((s32)distance, context->projection_vector_x) + ((s32 *)reference_zone[2])[(s32)reference_point];
+        ((s32 *)zone[3])[(s32)point] = here::multiply_by_fraction((s32)distance, context->projection_vector_y) + ((s32 *)reference_zone[3])[(s32)reference_point];
         ((s32 *)*zone)[(s32)point] = ((s32 *)zone[2])[(s32)point];
         ((s32 *)zone[1])[(s32)point] = ((s32 *)zone[3])[(s32)point];
     }
@@ -6012,7 +6068,7 @@ typedef s32 (*Scale)(s32, s32);
 #define AT(zone, kind, point) (*(s32 **)((zone) + (kind)))[point]
 #define FIRST(zone, kind, point) (*(s16 **)((zone) + (kind)))[point]
 
-extern "C" void fn_009397d0(s32 self)
+extern "C" void align_two_points(s32 self)  // fn_009397d0
 {
     *(s32 *)(self + 0x20) -= 4;
     s32 second = **(s32 **)(self + 0x20);
@@ -6028,7 +6084,7 @@ extern "C" void fn_009397d0(s32 self)
 #include "match.h"
 
 
-void fn_00939840(s32 context)
+void set_angle_weight(s32 context)  // fn_00939840
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s16 *)(*(s32 *)(context + 40) + 134) = *(s16 *)stack_top;
@@ -6102,7 +6158,7 @@ BytecodeInterpreter *set_points_off_curve(BytecodeInterpreter *context)
 #include "match.h"
 
 
-s32 fn_00939920(s32 context)
+s32 set_scan_control(s32 context)  // fn_00939920
 {
     s32 obj = *(s32 *)(context + 40) + 88;
     *(s32 *)(context + 32) -= 4;
@@ -6111,10 +6167,17 @@ s32 fn_00939920(s32 context)
 }
 
 // fn_00939950 exact
-struct Ctx { u8 *code; s32 op; u8 p8[24]; s32 *sp; s32 p24; u8 *obj; };
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 p8[24];
+    s32 *sp;
+    s32 p24;
+    u8 *obj;
+};
 struct F { u32 lo : 16; u32 hi : 16; };
 
-void fn_00939950(Ctx *c)
+void set_scan_type(Ctx *c)  // fn_00939950
 {
     s32 v = *--c->sp;
     F *f = (F *)(c->obj + 100);
@@ -6131,7 +6194,7 @@ void fn_00939950(Ctx *c)
 #include "match.h"
 
 
-s8 fn_009399a0(s32 context)
+s8 set_instruction_control(s32 context)  // fn_009399a0
 {
     s32 graphics = *(s32 *)(context + 40);
     s32 stack_pointer = *(s32 *)(context + 32) -= 4;
@@ -6157,7 +6220,7 @@ s8 fn_009399a0(s32 context)
 
 // fn_00939a00 plays
 namespace here {
-    s32 fn_009447e0(s32, s32);
+    s32 multiply_by_fraction(s32, s32);  // fn_009447e0
 }
 
 s16 adjust_angle(BytecodeInterpreter *context)
@@ -6240,8 +6303,8 @@ s16 adjust_angle(BytecodeInterpreter *context)
             error = (error_x >> 1) + error_y;
         }
         if (error <= 0xc9107b7) {
-            s32 cross_y = here::fn_009447e0(dx, angle_y);
-            s32 cross = cross_y + here::fn_009447e0(dy, context->projection_vector_x);
+            s32 cross_y = here::multiply_by_fraction(dx, angle_y);
+            s32 cross = cross_y + here::multiply_by_fraction(dy, context->projection_vector_x);
             if (cross < 0) {
                 cross = -cross;
             }
@@ -6278,8 +6341,8 @@ s16 adjust_angle(BytecodeInterpreter *context)
         context->freedom_dot_projection = dot;
         s32 reference_offset_2 = (s32)context->reference_point_zero * 4;
         y_offset = (TeamAward *)(*(s32 *)(zone_one[1] + reference_offset_2) - ((s32 *)pointer[1])[(s32)point]);
-        s32 x_part = here::fn_009447e0(*(s32 *)(reference_offset_2 + *zone_one) - ((s32 *)*pointer)[(s32)point], context->projection_vector_x);
-        move_distance = (TeamAward *)(x_part + here::fn_009447e0((s32)y_offset, context->projection_vector_y));
+        s32 x_part = here::multiply_by_fraction(*(s32 *)(reference_offset_2 + *zone_one) - ((s32 *)*pointer)[(s32)point], context->projection_vector_x);
+        move_distance = (TeamAward *)(x_part + here::multiply_by_fraction((s32)y_offset, context->projection_vector_y));
     }
     move_point_along_freedom(context, context->zone_pointer_one, point, move_distance);
     context->projection_vector_x = saved_free_x;
@@ -6291,9 +6354,24 @@ s16 adjust_angle(BytecodeInterpreter *context)
 // fn_00939d10 exact alone
 #include "match.h"
 
-struct Ctx { u8 *code; s16 op; s16 op2; u8 *prog; u8 p[20]; s32 *sp; u8 *p24; u8 *obj; u8 p2c[4]; s32 x30; s32 x34; s32 x38; s16 x3c; s16 x3e; };
+struct Ctx {
+    u8 *code;
+    s16 op;
+    s16 op2;
+    u8 *prog;
+    u8 p[20];
+    s32 *sp;
+    u8 *p24;
+    u8 *obj;
+    u8 p2c[4];
+    s32 x30;
+    s32 x34;
+    s32 x38;
+    s16 x3c;
+    s16 x3e;
+};
 
-void fn_00939d10(Ctx *c)
+void push_inline_bytes(Ctx *c)  // fn_00939d10
 {
     s32 *sp = c->sp;
     u8 *p = c->code;
@@ -6392,7 +6470,7 @@ u32 push_counted_words(BytecodeInterpreter *context)
 #include "match.h"
 
 
-void fn_00939e30(s32 context)
+void write_storage(s32 context)  // fn_00939e30
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     s32 value = *(s32 *)stack_top;
@@ -6405,7 +6483,7 @@ void fn_00939e30(s32 context)
 #include "match.h"
 
 
-void fn_00939e60(s32 context)
+void read_storage(s32 context)  // fn_00939e60
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s32 *)stack_top = *(s32 *)(*(s32 *)(*(s32 *)(context + 40) + 4) + *(s32 *)stack_top * 4);
@@ -6433,7 +6511,7 @@ void write_control_value(BytecodeInterpreter *context)
 #include "match.h"
 
 
-void fn_00939ef0(s32 context)
+void write_control_value_units(s32 context)  // fn_00939ef0
 {
     s32 graphics = *(s32 *)(context + 40);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
@@ -6457,11 +6535,20 @@ HintStackSlot *push_control_value(BytecodeInterpreter *context, u32 value, u32 v
 #include "match.h"
 
 struct Vm { s32 *a; s32 *b; s32 *x; s32 *y; };
-struct Ctx { u8 *code; u8 op; u8 op1[3]; u8 *prog; u8 *h; Vm *vm; u8 p14[12]; s32 *sp; };
+struct Ctx {
+    u8 *code;
+    u8 op;
+    u8 op1[3];
+    u8 *prog;
+    u8 *h;
+    Vm *vm;
+    u8 p14[12];
+    s32 *sp;
+};
 typedef s32 (*Fn)(Ctx *, s32, s32);
 
 inline void push(Ctx *c, s32 v) { *c->sp = v; c->sp++; }
-void fn_00939f50(Ctx *c)
+void push_point_coordinate(Ctx *c)  // fn_00939f50
 {
     s32 n = *--c->sp;
     Vm *m = c->vm;
@@ -6504,7 +6591,7 @@ typedef s32 (*Scale)(s32, s32);
 #define AT(zone, kind, point) (*(s32 **)((zone) + (kind)))[point]
 #define FIRST(zone, kind, point) (*(s16 **)((zone) + (kind)))[point]
 
-extern "C" void fn_0093a020(s32 self)
+extern "C" void push_point_distance(s32 self)  // fn_0093a020
 {
     s32 globals = *(s32 *)(self + 0x28);
     s32 *stack = *(s32 **)(self + 0x20) - 1;
@@ -6548,7 +6635,7 @@ void push_pixels_per_em(BytecodeInterpreter *context)
 #include "match.h"
 
 
-void fn_0093a190(s32 context)
+void push_point_size(s32 context)  // fn_0093a190
 {
     *(s32 *)*(s32 *)(context + 32) = *(u16 *)(*(s32 *)(context + 40) + 14);
     *(s32 *)(context + 32) += 4;
@@ -6561,7 +6648,7 @@ struct Bits0_1 {
     u8 field : 1;
 };
 
-void fn_0093a1b0(s32 context)
+void push_scaler_info(s32 context)  // fn_0093a1b0
 {
     s32 graphics = *(s32 *)(context + 40);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
@@ -6908,7 +6995,7 @@ void jump_relative(BytecodeInterpreter *context)
 #include "match.h"
 
 
-s32 fn_0093a740(s32 context)
+s32 jump_if_true(s32 context)  // fn_0093a740
 {
     s32 *p = *(s32 **)(context + 32);
     if (*--p != 0) {
@@ -6926,7 +7013,7 @@ s32 fn_0093a740(s32 context)
 #include "match.h"
 
 
-s32 fn_0093a770(s32 context)
+s32 jump_if_false(s32 context)  // fn_0093a770
 {
     s32 *p = *(s32 **)(context + 32);
     if (*--p != 0) {
@@ -6943,7 +7030,7 @@ s32 fn_0093a770(s32 context)
 // fn_0093a7a0 exact
 struct Ctx { s32 ip; u8 pad[28]; s32 *sp; };
 
-void fn_0093a7a0(Ctx *c)
+void round_top_value(Ctx *c)  // fn_0093a7a0
 {
     DomesticLeague *obj = (DomesticLeague *)(*(s32 *)((u8 *)c + 40) + 88);
     s32 v = *--c->sp;
@@ -6969,7 +7056,7 @@ typedef s32 (*Scale)(s32, s32);
 #define AT(zone, kind, point) (*(s32 **)((zone) + (kind)))[point]
 #define FIRST(zone, kind, point) (*(s16 **)((zone) + (kind)))[point]
 
-extern "C" void fn_0093a7e0(s32 self)
+extern "C" void move_relative_point(s32 self)  // fn_0093a7e0
 {
     s32 globals = *(s32 *)(self + 0x28);
     s32 twilight = *(s32 *)(self + 0x24);
@@ -7031,7 +7118,7 @@ extern "C" void fn_0093a7e0(s32 self)
 // fn_0093a960 plays alone
 #include "game.h"
 namespace here {
-    s32 fn_009447e0(s32, s32);
+    s32 multiply_by_fraction(s32, s32);  // fn_009447e0
 }
 
 s32 move_relative_to_control_value(GlyphInterpreter *context)
@@ -7099,9 +7186,9 @@ s32 move_relative_to_control_value(GlyphInterpreter *context)
         context->reference_point_zero = point;
     }
     if ((s32)zone == context->field_24) {
-        ((s32 *)zone[2])[point] = here::fn_009447e0(distance, context->field_14) + ((s32 *)reference_zone[2])[reference_point];
+        ((s32 *)zone[2])[point] = here::multiply_by_fraction(distance, context->field_14) + ((s32 *)reference_zone[2])[reference_point];
         ((s32 *)*zone)[point] = ((s32 *)zone[2])[point];
-        ((s32 *)zone[3])[point] = here::fn_009447e0(distance, context->field_16) + ((s32 *)reference_zone[3])[reference_point];
+        ((s32 *)zone[3])[point] = here::multiply_by_fraction(distance, context->field_16) + ((s32 *)reference_zone[3])[reference_point];
         ((s32 *)zone[1])[point] = ((s32 *)zone[3])[point];
     }
     dual_projector = context->dual_project_function;
@@ -7154,10 +7241,24 @@ s32 move_relative_to_control_value(GlyphInterpreter *context)
 }
 
 // fn_0093abf0 exact
-struct Ctx { u8 *code; s32 op; u8 *prog; u8 p[20]; s32 *sp; u8 *p24; u8 *obj; u8 p2c[4]; s32 x30; s32 x34; s32 x38; s16 x3c; s16 x3e; };
+struct Ctx {
+    u8 *code;
+    s32 op;
+    u8 *prog;
+    u8 p[20];
+    s32 *sp;
+    u8 *p24;
+    u8 *obj;
+    u8 p2c[4];
+    s32 x30;
+    s32 x34;
+    s32 x38;
+    s16 x3c;
+    s16 x3e;
+};
 struct E { s32 off; u16 len; u16 idx; };
 
-void fn_0093abf0(Ctx *c)
+void call_bytecode_function(Ctx *c)  // fn_0093abf0
 {
     u8 *o = c->obj;
     s32 n = *--c->sp;
@@ -7249,9 +7350,9 @@ void loop_call_function(BytecodeInterpreter *context)
 #include "match.h"
 #include "records.h"
 
-extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
+extern "C" __declspec(noreturn) void jump_to_saved_state(s32, s32);  // fn_0094791c
 
-s32 fn_0093adf0(BytecodeInterpreter *context)
+s32 run_user_instruction(BytecodeInterpreter *context)  // fn_0093adf0
 {
     GraphicsState *graphics = (GraphicsState *)((s32)context->field_28);
     s32 entry = graphics->instruction_table;
@@ -7269,7 +7370,7 @@ s32 fn_0093adf0(BytecodeInterpreter *context)
             i--;
         } while (i >= 0);
     }
-    fn_0094791c((s32)context + 90, 0x1101);
+    jump_to_saved_state((s32)context + 90, 0x1101);
 }
 
 // fn_0093ae60 plays
@@ -7376,7 +7477,7 @@ void untouch_point(BytecodeInterpreter *context)
 #include "match.h"
 
 
-void fn_0093b030(s32 context)
+void set_delta_base(s32 context)  // fn_0093b030
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s16 *)(*(s32 *)(context + 40) + 130) = *(s16 *)stack_top;
@@ -7386,7 +7487,7 @@ void fn_0093b030(s32 context)
 #include "match.h"
 
 
-void fn_0093b050(s32 context)
+void set_delta_shift(s32 context)  // fn_0093b050
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     *(s16 *)(*(s32 *)(context + 40) + 132) = *(s16 *)stack_top;
@@ -7410,7 +7511,7 @@ void apply_point_delta_low(BytecodeInterpreter *context)
 s32 multiply_fixed(s32, s32);  // fn_009446e0
 s32 multiply_by_fraction(s32, s32);  // fn_009447e0
 
-s32 fn_0093b0a0(BytecodeInterpreter *context, s32 apply, s16 base, s8 shift)
+s32 apply_delta_exceptions(BytecodeInterpreter *context, s32 apply, s16 base, s8 shift)  // fn_0093b0a0
 {
     s32 result;
     s32 next_half;
@@ -7539,22 +7640,22 @@ void apply_value_delta_high(BytecodeInterpreter *context)
 
 // fn_0093b300 exact
 namespace here {
-    s32 fn_009415c0(s32);
+    s32 read_word(s32);  // fn_009415c0
 }
 
 u32 load_height_records(s32 records, FontStream *stream)
 {
     s32 result;
-    here::fn_009415c0((s32)stream);
+    here::read_word((s32)stream);
     for (s32 i = 0; i < 10; i++) {
-        *(s16 *)(records + i * 6) = here::fn_009415c0((s32)stream);
-        s16 span = here::fn_009415c0((s32)stream);
+        *(s16 *)(records + i * 6) = here::read_word((s32)stream);
+        s16 span = here::read_word((s32)stream);
         *(s16 *)(records + i * 6 + 4) = span;
         *(s16 *)(records + i * 6 + 2) = *(s16 *)(records + i * 6) + span;
     }
     for (s32 j = 0; j < 12; j++) {
-        ((s16 *)records)[j + 30] = here::fn_009415c0((s32)stream);
-        result = here::fn_009415c0((s32)stream);
+        ((s16 *)records)[j + 30] = here::read_word((s32)stream);
+        result = here::read_word((s32)stream);
         ((s16 *)records)[j + 42] = result;
     }
     return result;
@@ -7566,8 +7667,8 @@ struct Words5 {
 };
 #pragma pack(1)
 namespace here {
-    u16 fn_00942a40(s32, s32);
-    void fn_00943ec0(s32);
+    u16 get_glyph_index(s32, s32);  // fn_00942a40
+    void destroy_character_map(s32);  // fn_00943ec0
 }
 
 void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metrics, s32 sample_many_glyphs)
@@ -7761,7 +7862,7 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
     }
     s32 sampling_needed = 1;
     if (sample_many_glyphs == 0) {
-        round_glyph = (s16 *)load_font_glyph(font, here::fn_00942a40((s32)font, 111), 0, (u32)&frame.value_3, (u32)&frame.value_2);
+        round_glyph = (s16 *)load_font_glyph(font, here::get_glyph_index((s32)font, 111), 0, (u32)&frame.value_3, (u32)&frame.value_2);
         s16 round_contour_count = round_glyph[26];
         if (round_contour_count > 0) {
             *(s16 *)frame.outline = round_contour_count;
@@ -7785,7 +7886,7 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
         }
         destroy_glyph((u32 *)round_glyph);
         if (sampling_needed == 0) {
-            here::fn_00943ec0((s32)font);
+            here::destroy_character_map((s32)font);
             return;
         }
     }
@@ -7854,12 +7955,12 @@ void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metri
         *(s16 *)second_slot = first_width;
     }
     ;
-    here::fn_00943ec0((s32)font);
+    here::destroy_character_map((s32)font);
 }
 
 // fn_0093ba30 plays
 namespace here {
-    u16 fn_00942a40(s32, s32);
+    u16 get_glyph_index(s32, s32);  // fn_00942a40
 }
 
 s16 measure_reference_height(FontFace *font, char *characters, s16 want_highest)
@@ -7878,7 +7979,7 @@ s16 measure_reference_height(FontFace *font, char *characters, s16 want_highest)
         if (character == 0) {
             break;
         }
-        Glyph *glyph = load_font_glyph(font, here::fn_00942a40((s32)font, character), 0, (u32)&whole_frame[1], (u32)whole_frame);
+        Glyph *glyph = load_font_glyph(font, here::get_glyph_index((s32)font, character), 0, (u32)&whole_frame[1], (u32)whole_frame);
         if (glyph->contour_count < 0) {
             u16 component = glyph->components->field_2;
             destroy_glyph((u32 *)glyph);
@@ -8084,7 +8185,7 @@ Glyph *create_empty_glyph(MemoryPool *memory, u32 value, s16 advance_width, s16 
 // fn_0093be40 plays
 #pragma pack(1)
 namespace here {
-    s16 fn_009417f0(s32);
+    s16 read_variable_integer(s32);  // fn_009417f0
 }
 
 Glyph *load_glyph(MemoryPool *memory, FontStream *stream, u32 value, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height, char *unused_two)
@@ -8231,7 +8332,7 @@ Glyph *load_glyph(MemoryPool *memory, FontStream *stream, u32 value, s16 side_be
             if (*(s16 *)contour_count_address > 0) {
                 do {
                     ((s16 *)glyph->contour_starts)[count] = contour_start;
-                    ((s16 *)glyph->contour_ends)[count] = here::fn_009417f0((s32)stream) + contour_start;
+                    ((s16 *)glyph->contour_ends)[count] = here::read_variable_integer((s32)stream) + contour_start;
                     contour_start = ((s16 *)glyph->contour_ends)[count] + 1;
                     count++;
                 } while (count < glyph->contour_count);
@@ -8482,13 +8583,13 @@ struct Bits0_1 {
 };
 extern "C" s32 *memset(s32 *, s32, u32);
 namespace here {
-    void fn_005a8f60(s32);
-    void fn_00933e50(s32, s32, s32, s32, s32, s32, s32);
-    void fn_009340d0(s32, s32, s32, s32, s32);
-    void fn_009341e0(s32, s32, s32, s32, s32);
-    void fn_00934220(s32, s32, s32, s32, s32);
-    void fn_00934260(s32, s32, s32, s32, s32, s32);
-    void fn_00934460();
+    void do_nothing_at_all(s32);  // fn_005a8f60
+    void place_point_between(s32, s32, s32, s32, s32, s32, s32);  // fn_00933e50
+    void snap_point(s32, s32, s32, s32, s32);  // fn_009340d0
+    void keep_point_above(s32, s32, s32, s32, s32);  // fn_009341e0
+    void keep_point_below(s32, s32, s32, s32, s32);  // fn_00934220
+    void shift_points_down(s32, s32, s32, s32, s32, s32);  // fn_00934260
+    void round_hinted_y_if_set();  // fn_00934460
 }
 
 s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
@@ -8674,7 +8775,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
     axis_pass = 0;
     while (axis_pass < 2) {
         if (axis_pass == 0) {
-            here::fn_005a8f60((s32)hinter);
+            here::do_nothing_at_all((s32)hinter);
             if (hinter->field_1a == 0) {
                 is_x_pass = 1;
                 if (hinter->hint_mode == 1) {
@@ -8696,7 +8797,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
             is_vertical = 0;
             touch_bit = is_x_pass;
         } else {
-            here::fn_005a8f60((s32)hinter);
+            here::do_nothing_at_all((s32)hinter);
             is_vertical = 1;
             get_largest_width_zipdir((u32)hinter);
             get_largest_width((u32)hinter);
@@ -9013,7 +9114,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                 } else {
                     first_round_routine = (u32)round_point_if_set;
                     if ((s16)is_x_pass == 0) {
-                        first_round_routine = (u32)here::fn_00934460;
+                        first_round_routine = (u32)here::round_hinted_y_if_set;
                     }
                     anchor_point = first_link_point;
                     ((void (*)(s32, s32, s32, s32))first_round_routine)((s32)hinter, (s32)outline, 1, anchor_point);
@@ -9075,18 +9176,18 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                                         base_point = earlier_point;
                                     }
                                 }
-                                here::fn_00933e50((s32)hinter, (s32)outline, is_x_pass, is_vertical, ((GlyphStemLink *)((s32 *)sorted_links)[anchor_index])->field_0, base_point, link_point);
+                                here::place_point_between((s32)hinter, (s32)outline, is_x_pass, is_vertical, ((GlyphStemLink *)((s32 *)sorted_links)[anchor_index])->field_0, base_point, link_point);
                             }
-                            here::fn_009341e0((s32)hinter, (s32)outline, is_x_pass, *(s16 *)((s32 *)sorted_links)[link_index - 1], link_point);
+                            here::keep_point_above((s32)hinter, (s32)outline, is_x_pass, *(s16 *)((s32 *)sorted_links)[link_index - 1], link_point);
                             if (furthest_partner > link_index) {
-                                here::fn_00934220((s32)hinter, (s32)outline, is_x_pass, ((GlyphStemLink *)((s32 *)sorted_links)[furthest_partner])->field_0, link_point);
+                                here::keep_point_below((s32)hinter, (s32)outline, is_x_pass, ((GlyphStemLink *)((s32 *)sorted_links)[furthest_partner])->field_0, link_point);
                             }
                             ((s16 *)point_flag_table)[link_point] = ((s16 *)point_flag_table)[link_point] | done_bit;
                             ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->flags = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->flags | 2;
                         }
                         blue_zone = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->field_4;
                         if (blue_zone >= 0 && link_index != anchor_index) {
-                            here::fn_009340d0((s32)hinter, (s32)outline, is_x_pass, blue_zone, link_point);
+                            here::snap_point((s32)hinter, (s32)outline, is_x_pass, blue_zone, link_point);
                             if (hinter->field_432 != 0) {
                                 link_index = kept_count - 1;
                                 furthest_partner = anchor_index;
@@ -9122,7 +9223,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                                         if (hinter->is_light == 0) {
                                             pending_round_routine = (u32)round_point_if_set;
                                             if ((s16)is_x_pass == 0) {
-                                                pending_round_routine = (u32)here::fn_00934460;
+                                                pending_round_routine = (u32)here::round_hinted_y_if_set;
                                             }
                                             ((void (*)(s32, s32, s32, s32))pending_round_routine)((s32)hinter, (s32)outline, 1, pending_point);
                                         }
@@ -9167,7 +9268,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                                         furthest_partner = open_partner;
                                     }
                                 } else {
-                                    here::fn_00934260((s32)hinter, (s32)outline, is_x_pass, ((GlyphStemLink *)((s32 *)sorted_links)[furthest_partner])->field_0, partner_link_point, link_point);
+                                    here::shift_points_down((s32)hinter, (s32)outline, is_x_pass, ((GlyphStemLink *)((s32 *)sorted_links)[furthest_partner])->field_0, partner_link_point, link_point);
                                 }
                                 between_index = link_index + 1;
                                 origin_point = ((GlyphStemLink *)((s32 *)sorted_links)[link_index])->field_0;
@@ -9186,7 +9287,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                                             ((void (*)(s32, s32, s32, s32, s32))between_routine)((s32)hinter, (s32)outline, origin_point, between_point, partner_point);
                                             round_routine = (u32)round_point_if_set;
                                             if ((s16)is_x_pass == 0) {
-                                                round_routine = (u32)here::fn_00934460;
+                                                round_routine = (u32)here::round_hinted_y_if_set;
                                             }
                                             ((void (*)(s32, s32, s32, s32))round_routine)((s32)hinter, (s32)outline, 1, between_point);
                                             ((GlyphStemLink *)*between_slot)->flags = ((GlyphStemLink *)*between_slot)->flags | 2;
@@ -9523,7 +9624,7 @@ extern "C" s32 _setjmp(s32 *);
 s32 allocate_guarded_memory(s32, s32);  // fn_009443a0
 void free_pool_memory(s32);  // fn_00944350
 
-extern "C" s32 fn_0093dd90(s32 memory, s32 font, s32 *out_error)
+extern "C" s32 create_scaler(s32 memory, s32 font, s32 *out_error)  // fn_0093dd90
 {
     if (memory == 0) {
         *out_error = 10000;
@@ -9571,8 +9672,8 @@ struct Metrics {
     s16 offset;
 };
 namespace here {
-    s32 fn_00943d30(s32);
-    void fn_00944350(s32);
+    s32 get_units_per_em(s32);  // fn_00943d30
+    void free_pool_memory(s32);  // fn_00944350
 }
 
 extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s32 y_resolution, s32 *matrix, s32 value, s32 *out_error)
@@ -9584,7 +9685,7 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
         if (x_resolution <= 0 || y_resolution <= 0) {
             raise_font_error((MemoryPool *)(((GlyphScaler *)scaler)->field_4), 0x2712);
         }
-        s32 units = here::fn_00943d30((s32)((GlyphScaler *)scaler)->font);
+        s32 units = here::get_units_per_em((s32)((GlyphScaler *)scaler)->font);
         ((GlyphScaler *)scaler)->units_per_em = units;
         units = (u16)units;
         s32 width = get_vector_length(matrix[0], matrix[2]);
@@ -9755,14 +9856,14 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
             *(s32 *)(scaler + 0x80) = turned;
         }
     } else {
-        here::fn_00944350((s32)((GlyphScaler *)scaler)->field_4);
+        here::free_pool_memory((s32)((GlyphScaler *)scaler)->field_4);
     }
 }
 
 // fn_0093e5b0 plays
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 namespace here {
-    s32 fn_009365d0(s32, s32, s32, s32);
+    s32 create_hinter(s32, s32, s32, s32);  // fn_009365d0
 }
 
 u32 prepare_hinter(GlyphScaler *scaler)
@@ -9783,7 +9884,7 @@ u32 prepare_hinter(GlyphScaler *scaler)
     hinter_slot = (s32)&scaler->auto_hinter;
     if (scaler->auto_hinter == 0) {
         max_points = get_max_point_count(scaler->font);
-        create_error = here::fn_009365d0((s32)scaler->field_4, max_points, (s16)scaler->units_per_em, hinter_slot);
+        create_error = here::create_hinter((s32)scaler->field_4, max_points, (s16)scaler->units_per_em, hinter_slot);
         if (create_error != 0) {
             raise_font_error((MemoryPool *)scaler->field_4, create_error);
         }
@@ -9828,7 +9929,7 @@ u32 prepare_hinter(GlyphScaler *scaler)
 // fn_0093e780 exact
 extern "C" s32 _setjmp(s32 *);
 namespace here {
-    void fn_00944350(s32);
+    void free_pool_memory(s32);  // fn_00944350
 }
 
 void release_resources_checked(Block171 *scaler, s32 level, s32 out_error)
@@ -9839,7 +9940,7 @@ void release_resources_checked(Block171 *scaler, s32 level, s32 out_error)
         release_resources((GlyphScaler *)scaler, level);
         return;
     }
-    here::fn_00944350((s32)scaler->field_4);
+    here::free_pool_memory((s32)scaler->field_4);
 }
 
 // fn_0093e7d0 exact
@@ -9888,7 +9989,7 @@ void release_resources(GlyphScaler *self, s32 count)
 // fn_0093e8c0 exact
 extern "C" s32 _setjmp(s32 *);
 namespace here {
-    void fn_00944350(s32);
+    void free_pool_memory(s32);  // fn_00944350
 }
 
 extern "C" void render_glyph(s32 scaler, s32 code, s32 origin_x, s32 origin_y, s32 sharpness, s32 grey_mode, s32 *out_error)
@@ -9905,7 +10006,7 @@ extern "C" void render_glyph(s32 scaler, s32 code, s32 origin_x, s32 origin_y, s
             apply_subpixel_filter((GlyphScaler *)scaler);
         }
     } else {
-        here::fn_00944350(*(s32 *)(scaler + 4));
+        here::free_pool_memory(*(s32 *)(scaler + 4));
     }
 }
 
@@ -9915,11 +10016,11 @@ struct Words6 {
 };
 #pragma pack(1)
 namespace here {
-    s32 fn_0093c5e0(s32);
-    s32 fn_0093fd10(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-    void fn_009409b0(s32, s32, s32);
-    void fn_00941480(s32);
-    u16 fn_00942a40(s32, s32);
+    s32 destroy_glyph(s32);  // fn_0093c5e0
+    s32 rasterize_outline(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0093fd10
+    void fill_bitmap(s32, s32, s32);  // fn_009409b0
+    void destroy_rasterizer(s32);  // fn_00941480
+    u16 get_glyph_index(s32, s32);  // fn_00942a40
 }
 
 void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, s32 origin_y, s32 grey_mode, s32 flags)
@@ -10087,7 +10188,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             scaler->glyph_code = code;
         }
     } else {
-        glyph = load_font_glyph(scaler->font, here::fn_00942a40((s32)scaler->font, code), wants_strike, (u32)&frame.value, (u32)&frame.value_3);
+        glyph = load_font_glyph(scaler->font, here::get_glyph_index((s32)scaler->font, code), wants_strike, (u32)&frame.value, (u32)&frame.value_3);
         if (depth == 0) {
             scaler->glyph_code = glyph->glyph_index;
         }
@@ -10208,7 +10309,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             append_component_glyph((YearRatings *)(u32)&frame.value_2, (Glyph *)scaler->glyph, flag_bits, first_offset, second_offset);
             component_glyph = (Club *)scaler->glyph;
             if (frame.value_2 != (s32)component_glyph) {
-                component_glyph = (Club *)here::fn_0093c5e0((s32)component_glyph);
+                component_glyph = (Club *)here::destroy_glyph((s32)component_glyph);
             }
             glyph = (Glyph *)frame.value_2;
             more_components = component_flags & 32;
@@ -10546,8 +10647,8 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
                 }
             }
             go_on_8:;
-            raster = (GlyphRasterizer *)here::fn_0093fd10((s32)scaler->field_4, glyph->contour_count, glyph->contour_starts, glyph->contour_ends, (s32)x_coords, (s32)y_coords, glyph->on_curve_flags, grey_mode, *(s8 *)((s32)glyph + 50), fill_flag, smear_flag, scaler->field_122);
-            here::fn_009409b0((s32)raster, fill_grey_levels, (s8)(glyph_flags & 32));
+            raster = (GlyphRasterizer *)here::rasterize_outline((s32)scaler->field_4, glyph->contour_count, glyph->contour_starts, glyph->contour_ends, (s32)x_coords, (s32)y_coords, glyph->on_curve_flags, grey_mode, *(s8 *)((s32)glyph + 50), fill_flag, smear_flag, scaler->field_122);
+            here::fill_bitmap((s32)raster, fill_grey_levels, (s8)(glyph_flags & 32));
             scaler->bitmap_width = raster->output_max_x - raster->output_min_x;
             scaler->bitmap_rows = raster->output_max_y - raster->output_min_y;
             scaler->field_a4 = *(s64 *)((s32)raster + 16);
@@ -10579,7 +10680,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
             *(s32 *)((s32)scaler + 164) -= phantom_origin_y;
         }
         scaler->field_a4 = scaler->field_a4 & -0x3f00000040i64;
-        here::fn_00941480((s32)raster);
+        here::destroy_rasterizer((s32)raster);
         render_flags = glyph_flags;
     }
     if ((s8)(render_flags & 4) == 0) {
@@ -10655,7 +10756,7 @@ u32 scale_values(Block276 *source, Block238 *dest, s32 count, s32 scaling)
 // fn_0093fa90 exact
 extern "C" s32 _setjmp(s32 *);
 namespace here {
-    void fn_00944350(s32);
+    void free_pool_memory(s32);  // fn_00944350
 }
 
 extern "C" void destroy_scaler(s32 scaler, s32 *out_error)
@@ -10677,7 +10778,7 @@ extern "C" void destroy_scaler(s32 scaler, s32 *out_error)
         release_cached_blocks((MemoryPool *)(((GlyphScaler *)scaler)->field_4));
         check_guarded_memory((MemoryPool *)(((GlyphScaler *)scaler)->field_4), (char *)scaler);
     } else {
-        here::fn_00944350((s32)((GlyphScaler *)scaler)->field_4);
+        here::free_pool_memory((s32)((GlyphScaler *)scaler)->field_4);
     }
 }
 
@@ -12100,7 +12201,7 @@ void free_pool_memory(s32);  // fn_00944350
 s32 allocate_cached_block(s32, s32, s32);  // fn_00944250
 s32 allocate_guarded_memory(s32, s32);  // fn_009443a0
 
-extern "C" s32 fn_00941630(s32 memory, s32 *pointer, s32 start, s32 length, s32 is_cached, s32 *out_error)
+extern "C" s32 create_data_stream(s32 memory, s32 *pointer, s32 start, s32 length, s32 is_cached, s32 *out_error)  // fn_00941630
 {
     s32 stream;
     if (out_error != 0 && (*out_error = _setjmp((s32 *)(memory + 0x10))) != 0) {
@@ -12130,7 +12231,7 @@ extern "C" s32 _setjmp(s32 *);
 void free_pool_memory(s32);  // fn_00944350
 s32 allocate_guarded_memory(s32, s32);  // fn_009443a0
 
-extern "C" s32 fn_009416c0(s32 memory, s32 file, s32 length, s32 *out_error)
+extern "C" s32 create_file_stream(s32 memory, s32 file, s32 length, s32 *out_error)  // fn_009416c0
 {
     s32 stream;
     if (out_error != 0 && (*out_error = _setjmp((s32 *)(memory + 0x10))) != 0) {
@@ -12173,7 +12274,7 @@ extern "C" s32 _setjmp(s32 *);
 void free_pool_memory(s32);  // fn_00944350
 void check_guarded_memory(s32, s32);  // fn_009445d0
 
-extern "C" void fn_00941760(s32 stream, s32 *out_error)
+extern "C" void close_stream(s32 stream, s32 *out_error)  // fn_00941760
 {
     if (stream == 0) {
         return;
@@ -12821,7 +12922,7 @@ Glyph *load_font_glyph(FontFace *font, s32 entry_index, s32 keep_instructions, s
 // fn_00942560 plays alone
 #include "game.h"
 namespace here {
-    s32 fn_009415c0(s32);
+    s32 read_word(s32);  // fn_009415c0
 }
 
 Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instructions, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height)
@@ -12895,12 +12996,12 @@ Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instr
     glyph->components = 0;
     glyph->y_points = 0;
     glyph->x_points = 0;
-    contour_count = here::fn_009415c0((s32)stream);
+    contour_count = here::read_word((s32)stream);
     glyph->contour_count = contour_count;
-    glyph->x_min = here::fn_009415c0((s32)stream);
-    glyph->y_min = here::fn_009415c0((s32)stream);
-    glyph->x_max = here::fn_009415c0((s32)stream);
-    glyph->y_max = here::fn_009415c0((s32)stream);
+    glyph->x_min = here::read_word((s32)stream);
+    glyph->y_min = here::read_word((s32)stream);
+    glyph->x_max = here::read_word((s32)stream);
+    glyph->y_max = here::read_word((s32)stream);
     glyph->field_58 = 0;
     glyph->instruction_length = 0;
     glyph->instructions = 0;
@@ -12920,35 +13021,35 @@ Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instr
                 glyph->component_capacity = new_capacity;
                 components = (Block277 *)resize_guarded_memory(glyph->memory_context, (char *)components, new_capacity * 2);
             }
-            component_flags = here::fn_009415c0((s32)stream);
+            component_flags = here::read_word((s32)stream);
             ((s16 *)components)[component_word_count] = component_flags;
             instructions_flag = component_flags & 256;
             component_word_count++;
-            ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+            ((s16 *)components)[component_word_count] = here::read_word((s32)stream);
             component_word_count++;
             if ((s8)(component_flags & 1) != 0) {
-                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                ((s16 *)components)[component_word_count] = here::read_word((s32)stream);
                 component_word_count++;
-                second_argument = here::fn_009415c0((s32)stream);
+                second_argument = here::read_word((s32)stream);
             } else {
-                second_argument = here::fn_009415c0((s32)stream);
+                second_argument = here::read_word((s32)stream);
             }
             ((s16 *)components)[component_word_count] = second_argument;
             component_word_count++;
             if ((s8)(component_flags & 8) != 0) {
-                last_transform_word = here::fn_009415c0((s32)stream);
+                last_transform_word = here::read_word((s32)stream);
             } else if ((s8)(component_flags & 64) != 0) {
-                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                ((s16 *)components)[component_word_count] = here::read_word((s32)stream);
                 component_word_count++;
-                last_transform_word = here::fn_009415c0((s32)stream);
+                last_transform_word = here::read_word((s32)stream);
             } else if ((s8)(component_flags & 128) != 0) {
-                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                ((s16 *)components)[component_word_count] = here::read_word((s32)stream);
                 component_word_count++;
-                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                ((s16 *)components)[component_word_count] = here::read_word((s32)stream);
                 component_word_count++;
-                ((s16 *)components)[component_word_count] = here::fn_009415c0((s32)stream);
+                ((s16 *)components)[component_word_count] = here::read_word((s32)stream);
                 component_word_count++;
-                last_transform_word = here::fn_009415c0((s32)stream);
+                last_transform_word = here::read_word((s32)stream);
             } else {
                 continue;
             }
@@ -12957,7 +13058,7 @@ Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instr
         } while ((s8)(component_flags & 32) != 0);
         glyph->instruction_length = 0;
         if (instructions_flag >> 8 != 0) {
-            instruction_length = here::fn_009415c0((s32)stream);
+            instruction_length = here::read_word((s32)stream);
             glyph->instruction_length = instruction_length;
             if (keep_instructions != 0) {
                 if (instruction_length > 0) {
@@ -12989,13 +13090,13 @@ Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instr
         }
         for (i = 0; i < contour_count; i++) {
             ((s16 *)glyph->contour_starts)[i] = first_point;
-            end_point = here::fn_009415c0((s32)stream);
+            end_point = here::read_word((s32)stream);
             ((s16 *)glyph->contour_ends)[i] = end_point;
             first_point = end_point + 1;
             next_first = first_point;
         }
         point_total = next_first;
-        outline_code_length = here::fn_009415c0((s32)stream);
+        outline_code_length = here::read_word((s32)stream);
         glyph->instruction_length = outline_code_length;
         if (keep_instructions != 0) {
             if (outline_code_length > 0) {
@@ -13123,7 +13224,7 @@ Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instr
 // fn_00942a40 plays alone
 #include "game.h"
 namespace here {
-    s32 fn_00942c00(s32, s32, s32, s32);
+    s32 load_character_map(s32, s32, s32, s32);  // fn_00942c00
 }
 
 u32 get_glyph_index(FontFace *font, s32 code)
@@ -13178,7 +13279,7 @@ u32 get_glyph_index(FontFace *font, s32 code)
             cmap_entry = 0;
         }
         stream = create_data_stream(font->memory_pool, (s32 *)font->source_stream, cmap_entry[3], cmap_entry[4], 0, 0);
-        font->character_map = (CharacterMap *)(Club *)here::fn_00942c00((s32)font->memory_pool, font->field_30, font->field_32, (s32)stream);
+        font->character_map = (CharacterMap *)(Club *)here::load_character_map((s32)font->memory_pool, font->field_30, font->field_32, (s32)stream);
         close_stream(stream, 0);
     }
     char_map = font->character_map;
@@ -13237,7 +13338,7 @@ u32 get_glyph_index(FontFace *font, s32 code)
 // fn_00942c00 plays alone
 #include "game.h"
 namespace here {
-    u16 fn_00941580(s32);
+    u16 read_dword(s32);  // fn_00941580
 }
 
 CharacterMap *load_character_map(MemoryPool *memory, s16 platform_id, s16 encoding_id, FontStream *stream)
@@ -13295,7 +13396,7 @@ CharacterMap *load_character_map(MemoryPool *memory, s16 platform_id, s16 encodi
             ((s32 *)char_map->field_8)[i] = allocate_guarded_memory(memory, 8);
             *(s16 *)((s32 *)char_map->field_8)[i] = read_word(stream);
             *(s16 *)(((s32 *)char_map->field_8)[i] + 2) = read_word(stream);
-            *(s32 *)(((s32 *)char_map->field_8)[i++] + 4) = here::fn_00941580((s32)stream);
+            *(s32 *)(((s32 *)char_map->field_8)[i++] + 4) = here::read_dword((s32)stream);
         } while (i < char_map->field_6);
     }
     rewind_stream(stream);
@@ -13454,7 +13555,7 @@ void free_pool_memory(s32);  // fn_00944350
 s32 allocate_guarded_memory(s32, s32);  // fn_009443a0
 void load_font_tables(s32, s32, s32);  // fn_009430e0
 
-extern "C" s32 fn_00942ff0(s32 memory, s16 font_type, s32 font_number, s32 value, s32 *callbacks, s32 *out_error)
+extern "C" s32 open_font(s32 memory, s16 font_type, s32 font_number, s32 value, s32 *callbacks, s32 *out_error)  // fn_00942ff0
 {
     if (out_error != 0 && (*out_error = _setjmp((s32 *)(memory + 0x10))) != 0) {
         free_pool_memory(memory);
@@ -13503,7 +13604,7 @@ extern "C" s32 fn_00942ff0(s32 memory, s16 font_type, s32 font_number, s32 value
 // fn_009430e0 exact alone
 #include "game.h"
 namespace here {
-    void fn_00943960(s32);
+    void destroy_kerning_pairs(s32);  // fn_00943960
 }
 
 static __inline s32 *find_table_record(FontFace *font, s32 tag)
@@ -13649,7 +13750,7 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
         for (j_2 = 0; j_2 < (s32)kerning->next_node; j_2++) {
             subtable = (KerningSubtable *)((s32 *)kerning->previous_node)[j_2];
             if (subtable->format == 0) {
-                here::fn_00943960(subtable->kerning_pairs);
+                here::destroy_kerning_pairs(subtable->kerning_pairs);
             }
             check_guarded_memory(subtable->memory_context, (char *)subtable);
         }
@@ -14134,13 +14235,13 @@ void destroy_character_map(FontFace *font, u32 value)
 // fn_00943f30 exact
 extern "C" s32 _setjmp(s32 *);
 namespace here {
-    void fn_00944350(s32);
+    void free_pool_memory(s32);  // fn_00944350
 }
 
 extern "C" void close_font(s32 font, s32 *out_error)
 {
     if (out_error != 0 && (*out_error = _setjmp((s32 *)((FontFace *)font)->memory_pool->error_jump)) != 0) {
-        here::fn_00944350((s32)((FontFace *)font)->memory_pool);
+        here::free_pool_memory((s32)((FontFace *)font)->memory_pool);
         return;
     }
     s32 i;
@@ -14224,12 +14325,12 @@ extern "C" void close_font(s32 font, s32 *out_error)
 #include "match.h"
 #include "records.h"
 
-extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
+extern "C" __declspec(noreturn) void jump_to_saved_state(s32, s32);  // fn_0094791c
 
-s32 fn_00944180(s32 pool, s32 code)
+s32 raise_font_error(s32 pool, s32 code)  // fn_00944180
 {
     ((MemoryPool *)pool)->state_signature = 0x5500aaff;
-    fn_0094791c(pool + 16, code);
+    jump_to_saved_state(pool + 16, code);
 }
 
 // fn_009441a0 plays
@@ -14294,7 +14395,7 @@ u32 allocate_cached_block(MemoryPool *pool, s32 size, s32 slot)
 
 // fn_009442c0 exact
 namespace here {
-    u32 fn_009445d0(u32, u32);
+    u32 check_guarded_memory(u32, u32);  // fn_009445d0
 }
 
 u32 release_cached_blocks(MemoryPool *self)
@@ -14304,7 +14405,7 @@ u32 release_cached_blocks(MemoryPool *self)
     u32 result = 0;
     for (u32 i = 0; i != 6; ++i) {
         entry = (Club *)cursor[0];
-        result = here::fn_009445d0((u32)self, (u32)entry);
+        result = here::check_guarded_memory((u32)self, (u32)entry);
         cursor[0] = 0;
         cursor[6] = 0;
         cursor[12] = 1;
@@ -14315,7 +14416,7 @@ u32 release_cached_blocks(MemoryPool *self)
 
 // fn_00944300 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 u32 destroy_memory_pool(MemoryPool *self)
@@ -14328,8 +14429,8 @@ u32 destroy_memory_pool(MemoryPool *self)
         slot->disliked_clubs[2] = 0;
         slot->disliked_staff[2] = (Person *)1;
     }
-    here::fn_009452ca((u32)self->blocks);
-    return here::fn_009452ca((u32)self);
+    here::free_memory((u32)self->blocks);
+    return here::free_memory((u32)self);
 }
 
 // fn_00944350 exact
@@ -14361,18 +14462,18 @@ void free_pool_memory(MemoryPool *pool, u32 value)
 #include "records.h"
 
 extern "C" s32 allocate(s32);  // fn_00944e46
-extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
+extern "C" __declspec(noreturn) void jump_to_saved_state(s32, s32);  // fn_0094791c
 
-u32 fn_009443a0(Finance *pool, s32 size)
+u32 allocate_guarded_memory(Finance *pool, s32 size)  // fn_009443a0
 {
     if (pool == 0) {
         *(s32 *)156 = 0x5500aaff;
-        fn_0094791c(16, 0x271b);
+        jump_to_saved_state(16, 0x271b);
     }
     s32 block = allocate(size + 18);
     if (block == 0) {
         pool->field_9c = 0x5500aaff;
-        fn_0094791c((s32)pool + 16, 0x2718);
+        jump_to_saved_state((s32)pool + 16, 0x2718);
     }
     *(s32 *)block = -0x55ac3a56;
     *(s32 *)(block + 4) = size;
@@ -14381,7 +14482,7 @@ u32 fn_009443a0(Finance *pool, s32 size)
     s32 capacity = pool->club_id;
     if ((s32)pool->competition >= capacity) {
         pool->field_9c = 0x5500aaff;
-        fn_0094791c((s32)pool + 16, 0x271c);
+        jump_to_saved_state((s32)pool + 16, 0x271c);
     }
     s32 entry_index = (s32)pool->field_98;
     s32 i = 0;
@@ -14398,7 +14499,7 @@ u32 fn_009443a0(Finance *pool, s32 size)
     *(s32 *)((s32)pool + 152) = entry_index;
     if (i >= capacity) {
         pool->field_9c = 0x5500aaff;
-        fn_0094791c((s32)pool + 16, 0x2721);
+        jump_to_saved_state((s32)pool + 16, 0x2721);
     }
     return block + 16;
 }
@@ -14407,51 +14508,51 @@ u32 fn_009443a0(Finance *pool, s32 size)
 #include "match.h"
 #include "records.h"
 
-extern "C" s32 fn_00945667(s32, s32);
-extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
+extern "C" s32 resize_memory_block(s32, s32);  // fn_00945667
+extern "C" __declspec(noreturn) void jump_to_saved_state(s32, s32);  // fn_0094791c
 
-u32 fn_00944480(Finance *pool, s32 memory, s32 size)
+u32 resize_guarded_memory(Finance *pool, s32 memory, s32 size)  // fn_00944480
 {
     if (memory != 0) {
         s32 header = memory - 16;
         if (*(s32 *)(memory - 16) != -0x55ac3a56) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x2719);
+            jump_to_saved_state((s32)pool + 16, 0x2719);
         }
         s32 old_size = *(s32 *)(header + 4);
         if (*(s8 *)(old_size + header + 16) != 90) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x2719);
+            jump_to_saved_state((s32)pool + 16, 0x2719);
         }
         if (*(s8 *)(old_size + header + 17) != -16) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x2719);
+            jump_to_saved_state((s32)pool + 16, 0x2719);
         }
         s32 used_count = (s32)pool->competition;
         Club *blocks = (Club *)((s32)pool->stages);
         if (used_count > 0 && used_count <= pool->club_id) {
             s32 entry_index = *(s32 *)(header + 8);
-            s32 new_block = fn_00945667(header, size + 18);
+            s32 new_block = resize_memory_block(header, size + 18);
             *(s32 *)((s32)blocks + entry_index * 4) = new_block;
             if (new_block == 0) {
                 pool->field_9c = 0x5500aaff;
-                fn_0094791c((s32)pool + 16, 0x271e);
+                jump_to_saved_state((s32)pool + 16, 0x271e);
             }
             if (*(s32 *)new_block != -0x55ac3a56) {
                 pool->field_9c = 0x5500aaff;
-                fn_0094791c((s32)pool + 16, 0x2719);
+                jump_to_saved_state((s32)pool + 16, 0x2719);
             }
             *(s32 *)(new_block + 4) = size;
             *(s8 *)(new_block + size + 16) = 90;
             *(s8 *)(new_block + size + 17) = -16;
             if (entry_index >= pool->club_id) {
                 pool->field_9c = 0x5500aaff;
-                fn_0094791c((s32)pool + 16, 0x271f);
+                jump_to_saved_state((s32)pool + 16, 0x271f);
             }
             return new_block + 16;
         }
         pool->field_9c = 0x5500aaff;
-        fn_0094791c((s32)pool + 16, 0x271d);
+        jump_to_saved_state((s32)pool + 16, 0x271d);
     }
     return 0;
 }
@@ -14461,34 +14562,34 @@ u32 fn_00944480(Finance *pool, s32 memory, s32 size)
 #include "records.h"
 
 extern "C" void free_memory(s32);  // fn_009452ca
-extern "C" __declspec(noreturn) void fn_0094791c(s32, s32);
+extern "C" __declspec(noreturn) void jump_to_saved_state(s32, s32);  // fn_0094791c
 
-void fn_009445d0(Finance *pool, s32 memory)
+void check_guarded_memory(Finance *pool, s32 memory)  // fn_009445d0
 {
     if (pool == 0) {
         *(s32 *)156 = 0x5500aaff;
-        fn_0094791c(16, 0x271b);
+        jump_to_saved_state(16, 0x271b);
     }
     if (memory != 0) {
         s32 header = memory - 16;
         if (*(s32 *)(memory - 16) != -0x55ac3a56) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x2719);
+            jump_to_saved_state((s32)pool + 16, 0x2719);
         }
         s32 size = *(s32 *)(header + 4);
         if (*(s8 *)(size + header + 16) != 90) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x2719);
+            jump_to_saved_state((s32)pool + 16, 0x2719);
         }
         if (*(s8 *)(size + header + 17) != -16) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x2719);
+            jump_to_saved_state((s32)pool + 16, 0x2719);
         }
         s32 blocks = (s32)pool->stages;
         s32 entry_index = *(s32 *)(header + 8);
         if (*(s32 *)(blocks + entry_index * 4) != header) {
             pool->field_9c = 0x5500aaff;
-            fn_0094791c((s32)pool + 16, 0x271f);
+            jump_to_saved_state((s32)pool + 16, 0x271f);
         }
         *(s32 *)(blocks + entry_index * 4) = 0;
         *(s32 *)((s32)pool + 4) -= 1;
@@ -14812,7 +14913,7 @@ u32 get_vector_length(s32 x_fixed, s32 y_fixed)
 extern "C" u32 (__stdcall *g_0096720c)(u32, u32, u32, u32, u32, u32, u32);
 /* EnumPrintersA of Windows */
 
-extern "C" u32 __stdcall fn_00944c10(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)
+extern "C" u32 __stdcall enumerate_printers(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth, u32 seventh)  // fn_00944c10
 {
     return g_0096720c(first, second, third, fourth, fifth, sixth, seventh);
 }
@@ -14821,7 +14922,7 @@ extern "C" u32 __stdcall fn_00944c10(u32 first, u32 second, u32 third, u32 fourt
 extern "C" u32 (__stdcall *g_00967260)(u32);
 /* PrintDlgA of Windows */
 
-extern "C" u32 __stdcall fn_00944c16(u32 first)
+extern "C" u32 __stdcall show_print_dialog(u32 first)  // fn_00944c16
 {
     return g_00967260(first);
 }
@@ -14830,7 +14931,7 @@ extern "C" u32 __stdcall fn_00944c16(u32 first)
 extern "C" u32 (__stdcall *g_0096700c)(u32, u32, u32);
 /* DirectDrawCreate of Windows */
 
-extern "C" u32 __stdcall fn_00944c1c(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall create_direct_draw(u32 first, u32 second, u32 third)  // fn_00944c1c
 {
     return g_0096700c(first, second, third);
 }
@@ -14839,7 +14940,7 @@ extern "C" u32 __stdcall fn_00944c1c(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_00967014)(u32, u32, u32);
 /* DirectSoundCreate of Windows */
 
-extern "C" u32 __stdcall fn_00944c22(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall create_direct_sound(u32 first, u32 second, u32 third)  // fn_00944c22
 {
     return g_00967014(first, second, third);
 }
@@ -14848,7 +14949,7 @@ extern "C" u32 __stdcall fn_00944c22(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_00967214)(u32, u32);
 /* gethostname of Windows */
 
-extern "C" u32 __stdcall fn_00944c28(u32 first, u32 second)
+extern "C" u32 __stdcall get_local_host_name(u32 first, u32 second)  // fn_00944c28
 {
     return g_00967214(first, second);
 }
@@ -14857,7 +14958,7 @@ extern "C" u32 __stdcall fn_00944c28(u32 first, u32 second)
 extern "C" u32 (__stdcall *g_00967218)(u32, u32);
 /* WSAStartup of Windows */
 
-extern "C" u32 __stdcall fn_00944c2e(u32 first, u32 second)
+extern "C" u32 __stdcall start_windows_sockets(u32 first, u32 second)  // fn_00944c2e
 {
     return g_00967218(first, second);
 }
@@ -14866,7 +14967,7 @@ extern "C" u32 __stdcall fn_00944c2e(u32 first, u32 second)
 extern "C" u32 (__stdcall *g_0096721c)();
 /* WSACleanup of Windows */
 
-extern "C" u32 __stdcall fn_00944c34()
+extern "C" u32 __stdcall shut_down_windows_sockets()  // fn_00944c34
 {
     return g_0096721c();
 }
@@ -14875,7 +14976,7 @@ extern "C" u32 __stdcall fn_00944c34()
 extern "C" u32 (__stdcall *g_00967220)(u32);
 /* closesocket of Windows */
 
-extern "C" u32 __stdcall fn_00944c3a(u32 first)
+extern "C" u32 __stdcall close_network_socket(u32 first)  // fn_00944c3a
 {
     return g_00967220(first);
 }
@@ -14884,7 +14985,7 @@ extern "C" u32 __stdcall fn_00944c3a(u32 first)
 extern "C" u32 (__stdcall *g_00967224)(u32, u32, u32);
 /* accept of Windows */
 
-extern "C" u32 __stdcall fn_00944c40(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall accept_network_connection(u32 first, u32 second, u32 third)  // fn_00944c40
 {
     return g_00967224(first, second, third);
 }
@@ -14893,7 +14994,7 @@ extern "C" u32 __stdcall fn_00944c40(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_00967228)(u32, u32, u32);
 /* gethostbyaddr of Windows */
 
-extern "C" u32 __stdcall fn_00944c46(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall look_up_host_by_address(u32 first, u32 second, u32 third)  // fn_00944c46
 {
     return g_00967228(first, second, third);
 }
@@ -14902,7 +15003,7 @@ extern "C" u32 __stdcall fn_00944c46(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_0096722c)();
 /* WSAGetLastError of Windows */
 
-extern "C" u32 __stdcall fn_00944c4c()
+extern "C" u32 __stdcall get_last_socket_error()  // fn_00944c4c
 {
     return g_0096722c();
 }
@@ -14911,7 +15012,7 @@ extern "C" u32 __stdcall fn_00944c4c()
 extern "C" u32 (__stdcall *g_00967230)(u32, u32, u32, u32);
 /* send of Windows */
 
-extern "C" u32 __stdcall fn_00944c52(u32 first, u32 second, u32 third, u32 fourth)
+extern "C" u32 __stdcall send_on_socket(u32 first, u32 second, u32 third, u32 fourth)  // fn_00944c52
 {
     return g_00967230(first, second, third, fourth);
 }
@@ -14920,7 +15021,7 @@ extern "C" u32 __stdcall fn_00944c52(u32 first, u32 second, u32 third, u32 fourt
 extern "C" u32 (__stdcall *g_00967234)(u32, u32, u32, u32);
 /* recv of Windows */
 
-extern "C" u32 __stdcall fn_00944c58(u32 first, u32 second, u32 third, u32 fourth)
+extern "C" u32 __stdcall receive_from_socket(u32 first, u32 second, u32 third, u32 fourth)  // fn_00944c58
 {
     return g_00967234(first, second, third, fourth);
 }
@@ -14929,7 +15030,7 @@ extern "C" u32 __stdcall fn_00944c58(u32 first, u32 second, u32 third, u32 fourt
 extern "C" u32 (__stdcall *g_00967238)(u32, u32, u32, u32, u32, u32);
 /* sendto of Windows */
 
-extern "C" u32 __stdcall fn_00944c5e(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)
+extern "C" u32 __stdcall send_socket_datagram(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)  // fn_00944c5e
 {
     return g_00967238(first, second, third, fourth, fifth, sixth);
 }
@@ -14938,7 +15039,7 @@ extern "C" u32 __stdcall fn_00944c5e(u32 first, u32 second, u32 third, u32 fourt
 extern "C" u32 (__stdcall *g_00967258)(u32);
 /* htons of Windows */
 
-extern "C" u32 __stdcall fn_00944c64(u32 first)
+extern "C" u32 __stdcall convert_to_network_order(u32 first)  // fn_00944c64
 {
     return g_00967258(first);
 }
@@ -14947,7 +15048,7 @@ extern "C" u32 __stdcall fn_00944c64(u32 first)
 extern "C" u32 (__stdcall *g_0096723c)(u32, u32, u32, u32, u32, u32);
 /* recvfrom of Windows */
 
-extern "C" u32 __stdcall fn_00944c6a(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)
+extern "C" u32 __stdcall receive_socket_datagram(u32 first, u32 second, u32 third, u32 fourth, u32 fifth, u32 sixth)  // fn_00944c6a
 {
     return g_0096723c(first, second, third, fourth, fifth, sixth);
 }
@@ -14956,7 +15057,7 @@ extern "C" u32 __stdcall fn_00944c6a(u32 first, u32 second, u32 third, u32 fourt
 extern "C" u32 (__stdcall *g_00967240)(u32, u32);
 /* listen of Windows */
 
-extern "C" u32 __stdcall fn_00944c70(u32 first, u32 second)
+extern "C" u32 __stdcall listen_on_socket(u32 first, u32 second)  // fn_00944c70
 {
     return g_00967240(first, second);
 }
@@ -14965,7 +15066,7 @@ extern "C" u32 __stdcall fn_00944c70(u32 first, u32 second)
 extern "C" u32 (__stdcall *g_00967244)(u32, u32, u32);
 /* bind of Windows */
 
-extern "C" u32 __stdcall fn_00944c76(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall bind_socket_address(u32 first, u32 second, u32 third)  // fn_00944c76
 {
     return g_00967244(first, second, third);
 }
@@ -14974,7 +15075,7 @@ extern "C" u32 __stdcall fn_00944c76(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_00967248)(u32, u32, u32);
 /* ioctlsocket of Windows */
 
-extern "C" u32 __stdcall fn_00944c7c(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall control_socket_mode(u32 first, u32 second, u32 third)  // fn_00944c7c
 {
     return g_00967248(first, second, third);
 }
@@ -14983,7 +15084,7 @@ extern "C" u32 __stdcall fn_00944c7c(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_0096724c)(u32, u32, u32);
 /* connect of Windows */
 
-extern "C" u32 __stdcall fn_00944c82(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall connect_network_socket(u32 first, u32 second, u32 third)  // fn_00944c82
 {
     return g_0096724c(first, second, third);
 }
@@ -14992,7 +15093,7 @@ extern "C" u32 __stdcall fn_00944c82(u32 first, u32 second, u32 third)
 extern "C" u32 (__stdcall *g_00967250)(u32, u32, u32, u32, u32);
 /* setsockopt of Windows */
 
-extern "C" u32 __stdcall fn_00944c88(u32 first, u32 second, u32 third, u32 fourth, u32 fifth)
+extern "C" u32 __stdcall set_socket_option(u32 first, u32 second, u32 third, u32 fourth, u32 fifth)  // fn_00944c88
 {
     return g_00967250(first, second, third, fourth, fifth);
 }
@@ -15001,7 +15102,7 @@ extern "C" u32 __stdcall fn_00944c88(u32 first, u32 second, u32 third, u32 fourt
 extern "C" u32 (__stdcall *g_00967254)(u32, u32, u32);
 /* socket of Windows */
 
-extern "C" u32 __stdcall fn_00944c8e(u32 first, u32 second, u32 third)
+extern "C" u32 __stdcall open_network_socket(u32 first, u32 second, u32 third)  // fn_00944c8e
 {
     return g_00967254(first, second, third);
 }

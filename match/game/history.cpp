@@ -14,7 +14,7 @@ s16 import_hall_of_fame_file(char *path)
 
 // fn_005f10c0 exact
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 s32 sort_fame_categories(s32 short_names)
@@ -28,7 +28,7 @@ s32 sort_fame_categories(s32 short_names)
         count++;
     } while (count_2 < 28);
     fame_name_style = short_names;
-    here::fn_00945333((u32)sorted_fame_categories, 28, 1, (u32)compare_fame_categories);
+    here::sort_array((u32)sorted_fame_categories, 28, 1, (u32)compare_fame_categories);
     return (u32)sorted_fame_categories;
 }
 
@@ -168,9 +168,9 @@ void draw_history_page()
                 return;
             }
         }
-        ((Display *)page_displays[current_page].display)->draw_text(0, 0, 799, 599, 1, 0, 1, 0, 2, black_colour, -1);
+        ((Display *)page_displays[current_page].display)->create_area(0, 0, 799, 599, 1, 0, 1, 0, 2, black_colour, -1);
         colour = make_pixel_colour(0, 48, 112, 0);
-        ((Display *)page_displays[current_page].display)->draw_text(page_value_3, top, page_value_2, page_value, 1, 0, 1, 0, 48, colour, -1);
+        ((Display *)page_displays[current_page].display)->create_area(page_value_3, top, page_value_2, page_value, 1, 0, 1, 0, 48, colour, -1);
         left = page_value_3 + 10;
         right = page_value_2 - 10;
         top += 10;
@@ -203,7 +203,7 @@ void draw_history_page()
             label_left = page_value_6 + page_value_3;
             screens.draw_label(label_left, top, right, top + 34, 50, colour, 12, 3, yellow_colour, (char *)(pointer + 2), 1);
             pixel_colour = make_pixel_colour(0, -128, -1, 0);
-            area = ((Display *)page_displays[current_page].display)->draw_text(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
+            area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
             entry_cursor = page_value_5;
             for (j = 0; j < ((T *)&screens)->get_page_value(3); j++) {
                 ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 144, pixel_colour, yellow_colour, 1, 1, black_colour, (char *)(entry_cursor + 8), 0, 2, j, area);
@@ -213,9 +213,9 @@ void draw_history_page()
         }
         bottom = page_value - 50;
         text_left = page_value_3 + page_value_6;
-        ((Display *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
-        ((Display *)page_displays[current_page].display)->draw_text(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
-        result = ((Display *)page_displays[current_page].display)->draw_text(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
+        ((Display *)page_displays[current_page].display)->create_area(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
+        ((Display *)page_displays[current_page].display)->create_area(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
+        result = ((Display *)page_displays[current_page].display)->create_area(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
         screens.set_page_value(9, result, 0);
         screens.set_page_value(10, result_3, 0);
         count = 0;
@@ -278,7 +278,7 @@ s32 respond_history_input(s16 widget)
     char *result;
     char *page_value;
     if (screens.get_page_value(1) != 0) {
-        s16 selected_row = screens.get_selected_row(screens.get_page_value(9));
+        s16 selected_row = screens.get_list_first_line(screens.get_page_value(9));
         selected_row = screens.get_page_value(11) + selected_row + 7;
         s32 page_value_2 = row_second((u32)&screens, selected_row);
         if (page_value_2 != screens.get_page_value(8)) {
@@ -349,7 +349,7 @@ void close_history_page()
 #include "game.h"
 #pragma pack(1)
 namespace here {
-    s32 fn_009469e0(s32) throw();
+    s32 read_file_character(s32) throw();  // fn_009469e0
 }
 
 u32 load_history_file(char *name, s32 keep_first_section)
@@ -406,11 +406,11 @@ u32 load_history_file(char *name, s32 keep_first_section)
             if (read_char != -1) {
                 current_history_file = -1;
             } else {
-                read_char = here::fn_009469e0((s32)file);
+                read_char = here::read_file_character((s32)file);
             }
             if (read_char != -1) {
                 if (read_char == 123) {
-                    fn_009470b8(file, string_format, frame.text);
+                    parse_formatted_file(file, string_format, frame.text);
                     if (string_length_checked(frame.text, load_history_file_text_2) == 0) {
                         pending_title_char = current_history_file;
                         do {
@@ -419,7 +419,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                 next_char = pending_title_char;
                                 pending_title_char = -1;
                             } else {
-                                next_char = here::fn_009469e0((s32)file);
+                                next_char = here::read_file_character((s32)file);
                                 pending_title_char = current_history_file;
                             }
                         } while (next_char == 32);
@@ -437,7 +437,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                     next_char = pending_title_char;
                                     pending_title_char = -1;
                                 } else {
-                                    next_char = here::fn_009469e0((s32)file);
+                                    next_char = here::read_file_character((s32)file);
                                     pending_title_char = current_history_file;
                                 }
                             } while (next_char != 125);
@@ -449,7 +449,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                     } else if (string_length_checked(frame.text, load_history_file_text_3) == 0) {
                         section_index++;
                         current_picture = -1;
-                        sections = fn_00945667(sections, section_index * 108 + 108);
+                        sections = resize_memory_block(sections, section_index * 108 + 108);
                         if (sections == 0) {
                             REPORT_ERROR(history_source, 559);
                             return 0;
@@ -465,7 +465,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                 if (read_char != -1) {
                                     current_history_file = -1;
                                 } else {
-                                    read_char = here::fn_009469e0((s32)file);
+                                    read_char = here::read_file_character((s32)file);
                                 }
                                 if (read_char != 125 && read_char != -1) {
                                     *(s8 *)((s32)new_section + heading_length + 8) = read_char;
@@ -493,7 +493,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                 read_char = pending_picture_char;
                                 pending_picture_char = -1;
                             } else {
-                                read_char = here::fn_009469e0((s32)file);
+                                read_char = here::read_file_character((s32)file);
                                 pending_picture_char = current_history_file;
                             }
                             if (read_char != 125 && read_char != -1) {
@@ -506,7 +506,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                             }
                         } while (read_char != 125);
                         next_picture_total = picture_total + 1;
-                        picture_names = fn_00945667(picture_names, next_picture_total * 260);
+                        picture_names = resize_memory_block(picture_names, next_picture_total * 260);
                         if (picture_names == 0) {
                             REPORT_ERROR(history_source, 617);
                             return 0;
@@ -523,7 +523,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                             if (read_char != -1) {
                                 current_history_file = -1;
                             } else {
-                                read_char = here::fn_009469e0((s32)file);
+                                read_char = here::read_file_character((s32)file);
                             }
                         } while (read_char != 125);
                     }
@@ -534,13 +534,13 @@ u32 load_history_file(char *name, s32 keep_first_section)
                         if (text_char != no_char) {
                             current_history_file = no_char;
                         } else {
-                            text_char = here::fn_009469e0((s32)file);
+                            text_char = here::read_file_character((s32)file);
                         }
                         if (text_char == no_char || text_char != 32 && text_char != 9 && text_char != 10 && text_char != 13) {
                             if (text_char != 123 && text_char != no_char) {
                                 section_record = (s32 *)(section_index * 108 + sections);
                                 section_slot = section_record;
-                                grown_lines = fn_00945667(*section_record, section_record[1] * 8 + 8);
+                                grown_lines = resize_memory_block(*section_record, section_record[1] * 8 + 8);
                                 if (grown_lines == 0) {
                                     REPORT_ERROR(history_source, 667);
                                     return 0;
@@ -551,7 +551,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                 *(s32 *)(*section_slot + section_slot[1] * 8 + 4) = current_picture;
                                 while (1) {
                                     next_length = line_length + 1;
-                                    line_block = fn_00945667(*(s32 *)(*section_slot + section_slot[1] * 8), next_length);
+                                    line_block = resize_memory_block(*(s32 *)(*section_slot + section_slot[1] * 8), next_length);
                                     if (line_block != 0) {
                                         *(s32 *)(*section_slot + section_slot[1] * 8) = line_block;
                                         *(s8 *)(*(s32 *)(*section_slot + section_slot[1] * 8) + line_length) = text_char;
@@ -564,7 +564,7 @@ u32 load_history_file(char *name, s32 keep_first_section)
                                                     text_char = pending_text_char;
                                                     pending_text_char = -1;
                                                 } else {
-                                                    text_char = here::fn_009469e0((s32)file);
+                                                    text_char = here::read_file_character((s32)file);
                                                     pending_text_char = current_history_file;
                                                 }
                                                 if (text_char != -1) {
@@ -654,7 +654,7 @@ u32 has_history_file(char *argument)
 
 // fn_005f2580 plays
 namespace here {
-    s32 fn_009469e0(s32) throw();
+    s32 read_file_character(s32) throw();  // fn_009469e0
 }
 
 s32 get_history_category(s32 name)
@@ -674,10 +674,10 @@ s32 get_history_category(s32 name)
                 if (current_history_file_2 != -1) {
                     current_history_file = -1;
                 } else {
-                    current_history_file_2 = here::fn_009469e0((s32)file);
+                    current_history_file_2 = here::read_file_character((s32)file);
                 }
                 if (current_history_file_2 != -1 && current_history_file_2 == 123) {
-                    fn_009470b8(file, string_format, text);
+                    parse_formatted_file(file, string_format, text);
                     if (string_length_checked(text, get_history_category_text_1) == 0 || string_length_checked(text, get_history_category_text_2) == 0) {
                         s32 current_history_file_3 = current_history_file;
                         do {
@@ -686,7 +686,7 @@ s32 get_history_category(s32 name)
                                 current_char = current_history_file_3;
                                 current_history_file_3 = -1;
                             } else {
-                                current_char = here::fn_009469e0((s32)file);
+                                current_char = here::read_file_character((s32)file);
                                 current_history_file_3 = current_history_file;
                             }
                         } while (current_char == 32);
@@ -703,7 +703,7 @@ s32 get_history_category(s32 name)
                                     current_char = current_history_file_3;
                                     current_history_file_3 = -1;
                                 } else {
-                                    current_char = here::fn_009469e0((s32)file);
+                                    current_char = here::read_file_character((s32)file);
                                     current_history_file_3 = current_history_file;
                                 }
                             } while (current_char != 125);
@@ -718,7 +718,7 @@ s32 get_history_category(s32 name)
         }
         close_file((s32)file);
         s32 result = 0;
-        count = (char **)g_009cebc8;
+        count = (char **)history_category_file_names;
         while ((u32)count < (u32)g_009cebdc) {
             if (string_length_checked(*count, history_file_name) == 0) {
                 return result;
@@ -732,7 +732,7 @@ s32 get_history_category(s32 name)
 
 // fn_005f2700 plays
 namespace here {
-    s32 fn_009469e0(s32) throw();
+    s32 read_file_character(s32) throw();  // fn_009469e0
 }
 
 char *get_history_title(s32 name)
@@ -751,10 +751,10 @@ char *get_history_title(s32 name)
                 if (current_history_file_2 != -1) {
                     current_history_file = -1;
                 } else {
-                    current_history_file_2 = here::fn_009469e0((s32)file);
+                    current_history_file_2 = here::read_file_character((s32)file);
                 }
                 if (current_history_file_2 != -1 && current_history_file_2 == 123) {
-                    fn_009470b8(file, string_format, text);
+                    parse_formatted_file(file, string_format, text);
                     if (string_length_checked(text, load_history_file_text_2) == 0) {
                         s32 current_history_file_3 = current_history_file;
                         do {
@@ -763,7 +763,7 @@ char *get_history_title(s32 name)
                                 next_char = current_history_file_3;
                                 current_history_file_3 = -1;
                             } else {
-                                next_char = here::fn_009469e0((s32)file);
+                                next_char = here::read_file_character((s32)file);
                                 current_history_file_3 = current_history_file;
                             }
                         } while (next_char == 32);
@@ -780,7 +780,7 @@ char *get_history_title(s32 name)
                                     next_char = current_history_file_3;
                                     current_history_file_3 = -1;
                                 } else {
-                                    next_char = here::fn_009469e0((s32)file);
+                                    next_char = here::read_file_character((s32)file);
                                     current_history_file_3 = current_history_file;
                                 }
                             } while (next_char != 125);
@@ -828,7 +828,7 @@ void verify_history_files()
     strcpy(frame.text, result);
     while (1) {
         s32 count_2 = 0;
-        fn_00945b13(frame.first, 0, frame.text, asterisk_text, verify_history_files_text_1);
+        join_path_parts(frame.first, 0, frame.text, asterisk_text, verify_history_files_text_1);
         if (find_first_matching_file(frame.first, (FileSearch *)(u32)frame.search, 0) == 0) {
             s32 first_2 = 1;
             do {
@@ -936,11 +936,11 @@ u32 open_history_index(s32 category)
 }
 
 // fn_005f2c00 plays
-struct fn_004568f0_005a53c0 { u8 body[0xd4]; fn_004568f0_005a53c0(); ~fn_004568f0_005a53c0() {} };
+struct PageTabObject { u8 body[0xd4]; PageTabObject(); ~PageTabObject() {} };  // fn_004568f0_005a53c0
 #pragma pack(1)
 namespace here {
-    void fn_005ed780(s32, s32, s32, s32, s32, s32);
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void draw_two_row_page_tabs(s32, s32, s32, s32, s32, s32);  // fn_005ed780
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 void before() {}
 
@@ -971,7 +971,7 @@ void draw_history_index()
     s32 category;
     s32 count;
     char *history_path;
-    fn_004568f0_005a53c0 values[10];
+    PageTabObject values[10];
     history_path = build_file_path(history_folder_name, empty_text);
     strcpy(frame.text, history_path);
     category = screens.get_page_value(0);
@@ -999,7 +999,7 @@ void draw_history_index()
     *(s32 *)((u8 *)&values + 1056) = 4;
     frame.top = 80;
     frame.list_bottom = 545;
-    here::fn_005ed780((u32)&values, 5, category, (u32)&frame.top, (u32)&frame.list_bottom, 1);
+    here::draw_two_row_page_tabs((u32)&values, 5, category, (u32)&frame.top, (u32)&frame.list_bottom, 1);
     rows = 1;
     if (entries == 0) {
         entries = allocate_object(0xdac0);
@@ -1008,7 +1008,7 @@ void draw_history_index()
             REPORT_ERROR(history_source, 1235);
             return;
         }
-        fn_00945b13(frame.name, 0, frame.text, asterisk_text, verify_history_files_text_1);
+        join_path_parts(frame.name, 0, frame.text, asterisk_text, verify_history_files_text_1);
         if (find_first_matching_file(frame.name, (FileSearch *)(u32)frame.search, 0) == 0) {
             title_text_2 = entries + 260;
             do {
@@ -1030,9 +1030,9 @@ void draw_history_index()
                             REPORT_ERROR(history_source, 1270);
                             return;
                         }
-                        fn_009466d0(title_text_2 - 260, frame.name, 260);
+                        copy_text_padded(title_text_2 - 260, frame.name, 260);
                         title_text_2[-1] = 0;
-                        fn_009466d0(title_text_2, history_title_2, 300);
+                        copy_text_padded(title_text_2, history_title_2, 300);
                         title_text_2[299] = 0;
                         entry_count++;
                         title_text_2 += 560;
@@ -1040,7 +1040,7 @@ void draw_history_index()
                 }
             } while (find_next_matching_file((FileSearch *)(u32)frame.search) == 0);
             if (entry_count != 0) {
-                here::fn_00945333((s32)entries, entry_count, 560, (u32)compare_history_titles);
+                here::sort_array((s32)entries, entry_count, 560, (u32)compare_history_titles);
             }
             rows = 1;
         }
@@ -1051,7 +1051,7 @@ void draw_history_index()
     font_height = get_font_height(3);
     bottom = frame.list_bottom;
     columns = (bottom - frame.top - 16) / font_height;
-    result = ((Display *)page_displays[current_page].display)->draw_text(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
+    result = ((Display *)page_displays[current_page].display)->create_area(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
     for (i = 0; i < entry_count; i = i + 1, entries = entries + 560) {
         print_to_text(text_buffer, text_format, entries + 260);
         ((SearchEditSession *)&screens)->add_button(result, 0, i, 1, 0, 1, 3, light_grey_colour, text_buffer, 2, (s32)entries);

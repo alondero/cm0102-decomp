@@ -115,14 +115,61 @@ u32 on_staff_note_click(s32 widget)
 }
 
 // fn_00796fd0 exact
-struct fn_0049ee70 { u8 body[0x5ce]; fn_0049ee70(s32); };
-struct fn_00682200_00682300 { virtual ~fn_00682200_00682300(); fn_00682200_00682300(); };
+struct CompetitionStatsObject { u8 body[0x5ce]; CompetitionStatsObject(s32); };  // fn_0049ee70
+struct LeagueObject { virtual ~LeagueObject(); LeagueObject(); };  // fn_00682200_00682300
 #pragma pack(push, 1)
-struct fn_00796fd0_00797170 : fn_00682200_00682300 { fn_00796fd0_00797170(s16, s32); virtual ~fn_00796fd0_00797170(); virtual void fn_00685d30(); virtual void fn_00797d60(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_00797b40(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_00797df0(); virtual void fn_0048ce70(); virtual void fn_00595160(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00797230(); virtual void fn_00686670(); virtual void fn_00797a90(); virtual void fn_007976b0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_00798640(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_007987a0(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_007979b0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct OceaniaClubChampionshipObject : LeagueObject {  // fn_00796fd0_00797170
+    OceaniaClubChampionshipObject(s16, s32);
+    virtual ~OceaniaClubChampionshipObject();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_oceania_club_champ();  // fn_00797d60
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_oceania_club_champ();  // fn_00797b40
+    virtual void load_stored_league_2();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_00797df0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season();  // fn_00595160
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_00797230
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_00797a90
+    virtual void write_outcome_news_oceania_club_champ();  // fn_007976b0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_00798640
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_007987a0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules_2();  // fn_007979b0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 
-fn_00796fd0_00797170::fn_00796fd0_00797170(s16 year, s32 competition)
-    : fn_00682200_00682300()
+OceaniaClubChampionshipObject::OceaniaClubChampionshipObject(s16 year, s32 competition)
+    : LeagueObject()
 {
     League *self = (League *)this;
     u8 frame[4];
@@ -153,25 +200,25 @@ fn_00796fd0_00797170::fn_00796fd0_00797170(s16 year, s32 competition)
         self->stage = (char *)2;
         self->child_stages = (char *)allocate(8);
         self->is_stage_created = 0;
-        CompStats *stats = (CompStats *)new fn_0049ee70((s32)self);
+        CompStats *stats = (CompStats *)new CompetitionStatsObject((s32)self);
         self->stats = stats;
         if (stats == 0) {
             REPORT_ERROR(oceania_club_champ_source, 81);
         } else {
-            ((OceaniaClubChamp *)self)->set_up_rules_2();
+            ((OceaniaClubChamp *)self)->set_up_rules();
         }
     }
 }
 
 // fn_00797150 exact
 struct T {
-    void fn_00797170();
+    void destroy_oceania_club_championship();  // fn_00797170
 };
 
 char *OceaniaClubChamp::delete_this(u8 flags)
 {
     char *result = (char *)this;
-    ((T *)result)->fn_00797170();
+    ((T *)result)->destroy_oceania_club_championship();
     if ((flags & 1u) != 0u) {
         delete_object((s32)result);
     }
@@ -185,15 +232,61 @@ struct A1 {
     s32 state;
 };
 struct V0_0 {  virtual void call(u32); };
-struct fn_00682300 { virtual ~fn_00682300(); };
+struct LeagueBase { virtual ~LeagueBase(); };  // fn_00682300
 #pragma pack(push, 1)
-struct fn_00797170 : fn_00682300 { virtual ~fn_00797170(); virtual void fn_00685d30(); virtual void fn_00797d60(); virtual void fn_0048ce10(); virtual void fn_00689ad0(); virtual void fn_00797b40(); virtual void fn_00687b10(); virtual void fn_006891c0(); virtual void fn_0048ceb0(); virtual void fn_0048cea0(); virtual void fn_00797df0(); virtual void fn_0048ce70(); virtual void fn_00595160(); virtual void fn_00583470(); virtual void fn_0048cab0(); virtual void fn_00797230(); virtual void fn_00686670(); virtual void fn_00797a90(); virtual void fn_007976b0(); virtual void fn_0048dfa0(); virtual void fn_0048e180(); virtual void fn_0068a3e0(); virtual void fn_0048e1c0(); virtual void fn_00798640(); virtual void fn_0048e360(); virtual void fn_005bb550(); virtual void fn_007987a0(); virtual void fn_00583470_27(); virtual void fn_004011c0(); virtual void fn_004011d0(); virtual void fn_005dce00(); virtual void fn_0048f2d0(); virtual void fn_0068abd0(); virtual void fn_0068ac40(); virtual void fn_005dce00_34(); virtual void fn_007979b0(); virtual void fn_0068aad0(); virtual void fn_00684cd0(); virtual void fn_00684790(); virtual void fn_006847b0(); virtual void fn_00687a20(); virtual void fn_0068aa30(); virtual void fn_004011e0(); virtual void fn_004011f0(); virtual void fn_00689c20(); };
+struct OceaniaClubChampionshipBase : LeagueBase {  // fn_00797170
+    virtual ~OceaniaClubChampionshipBase();
+    virtual void apply_result();  // fn_00685d30
+    virtual void start_new_season_oceania_club_champ();  // fn_00797d60
+    virtual void has_finished_all_stages();  // fn_0048ce10
+    virtual void is_competition_finished();  // fn_00689ad0
+    virtual void update_for_date_oceania_club_champ();  // fn_00797b40
+    virtual void load_stored_league();  // fn_00687b10
+    virtual void save_stored_league();  // fn_006891c0
+    virtual void return_zero_one_arg();  // fn_0048ceb0
+    virtual void ignore_value();  // fn_0048cea0
+    virtual void advance_stage();  // fn_00797df0
+    virtual void return_zero();  // fn_0048ce70
+    virtual void finish_season();  // fn_00595160
+    virtual void ignore_value_2();  // fn_00583470
+    virtual void format_finish_description();  // fn_0048cab0
+    virtual void get_round_schedule();  // fn_00797230
+    virtual void send_outcome_news();  // fn_00686670
+    virtual void award_club_outcome();  // fn_00797a90
+    virtual void write_outcome_news_oceania_club_champ();  // fn_007976b0
+    virtual void format_club_group_label();  // fn_0048dfa0
+    virtual void return_two();  // fn_0048e180
+    virtual void get_match_importance();  // fn_0068a3e0
+    virtual void collect_entered_clubs();  // fn_0048e1c0
+    virtual void rank_entrants();  // fn_00798640
+    virtual void is_round_flag_clear();  // fn_0048e360
+    virtual void always_true_b();  // fn_005bb550
+    virtual void set_club_status();  // fn_007987a0
+    virtual void ignore_value_27();  // fn_00583470_27
+    virtual void get_slot28_value();  // fn_004011c0
+    virtual void get_slot29_value();  // fn_004011d0
+    virtual void return_zero_ger_regional();  // fn_005dce00
+    virtual void set_substitute_limits();  // fn_0048f2d0
+    virtual void has_club();  // fn_0068abd0
+    virtual void predict_club_finish();  // fn_0068ac40
+    virtual void return_zero_ger_regional_34();  // fn_005dce00_34
+    virtual void set_up_rules();  // fn_007979b0
+    virtual void get_match_points();  // fn_0068aad0
+    virtual void update_table_status();  // fn_00684cd0
+    virtual void is_flag_two_set();  // fn_00684790
+    virtual void has_relegation_places();  // fn_006847b0
+    virtual void get_club_list();  // fn_00687a20
+    virtual void store_final_positions();  // fn_0068aa30
+    virtual void get_slot42_value();  // fn_004011e0
+    virtual void ignore_slot43();  // fn_004011f0
+    virtual void run_promotion_chain();  // fn_00689c20
+};
 #pragma pack(pop)
 struct T {
-    void fn_0049f450();
+    void destroy_competition_stats();  // fn_0049f450
 };
 
-fn_00797170::~fn_00797170()
+OceaniaClubChampionshipBase::~OceaniaClubChampionshipBase()
 {
     League *self = (League *)this;
     char *released;
@@ -221,7 +314,7 @@ fn_00797170::~fn_00797170()
     }
     extra = self->stats;
     if (extra != 0) {
-        ((T *)extra)->fn_0049f450();
+        ((T *)extra)->destroy_competition_stats();
         delete_object((s32)extra);
     }
 }
@@ -415,7 +508,7 @@ u32 League::create_table_entries_oceania_club_champ()
 // fn_007979b0 exact
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
-u32 OceaniaClubChamp::set_up_rules_2()
+u32 OceaniaClubChamp::set_up_rules()
 {
     this->points_for_win = 3;
     this->field_3c = 1;
@@ -444,7 +537,7 @@ s32 OceaniaClubChamp::award_club_outcome(Club *club, s8 place, s8 stage, s32 unu
 {
     if (stage < 1) {
         if (place == 6) {
-            staff_records->record_individual_award(club, this->competition, 0, 130, 25);
+            staff_records->add_club_achievement(club, this->competition, 0, 130, 25);
             return 0;
         }
         if (place == -2) {
@@ -495,7 +588,7 @@ s8 League::update_for_date_oceania_club_champ(s32 date, NewsObject2 *fixture)
             REPORT_ERROR(oceania_club_champ_source, 548);
             return (s8)1;
         }
-        if (clear_table(0) == 0) {
+        if (sort_table(0) == 0) {
             REPORT_ERROR(oceania_club_champ_source, 555);
             return (s8)1;
         }
@@ -505,7 +598,7 @@ s8 League::update_for_date_oceania_club_champ(s32 date, NewsObject2 *fixture)
         this->entrant_count = 0;
         this->is_stage_created = (NewsObject2 *)1;
     }
-    return update_for_date_2((Date *)date, fixture);
+    return update_league_for_date((Date *)date, fixture);
 }
 
 // fn_00797d60 exact
@@ -564,7 +657,7 @@ void OceaniaClubChamp::advance_stage()
 }
 
 // fn_00797e80 exact
-struct fn_0068b100 { u8 body[0xee]; fn_0068b100(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };
+struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, s32, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 void before() {}
 
@@ -583,7 +676,7 @@ u32 League::create_single_group()
         ((s32 *)group_teams)[i++] = ((s32 *)this->entry_list)[i + 4];
     } while (i < 4);
     s32 rounds = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)this->child_stages = (s32)new fn_0068b100((s32)this, 4, group_teams, 1, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 2, 0, this->field_d9, -1, 0, 2);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 4, group_teams, 1, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 2, 0, this->field_d9, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     StageList *stages = (StageList *)this->child_stages;
@@ -599,7 +692,7 @@ u32 League::create_single_group()
 }
 
 // fn_00798050 exact
-struct fn_00522e00 { u8 body[0xb2]; fn_00522e00(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };
+struct CupStageObject { u8 body[0xb2]; CupStageObject(s32, s16, s32, s32, s32, s32, u16, u8, u8, s32, u8, s32, s32, s32, s32); };  // fn_00522e00
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
 u32 OceaniaClubChamp::create_oceania_knockout()
@@ -627,7 +720,7 @@ u32 OceaniaClubChamp::create_oceania_knockout()
     qualifiers[2] = *(s32 *)(this->table + 59);
     qualifiers[3] = *(s32 *)*(s32 *)(*(s32 *)this->stages + 177);
     s32 rounds = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
-    *(s32 *)(this->stages + 4) = (s32)new fn_00522e00((s32)this, 4, (s32)qualifiers, *(s32 *)&frame__0, (s32)this->competition, rounds, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
+    *(s32 *)(this->stages + 4) = (s32)new CupStageObject((s32)this, 4, (s32)qualifiers, *(s32 *)&frame__0, (s32)this->competition, rounds, this->year, 1, 2, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory(rounds);
     free_memory((s32)qualifiers);
     cup = (Cup *)*(s32 *)(this->stages + 4);
@@ -648,7 +741,7 @@ u32 OceaniaClubChamp::create_oceania_knockout()
 // fn_00798220 plays
 #pragma pack(1)
 namespace here {
-    void fn_004afbd0(s32, s32, s32);
+    void shuffle_top_clubs(s32, s32, s32);  // fn_004afbd0
 }
 
 u32 League::choose_oceania_entrants()
@@ -727,10 +820,10 @@ u32 League::choose_oceania_entrants()
         second_count = 0;
     }
     if (champion == 0) {
-        here::fn_004afbd0((u32)frame.values_6, second_count, 1);
+        here::shuffle_top_clubs((u32)frame.values_6, second_count, 1);
         champion = (Club *)frame.values_6[0];
     }
-    here::fn_004afbd0((u32)frame.values, first_count, 1);
+    here::shuffle_top_clubs((u32)frame.values, first_count, 1);
     if (random_below(2) != 0) {
         this->entry_list->first_entrant = champion;
         *(s32 *)((char *)this->entry_list + 16) = frame.values[0];
@@ -738,8 +831,8 @@ u32 League::choose_oceania_entrants()
         *(s32 *)((char *)this->entry_list + 16) = (s32)champion;
         this->entry_list->first_entrant = (Club *)frame.values[0];
     }
-    here::fn_004afbd0((u32)frame.values_2, fourth_count, 1);
-    here::fn_004afbd0((u32)frame.values_3, third_count, 1);
+    here::shuffle_top_clubs((u32)frame.values_2, fourth_count, 1);
+    here::shuffle_top_clubs((u32)frame.values_3, third_count, 1);
     if (random_below(2) != 0) {
         this->entry_list->second_entrant = (Club *)frame.values_2[0];
         *(s32 *)((char *)this->entry_list + 20) = frame.values_3[0];
@@ -747,7 +840,7 @@ u32 League::choose_oceania_entrants()
         *(s32 *)((char *)this->entry_list + 20) = frame.values_2[0];
         this->entry_list->second_entrant = (Club *)frame.values_3[0];
     }
-    here::fn_004afbd0((u32)frame.values_4, other_count, 2);
+    here::shuffle_top_clubs((u32)frame.values_4, other_count, 2);
     s32 count = (s16)other_count;
     club_5 = 0;
     club_8 = 0;
@@ -775,7 +868,7 @@ u32 League::choose_oceania_entrants()
         *(s32 *)((char *)this->entry_list + 24) = (s32)club_8;
         this->entry_list->third_entrant = club_5;
     }
-    here::fn_004afbd0((u32)frame.values_5, island_count, 2);
+    here::shuffle_top_clubs((u32)frame.values_5, island_count, 2);
     s32 count_2 = (s16)island_count;
     club = 0;
     club_4 = 0;
@@ -808,7 +901,7 @@ u32 League::choose_oceania_entrants()
 
 // fn_00798640 plays
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void OceaniaClubChamp::rank_entrants()
@@ -818,7 +911,7 @@ void OceaniaClubChamp::rank_entrants()
         REPORT_ERROR(oceania_club_champ_source, 928);
         return;
     }
-    here::fn_00945333((s32)this->entrants, *(s32 *)&this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
+    here::sort_array((s32)this->entrants, *(s32 *)&this->field_f2, 4, (u32)compare_club_reputation_nulls_last);
     this->statistics->add_club_result((Club *)*(s32 *)this->entrants, 1);
     this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 4), 2);
     this->statistics->add_club_result((Club *)*(s32 *)(this->entrants + 8), 3);

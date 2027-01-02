@@ -262,7 +262,7 @@ L9_l:;
 
 // fn_0079b800 exact
 namespace here {
-    u32 fn_009452ca(u32) throw();
+    u32 free_memory(u32) throw();  // fn_009452ca
 }
 
 void OfficialsManager::free_data()
@@ -271,12 +271,12 @@ void OfficialsManager::free_data()
     char *value;
     value = (char *)self[2];
     if (value != 0) {
-        here::fn_009452ca((u32)value);
+        here::free_memory((u32)value);
         self[2] = 0;
     }
     value = (char *)self[3];
     if (value != 0) {
-        here::fn_009452ca((u32)value);
+        here::free_memory((u32)value);
         self[3] = 0;
     }
     value = (char *)*self;
@@ -284,17 +284,17 @@ void OfficialsManager::free_data()
         0;
         return;
     }
-    u32 result = here::fn_009452ca((u32)value);
+    u32 result = here::free_memory((u32)value);
     *self = 0;
     result;
 }
 
 // fn_0079b850 plays
 extern "C" s32 abs(s32);
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 #pragma pack(1)
 namespace here {
-    s32 fn_00932c30(s32, s32, s32, s32);
+    s32 read_buffered(s32, s32, s32, s32);  // fn_00932c30
 }
 
 u8 OfficialsManager::load_officials(char *save_file)
@@ -310,8 +310,8 @@ u8 OfficialsManager::load_officials(char *save_file)
     if (save_file != 0) {
         frame.save_entry = (s32)open_zip_entry(save_file, load_officials_text_1, 0, 22, 4);
         if (frame.save_entry != 0) {
-            if (here::fn_00932c30((u32)&frame.official_count_2, 4, 1, frame.save_entry) != 1) {
-                flush_buffered((u32)&frame.save_entry);
+            if (here::read_buffered((u32)&frame.official_count_2, 4, 1, frame.save_entry) != 1) {
+                close_buffered_file((u32)&frame.save_entry);
                 return 0;
             }
             s32 saved_official_count = frame.official_count_2;
@@ -320,19 +320,19 @@ u8 OfficialsManager::load_officials(char *save_file)
                 if (abs(save_version) < 0x3e043) {
                     s32 old_format_records = allocate(saved_official_count * 16);
                     if (old_format_records == 0) {
-                        flush_buffered((u32)&frame.save_entry);
+                        close_buffered_file((u32)&frame.save_entry);
                         return 0;
                     }
-                    s32 old_records_read = here::fn_00932c30(old_format_records, 16, frame.official_count_2, frame.save_entry);
+                    s32 old_records_read = here::read_buffered(old_format_records, 16, frame.official_count_2, frame.save_entry);
                     s32 expected_read_count = frame.official_count_2;
                     if (old_records_read != expected_read_count) {
-                        flush_buffered((u32)&frame.save_entry);
+                        close_buffered_file((u32)&frame.save_entry);
                         return 0;
                     }
                     s32 new_officials = allocate(expected_read_count * 17);
                     *self = new_officials;
                     if (new_officials == 0) {
-                        flush_buffered((u32)&frame.save_entry);
+                        close_buffered_file((u32)&frame.save_entry);
                         return 0;
                     }
                     s32 converted_count = 0;
@@ -360,38 +360,38 @@ u8 OfficialsManager::load_officials(char *save_file)
                     ZipArchive *zip_archive = (ZipArchive *)frame.save_entry;
                     s32 officials_to_read = frame.official_count_2;
                     *self = officials_block;
-                    s32 officials_read = here::fn_00932c30(officials_block, 17, officials_to_read, (s32)zip_archive);
+                    s32 officials_read = here::read_buffered(officials_block, 17, officials_to_read, (s32)zip_archive);
                     if (officials_read != frame.official_count_2) {
-                        flush_buffered((u32)&frame.save_entry);
+                        close_buffered_file((u32)&frame.save_entry);
                         return 0;
                     }
                 }
-                if (here::fn_00932c30((u32)&frame.nation_entry_count, 4, 1, frame.save_entry) != 1) {
-                    flush_buffered((u32)&frame.save_entry);
+                if (here::read_buffered((u32)&frame.nation_entry_count, 4, 1, frame.save_entry) != 1) {
+                    close_buffered_file((u32)&frame.save_entry);
                     return 0;
                 }
                 s32 nation_table = allocate(frame.nation_entry_count * 258);
                 ZipArchive *zip_archive_2 = (ZipArchive *)frame.save_entry;
                 s32 nation_entries_to_read = frame.nation_entry_count;
                 self[3] = nation_table;
-                s32 nation_entries_read = here::fn_00932c30(nation_table, 258, nation_entries_to_read, (s32)zip_archive_2);
+                s32 nation_entries_read = here::read_buffered(nation_table, 258, nation_entries_to_read, (s32)zip_archive_2);
                 if (nation_entries_read == frame.nation_entry_count) {
                     s32 used_flags = allocate_zeroed(self[1], 1);
                     self[2] = used_flags;
                     if (used_flags == 0) {
                         REPORT_ERROR(officials_manager_source, 293);
                         shut_down_game();
-                        do_nothing_finland_awards();
-                        fn_00945934(-1);
+                        do_nothing_at_all();
+                        exit_program(-1);
                     }
-                    s32 used_flags_read = here::fn_00932c30(used_flags, 1, frame.official_count_2, frame.save_entry);
+                    s32 used_flags_read = here::read_buffered(used_flags, 1, frame.official_count_2, frame.save_entry);
                     if (used_flags_read == frame.official_count_2) {
-                        flush_buffered((u32)&frame.save_entry);
+                        close_buffered_file((u32)&frame.save_entry);
                         return 1;
                     }
                 }
             }
-            flush_buffered((u32)&frame.save_entry);
+            close_buffered_file((u32)&frame.save_entry);
         }
     }
     return 0;
@@ -440,7 +440,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&file_handle);
+        close_buffered_file((u32)&file_handle);
         return 0;
     }
     s32 official_count_2 = official_count;
@@ -455,7 +455,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&file_handle);
+        close_buffered_file((u32)&file_handle);
         return 0;
     }
     if (write_buffered((char *)this->officials, 17, official_count_2, file_handle) != official_count) {
@@ -469,7 +469,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&file_handle);
+        close_buffered_file((u32)&file_handle);
         return 0;
     }
     if (write_buffered((char *)&nation_count, 4, 1, file_handle) != 1) {
@@ -483,7 +483,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&file_handle);
+        close_buffered_file((u32)&file_handle);
         return 0;
     }
     if (write_buffered((char *)this->nation_officials, 258, nation_count, file_handle) != nation_count) {
@@ -497,7 +497,7 @@ u8 OfficialsManager::save_officials(char *save_file)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&file_handle);
+        close_buffered_file((u32)&file_handle);
         return 0;
     }
     if (write_buffered(this->field_8, 1, official_count, file_handle) != official_count) {
@@ -511,10 +511,10 @@ u8 OfficialsManager::save_officials(char *save_file)
         }
         show_message(error_title, message_text, 0);
         left_button_down = 0;
-        flush_buffered((u32)&file_handle);
+        close_buffered_file((u32)&file_handle);
         return 0;
     }
-    flush_buffered((u32)&file_handle);
+    close_buffered_file((u32)&file_handle);
     return 1;
 }
 
@@ -525,10 +525,10 @@ struct T {
     s32 pad;
     s32 count;
     s8 *data;
-    void fn_0079bf40();  // clear_entries
+    void clear_entries();  // fn_0079bf40
 };
 
-void T::fn_0079bf40()
+void T::clear_entries()  // fn_0079bf40
 {
     for (s32 i = 0; i < count; i++) {
         data[i] = 0;
@@ -537,13 +537,13 @@ void T::fn_0079bf40()
 
 // fn_0079bf60 plays
 struct T {
-    s32 is_friendly_club_valid(s32);  // fn_005c6710
+    s32 is_any_friendly_competition(s32);  // fn_005c6710
     void copy_official_record(s32);  // fn_0079c530
     void prepare_officials();  // fn_0079bf60
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void T::prepare_officials()
@@ -551,7 +551,7 @@ void T::prepare_officials()
     char unused[512];
     s32 *self = (s32 *)this;
     repair_official_records();
-    here::fn_00945333((s32)officials, official_count, 43, (u32)compare_officials_best_first);
+    here::sort_array((s32)officials, official_count, 43, (u32)compare_officials_best_first);
     s32 keep_flags = allocate_zeroed(official_count, 1);
     s32 officials_start = (s32)officials;
     s32 kept_count = 0;
@@ -608,8 +608,8 @@ void T::prepare_officials()
     if (tables_memory == 0) {
         REPORT_ERROR(officials_manager_source, 511);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     s32 nation_index = 0;
     if (nation_count > 0) {
@@ -637,7 +637,7 @@ void T::prepare_officials()
         }
     }
     for (s32 competition_id = 0; competition_id < competition_count; competition_id++) {
-        if (*(s32 *)((s32)competition_objects + competition_id * 4) != 0 && has_club_league_table(competition_id) != 0 && friendly_manager->is_friendly_club_valid(&competitions[competition_id]) == 0) {
+        if (*(s32 *)((s32)competition_objects + competition_id * 4) != 0 && has_club_league_table(competition_id) != 0 && friendly_manager->is_any_friendly_competition(&competitions[competition_id]) == 0) {
             Nation *nation = competitions[competition_id].nation;
             if (nation != 0) {
                 s32 fill_table = self[3];
@@ -718,7 +718,7 @@ void T::prepare_officials()
         s32 sorting_row = sorting_table + n * 258;
         s16 sort_count = *(s16 *)(sorting_table + n * 258 + 16);
         if (sort_count != 0) {
-            here::fn_00945333(sorting_row + 18, sort_count, 16, (u32)compare_competition_entries);
+            here::sort_array(sorting_row + 18, sort_count, 16, (u32)compare_competition_entries);
             s32 sorted_table = self[3];
             s32 slot_index = 0;
             s32 share_count = *(s16 *)(sorted_table + n * 258 + 16);
@@ -743,8 +743,8 @@ void T::prepare_officials()
     if (result == 0) {
         REPORT_ERROR(officials_manager_source, 733);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     free_memory(keep_flags);
 }
@@ -786,22 +786,22 @@ u8 *T::copy_official_record(u8 *src)
 struct T {
     void add_random_officials(s32, s32);  // fn_0079c5c0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 namespace here {
-    void fn_00945333(s32, s32, s32, s32) throw();
+    void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
 void T::add_random_officials(s32 count, s32 nation)
 {
     char unused[512];
     if (nation == 0 || ((Nation *)nation)->continent != 0) {
-        s32 records = fn_00945667((s32)officials, official_count * 43 + count * 43);
+        s32 records = resize_memory_block((s32)officials, official_count * 43 + count * 43);
         officials = (char *)records;
         if (records == 0) {
             REPORT_ERROR(officials_manager_source, 834);
             shut_down_game();
-            do_nothing_finland_awards();
-            fn_00945934(-1);
+            do_nothing_at_all();
+            exit_program(-1);
         }
         s32 new_records = records + official_count * 43;
         if (count > 0) {
@@ -830,7 +830,7 @@ void T::add_random_officials(s32 count, s32 nation)
             records = (s32)officials;
         }
         s32 new_total = official_count += count;
-        here::fn_00945333(records, new_total, 43, (u32)compare_officials_by_nation);
+        here::sort_array(records, new_total, 43, (u32)compare_officials_by_nation);
     }
 }
 
@@ -890,7 +890,7 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
     }
     competition = (Club *)fixture->competition;
     if (competition != 0) {
-        if (friendly_manager->is_friendly_club_valid((Competition *)competition) != 0) {
+        if (friendly_manager->is_any_friendly_competition((Competition *)competition) != 0) {
             nation_id = ((Nation *)*(s32 *)((s32)fixture->home_club + 83))->id;
             pointer = (s32 *)&this->nation_officials[nation_id];
         } else {

@@ -5,13 +5,21 @@
 struct fn_0055efe0 { u8 body[1]; fn_0055efe0() {} ~fn_0055efe0(); };
 struct fn_0077b6e0 { u8 body[1]; fn_0077b6e0() {} ~fn_0077b6e0(); };
 #pragma pack(push, 1)
-struct fn_007fc530 { u8 gap_0[0x37fe]; fn_0077b6e0 m_37fe; u8 gap_37ff[0x45]; fn_0055efe0 m_3844; u8 gap_3845[0x12f660]; fn_0055efe0 m_132ea5; ~fn_007fc530(); };
+struct ScreenManagerBase {  // fn_007fc530
+    u8 gap_0[0x37fe];
+    fn_0077b6e0 m_37fe;
+    u8 gap_37ff[0x45];
+    fn_0055efe0 m_3844;
+    u8 gap_3845[0x12f660];
+    fn_0055efe0 m_132ea5;
+    ~ScreenManagerBase();
+};
 #pragma pack(pop)
 struct T {
-    void fn_0077a890();
+    void destroy_network_connection();  // fn_0077a890
 };
 
-fn_007fc530::~fn_007fc530()
+ScreenManagerBase::~ScreenManagerBase()
 {
     Scrman *self = (Scrman *)this;
     u8 frame[4];
@@ -21,7 +29,7 @@ fn_007fc530::~fn_007fc530()
         self->close_network_seats();
         connection = self->connection;
         if (connection != 0) {
-            ((T *)connection)->fn_0077a890();
+            ((T *)connection)->destroy_network_connection();
             delete_object((s32)connection);
         }
         self->connection = 0;
@@ -37,7 +45,7 @@ void Scrman::close_all_pages()
             do {
                 this->current_seat = seat;
                 if (depth != 0) {
-                    copy_page_row(depth * 48 + seat * 768 + (s32)this + 2004, (s32)this + seat * 768 + 2004, 48);
+                    swap_bytes(depth * 48 + seat * 768 + (s32)this + 2004, (s32)this + seat * 768 + 2004, 48);
                 }
                 if (*(s32 *)((s32)this + seat * 768 + 2018) != 0 && *(s32 *)(*(s32 *)((s32)this + seat * 768 + 2018) + 4) != 0) {
                     ((void (*)())*(s32 *)(*(s32 *)((s32)this + seat * 768 + 2018) + 4))();
@@ -242,7 +250,7 @@ u8 Scrman::run_screen_loop()
     memcpy(frame.values, (s32 *)pixel_format, 32);
     this->field_132d9d = frame.values[5] == 2016;
     this->field_132d3e = 0;
-    fn_00946ebb((u32)&frame.value);
+    get_current_time_seconds((u32)&frame.value);
     depth_slot = this->page_depths;
     seat_row = (s32)this + 2004;
     visible = 1;
@@ -261,7 +269,7 @@ u8 Scrman::run_screen_loop()
                     page->field_800 = frame.value;
                     visible = 1;
                     if (*(s32 *)(seat_row + 26) == 1) {
-                        copy_page_row(seat_row, (s32)page + 2004, 48);
+                        swap_bytes(seat_row, (s32)page + 2004, 48);
                         visible = 1;
                         depth_slot_address = (s32)depth_slot;
                     }
@@ -392,12 +400,12 @@ u8 Scrman::run_screen_loop()
             if (this->field_26279c != 0) {
                 timeout_start_address = (s32)&this->field_262798;
                 if (this->field_262798 == 0) {
-                    fn_00946ebb(timeout_start_address);
+                    get_current_time_seconds(timeout_start_address);
                 }
                 if ((s16)input_code != -1) {
-                    fn_00946ebb(timeout_start_address);
+                    get_current_time_seconds(timeout_start_address);
                 }
-                fn_00946ebb((u32)&frame.value_2);
+                get_current_time_seconds((u32)&frame.value_2);
                 current_time = frame.value_2;
                 if (current_time >= (u16)this->field_26279c + *(s32 *)timeout_start_address && current_time >= this->field_26279e + frame.value) {
                     exit_code = -5;
@@ -626,7 +634,7 @@ u8 Scrman::run_screen_loop()
                             searched_seat = this->current_seat;
                             compared_entry_address = searched_seat * 768 + page_index * 48 + (s32)this;
                             if (*(s32 *)(compared_entry_address + 2030) == (s32)always_zero && *(s32 *)(compared_entry_address + 2034) == (s32)always_zero) {
-                                copy_page_row(this->current_seat * 768 + (s32)this + 2004, this->current_seat * 768 + page_index * 48 + (s32)this + 2004, 48);
+                                swap_bytes(this->current_seat * 768 + (s32)this + 2004, this->current_seat * 768 + page_index * 48 + (s32)this + 2004, 48);
                                 *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
                                 break;
                             }
@@ -798,7 +806,7 @@ u8 Scrman::run_screen_loop()
             level = 1;
             if (this->page_depths[closing_seat] > 1) {
                 do {
-                    copy_page_row(closing_seat * 768 + (s32)this + 2004, closing_seat * 768 + (s16)level * 48 + (s32)this + 2004, 48);
+                    swap_bytes(closing_seat * 768 + (s32)this + 2004, closing_seat * 768 + (s16)level * 48 + (s32)this + 2004, 48);
                     unwind_seat_offset = this->current_seat * 768;
                     value_4 = (s32 *)*(s32 *)(unwind_seat_offset + (s32)this + 2018);
                     unwind_seat_address = unwind_seat_offset + (s32)this;
@@ -920,7 +928,7 @@ void Scrman::run_network_client()
                 is_left_button_down = 1;
             }
             if (((T *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->receive_screen_message((s32)self->connection, *(s16 *)sender, (s32)display) == -2 == (s32)left_button_down_2) {
-                fn_00946ebb((u32)&frame.value);
+                get_current_time_seconds((u32)&frame.value);
             } else {
                 self->connection->disconnect_client(*(s16 *)sender);
                 break;
@@ -993,12 +1001,12 @@ void Scrman::run_network_client()
             }
             last_widget = widget;
         } else if (is_left_button_down != (s32)left_button_down_2) {
-            fn_00946ebb((u32)frame.text);
+            get_current_time_seconds((u32)frame.text);
             last_time = frame.value;
             time_now = *(s32 *)frame.text;
             if (time_now > last_time + 30 || time_now < last_time) {
                 ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->send_screen_done(self->connection);
-                fn_00946ebb((u32)&frame.value);
+                get_current_time_seconds((u32)&frame.value);
             }
         }
     }
@@ -1087,7 +1095,7 @@ struct T {
     void open_page(s32, s32, s32, s32, s32);  // fn_007fe600
 };
 #pragma pack(pop)
-void copy_page_row(void *, void *, s32);  // fn_0090ba90
+void swap_bytes(void *, void *, s32);  // fn_0090ba90
 
 s32 T::open_page_on_seats(s32 id, s32 draw, s32 click, s32 modal, s32 leave, s32 enter)
 {
@@ -1100,13 +1108,13 @@ s32 T::open_page_on_seats(s32 id, s32 draw, s32 click, s32 modal, s32 leave, s32
             open_page(draw, click, modal, leave, enter);
         }
         for (s16 i = 1; i < rows[present]; i++) {
-            copy_page_row(&page[present][0], &page[present][i], sizeof(Row));
+            swap_bytes(&page[present][0], &page[present][i], sizeof(Row));
             if (id == 0 || id == page[present][0].id) {
                 open_page(draw, click, modal, leave, enter);
             }
         }
         if (rows[present] > 1) {
-            copy_page_row(&page[present][0], &page[present][1], sizeof(Row));
+            swap_bytes(&page[present][0], &page[present][1], sizeof(Row));
         }
     }
     present = before_it;
@@ -1287,7 +1295,7 @@ u32 Scrman::count_idle_pages()
 struct T {
     u32 is_newest_page();  // fn_007febb0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::is_newest_page()
 {
@@ -1300,8 +1308,8 @@ u32 T::is_newest_page()
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     return *(s32 *)(page + 504) == 0;
 }
@@ -1310,7 +1318,7 @@ u32 T::is_newest_page()
 struct T {
     u32 is_first_page(s32);  // fn_007fec60
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::is_first_page(s32 ignore_modal)
 {
@@ -1323,8 +1331,8 @@ u32 T::is_first_page(s32 ignore_modal)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (page[125] != 0 && (ignore_modal != 0 || page[4] == 0)) {
         return 0;
@@ -1336,7 +1344,7 @@ u32 T::is_first_page(s32 ignore_modal)
 struct T {
     u32 is_page_modal();  // fn_007fed30
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::is_page_modal()
 {
@@ -1349,8 +1357,8 @@ u32 T::is_page_modal()
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     return *(s32 *)(page + 16);
 }
@@ -1359,7 +1367,7 @@ u32 T::is_page_modal()
 struct T {
     u32 has_page_enter_callback();  // fn_007fedd0
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::has_page_enter_callback()
 {
@@ -1372,14 +1380,14 @@ u32 T::has_page_enter_callback()
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     return *(s32 *)(page + 12) != 0;
 }
 
 // fn_007fee80 exact
-char *Scrman::get_page_caption()
+char *Scrman::get_page_background()
 {
     Scrman *self = this;
     u32 index = (u32)(s32)self->current_seat;
@@ -1391,7 +1399,7 @@ char *Scrman::get_page_caption()
 }
 
 // fn_007feeb0 exact
-void Scrman::set_page_caption(char *caption)
+void Scrman::set_page_background(char *caption)
 {
     ScreenPage *page = (ScreenPage *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018);
     if (page != 0) {
@@ -1438,7 +1446,7 @@ s32 Scrman::clear_page_history()
 struct T {
     u32 get_page_value(s32);  // fn_007ff010
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 
 u32 T::get_page_value(s32 index)
 {
@@ -1455,8 +1463,8 @@ u32 T::get_page_value(s32 index)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (index >= 0 && index <= 59) {
         return *(s32 *)(page + index * 8 + 20);
@@ -1494,7 +1502,7 @@ struct T {
     void set_page_value(s32, s32, s32);  // fn_007ff270
 };
 #pragma pack(pop)
-void copy_page_row(void *, void *, s32);  // fn_0090ba90
+void swap_bytes(void *, void *, s32);  // fn_0090ba90
 
 void T::set_value_on_pages(s32 id, s32 slot, s32 value, s32 copy_data)
 {
@@ -1507,13 +1515,13 @@ void T::set_value_on_pages(s32 id, s32 slot, s32 value, s32 copy_data)
             set_page_value(slot, value, copy_data);
         }
         for (s16 i = 1; i < rows[present]; i++) {
-            copy_page_row(&page[present][0], &page[present][i], sizeof(Row));
+            swap_bytes(&page[present][0], &page[present][i], sizeof(Row));
             if (id == 0 || id == page[present][0].id) {
                 set_page_value(slot, value, copy_data);
             }
         }
         if (rows[present] > 1) {
-            copy_page_row(&page[present][0], &page[present][1], sizeof(Row));
+            swap_bytes(&page[present][0], &page[present][1], sizeof(Row));
         }
     }
     present = before_it;
@@ -1523,7 +1531,7 @@ void T::set_value_on_pages(s32 id, s32 slot, s32 value, s32 copy_data)
 struct T {
     u32 set_page_value(s32, s32, s32);  // fn_007ff270
 };
-extern "C" __declspec(noreturn) void fn_00945934(s32);
+extern "C" __declspec(noreturn) void exit_program(s32);  // fn_00945934
 extern "C" void *memcpy(void *, const void *, u32);
 
 u32 T::set_page_value(s32 index, s32 value, s32 kind)
@@ -1536,8 +1544,8 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
     if (page == 0) {
         REPORT_ERROR(scrman_source_2, 1754);
         shut_down_game();
-        do_nothing_finland_awards();
-        fn_00945934(-1);
+        do_nothing_at_all();
+        exit_program(-1);
     }
     if (index < 0 || index > 59) {
         {
@@ -1582,11 +1590,11 @@ u32 T::set_page_value(s32 index, s32 value, s32 kind)
 
 // fn_007ff500 exact
 struct S { s32 x, y; };
-struct fn_0077a7d0 {
+struct NetworkConnectionObject {  // fn_0077a7d0
     u8 body[0xc3e54];
-    fn_0077a7d0(S *, void *, void *);
-    void fn_0077a890();
-    ~fn_0077a7d0() { fn_0077a890(); }
+    NetworkConnectionObject(S *, void *, void *);
+    void destroy_network_connection();  // fn_0077a890
+    ~NetworkConnectionObject() { destroy_network_connection(); }
 };
 
 char *Scrman::connect_network(char *a, char *b)
@@ -1595,12 +1603,12 @@ char *Scrman::connect_network(char *a, char *b)
     this->pending_player_name = b;
     if (this->connection != 0) {
         close_network_seats();
-        delete (fn_0077a7d0 *)this->connection;
+        delete (NetworkConnectionObject *)this->connection;
         this->connection = 0;
     }
-    this->connection = (NewTransferRuleScreens *)new fn_0077a7d0((S *)&a, (void *)push_player_seat, (void *)remove_sender_seats);
+    this->connection = (NewTransferRuleScreens *)new NetworkConnectionObject((S *)&a, (void *)push_player_seat, (void *)remove_sender_seats);
     if (a == 0) {
-        delete (fn_0077a7d0 *)this->connection;
+        delete (NetworkConnectionObject *)this->connection;
         this->connection = 0;
     }
     return a;
@@ -1608,7 +1616,7 @@ char *Scrman::connect_network(char *a, char *b)
 
 // fn_007ff5f0 exact
 struct T {
-    void fn_0077a890();
+    void destroy_network_connection();  // fn_0077a890
     u32 close_network_seats();  // fn_007fc690
 };
 
@@ -1625,7 +1633,7 @@ void Scrman::disconnect_network()
     result = (char *)((T *)self)->close_network_seats();
     pointer = (NewTransferRuleScreens *)*(u32 *)(self + 14400);
     if (pointer) {
-        ((T *)pointer)->fn_0077a890();
+        ((T *)pointer)->destroy_network_connection();
         result = delete_object((s32)pointer);
     }
     *(u32 *)(self + 14400) = 0;
@@ -1663,45 +1671,45 @@ void push_player_seat(s32 sender)
                 target = (u32)seat_page_history + (seat * 768 + level * 48);
                 do {
                     source = target - 48;
-                    copy_page_row(target, source, 48);
+                    swap_bytes(target, source, 48);
                     level--;
                     target = source;
                 } while (level != 0);
             }
         }
         if (seat < 16) {
-            display = (Display *)g_00b77c94;
+            display = (Display *)shared_seat_display;
             ((s16 *)seat_page_depths)[seat] += 1;
             offset = seat * 768;
             row = (u32)seat_page_history + offset;
             *(s16 *)row = sender;
             *(s32 *)((u32)page_managers + offset) = 0;
-            *(s32 *)((u32)&g_00b74c2a + offset) = 0;
-            *(s32 *)((u32)&g_00b74c2e + offset) = 0;
-            *(s32 *)((u32)&g_00b74c32 + offset) = 0;
+            *(s32 *)((u32)&seat_first_oldest_page + offset) = 0;
+            *(s32 *)((u32)&seat_first_newest_page + offset) = 0;
+            *(s32 *)((u32)&seat_first_current_page + offset) = 0;
             *(s16 *)((u32)seat_modal_page_counts + offset) = 0;
-            *(s16 *)((u32)&g_00b74c38 + offset) = 0;
-            *(s32 *)((u32)&g_00b74c3a + offset) = 1;
+            *(s16 *)((u32)&seat_first_stored_page_count + offset) = 0;
+            *(s32 *)((u32)&seat_first_redraw_flag + offset) = 1;
             if ((s16)sender != 0) {
                 display = &scratch_buffer_pool;
             }
             *(s32 *)((u32)page_displays + offset) = (s32)display;
-            *(s32 *)((u32)&g_00b74c3e + offset) = 0;
-            *(s16 *)((u32)&g_00b74c46 + offset) = -1;
-            *(s32 *)((u32)&g_00b74c48 + offset) = 0;
+            *(s32 *)((u32)&seat_first_waiting_flag + offset) = 0;
+            *(s16 *)((u32)&seat_first_saved_list + offset) = -1;
+            *(s32 *)((u32)&seat_first_saved_list_line + offset) = 0;
             *(s32 *)((u32)seat_continue_countdown_starts + offset) = -1;
             callback = password_callback;
             old_page = current_page;
             current_page = seat;
             if (callback != 0) {
                 ((void (*)(s32))callback)(sender);
-                g_00b77c7c = seat;
+                password_prompt_seat = seat;
                 current_page = old_page;
                 return;
             }
-            *(s32 *)((u32)&g_00b74c3a + offset) = 0;
-            *(s32 *)((u32)&g_00b74c3e + offset) = 1;
-            copy_page_row(row, (u32)g_00b74c54 + offset, 48);
+            *(s32 *)((u32)&seat_first_redraw_flag + offset) = 0;
+            *(s32 *)((u32)&seat_first_waiting_flag + offset) = 1;
+            swap_bytes(row, (u32)seat_history_second_slots + offset, 48);
             current_page = old_page;
         }
     }
@@ -1762,7 +1770,7 @@ u32 Scrman::swap_seat_people(s32 first_id, Person *second)
 
 // fn_007ff8f0 exact
 namespace here {
-    s32 fn_007ff630(s16);
+    s32 push_player_seat(s16);  // fn_007ff630
 }
 
 s32 Scrman::add_player_seat(char *address, char *player_name, Person *person)
@@ -1770,7 +1778,7 @@ s32 Scrman::add_player_seat(char *address, char *player_name, Person *person)
     if (person != 0) {
         this->pending_address = 0;
         this->pending_player_name = player_name;
-        here::fn_007ff630(*(s16 *)(this->current_seat * 768 + (s32)this + 2004));
+        here::push_player_seat(*(s16 *)(this->current_seat * 768 + (s32)this + 2004));
         s32 offset = this->current_seat * 768;
         *(s32 *)(offset + (s32)this + 2054) = (s32)person;
         this->pending_address = address;
@@ -1778,13 +1786,13 @@ s32 Scrman::add_player_seat(char *address, char *player_name, Person *person)
     }
     this->pending_address = address;
     this->pending_player_name = player_name;
-    return here::fn_007ff630(*(s16 *)(this->current_seat * 768 + (s32)this + 2004));
+    return here::push_player_seat(*(s16 *)(this->current_seat * 768 + (s32)this + 2004));
 }
 
 // fn_007ff990 plays alone
 #include "game.h"
 struct T {
-    void fn_0055f290(s32);
+    void reset_saved_widget_count(s32);  // fn_0055f290
     s32 send_packet(s32, s32, s32);  // fn_0077ac30
     s32 close_player_seat(s32, s16);  // fn_007ff990
 };
@@ -1845,11 +1853,11 @@ s32 T::close_player_seat(s32 person, s16 seat)
             }
         }
     } else {
-        copy_page_row(seat * 768 + level * 48 + (s32)self + 2004, seat * 768 + (s32)self + 2004, 48);
+        swap_bytes(seat * 768 + level * 48 + (s32)self + 2004, seat * 768 + (s32)self + 2004, 48);
     }
     row = seat * 256 + seat * 512;
     screens.clear_page_history();
-    ((T *)*(s32 *)(row + (s32)self + 2044))->fn_0055f290(seat);
+    ((T *)*(s32 *)(row + (s32)self + 2044))->reset_saved_widget_count(seat);
     callback = resume_control_callback;
     if (callback != 0) {
         ((void (*)(s16))callback)(*(s16 *)(row + (s32)self + 2004));
@@ -1859,33 +1867,33 @@ s32 T::close_player_seat(s32 person, s16 seat)
     if (((s16 *)seat_page_depths)[seat] > 1) {
         i = 1;
         do {
-            memcpy((s32 *)((u32)g_00b74bf4 + (i * 48 + seat * 768)), (s32 *)((u32)seat_page_history + (i * 48 + seat * 768)), 48);
+            memcpy((s32 *)((u32)seat_history_previous_slots + (i * 48 + seat * 768)), (s32 *)((u32)seat_page_history + (i * 48 + seat * 768)), 48);
             next++;
             i = next;
         } while (i < ((s16 *)seat_page_depths)[seat]);
     } else {
         i = 1;
     }
-    memset((s32 *)((u32)g_00b74bf4 + (seat * 768 + i * 48)), 0, 48);
+    memset((s32 *)((u32)seat_history_previous_slots + (seat * 768 + i * 48)), 0, 48);
     ((s16 *)seat_page_depths)[seat] -= 1;
     if (((s16 *)seat_page_depths)[seat] != 0) {
-        *(s32 *)((u32)&g_00b74c3a + (seat * 256 + seat * 512)) = 1;
+        *(s32 *)((u32)&seat_first_redraw_flag + (seat * 256 + seat * 512)) = 1;
         return 0;
     }
     if (seat == 0) {
         seat_page_history->field_0 = 0;
         *(s16 *)seat_page_depths = 1;
-        g_00b74c3a = 1;
+        seat_first_redraw_flag = 1;
         page_managers->field_0 = 0;
-        g_00b74c2a = 0;
-        g_00b74c2e = 0;
-        g_00b74c32 = 0;
+        seat_first_oldest_page = 0;
+        seat_first_newest_page = 0;
+        seat_first_current_page = 0;
         seat_modal_page_counts->field_0 = 0;
-        g_00b74c38 = 0;
-        page_displays->display = (u32)g_00b77c94;
-        g_00b74c3e = 0;
-        g_00b74c46 = -1;
-        g_00b74c48 = 0;
+        seat_first_stored_page_count = 0;
+        page_displays->display = (u32)shared_seat_display;
+        seat_first_waiting_flag = 0;
+        seat_first_saved_list = -1;
+        seat_first_saved_list_line = 0;
         seat_continue_countdown_starts->field_0 = -1;
         return self->open_page(self->initial_page_draw, self->initial_page_click, self->initial_page_modal, self->initial_page_leave, self->initial_page_enter);
     }
@@ -1912,7 +1920,7 @@ void Scrman::switch_to_person(Person *person)
     }
     if (level < this->page_depths[this->current_seat] && *(s32 *)(this->current_seat * 768 + level * 48 + (s32)this + 2030) == 0 && *(s32 *)(this->current_seat * 768 + level * 48 + (s32)this + 2034) == 0) {
         if (level != 0) {
-            copy_page_row(this->current_seat * 768 + level * 48 + (s32)this + 2004, this->current_seat * 768 + (s32)this + 2004, 48);
+            swap_bytes(this->current_seat * 768 + level * 48 + (s32)this + 2004, this->current_seat * 768 + (s32)this + 2004, 48);
         }
         *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 1;
     }
@@ -2101,8 +2109,8 @@ void T::send_word_packet(s16 value)
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 2527);
+            split_path((u32)scrman_source_2, 0, 0, (s32)file_name_3, (s32)file_type_4);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 2527);
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
@@ -2136,10 +2144,10 @@ void T::send_value_pair_packet(s16 first, s32 second)
         {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)g_009c3734, 0, 0, (s32)file_name, (s32)file_type);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name, (s32)file_type, 133);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)scrman_source, 0, 0, (s32)file_name, (s32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name, (s32)file_type, 133);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
     } else {
         *(s8 *)*(s32 *)network_packet = 15;
@@ -2153,10 +2161,10 @@ void T::send_value_pair_packet(s16 first, s32 second)
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_5, (s32)file_type_6);
-            fn_00944c9f((u32)g_00ae24d0, (u32)g_009870e8, fn_0090d130(), (s32)file_name_5, (s32)file_type_6, 2571);
-            fn_005e8290((u32)g_009870e0, (u32)g_00ae24d0, 0);
-            *(s32 *)g_00b67a34 = 0;
+            split_path((u32)scrman_source_2, 0, 0, (s32)file_name_5, (s32)file_type_6);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_5, (s32)file_type_6, 2571);
+            show_message((u32)error_title, (u32)message_text, 0);
+            *(s32 *)left_button_down = 0;
         }
     }
 }
@@ -2331,8 +2339,8 @@ void T::send_control_area(s16 control, s16 left, s16 top, s16 right, s16 bottom)
             {
                 u8 file_name_13[256];
                 u8 file_type_14[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_13, (s32)file_type_14);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_13, (s32)file_type_14, 2644);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_13, (s32)file_type_14);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_13, (s32)file_type_14, 2644);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2389,8 +2397,8 @@ void T::send_control_integer(s16 control, s32 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2679);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2679);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2445,8 +2453,8 @@ void T::send_control_word(s16 control, s16 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2714);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2714);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2679,8 +2687,8 @@ void T::send_control_state(s16 control, s16 state)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2852);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2852);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2742,8 +2750,8 @@ void T::send_control_text(s16 control, s32 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2887);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2887);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2799,8 +2807,8 @@ void T::send_control_dword(s16 control, s32 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2922);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2922);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2857,8 +2865,8 @@ void T::send_control_value(s16 control, s32 value)
             {
                 u8 file_name_7[256];
                 u8 file_type_8[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2957);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 2957);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2918,8 +2926,8 @@ void T::create_progress_bar(s32 out_slot, s8 kind, s32 title, s32 flags)
             {
                 u8 file_name_9[256];
                 u8 file_type_10[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_9, (s32)file_type_10);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_9, (s32)file_type_10, 2992);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_9, (s32)file_type_10);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_9, (s32)file_type_10, 2992);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -2969,7 +2977,14 @@ struct T {
 
 #pragma pack(push, 1)
 struct Slots { s32 slot[10]; };
-struct Net_ { u8 pad[0x37fe]; Packet packet; u8 gap[0x382a - 0x380a]; s16 row; u8 gap2[0x26250a - 0x382c]; Slots table[16]; };
+struct Net_ {
+    u8 pad[0x37fe];
+    Packet packet;
+    u8 gap[0x382a - 0x380a];
+    s16 row;
+    u8 gap2[0x26250a - 0x382c];
+    Slots table[16];
+};
 #pragma pack(pop)
 void T::close_progress_bar(s32 slot)
 {
@@ -2989,8 +3004,8 @@ void T::close_progress_bar(s32 slot)
         s32 n = ((Net_ *)self)->packet.n; s32 p = (s32)((Net_ *)self)->packet.p; if (((T *)*(s32 *)(self + 0x3840))->send_packet(p, n, *(s16 *)(*(s16 *)(self + 0x382a) * 768 + self + 2004)) == 0) {
             u8 file_name[256];
             u8 file_type[256];
-            fn_00944cff((u32)scrman_source_2, 0, 0, (u32)file_name, (u32)file_type);
-            fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (u32)file_name, (u32)file_type, 3043);
+            split_path((u32)scrman_source_2, 0, 0, (u32)file_name, (u32)file_type);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), (u32)file_name, (u32)file_type, 3043);
             s32 z24;
             z24 = (u32)error_title;
             show_message(z24, (u32)message_text, 0);
@@ -3077,8 +3092,8 @@ void T::send_refresh_packet(s32 to_all_seats, s32 remote_only)
                         if (((T *)*(s32 *)(self + 0x3840))->send_packet(p, n, id) == 0) {
                             u8 file_name[256];
                             u8 file_type[256];
-                            fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name, (s32)file_type);
-                            fn_00944c9f((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 3136);
+                            split_path((u32)scrman_source_2, 0, 0, (s32)file_name, (s32)file_type);
+                            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 3136);
                             show_message((u32)error_title, (u32)message_text, 0);
                             *(s32 *)left_button_down = 0;
                         }
@@ -3096,8 +3111,8 @@ void T::send_refresh_packet(s32 to_all_seats, s32 remote_only)
                 if (((T *)*(s32 *)(self + 0x3840))->send_packet(p, n, id) == 0) {
                     u8 file_name[256];
                     u8 file_type[256];
-                    fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name, (s32)file_type);
-                    fn_00944c9f((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 3156);
+                    split_path((u32)scrman_source_2, 0, 0, (s32)file_name, (s32)file_type);
+                    print_to_text((u32)message_text, (u32)error_format, version_text(), file_name, file_type, 3156);
                     show_message((u32)error_title, (u32)message_text, 0);
                     *(s32 *)left_button_down = 0;
                 }
@@ -3158,8 +3173,8 @@ void T::send_message_packet(s32 value, s32 first, s32 second, s16 seat)
             {
                 u8 file_name_5[256];
                 u8 file_type_6[256];
-                fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_5, (s32)file_type_6);
-                fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_5, (s32)file_type_6, 3188);
+                split_path((u32)scrman_source_2, 0, 0, (s32)file_name_5, (s32)file_type_6);
+                print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_5, (s32)file_type_6, 3188);
                 show_message((u32)error_title, (u32)message_text, 0);
                 *(s32 *)left_button_down = 0;
             }
@@ -3178,8 +3193,8 @@ void T::send_message_packet(s32 value, s32 first, s32 second, s16 seat)
                         {
                             u8 file_name_7[256];
                             u8 file_type_8[256];
-                            fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
-                            fn_00944c9f((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 3212);
+                            split_path((u32)scrman_source_2, 0, 0, (s32)file_name_7, (s32)file_type_8);
+                            print_to_text((u32)message_text, (u32)error_format, version_text(), (s32)file_name_7, (s32)file_type_8, 3212);
                             show_message((u32)error_title, (u32)message_text, 0);
                             *(s32 *)left_button_down = 0;
                         }
@@ -3194,10 +3209,10 @@ void T::send_message_packet(s32 value, s32 first, s32 second, s16 seat)
 
 // fn_00803320 exact
 struct T {
-    u32 get_selected_row(s16);  // fn_00803320
+    u32 get_list_first_line(s16);  // fn_00803320
 };
 
-u32 T::get_selected_row(s16 list)
+u32 T::get_list_first_line(s16 list)
 {
     s16 seat = ((Scrman *)this)->current_seat;
     if (*(s16 *)(seat * 768 + (s32)this + 2004) == 0) {
@@ -3215,12 +3230,12 @@ u32 T::get_selected_row(s16 list)
 
 // fn_00803390 exact
 struct T {
-    void fn_005621f0(s32, s32);
+    void press_scrollbar_part(s32, s32);  // fn_005621f0
 };
 
-void Scrman::set_display_pair(s32 first, s32 second)
+void Scrman::click_saved_spot(s32 first, s32 second)
 {
-    ((T *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->fn_005621f0(first, second);
+    ((T *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->press_scrollbar_part(first, second);
 }
 
 // fn_008033c0 exact
@@ -3256,14 +3271,14 @@ struct T {
     void receive_screen_message(s32, s32, s32);  // fn_00564080
     s32 send_packet(s32, s32, u16);  // fn_0077ac30
     s32 go(Packet &k, s16 id) { return send_packet((s32)k.p, k.n, id); }
-    void send_word_packet_2(s16);  // fn_008033e0
+    void send_start_print_packet(s16);  // fn_008033e0
 };
 
 #pragma pack(push, 1)
 struct Net { u8 pad[0x37fe]; Packet packet; };
 #pragma pack(pop)
 inline s32 go(T *net, Packet &k, s16 id) { return net->send_packet((s32)k.p, k.n, id); }
-void T::send_word_packet_2(s16 value)
+void T::send_start_print_packet(s16 value)
 {
     s32 self = (s32)this;
     u8 unused[256];
@@ -3283,8 +3298,8 @@ void T::send_word_packet_2(s16 value)
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 3280);
+            split_path((u32)scrman_source_2, 0, 0, (s32)file_name_3, (s32)file_type_4);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 3280);
             show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
@@ -3292,7 +3307,7 @@ void T::send_word_packet_2(s16 value)
 }
 
 // fn_008035b0 exact
-void Scrman::send_signal_packet_2()
+void Scrman::send_free_print_lines_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
     this->field_3802 = 0;
@@ -3323,7 +3338,7 @@ extern "C" u8 error_format[];  // g_009870e8
 extern "C" u8 scrman_source[];  // g_009c3734
 extern "C" u8 scrman_source_2[];  // g_00a7ddbc
 extern "C" u8 empty_text[];  // g_00ad9c64
-extern "C" u8 g_00ae24d0[];  // message_text
+extern "C" u8 message_text[];  // g_00ae24d0
 extern "C" u8 left_button_down[];  // g_00b67a34
 s32 version_text();  // fn_0090d130
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
@@ -3362,9 +3377,9 @@ void T::send_caption_packet(s32 caption)
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            fn_00944cff((u32)scrman_source_2, 0, 0, (s32)file_name_3, (s32)file_type_4);
-            fn_00944c9f((u32)g_00ae24d0, (u32)error_format, version_text(), file_name_3, file_type_4, 3330);
-            fn_005e8290((u32)error_title, (u32)g_00ae24d0, 0);
+            split_path((u32)scrman_source_2, 0, 0, (s32)file_name_3, (s32)file_type_4);
+            print_to_text((u32)message_text, (u32)error_format, version_text(), file_name_3, file_type_4, 3330);
+            show_message((u32)error_title, (u32)message_text, 0);
             *(s32 *)left_button_down = 0;
         }
         ;
@@ -3373,7 +3388,7 @@ void T::send_caption_packet(s32 caption)
 }
 
 // fn_00803930 exact
-void Scrman::send_signal_packet_3()
+void Scrman::send_blank_print_line_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
     this->field_3802 = 0;
@@ -3395,7 +3410,7 @@ void Scrman::send_signal_packet_3()
 }
 
 // fn_00803a90 exact
-void Scrman::send_signal_packet_4()
+void Scrman::send_print_lines_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
     this->field_3802 = 0;
@@ -3417,7 +3432,7 @@ void Scrman::send_signal_packet_4()
 }
 
 // fn_00803bf0 exact
-void Scrman::send_signal_packet_5()
+void Scrman::send_print_dialog_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
     this->field_3802 = 0;
