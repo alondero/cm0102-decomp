@@ -78,7 +78,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                 away_continent = away_nation->continent;
                 if (away_continent != 0 && match->competition != 0) {
                     if (home_continent == away_continent) {
-                        weight_factor = home_continent->field_be;
+                        weight_factor = home_continent->ranking_coefficient;
                     }
                     s8 ranking_tier = get_ranking_tier(nation);
                     s8 ranking_tier_2 = get_ranking_tier(away->nation);

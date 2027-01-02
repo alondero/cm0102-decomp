@@ -213,7 +213,7 @@ GoiasChampionshipBase::~GoiasChampionshipBase()
 }
 
 // fn_00432e50 exact
-Row65_138 *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
+CupRound *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -225,7 +225,7 @@ Row65_138 *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
         }
         *(s16 *)out_round_count = 13;
         *(s16 *)out_schedule_id = 0;
-        Row65_138 *league_rounds = (Row65_138 *)allocate(845);
+        LeagueRound *league_rounds = (LeagueRound *)allocate(845);
         if (league_rounds == 0) {
             REPORT_ERROR(bra_reg_goias_source, 164);
             return 0;
@@ -282,7 +282,7 @@ Row65_138 *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
         set_round_draw((s32)league_rounds, 12, 0, 5, 1, 1, 0);
         set_round_draw((s32)league_rounds, 12, 1, 5, 1, 1, 0);
         set_round_draw((s32)league_rounds, 12, 2, -1, -1, -1, 0);
-        return league_rounds;
+        return (CupRound *)league_rounds;
     }
     zero_fill = 0;
     if (stage == 0) {
@@ -291,65 +291,65 @@ Row65_138 *BraRegGoias::get_round_schedule(s8 stage, s32 out_round_count, s32 ou
         }
         *(s16 *)out_round_count = 3;
         *(s16 *)out_schedule_id = 0;
-        Row65_138 *playoff_rounds = (Row65_138 *)allocate(312);
+        CupRound *playoff_rounds = (CupRound *)allocate(312);
         if (playoff_rounds == 0) {
             REPORT_ERROR(bra_reg_goias_source, 268);
             return 0;
         }
         set_round_day((s32)playoff_rounds, 0, 7, 4, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff_rounds, 0, 13, 4, 0, 6, 1, this->year, 0);
-        playoff_rounds->field_7 = 120;
-        playoff_rounds->field_9 = 0;
-        playoff_rounds->field_b = 0;
-        playoff_rounds->field_d = 512;
-        *(s8 *)((s32)playoff_rounds + 23) = 8;
-        playoff_rounds->field_18 = 8;
-        playoff_rounds->field_1a = 4;
-        playoff_rounds->field_1c = 8;
-        playoff_rounds->field_f = 2052;
-        playoff_rounds->field_1e = 0;
-        playoff_rounds->field_20 = 0;
-        playoff_rounds->field_21 = 2;
-        playoff_rounds->field_22 = 7;
-        *(s32 *)((s32)playoff_rounds + 92) = 0;
-        *(s32 *)((s32)playoff_rounds + 96) = 0;
-        *(s32 *)((s32)playoff_rounds + 100) = 0;
+        playoff_rounds->round_name_id = 120;
+        playoff_rounds->fixture_round_number = 0;
+        playoff_rounds->draw_rule_flags = 0;
+        playoff_rounds->first_match_rule_flags = 512;
+        playoff_rounds->fixture_priority = 8;
+        playoff_rounds->team_count = 8;
+        playoff_rounds->tie_count = 4;
+        playoff_rounds->new_entrant_count = 8;
+        playoff_rounds->match_rule_flags = 2052;
+        playoff_rounds->first_new_entrant = 0;
+        playoff_rounds->max_replays = 0;
+        playoff_rounds->legs_per_tie = 2;
+        playoff_rounds->replay_delay_days = 7;
+        playoff_rounds->match_prize_money = 0;
+        playoff_rounds->winner_prize_money = 0;
+        playoff_rounds->loser_prize_money = 0;
         set_round_day((s32)playoff_rounds, 1, 21, 4, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff_rounds, 1, 27, 4, 0, 6, 1, this->year, 0);
-        *(s16 *)((s32)playoff_rounds + 111) = 130;
-        *(s16 *)((s32)playoff_rounds + 113) = 1;
-        *(s16 *)((s32)playoff_rounds + 115) = 0;
-        *(s16 *)((s32)playoff_rounds + 117) = 512;
-        *(s8 *)((s32)playoff_rounds + 127) = 8;
-        *(s16 *)((s32)playoff_rounds + 128) = 4;
-        *(s16 *)((s32)playoff_rounds + 130) = 2;
-        *(s16 *)((s32)playoff_rounds + 132) = 0;
-        *(s16 *)((s32)playoff_rounds + 119) = 2052;
-        *(s16 *)((s32)playoff_rounds + 134) = 0;
-        *(s8 *)((s32)playoff_rounds + 136) = 0;
-        *(s8 *)((s32)playoff_rounds + 137) = 2;
-        *(s8 *)((s32)playoff_rounds + 138) = 7;
-        *(s32 *)((s32)playoff_rounds + 196) = 0;
-        *(s32 *)((s32)playoff_rounds + 200) = 0;
-        *(s32 *)((s32)playoff_rounds + 204) = 0;
+        playoff_rounds[1].round_name_id = 130;
+        playoff_rounds[1].fixture_round_number = 1;
+        playoff_rounds[1].draw_rule_flags = 0;
+        playoff_rounds[1].first_match_rule_flags = 512;
+        playoff_rounds[1].fixture_priority = 8;
+        playoff_rounds[1].team_count = 4;
+        playoff_rounds[1].tie_count = 2;
+        playoff_rounds[1].new_entrant_count = 0;
+        playoff_rounds[1].match_rule_flags = 2052;
+        playoff_rounds[1].first_new_entrant = 0;
+        playoff_rounds[1].max_replays = 0;
+        playoff_rounds[1].legs_per_tie = 2;
+        playoff_rounds[1].replay_delay_days = 7;
+        playoff_rounds[1].match_prize_money = 0;
+        playoff_rounds[1].winner_prize_money = 0;
+        playoff_rounds[1].loser_prize_money = 0;
         set_round_day((s32)playoff_rounds, 2, 4, 5, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff_rounds, 2, 10, 5, 0, 6, 1, this->year, 0);
-        *(s16 *)((s32)playoff_rounds + 217) = 2;
-        *(s16 *)((s32)playoff_rounds + 232) = 2;
-        *(s16 *)((s32)playoff_rounds + 215) = 150;
-        *(s16 *)((s32)playoff_rounds + 219) = 0;
-        *(s16 *)((s32)playoff_rounds + 221) = 0;
-        *(s8 *)((s32)playoff_rounds + 231) = 8;
-        *(s16 *)((s32)playoff_rounds + 234) = 1;
-        *(s16 *)((s32)playoff_rounds + 236) = 0;
-        *(s16 *)((s32)playoff_rounds + 223) = 2052;
-        *(s16 *)((s32)playoff_rounds + 238) = 0;
-        *(s8 *)((s32)playoff_rounds + 240) = 0;
-        *(s8 *)((s32)playoff_rounds + 241) = 2;
-        *(s8 *)((s32)playoff_rounds + 242) = 7;
-        *(s32 *)((s32)playoff_rounds + 300) = 0;
-        *(s32 *)((s32)playoff_rounds + 304) = 0x3d090;
-        *(s32 *)((s32)playoff_rounds + 308) = 0x186a0;
+        playoff_rounds[2].fixture_round_number = 2;
+        playoff_rounds[2].team_count = 2;
+        playoff_rounds[2].round_name_id = 150;
+        playoff_rounds[2].draw_rule_flags = 0;
+        playoff_rounds[2].first_match_rule_flags = 0;
+        playoff_rounds[2].fixture_priority = 8;
+        playoff_rounds[2].tie_count = 1;
+        playoff_rounds[2].new_entrant_count = 0;
+        playoff_rounds[2].match_rule_flags = 2052;
+        playoff_rounds[2].first_new_entrant = 0;
+        playoff_rounds[2].max_replays = 0;
+        playoff_rounds[2].legs_per_tie = 2;
+        playoff_rounds[2].replay_delay_days = 7;
+        playoff_rounds[2].match_prize_money = 0;
+        playoff_rounds[2].winner_prize_money = 0x3d090;
+        playoff_rounds[2].loser_prize_money = 0x186a0;
         return playoff_rounds;
     }
     return 0;
@@ -366,7 +366,7 @@ u32 League::fill_entrant_clubs_bra_reg_goias()
     s8 count = 0;
     this->team_count = 14;
     entries = (char *)allocate(826);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(bra_reg_goias_source, 352);
         return 0;

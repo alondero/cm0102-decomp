@@ -6,7 +6,7 @@ struct YearRatingsObject { u8 body[0xe]; YearRatingsObject(u16, s32); };  // fn_
 inline s16 day_of(const Date *d) { return d->day; }
 inline s16 year_day(const Date &d) { return d.day; }
 
-u32 AwardManager2::load_awards(char *save_file)
+u32 AwardManager::load_awards(char *save_file)
 {
     s32 result;
     char *file_stream_2;
@@ -21,8 +21,8 @@ u32 AwardManager2::load_awards(char *save_file)
             return 0;
         } else {
             create_nation_awards(file_stream_2);
-            this->field_10 = (char *)new YearRatingsObject(day_of(&Date(20, 5, 2001, -1)), file_stream);
-            this->field_c = (char *)new YearRatingsObject(364, file_stream);
+            this->recent_ratings = (s32)new YearRatingsObject(day_of(&Date(20, 5, 2001, -1)), file_stream);
+            this->year_ratings = (YearRatings *)new YearRatingsObject(364, file_stream);
             close_buffered_file((u32)&file_stream);
             return 1;
         }
@@ -101,8 +101,8 @@ u32 AwardManager::get_year_award(char *first, u32 second, u32 third)
 char *AwardManager::find_year_award(Club *club, Club *club_2)
 {
     u32 *self = (u32 *)this;
-    FileLlist2 *receiver;
-    receiver = (FileLlist2 *)*self;
+    FileLlist *receiver;
+    receiver = (FileLlist *)*self;
     return receiver->read_file_records(club, club_2);
 }
 
@@ -123,8 +123,8 @@ u32 AwardManager::get_team_award(char *first, u32 second, u32 third)
 char *AwardManager::find_team_award(Club *club, Club *club_2)
 {
     u32 *self = (u32 *)this;
-    FileLlist2 *receiver;
-    receiver = (FileLlist2 *)self[1];
+    FileLlist *receiver;
+    receiver = (FileLlist *)self[1];
     return receiver->read_file_records(club, club_2);
 }
 
@@ -201,7 +201,7 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
             *(Words2 *)&news_date = *(Words2 *)(u32)&Date(news_date, news_year);
             if (*(s16 *)((u8 *)&news_date + 2) == *(s16 *)(shortlist + 58) && (s16)news_date == *(s16 *)(shortlist + 56)) {
                 early_1 = (Person *)page_managers[current_page].manager;
-                manager_vote_index = ((AwardShortlist2 *)shortlist)->get_manager_vote_index(early_1);
+                manager_vote_index = ((AwardVoteShortlist *)shortlist)->get_manager_vote_index(early_1);
                 if (manager_vote_index >= 0) {
                     vote_table = *(s32 *)shortlist;
                     pointer = (s32 *)(manager_vote_index * 14 + vote_table);
@@ -249,7 +249,7 @@ go_on:;
 }
 
 // fn_004147f0 exact
-s16 AwardManager::add_shortlist(AwardShortlist2 *shortlist)
+s16 AwardManager::add_shortlist(AwardVoteShortlist *shortlist)
 {
     char file_type[256];
     char file_name[256];

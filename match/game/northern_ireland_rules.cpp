@@ -15,7 +15,7 @@ void NationAwards::give_nir_awards_on_date(Date *date)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(20, 4, year_of(date), -1);
     if (*(Date *)text == *date) {
-        award_top_three_scorers(date, (Club *)*(s32 *)this->awards, (YearRatings2 *)award_manager->recent_ratings, NORTHERN_IRELAND, -1, -1, -1, -1, 0, -1);
+        award_top_three_scorers(date, (Club *)*(s32 *)this->awards, (YearRatings *)award_manager->recent_ratings, NORTHERN_IRELAND, -1, -1, -1, -1, 0, -1);
         award_best_competition_players(NORTHERN_IRELAND_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 8), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(NORTHERN_IRELAND_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 16), -1, 0, 2, -1, -1, -1, -1);
         award_best_competition_players(NORTHERN_IRELAND_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 12), 21, 0, 17, -1, -1, -1, -1);

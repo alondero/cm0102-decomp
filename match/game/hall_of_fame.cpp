@@ -7,7 +7,7 @@ namespace here {
     s32 split_pixel_colour(s32, s32, s32, s32, s32);  // fn_005e49f0
 }
 
-u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
+u32 Widget::convert_widget_colours(u32 from_565, u32 which)
 {
     struct Frame {
         u8 unused[4];
@@ -26,27 +26,27 @@ u32 HallOfFame::convert_widget_colours(u32 from_565, u32 which)
     frame.values[6] = 31;
     s16 first_colour_flag = colour_selection & 1;
     if (first_colour_flag != 0) {
-        pixel_colour = here::split_pixel_colour(this->field_72, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+        pixel_colour = here::split_pixel_colour(this->fill_colour, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
     s16 second_colour_flag = colour_selection & 2;
     if (second_colour_flag != 0) {
-        pixel_colour = here::split_pixel_colour(this->field_74, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+        pixel_colour = here::split_pixel_colour(this->highlight_fill_colour, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
     s16 third_colour_flag = colour_selection & 4;
     if (third_colour_flag != 0) {
-        pixel_colour = here::split_pixel_colour(this->field_78, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
+        pixel_colour = here::split_pixel_colour(this->text_colour, (u32)&frame.red, (u32)&which, (u32)&from_565, (u32)frame.values);
     }
     if (first_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
-        this->field_72 = pixel_colour;
+        this->fill_colour = pixel_colour;
     }
     if (second_colour_flag != 0) {
         pixel_colour = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
-        this->field_74 = pixel_colour;
+        this->highlight_fill_colour = pixel_colour;
     }
     if (third_colour_flag != 0) {
         s32 pixel_colour_2 = make_pixel_colour(frame.red, (s32)which, (s32)from_565, 0);
-        this->field_78 = pixel_colour_2;
+        this->text_colour = pixel_colour_2;
         return pixel_colour_2;
     }
     return pixel_colour;

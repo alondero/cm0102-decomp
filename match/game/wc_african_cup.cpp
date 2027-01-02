@@ -100,7 +100,7 @@ WcAfricanQualifyingObject::WcAfricanQualifyingObject(s16 year, s32 competition)
             self->year += 1;
         } while ((self->year - 2000) % 4 != 0);
     }
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         if (((WcAfricanCup *)self)->gather_african_entrants() == 0) {
             REPORT_ERROR(wc_african_cup_source, 85);
             return;
@@ -132,7 +132,7 @@ WcAfricanQualifyingObject::WcAfricanQualifyingObject(s16 year, s32 competition)
             REPORT_ERROR(wc_african_cup_source, 123);
             return;
         }
-        self->rounds = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->stage_name_id, 0);
+        self->rounds = ((V3c_0 *)self)->call(-1, (s32)&self->field_3c, (s32)&self->stage_name_id, 0);
         if (self->year < year) {
             self->field_45 = 0;
         }
@@ -251,7 +251,7 @@ namespace here {
     void set_round_date(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0068a160
 }
 
-ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag)
+CupRound *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32 cup_code, s32 out_flag)
 {
     char unused[512];
     WcAfricanCup *self = this;
@@ -264,7 +264,7 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
         }
         *(s16 *)round_count = 1;
         *(s16 *)cup_code = 0;
-        ScheduledRound2 *group_rounds = (ScheduledRound2 *)allocate(104);
+        CupRound *group_rounds = (CupRound *)allocate(104);
         if (group_rounds == 0) {
             REPORT_ERROR(wc_african_cup_source, 222);
             return 0;
@@ -311,7 +311,7 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
             }
             *(s16 *)round_count = 1;
             *(s16 *)cup_code = 0;
-            ScheduledRound2 *final_round = (ScheduledRound2 *)allocate(104);
+            CupRound *final_round = (CupRound *)allocate(104);
             if (final_round == 0) {
                 REPORT_ERROR(wc_african_cup_source, 369);
                 return 0;
@@ -354,7 +354,7 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
         if (stage == 5) {
             *(s16 *)cup_code = 1138;
         }
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(rounds_total * 65);
+        LeagueRound *rounds = (LeagueRound *)allocate(rounds_total * 65);
         if (rounds == 0) {
             REPORT_ERROR(wc_african_cup_source, 294);
         } else {
@@ -397,7 +397,7 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
                 here::set_round_date((s32)rounds, last_round, 17, 6, 1, 2, 2, self->year, 0);
                 set_round_draw((s32)rounds, last_round, 0, -1, -1, -1, 0);
             }
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;

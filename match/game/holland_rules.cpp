@@ -13,8 +13,8 @@ void NationAwards::give_awards_on_date_holland_rules(s32 date)
     *(Words2 *)text = *(Words2 *)&Date(20, 11, year_of((Date *)date), -1);
     if (*(Date *)text == *(Date *)date) {
         YearRatings *year_ratings = award_manager->year_ratings;
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 24), (YearRatings2 *)year_ratings, -1, HOLLAND, -1, -1, DUTCH_KPN_TELECOMPETITION, 0, -1);
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 36), (YearRatings2 *)year_ratings, -1, HOLLAND, -1, -1, DUTCH_TOTO_DIVISION, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 24), year_ratings, -1, HOLLAND, -1, -1, DUTCH_KPN_TELECOMPETITION, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 36), year_ratings, -1, HOLLAND, -1, -1, DUTCH_TOTO_DIVISION, 0, -1);
     }
     *(Words2 *)text = *(Words2 *)&Date(25, 2, year_of((Date *)date), -1);
     if (*(Date *)text == *(Date *)date) {

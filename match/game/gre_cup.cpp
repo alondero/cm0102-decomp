@@ -823,7 +823,7 @@ u32 show_progress_bar(char *message, s32 step, s32 total)
         return 0;
     }
     if (step == 0) {
-        ((Display *)page_displays[current_page].display)->flip_screen_once();
+        page_displays[current_page].display->flip_screen_once();
     }
     draw_panel(100, 555, 790, 590, 48, grey_colour, 0);
     if (total > 0 && step <= total) {
@@ -883,7 +883,7 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
     frame.values[3] = 600;
     frame.values_2[0] = 108;
     if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)frame.values, (u32)frame.values_2, 33, 0) == 0) {
-        Row1600 *pixel_rows = (Row1600 *)frame.values_2[9];
+        ScreenPixelRow *pixel_rows = (ScreenPixelRow *)frame.values_2[9];
         s32 span_height = inner_bottom - inner_top;
         s32 count_4 = (span_height + 1) / 2;
         s32 circle_error = (s16)(-(count_4 * 2) + 3);
@@ -923,7 +923,7 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
 }
 
 // fn_005e7aa0 plays
-void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans)
+void plot_curve_points(ScreenPixelRow *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans)
 {
     s32 y_limit = (s16)(y_offset + 1);
     s32 x_limit = (s16)(x_offset + 1);
@@ -1292,7 +1292,7 @@ s32 show_message(char *title, char *message, s32 buttons)  // fn_005e8290
                 quit_bottom = -1;
             }
             saved_image = (s32)copy_screen_area(left, 242, right, 357, (char *)0);
-            old_cursor = (*(s32 *)&current_cursor_kind);
+            old_cursor = current_cursor_kind;
             quit_pressed = 0;
             ok_pressed = 0;
             redraw = 1;
@@ -1300,26 +1300,26 @@ s32 show_message(char *title, char *message, s32 buttons)  // fn_005e8290
                 if (redraw != 0) {
                     here::draw_panel(left, 242, right, 357, 48, grey_colour, 0);
                     here::draw_panel(left + 2, 244, right - 2, 264, 528, navy_colour, 0);
-                    draw_text_in_box(left + 10, 244, right - 10, 264, 9, 1, light_grey_colour, (char *)((s32)title), -1);
-                    draw_text_in_box(left + 12, 266, right - 12, 315, 268, 1, light_grey_colour, (char *)((s32)message), -1);
+                    draw_text_in_box(left + 10, 244, right - 10, 264, 9, 1, light_grey_colour, title, -1);
+                    draw_text_in_box(left + 12, 266, right - 12, 315, 268, 1, light_grey_colour, message, -1);
                     here::format_text((u32)out, (u32)ok_label);
                     if (ok_pressed != 0) {
                         right_3 = ok_left + 74;
                         here::draw_panel(ok_left, 318, right_3, 342, 112, grey_colour, 0);
-                        draw_text_in_box(ok_left + 2, 320, right_3 + 2, 344, 12, 1, light_grey_colour, (char *)((u32)out), -1);
+                        draw_text_in_box(ok_left + 2, 320, right_3 + 2, 344, 12, 1, light_grey_colour, (char *)out, -1);
                     } else {
                         right_2 = ok_left + 74;
                         here::draw_panel(ok_left, 318, right_2, 342, 48, grey_colour, 0);
-                        draw_text_in_box(ok_left, 318, right_2, 342, 12, 1, light_grey_colour, (char *)((u32)out), -1);
+                        draw_text_in_box(ok_left, 318, right_2, 342, 12, 1, light_grey_colour, (char *)out, -1);
                     }
                     if (buttons != 0) {
                         here::format_text((u32)out, (u32)show_message_text_1, (u32)empty_text);
                         if (quit_pressed != 0) {
                             here::draw_panel(quit_left, quit_top, quit_right, quit_bottom, 112, grey_colour, 0);
-                            draw_text_in_box(quit_left + 2, quit_top + 2, quit_right + 2, quit_bottom + 2, 12, 1, light_grey_colour, (char *)((u32)out), -1);
+                            draw_text_in_box(quit_left + 2, quit_top + 2, quit_right + 2, quit_bottom + 2, 12, 1, light_grey_colour, (char *)out, -1);
                         } else {
                             here::draw_panel(quit_left, quit_top, quit_right, quit_bottom, 48, grey_colour, 0);
-                            draw_text_in_box(quit_left, quit_top, quit_right, quit_bottom, 12, 1, light_grey_colour, (char *)((u32)out), -1);
+                            draw_text_in_box(quit_left, quit_top, quit_right, quit_bottom, 12, 1, light_grey_colour, (char *)out, -1);
                         }
                     }
                     present_screen_area(left, 242, right, 357);
@@ -1330,41 +1330,41 @@ s32 show_message(char *title, char *message, s32 buttons)  // fn_005e8290
                 mouse_x = g_00b67a20;
                 mouse_y = g_00b67a14;
                 if (mouse_x >= ok_left && mouse_y >= 318 && mouse_x <= ok_left + 74 && mouse_y <= 342) {
-                    if ((*(s32 *)&current_cursor_kind) != 2) {
-                        (*(s32 *)&current_cursor_kind) = 2;
+                    if ((s32)current_cursor_kind != 2) {
+                        current_cursor_kind = 2;
                         ShowCursor(0);
                         SetCursor(arrow_cursor);
                         ShowCursor(1);
                     }
                 } else if (buttons != 0 && mouse_x >= quit_left && mouse_y >= quit_top && mouse_x <= quit_right && mouse_y <= quit_bottom) {
-                    if ((*(s32 *)&current_cursor_kind) != 2) {
-                        (*(s32 *)&current_cursor_kind) = 2;
+                    if ((s32)current_cursor_kind != 2) {
+                        current_cursor_kind = 2;
                         ShowCursor(0);
                         SetCursor(arrow_cursor);
                         ShowCursor(1);
                     }
-                } else if ((*(s32 *)&current_cursor_kind) != 0) {
-                    (*(s32 *)&current_cursor_kind) = 0;
+                } else if (current_cursor_kind != 0) {
+                    current_cursor_kind = 0;
                     ShowCursor(0);
                     SetCursor(normal_cursor);
                     ShowCursor(1);
                 }
                 if (ok_pressed == 0) {
-                    if (*(s32 *)&left_button_down != 0 && g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
+                    if (left_button_down != 0 && g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
                         ok_pressed = 1;
                         redraw = 1;
                     }
-                } else if (*(s32 *)&left_button_down == 0) {
+                } else if (left_button_down == 0) {
                     if (g_00b67a20 >= ok_left && g_00b67a14 >= 318 && g_00b67a20 <= ok_left + 74 && g_00b67a14 <= 342) {
                         goto go_on_4;
                     }
                     ok_pressed = 0;
                     redraw = 1;
                 }
-                if (buttons != 0 && quit_pressed == 0 && *(s32 *)&left_button_down != 0 && g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
+                if (buttons != 0 && quit_pressed == 0 && left_button_down != 0 && g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
                     quit_pressed = 1;
                     redraw = 1;
-                } else if (buttons != 0 && quit_pressed != 0 && *(s32 *)&left_button_down == 0) {
+                } else if (buttons != 0 && quit_pressed != 0 && left_button_down == 0) {
                     if (g_00b67a20 >= quit_left && g_00b67a14 >= quit_top && g_00b67a20 <= quit_right && g_00b67a14 <= quit_bottom) {
                         break;
                     }
@@ -1382,8 +1382,8 @@ s32 show_message(char *title, char *message, s32 buttons)  // fn_005e8290
             do_nothing_at_all();
             here::exit_program(-1);
         go_on_4:;
-            if ((*(s32 *)&current_cursor_kind) != old_cursor) {
-                (*(s32 *)&current_cursor_kind) = old_cursor;
+            if ((s32)current_cursor_kind != old_cursor) {
+                current_cursor_kind = old_cursor;
                 ShowCursor(0);
                 switch (old_cursor) {
                 case 2:
@@ -1598,16 +1598,16 @@ GreekCupBase::~GreekCupBase()
     void *self = (void *)this;
     void(__fastcall *slot)(u32, u32);
     ((League *)self)->free_table((NewsObject2 *)0);
-    u32 value = *(u32 *)((u32)self + 0xbau);
+    CompStats *value = (CompStats *)*(u32 *)((u32)self + 0xbau);
     if (value != 0u) {
-        free_memory(value);
+        free_memory((s32)value);
         *(u32 *)((u32)self + 0xbau) = 0u;
     }
-    value = *(u32 *)((u32)self + 0xeeu);
+    value = (CompStats *)*(u32 *)((u32)self + 0xeeu);
     if (value != 0u) {
-        free_memory(value);
+        free_memory((s32)value);
     }
-    value = *(u32 *)((u32)self + 0x30u);
+    value = (CompStats *)*(u32 *)((u32)self + 0x30u);
     u32 index = 0u;
     if ((s32)value >= 0) {
         do {
@@ -1616,16 +1616,16 @@ GreekCupBase::~GreekCupBase()
                 slot = (void (__fastcall *)(u32, u32))*(u32 *)*(u32 *)element;
                 ((V0_0 *)element)->call(1u);
             }
-            value = *(u32 *)((u32)self + 0x30u);
+            value = (CompStats *)*(u32 *)((u32)self + 0x30u);
             ++index;
         } while ((s32)index <= (s32)value);
     }
-    value = *(u32 *)((u32)self + 0x0cu);
+    value = (CompStats *)*(u32 *)((u32)self + 0x0cu);
     if (value != 0u) {
-        free_memory(value);
+        free_memory((s32)value);
         *(u32 *)((u32)self + 0x0cu) = 0u;
     }
-    value = *(u32 *)((u32)self + 8u);
+    value = (CompStats *)*(u32 *)((u32)self + 8u);
     if (value != 0u) {
         ((T *)value)->destroy_competition_stats();
         delete_object((s32)value);
@@ -1633,7 +1633,7 @@ GreekCupBase::~GreekCupBase()
 }
 
 // fn_005e8bf0 exact
-Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
+CupRound *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
 {
     char unused[256];
     char unused_2[256];
@@ -1645,7 +1645,7 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
         }
         *(s16 *)round_count = 6;
         *(s16 *)prize_code = stage + 1001;
-        Row65_75 *rounds = (Row65_75 *)allocate(390);
+        LeagueRound *rounds = (LeagueRound *)allocate(390);
         if (rounds == 0) {
             REPORT_ERROR(gre_cup_source, 195);
             return 0;
@@ -1662,7 +1662,7 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
         set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 8, 8, 0, 2, 2, this->year, 0);
         set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage == 10) {
         value = 0;
@@ -1671,101 +1671,101 @@ Row65_75 *GreCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, 
         }
         *(s16 *)round_count = 5;
         *(s16 *)prize_code = 0;
-        Row65_75 *allocate_2 = (Row65_75 *)allocate(520);
+        CupRound *allocate_2 = (CupRound *)allocate(520);
         if (allocate_2 == 0) {
             REPORT_ERROR(gre_cup_source, 238);
             return 0;
         }
         set_round_day((s32)allocate_2, 0, 16, 8, 0, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 0, 15, 11, 0, 2, 2, this->year, 0);
-        allocate_2->field_7 = 20;
-        allocate_2->field_9 = 0;
-        allocate_2->field_b = 0;
-        allocate_2->field_d = 3;
-        *(s8 *)((s32)allocate_2 + 23) = 4;
-        allocate_2->field_18 = 12;
-        allocate_2->field_1a = 6;
-        allocate_2->field_1c = 12;
-        allocate_2->field_f = 0;
-        allocate_2->field_1e = 0;
-        allocate_2->field_20 = 0;
-        allocate_2->field_21 = 1;
-        allocate_2->field_22 = 0;
-        *(s32 *)((s32)allocate_2 + 92) = 0;
-        *(s32 *)((s32)allocate_2 + 96) = -1;
-        *(s32 *)((s32)allocate_2 + 100) = 0;
+        allocate_2->round_name_id = 20;
+        allocate_2->fixture_round_number = 0;
+        allocate_2->draw_rule_flags = 0;
+        allocate_2->first_match_rule_flags = 3;
+        allocate_2->fixture_priority = 4;
+        allocate_2->team_count = 12;
+        allocate_2->tie_count = 6;
+        allocate_2->new_entrant_count = 12;
+        allocate_2->match_rule_flags = 0;
+        allocate_2->first_new_entrant = 0;
+        allocate_2->max_replays = 0;
+        allocate_2->legs_per_tie = 1;
+        allocate_2->replay_delay_days = 0;
+        allocate_2->match_prize_money = 0;
+        allocate_2->winner_prize_money = -1;
+        allocate_2->loser_prize_money = 0;
         set_round_day((s32)allocate_2, 1, 16, 11, 0, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 1, 13, 0, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)allocate_2 + 111) = 30;
-        *(s16 *)((s32)allocate_2 + 113) = 1;
-        *(s16 *)((s32)allocate_2 + 115) = 0;
-        *(s16 *)((s32)allocate_2 + 117) = 3;
-        *(s8 *)((s32)allocate_2 + 127) = 4;
-        *(s16 *)((s32)allocate_2 + 128) = 16;
-        *(s16 *)((s32)allocate_2 + 130) = 8;
-        *(s16 *)((s32)allocate_2 + 132) = 10;
-        *(s16 *)((s32)allocate_2 + 119) = 0;
-        *(s16 *)((s32)allocate_2 + 134) = 12;
-        *(s8 *)((s32)allocate_2 + 136) = 0;
-        *(s8 *)((s32)allocate_2 + 137) = 1;
-        *(s8 *)((s32)allocate_2 + 138) = 0;
-        *(s32 *)((s32)allocate_2 + 196) = 0;
-        *(s32 *)((s32)allocate_2 + 200) = -1;
-        *(s32 *)((s32)allocate_2 + 204) = 0;
+        allocate_2[1].round_name_id = 30;
+        allocate_2[1].fixture_round_number = 1;
+        allocate_2[1].draw_rule_flags = 0;
+        allocate_2[1].first_match_rule_flags = 3;
+        allocate_2[1].fixture_priority = 4;
+        allocate_2[1].team_count = 16;
+        allocate_2[1].tie_count = 8;
+        allocate_2[1].new_entrant_count = 10;
+        allocate_2[1].match_rule_flags = 0;
+        allocate_2[1].first_new_entrant = 12;
+        allocate_2[1].max_replays = 0;
+        allocate_2[1].legs_per_tie = 1;
+        allocate_2[1].replay_delay_days = 0;
+        allocate_2[1].match_prize_money = 0;
+        allocate_2[1].winner_prize_money = -1;
+        allocate_2[1].loser_prize_money = 0;
         set_round_day((s32)allocate_2, 2, 14, 0, 1, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 2, 24, 1, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)allocate_2 + 215) = 120;
-        *(s16 *)((s32)allocate_2 + 217) = 2;
-        *(s16 *)((s32)allocate_2 + 219) = 0;
-        *(s16 *)((s32)allocate_2 + 221) = 0;
-        *(s8 *)((s32)allocate_2 + 231) = 4;
-        *(s16 *)((s32)allocate_2 + 232) = 8;
-        *(s16 *)((s32)allocate_2 + 234) = 4;
-        *(s16 *)((s32)allocate_2 + 236) = 0;
-        *(s16 *)((s32)allocate_2 + 223) = 3;
-        *(s16 *)((s32)allocate_2 + 238) = 0;
-        *(s8 *)((s32)allocate_2 + 240) = 0;
-        *(s8 *)((s32)allocate_2 + 241) = 2;
-        *(s8 *)((s32)allocate_2 + 242) = 14;
-        *(s32 *)((s32)allocate_2 + 300) = 0;
-        *(s32 *)((s32)allocate_2 + 304) = -1;
-        *(s32 *)((s32)allocate_2 + 308) = 0;
+        allocate_2[2].round_name_id = 120;
+        allocate_2[2].fixture_round_number = 2;
+        allocate_2[2].draw_rule_flags = 0;
+        allocate_2[2].first_match_rule_flags = 0;
+        allocate_2[2].fixture_priority = 4;
+        allocate_2[2].team_count = 8;
+        allocate_2[2].tie_count = 4;
+        allocate_2[2].new_entrant_count = 0;
+        allocate_2[2].match_rule_flags = 3;
+        allocate_2[2].first_new_entrant = 0;
+        allocate_2[2].max_replays = 0;
+        allocate_2[2].legs_per_tie = 2;
+        allocate_2[2].replay_delay_days = 14;
+        allocate_2[2].match_prize_money = 0;
+        allocate_2[2].winner_prize_money = -1;
+        allocate_2[2].loser_prize_money = 0;
         set_round_day((s32)allocate_2, 3, 8, 2, 1, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 3, 5, 3, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)allocate_2 + 319) = 130;
-        *(s16 *)((s32)allocate_2 + 321) = 3;
-        *(s16 *)((s32)allocate_2 + 323) = 0;
-        *(s16 *)((s32)allocate_2 + 325) = 0;
-        *(s8 *)((s32)allocate_2 + 335) = 6;
-        *(s16 *)((s32)allocate_2 + 336) = 4;
-        *(s16 *)((s32)allocate_2 + 338) = 2;
-        *(s16 *)((s32)allocate_2 + 340) = 0;
-        *(s16 *)((s32)allocate_2 + 327) = 3;
-        *(s16 *)((s32)allocate_2 + 342) = 0;
-        *(s8 *)((s32)allocate_2 + 344) = 0;
-        *(s8 *)((s32)allocate_2 + 345) = 2;
-        *(s8 *)((s32)allocate_2 + 346) = 14;
-        *(s32 *)((s32)allocate_2 + 404) = 0;
-        *(s32 *)((s32)allocate_2 + 408) = -1;
-        *(s32 *)((s32)allocate_2 + 412) = 0;
+        allocate_2[3].round_name_id = 130;
+        allocate_2[3].fixture_round_number = 3;
+        allocate_2[3].draw_rule_flags = 0;
+        allocate_2[3].first_match_rule_flags = 0;
+        allocate_2[3].fixture_priority = 6;
+        allocate_2[3].team_count = 4;
+        allocate_2[3].tie_count = 2;
+        allocate_2[3].new_entrant_count = 0;
+        allocate_2[3].match_rule_flags = 3;
+        allocate_2[3].first_new_entrant = 0;
+        allocate_2[3].max_replays = 0;
+        allocate_2[3].legs_per_tie = 2;
+        allocate_2[3].replay_delay_days = 14;
+        allocate_2[3].match_prize_money = 0;
+        allocate_2[3].winner_prize_money = -1;
+        allocate_2[3].loser_prize_money = 0;
         set_round_day((s32)allocate_2, 4, 20, 3, 1, 3, this->year);
         set_round_dates_with_time((s32)allocate_2, 4, 10, 4, 1, 2, 2, this->year, 4);
-        *(s16 *)((s32)allocate_2 + 423) = 150;
-        *(s16 *)((s32)allocate_2 + 425) = 4;
-        *(s16 *)((s32)allocate_2 + 427) = 0;
-        *(s16 *)((s32)allocate_2 + 429) = 3;
-        *(s8 *)((s32)allocate_2 + 439) = 6;
-        *(s16 *)((s32)allocate_2 + 440) = 2;
-        *(s16 *)((s32)allocate_2 + 442) = 1;
-        *(s16 *)((s32)allocate_2 + 444) = 0;
-        *(s16 *)((s32)allocate_2 + 431) = 0;
-        *(s16 *)((s32)allocate_2 + 446) = 0;
-        *(s8 *)((s32)allocate_2 + 448) = 0;
-        *(s8 *)((s32)allocate_2 + 449) = 1;
-        *(s8 *)((s32)allocate_2 + 450) = 0;
-        *(s32 *)((s32)allocate_2 + 508) = 0;
-        *(s32 *)((s32)allocate_2 + 512) = -1;
-        *(s32 *)((s32)allocate_2 + 516) = 0;
+        allocate_2[4].round_name_id = 150;
+        allocate_2[4].fixture_round_number = 4;
+        allocate_2[4].draw_rule_flags = 0;
+        allocate_2[4].first_match_rule_flags = 3;
+        allocate_2[4].fixture_priority = 6;
+        allocate_2[4].team_count = 2;
+        allocate_2[4].tie_count = 1;
+        allocate_2[4].new_entrant_count = 0;
+        allocate_2[4].match_rule_flags = 0;
+        allocate_2[4].first_new_entrant = 0;
+        allocate_2[4].max_replays = 0;
+        allocate_2[4].legs_per_tie = 1;
+        allocate_2[4].replay_delay_days = 0;
+        allocate_2[4].match_prize_money = 0;
+        allocate_2[4].winner_prize_money = -1;
+        allocate_2[4].loser_prize_money = 0;
         return allocate_2;
     }
     return 0;
@@ -1808,7 +1808,7 @@ u32 League::add_listed_teams_gre_cup()
     char *allocate_2;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(gre_cup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 427);
@@ -1855,7 +1855,7 @@ u32 GreCup::set_up_rules()
     base[0x42] = 1;
     ((League *)base)->prize_pool = (char *)600000;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, s32))((u8 *)vtable + 0x3c);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = result;
     return 1;
 }
@@ -2164,7 +2164,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 GreCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, Row1573_418 *extra)
+s32 GreCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, MatchReportSide *extra)
 {
     if (stage_index < 10) {
         if (fate == 6) {

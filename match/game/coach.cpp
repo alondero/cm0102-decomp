@@ -15,9 +15,9 @@ namespace here {
     s8 format_player_description(s32, s32, s32, s32, s32, u8, s32);  // fn_005465a0
 }
 
-char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *text_out)
+char *ClubScreens::build_coach_news_text(NewsObject *news, s32 full_text, CompText *text_out)
 {
-    Coach *self = this;
+    ClubScreens *self = this;
     s32 values[2];
     u8 text[28];
     char arguments[200];
@@ -1548,10 +1548,10 @@ void draw_coach_report_page()
             coach = (Person *)((s32 *)person)[index];
             format_person_name(coach, out, 150, 1);
             if (selected_mask & bit) {
-                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, out, 1, bit);
+                screens.add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, out, 1, bit);
                 ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, yellow_colour, here::format_job_title(coach->club_job, 0, 1, 0), 1, bit);
             } else {
-                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, grey_colour, out, 1, bit);
+                screens.add_button(table, 1, row, 1, 0, 1, 3, grey_colour, out, 1, bit);
                 ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, grey_colour, here::format_job_title(coach->club_job, 0, 1, 0), 1, bit);
             }
             row++;
@@ -1561,11 +1561,11 @@ void draw_coach_report_page()
     draw_menubar(4, 0);
     s32 table_2 = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_column_widths, 1, 0, 1, colour, -1);
     format_text(text_buffer, cancel_label);
-    ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
+    screens.add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
     format_text(text_buffer, confirm_label);
     if (selected_mask != 0) {
-        ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
+        screens.add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, 0);
     } else {
-        ((SearchEditSession *)&screens)->add_label(table_2, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
+        screens.add_label(table_2, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
     }
 }

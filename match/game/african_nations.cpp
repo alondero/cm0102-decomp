@@ -219,7 +219,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_004012e0 exact
-ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[256];
     char unused_2[256];
@@ -231,7 +231,7 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
         }
         *(s16 *)team_total = 3;
         *(s16 *)name_id = stage + 1001;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(195);
+        LeagueRound *rounds = (LeagueRound *)allocate(195);
         if (rounds == 0) {
             REPORT_ERROR(african_nations_source, 158);
             return 0;
@@ -277,7 +277,7 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
             set_round_draw((s32)rounds, 2, 1, 1, 1, 3, 128);
             break;
         }
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage == 3) {
         zero_fill = 0;
@@ -286,7 +286,7 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
         }
         *(s16 *)team_total = 4;
         *(s16 *)name_id = 0;
-        ScheduledRound2 *final_rounds = (ScheduledRound2 *)allocate(416);
+        CupRound *final_rounds = (CupRound *)allocate(416);
         if (final_rounds == 0) {
             REPORT_ERROR(african_nations_source, 224);
             return 0;
@@ -319,58 +319,58 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
         set_round_broadcast_slot(final_rounds, 1, 0, 2, 1, 3, 4);
         set_round_broadcast_slot(final_rounds, 1, 1, 2, 2, 3, 128);
         set_round_broadcast_slot(final_rounds, 1, 2, -1, -1, -1, 0);
-        *(s16 *)((s32)final_rounds + 111) = 130;
-        *(s16 *)((s32)final_rounds + 113) = 1;
-        *(s16 *)((s32)final_rounds + 115) = 0;
-        *(s16 *)((s32)final_rounds + 117) = 771;
-        *(s8 *)((s32)final_rounds + 127) = 10;
-        *(s16 *)((s32)final_rounds + 128) = 4;
-        *(s16 *)((s32)final_rounds + 130) = 2;
-        *(s16 *)((s32)final_rounds + 132) = 0;
-        *(s16 *)((s32)final_rounds + 119) = 0;
-        *(s16 *)((s32)final_rounds + 134) = 0;
-        *(s8 *)((s32)final_rounds + 136) = 0;
-        *(s8 *)((s32)final_rounds + 137) = 1;
-        *(s8 *)((s32)final_rounds + 138) = 0;
-        *(s32 *)((s32)final_rounds + 196) = 0;
-        *(s32 *)((s32)final_rounds + 200) = 0;
-        *(s32 *)((s32)final_rounds + 204) = 0;
+        final_rounds[1].round_name_id = 130;
+        final_rounds[1].fixture_round_number = 1;
+        final_rounds[1].draw_rule_flags = 0;
+        final_rounds[1].first_match_rule_flags = 771;
+        final_rounds[1].fixture_priority = 10;
+        final_rounds[1].team_count = 4;
+        final_rounds[1].tie_count = 2;
+        final_rounds[1].new_entrant_count = 0;
+        final_rounds[1].match_rule_flags = 0;
+        final_rounds[1].first_new_entrant = 0;
+        final_rounds[1].max_replays = 0;
+        final_rounds[1].legs_per_tie = 1;
+        final_rounds[1].replay_delay_days = 0;
+        final_rounds[1].match_prize_money = 0;
+        final_rounds[1].winner_prize_money = 0;
+        final_rounds[1].loser_prize_money = 0;
         set_round_day((s32)final_rounds, 2, 26, 1, 0, 3, this->year);
         set_round_dates_with_time((s32)final_rounds, 2, 28, 1, 0, 5, 1, this->year, 4);
-        *(s16 *)((s32)final_rounds + 215) = 150;
-        *(s16 *)((s32)final_rounds + 217) = 2;
-        *(s16 *)((s32)final_rounds + 219) = 0;
-        *(s16 *)((s32)final_rounds + 221) = 515;
-        *(s8 *)((s32)final_rounds + 231) = 10;
-        *(s16 *)((s32)final_rounds + 232) = 2;
-        *(s16 *)((s32)final_rounds + 234) = 1;
-        *(s16 *)((s32)final_rounds + 236) = 0;
-        *(s16 *)((s32)final_rounds + 223) = 0;
-        *(s16 *)((s32)final_rounds + 238) = 0;
-        *(s8 *)((s32)final_rounds + 240) = 0;
-        *(s8 *)((s32)final_rounds + 241) = 1;
-        *(s8 *)((s32)final_rounds + 242) = 0;
-        *(s32 *)((s32)final_rounds + 300) = 0;
-        *(s32 *)((s32)final_rounds + 304) = 0;
-        *(s32 *)((s32)final_rounds + 308) = 0;
+        final_rounds[2].round_name_id = 150;
+        final_rounds[2].fixture_round_number = 2;
+        final_rounds[2].draw_rule_flags = 0;
+        final_rounds[2].first_match_rule_flags = 515;
+        final_rounds[2].fixture_priority = 10;
+        final_rounds[2].team_count = 2;
+        final_rounds[2].tie_count = 1;
+        final_rounds[2].new_entrant_count = 0;
+        final_rounds[2].match_rule_flags = 0;
+        final_rounds[2].first_new_entrant = 0;
+        final_rounds[2].max_replays = 0;
+        final_rounds[2].legs_per_tie = 1;
+        final_rounds[2].replay_delay_days = 0;
+        final_rounds[2].match_prize_money = 0;
+        final_rounds[2].winner_prize_money = 0;
+        final_rounds[2].loser_prize_money = 0;
         set_round_day((s32)final_rounds, 3, 26, 1, 0, 3, this->year);
         set_round_dates_with_time((s32)final_rounds, 3, 27, 1, 0, 4, 2, this->year, 64);
-        *(s16 *)((s32)final_rounds + 319) = 140;
-        *(s16 *)((s32)final_rounds + 321) = 3;
-        *(s16 *)((s32)final_rounds + 323) = 0;
-        *(s16 *)((s32)final_rounds + 325) = 515;
-        *(s8 *)((s32)final_rounds + 335) = 10;
-        *(s16 *)((s32)final_rounds + 336) = 2;
-        *(s16 *)((s32)final_rounds + 338) = 1;
-        *(s16 *)((s32)final_rounds + 340) = 0;
-        *(s16 *)((s32)final_rounds + 327) = 0;
-        *(s16 *)((s32)final_rounds + 342) = 0;
-        *(s8 *)((s32)final_rounds + 344) = 0;
-        *(s8 *)((s32)final_rounds + 345) = 1;
-        *(s8 *)((s32)final_rounds + 346) = 0;
-        *(s32 *)((s32)final_rounds + 404) = 0;
-        *(s32 *)((s32)final_rounds + 408) = 0;
-        *(s32 *)((s32)final_rounds + 412) = 0;
+        final_rounds[3].round_name_id = 140;
+        final_rounds[3].fixture_round_number = 3;
+        final_rounds[3].draw_rule_flags = 0;
+        final_rounds[3].first_match_rule_flags = 515;
+        final_rounds[3].fixture_priority = 10;
+        final_rounds[3].team_count = 2;
+        final_rounds[3].tie_count = 1;
+        final_rounds[3].new_entrant_count = 0;
+        final_rounds[3].match_rule_flags = 0;
+        final_rounds[3].first_new_entrant = 0;
+        final_rounds[3].max_replays = 0;
+        final_rounds[3].legs_per_tie = 1;
+        final_rounds[3].replay_delay_days = 0;
+        final_rounds[3].match_prize_money = 0;
+        final_rounds[3].winner_prize_money = 0;
+        final_rounds[3].loser_prize_money = 0;
         return final_rounds;
     }
     return 0;
@@ -384,7 +384,7 @@ u32 League::create_table_entries()
     char *allocate_2;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(african_nations_source, 0, 0, file_name, file_extension);
         print_to_text(message_text, error_format, version_text(), file_name, file_extension, 497);
@@ -465,7 +465,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 AfricanNationsCup::award_placing_news(Club *club, s8 round, s8 stage, s32 value, Fixture *match, Row1573_418 *extra)
+s32 AfricanNationsCup::award_placing_news(Club *club, s8 round, s8 stage, s32 value, Fixture *match, MatchReportSide *extra)
 {
     if (stage < 3) {
         if (round == 6) {

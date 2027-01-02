@@ -200,7 +200,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_007f44e0 exact
-RoundScheduleTable *ScoThird::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
+CupRound *ScoThird::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
 {
     char text[8];
     char unused[256];
@@ -211,7 +211,7 @@ RoundScheduleTable *ScoThird::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         }
         *(s16 *)out_rounds = 36;
         *(s16 *)out_points = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2340);
+        LeagueRound *rounds = (LeagueRound *)allocate(2340);
         if (rounds == 0) {
             REPORT_ERROR(sco_third_source, 167);
         } else {
@@ -251,7 +251,7 @@ RoundScheduleTable *ScoThird::get_round_schedule(s8 stage, s32 out_rounds, s32 o
             set_round_draw((s32)rounds, 16, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 17, 18, 11, 0, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
-            u32 split_weekday = (s16)(rounds->field_451 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
+            u32 split_weekday = (s16)(rounds[17].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
             switch ((s32)split_weekday) {
             case 0:
                 set_round_date((s32)rounds, 18, 26, 11, 0, -1, 2, this->year, 0);
@@ -324,7 +324,7 @@ RoundScheduleTable *ScoThird::get_round_schedule(s8 stage, s32 out_rounds, s32 o
             set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 35, 6, 4, 1, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -341,7 +341,7 @@ u32 League::fill_entrant_clubs_sco_third()
     s8 count = 0;
     this->team_count = 10;
     entries = (char *)allocate(590);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(sco_third_source, 345);
         return 0;

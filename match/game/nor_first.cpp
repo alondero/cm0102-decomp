@@ -206,9 +206,9 @@ namespace here {
 // Emulator: differs, but only in bytes of a date that nothing has set before 549f70 sets it
 void before() {}
 
-RoundScheduleTable *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
+CupRound *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
 {
-    RoundScheduleTable *rounds;
+    CupRound *rounds;
     DbFiles *db_files;
     Club **club;
     DbFiles *db_files_2;
@@ -241,7 +241,7 @@ RoundScheduleTable *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         *(s16 *)round_count = rounds_total;
         *(s16 *)stage_id = 0;
-        rounds = (RoundScheduleTable *)allocate((s16)rounds_total * 65);
+        rounds = (CupRound *)allocate((s16)rounds_total * 65);
         if (rounds == 0) {
             REPORT_ERROR(nor_first_source, 193);
         } else {
@@ -368,7 +368,7 @@ RoundScheduleTable *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         *(s16 *)round_count = 1;
         *(s16 *)stage_id = 0;
-        rounds = (RoundScheduleTable *)allocate(104);
+        rounds = (CupRound *)allocate(104);
         if (rounds == 0) {
             REPORT_ERROR(nor_first_source, 548);
         } else {
@@ -376,20 +376,20 @@ RoundScheduleTable *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_dates_with_time((s32)rounds, 0, 25, 9, 0, 6, 1, this->year, 0);
             rounds->team_count = 2;
             rounds->new_entrant_count = 2;
-            rounds->leg_count = 2;
+            rounds->legs_per_tie = 2;
             rounds->round_name_id = 160;
-            rounds->round_number = 0;
-            rounds->draw_flags = 0;
-            rounds->match_flags = 0;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 0;
+            rounds->first_match_rule_flags = 0;
             rounds->fixture_priority = 5;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 3;
             rounds->first_new_entrant = 0;
             rounds->max_replays = 0;
-            rounds->second_leg_gap_days = 7;
-            rounds->appearance_money = 0;
-            rounds->winner_prize = 0;
-            rounds->loser_prize = 0;
+            rounds->replay_delay_days = 7;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = 0;
+            rounds->loser_prize_money = 0;
             return rounds;
         }
     }
@@ -408,7 +408,7 @@ u32 League::add_nor_first_teams()
     s8 division_count = 0;
     this->team_count = 16;
     team_table = (char *)allocate(944);
-    this->table_entries = (LeagueTableEntry4 *)team_table;
+    this->table_entries = (LeagueTableEntry *)team_table;
     if (team_table == 0) {
         REPORT_ERROR(nor_first_source, 593);
         return 0;
@@ -467,7 +467,7 @@ u32 NorFirst::set_up_rules()
     vtable = (u8 *)((League *)base)->vtable;
     ((League *)base)->lower_division_id = 0xffffffffu;
     base[0x49] = 7;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 
@@ -575,7 +575,7 @@ void NorFirst::start_promotion_playoff()
     u32 found_2 = 0;
     for (i = 0; i < self->team_count; i++) {
         p = (TeamEntry *)((u32)self->table + i * 0x3b);
-        if (*(u8 *)((u32)p + 0x37) == 1) {
+        if ((u8)p[3].field_d == 1) {
             found_2 = 1;
             *clubs = (u32)p->club;
         }
@@ -599,7 +599,7 @@ void NorFirst::start_promotion_playoff()
     }
     do {
         p = other->get_team_entry(i);
-        if (*(u8 *)((u32)p + 0x37) == 2) {
+        if ((u8)p[3].field_d == 2) {
             p = other->get_team_entry(i);
             found = 1;
             clubs[1] = (u32)p->club;

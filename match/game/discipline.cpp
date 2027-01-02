@@ -12,7 +12,7 @@ void NationAwards::present_denmark_awards(s32 today)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(20, 11, year_of((Date *)today), -1);
     if (*(Date *)text == *(Date *)today) {
-        award_top_three_scorers((Date *)today, (Club *)*(s32 *)this->awards, (YearRatings2 *)award_manager->year_ratings, DENMARK, -1, -1, -1, -1, 0, -1);
+        award_top_three_scorers((Date *)today, (Club *)*(s32 *)this->awards, award_manager->year_ratings, DENMARK, -1, -1, -1, -1, 0, -1);
     }
     *(Words2 *)text = *(Words2 *)&Date(6, 5, year_of((Date *)today), -1);
     if (*(Date *)text == *(Date *)today) {
@@ -72,50 +72,50 @@ struct DisciplineManagerObject { u8 gap_0[0x1c]; List m_1c; DisciplineManagerObj
 
 DisciplineManagerObject::DisciplineManagerObject(s32 save_name)
 {
-    s32 self = (s32)this;
+    Discipline *self = (Discipline *)this;
     u8 frame[4];
     check_disc();
     ;
-    *(s32 *)(self + 4) = 0;
-    *(s16 *)(self + 8) = 0;
-    *(s16 *)(self + 10) = 0;
-    *(s32 *)(self + 12) = 0;
-    *(s16 *)(self + 16) = 0;
-    *(s16 *)(self + 18) = 0;
-    s32 value = (u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)ban_history_file_name)), 20);
-    *(s32 *)(self + 24) = value;
+    self->ban_records = 0;
+    self->ban_capacity = 0;
+    self->ban_count = 0;
+    self->ban_keys = 0;
+    self->ban_key_capacity = 0;
+    self->ban_key_count = 0;
+    FileLlist *value = (FileLlist *)new FileListObject((s32)build_file_path(data_folder, ban_history_file_name), 20);
+    self->served_ban_file = value;
     if (value == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)discipline_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(discipline_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 124);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         if (save_name == 0 || ((T *)self)->load_discipline(save_name) == 0) {
-            s32 memory = allocate(*(s32 *)&person_count * 29);
-            *(s32 *)(self + 20) = memory;
+            s32 memory = allocate(person_count * 29);
+            self->person_records = (char *)memory;
             if (memory == 0) {
                 {
                     u8 file_name_1[256];
                     u8 file_type_2[256];
-                    split_path((char *)((u32)discipline_source), (char *)memory, (char *)memory, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                    split_path(discipline_source, (char *)memory, (char *)memory, (char *)file_name_1, (char *)file_type_2);
                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 0x1603);
                     here::show_message((u32)error_title, (u32)message_text, memory);
-                    *(s32 *)&left_button_down = memory;
+                    left_button_down = memory;
                 }
             } else {
-                memset((s32 *)memory, -1, *(s32 *)&person_count * 29);
+                memset((s32 *)memory, -1, person_count * 29);
                 s32 count = 0;
-                if (*(s32 *)&person_count > 0) {
+                if (person_count > 0) {
                     s32 value_2 = 0;
                     do {
                         count++;
-                        *(s8 *)(value_2 + *(s32 *)(self + 20) + 28) = 0;
+                        *(s8 *)(value_2 + (s32)self->person_records + 28) = 0;
                         value_2 += 29;
-                    } while (count < *(s32 *)&person_count);
+                    } while (count < person_count);
                 }
             }
             ((T *)self)->create_ruling_bodies(0);
@@ -302,7 +302,7 @@ s32 Discipline::load_discipline(char *save_name)
     }
     s16 match_count = *(s16 *)match_count_at;
     if (match_count != 0) {
-        this->field_10 = match_count;
+        this->ban_key_capacity = match_count;
         allocate_2 = (char *)allocate(match_count * 8);
         this->ban_keys = allocate_2;
         if (allocate_2 == 0) {
@@ -500,7 +500,7 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
         s8 rule_index = *(s8 *)(person_record + ban_slot);
         if (rule_index != -1) {
             rule_book = (RuleBook *)((s32 *)this->rule_books)[rule_index];
-            s32 nation_id = rule_book->field_17;
+            s32 nation_id = rule_book->nation_id;
             if (nation_id != -1) {
                 if (new_club != 0) {
                     nation_2 = new_club->nation;
@@ -511,7 +511,7 @@ void Discipline::drop_irrelevant_bans(Person *person, Club *old_club, Club *new_
                     }
                 }
             } else {
-                s32 continent_id = rule_book->field_1b;
+                s32 continent_id = rule_book->continent_id;
                 if (continent_id == -1) {
                     continue;
                 }
@@ -582,7 +582,7 @@ void Discipline::park_irrelevant_bans(Person *person)
                 rule_index = *(s8 *)record_cursor;
                 if (rule_index != -1) {
                     rule_book = (RuleBook *)((s32 *)this->rule_books)[rule_index];
-                    nation_id = rule_book->field_17;
+                    nation_id = rule_book->nation_id;
                     if (nation_id != -1) {
                         nation_2 = club->nation;
                         if (nation_2 != 0) {
@@ -591,7 +591,7 @@ void Discipline::park_irrelevant_bans(Person *person)
                             }
                         }
                     } else {
-                        continent_id = rule_book->field_1b;
+                        continent_id = rule_book->continent_id;
                         if (continent_id != -1) {
                             nation = club->nation;
                             if (nation != 0) {
@@ -709,7 +709,7 @@ void Discipline::restore_parked_bans(Person *person)
             book_index = *(s8 *)(slot_number * 5 + person_ban_record);
             if (book_index != -1) {
                 rule_book = (RuleBook *)((s32 *)self->rule_books)[book_index];
-                nation_id = rule_book->field_17;
+                nation_id = rule_book->nation_id;
                 if (nation_id != -1) {
                     if (club != 0) {
                         nation_3 = club->nation;
@@ -720,7 +720,7 @@ void Discipline::restore_parked_bans(Person *person)
                         }
                     }
                 } else {
-                    continent_id = rule_book->field_1b;
+                    continent_id = rule_book->continent_id;
                     if (continent_id != -1 && club != 0) {
                         nation_2 = club->nation;
                         if (nation_2 != 0) {
@@ -954,11 +954,11 @@ go_on_2:;
         count++;
     }
     if (new_ban->field_f != -1) {
-        ban_key_count = this->field_10;
+        ban_key_count = this->ban_key_capacity;
         if (ban_key_count == this->ban_key_count) {
             new_key_count = ban_key_count + 20;
             key_bytes = new_key_count * 8;
-            this->field_10 = new_key_count;
+            this->ban_key_capacity = new_key_count;
             ban_keys = (char *)resize_memory_block((s32)this->ban_keys, key_bytes);
             this->ban_keys = ban_keys;
             if (ban_keys == 0) {
@@ -986,7 +986,7 @@ u8 *T::copy_ban(u8 *src)
     dst[0x00] = src[0x00];
     dst[0x01] = src[0x01];
     *(u16 *)(dst + 0x02) = *(u16 *)(src + 0x02);
-    ((T *)(u32 *)(dst + 0x04))->copy_date(local, (u16 *)(src + 0x04));
+    ((T *)(dst + 0x04))->copy_date(local, (u16 *)(src + 0x04));
     for (u32 i = 0; i < 4; i++) {
         dst[0x0c + i] = src[0x0c + i];
     }
@@ -1107,22 +1107,22 @@ void Discipline::reduce_ban(char *key, s8 index, u8 flag, u8 amount, u16 word_am
     }
     ((RusCup2 *)*(u32 *)(*self + (u32)((s32)index * 4)))->remove_items_of(key);
     s16 slot = *(s16 *)(entry + 6);
-    Block258 *address = (Block258 *)(self[1] + (u32)((s32)slot * 20));
-    u8 ban_remaining = address->field_0;
+    PlayerBan *address = (PlayerBan *)(self[1] + (u32)((s32)slot * 20));
+    u8 ban_remaining = address->ban_match_count;
     if (ban_remaining != 0xff) {
         if (byte_arg != 0xff) {
             u8 result = ban_remaining - byte_arg;
-            address->field_0 = result;
+            address->ban_match_count = result;
             if ((s8)result >= 0) {
                 return;
             }
-            address->field_0 = 0;
+            address->ban_match_count = 0;
             ((Discipline *)self)->remove_ban(key, *(s16 *)(entry + 6));
             return;
         }
         if (flag) {
             u8 remaining_after = ban_remaining - amount;
-            address->field_0 = remaining_after;
+            address->ban_match_count = remaining_after;
             if ((s8)remaining_after > address->field_1) {
                 return;
             }
@@ -1131,17 +1131,17 @@ void Discipline::reduce_ban(char *key, s8 index, u8 flag, u8 amount, u16 word_am
         }
     } else {
         if ((s16)word_arg != -1) {
-            address->matches_remaining = (u16)(address->matches_remaining - word_amount);
-            if ((s16)address->matches_remaining > 0) {
+            address->ban_day_count = (u16)(address->ban_day_count - word_amount);
+            if ((s16)address->ban_day_count > 0) {
                 return;
             }
-            address->matches_remaining = 0;
+            address->ban_day_count = 0;
             ((Discipline *)self)->remove_ban(key, *(s16 *)(entry + 6));
             return;
         }
         if (flag) {
-            address->matches_remaining = (u16)(address->matches_remaining - word_amount);
-            if ((s16)address->matches_remaining > 0) {
+            address->ban_day_count = (u16)(address->ban_day_count - word_amount);
+            if ((s16)address->ban_day_count > 0) {
                 return;
             }
             ((Discipline *)self)->remove_ban(key, *(s16 *)(entry + 6));
@@ -1181,33 +1181,33 @@ void T::fn_00557120(s32 club)
     List list;
     Key_ key;
     key.sub = -1;
-    key.id = *(s32 *)(s32)((Club *)club)->nation;
+    key.id = ((Club *)club)->nation->id;
     Key_ *found = (Key_ *)search_sorted_array((u32)&key, (s32)((Discipline *)this)->ban_keys, ((Discipline *)this)->ban_key_count, 8, (u32)here::compare_ban_keys);
     if (found == 0) {
         return;
     }
     {
-        while (found > *(Key_ **)((s32)this + 12)) {
+        while (found > (Key_ *)((Discipline *)this)->ban_keys) {
             found--;
             if (order_(key, found) != 0) {
                 found++;
                 break;
             }
         }
-        while (found <= *(Key_ **)((s32)this + 12) + ((Discipline *)this)->ban_key_count - 1) {
+        while (found <= (Key_ *)((Discipline *)this)->ban_keys + ((Discipline *)this)->ban_key_count - 1) {
             if (order_(key, found) != 0) {
                 break;
             }
-            ((T *)(u32)(u8 *)&list)->fn_0068d0d0((u32)found, 4);
+            ((T *)&list)->fn_0068d0d0((u32)found, 4);
             found++;
         }
     }
     *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
-    s32 item = ((T *)(u32)(u8 *)&list)->fn_0068d1b0();
+    s32 item = ((T *)&list)->fn_0068d1b0();
     if (item != 0) {
         do {
-            ((T *)this)->fn_00556e90(*(s32 *)item, 0, 1);
-            item = ((T *)(u32)(u8 *)&list)->fn_0068d1b0();
+            this->fn_00556e90(*(s32 *)item, 0, 1);
+            item = ((T *)&list)->fn_0068d1b0();
         } while (item != 0);
     }
 }
@@ -2780,7 +2780,7 @@ char *Discipline::get_ban_history(u32 index)
     record = (Preferences *)((u32)base + index * 29u);
     second = record->disliked_clubs[2];
     first = record->disliked_clubs[1];
-    return ((FileLlist2 *)self[6])->read_file_records(first, second);
+    return ((FileLlist *)self[6])->read_file_records(first, second);
 }
 
 // fn_0055cc20 exact

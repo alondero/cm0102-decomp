@@ -934,22 +934,22 @@ void draw_staff_note_page()
     *(s32 *)frame.row += 2;
     s16 note_area = ((Display *)*(s32 *)((u32)page_displays + display_offset_step * 256))->create_area(110, 140, 780, 545, 3, (char *)frame.note_columns, lines_per_page, 0, 1, 0, -1);
     format_text(text_buffer, staff_note_page_text_4);
-    ((SearchEditSession *)&screens)->add_label(note_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
-    ((Display *)page_displays[current_page].display)->draw_text_box(0x80018, 0, 0, 0, 0, 2, *(s32 *)frame.row, 1, 0, 0, 1, 3, pale_cyan_colour, note_text, 254, 8, 0, note_area);
+    screens.add_label(note_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer);
+    page_displays[current_page].display->draw_text_box(0x80018, 0, 0, 0, 0, 2, *(s32 *)frame.row, 1, 0, 0, 1, 3, pale_cyan_colour, note_text, 254, 8, 0, note_area);
     *(s32 *)frame.row += 2;
     format_text(text_buffer, staff_note_page_text_5);
-    ((SearchEditSession *)&screens)->add_button(wide_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
+    screens.add_button(wide_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
     *(s32 *)frame.row += 2;
-    s16 options_area = ((Display *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (char *)&frame.period_columns, lines_per_page, 0, 1, 0, -1);
+    s16 options_area = page_displays[current_page].display->create_area(110, 140, 780, 545, 2, (char *)&frame.period_columns, lines_per_page, 0, 1, 0, -1);
     s8 period_index = 0;
     frame.row[8] = 0;
     s32 period_button_value = 0;
     do {
         staff_note_manager->format_reminder_period(text_buffer, 2000, frame.row[8]);
         if (frame.row[7] != period_index) {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, period_button_value);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, period_button_value);
         } else {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, period_button_value);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, period_button_value);
         }
         period_index++;
         period_button_value++;
@@ -959,14 +959,14 @@ void draw_staff_note_page()
     if (reminder_date != 0 && frame.row[6] != 0 && (u16)reminder_date->year > 1980) {
         reminder_date->format_long_weekday_date(text_buffer, 1000, 255);
         if (frame.row[7] == -1 && page_value_2 != 0) {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, -1);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 7, -1);
         } else {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, -1);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 7, -1);
         }
     }
     *(s32 *)frame.row += 2;
     format_text(text_buffer, staff_note_page_text_6);
-    ((SearchEditSession *)&screens)->add_button(wide_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
+    screens.add_button(wide_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
     s32 next_row = *(s32 *)frame.row + 2;
     s8 reason_index = 0;
     frame.row[8] = 0;
@@ -976,11 +976,11 @@ void draw_staff_note_page()
         s32 listed_reason = *(s32 *)&frame.row[8];
         staff_note_manager->format_reminder_reason(text_buffer, 2000, listed_reason, 2);
         if (staff_note_manager->is_reminder_reason_allowed(manager, person, listed_reason) == 0) {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer, 0, 0);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer, 0, 0);
         } else if (selected_reason != reason_button_value) {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 3, reason_button_value);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, light_grey_colour, text_buffer, 3, reason_button_value);
         } else {
-            ((SearchEditSession *)&screens)->add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 3, reason_button_value);
+            screens.add_button(options_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 3, reason_button_value);
         }
         reason_index++;
         reason_button_value++;
@@ -990,18 +990,18 @@ void draw_staff_note_page()
     draw_menubar(4, 0);
     s32 button_background = frame.background_colour;
     if (frame.row[6] != 0) {
-        s16 delete_button_area = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)frame.delete_button_columns, 1, 0, 1, button_background, -1);
+        s16 delete_button_area = page_displays[current_page].display->create_area(100, 555, 790, 590, 3, (char *)frame.delete_button_columns, 1, 0, 1, button_background, -1);
         format_text(text_buffer, delete_button_text);
-        ((SearchEditSession *)&screens)->add_button(delete_button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 6, 0);
+        screens.add_button(delete_button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 6, 0);
         format_text(text_buffer, cancel_label);
-        ((SearchEditSession *)&screens)->add_button(delete_button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+        screens.add_button(delete_button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, confirm_label);
-        ((SearchEditSession *)&screens)->add_button(delete_button_area, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
+        screens.add_button(delete_button_area, 2, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     } else {
-        s16 table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.cancel_button_columns, 1, 0, 1, button_background, -1);
+        s16 table_2 = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)&frame.cancel_button_columns, 1, 0, 1, button_background, -1);
         format_text(text_buffer, cancel_label);
-        ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+        screens.add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
         format_text(text_buffer, confirm_label);
-        ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
+        screens.add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
     }
 }

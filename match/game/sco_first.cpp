@@ -209,7 +209,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_007ee2e0 exact
-RoundScheduleTable *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
+CupRound *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
 {
     char text[8];
     char unused[256];
@@ -222,7 +222,7 @@ RoundScheduleTable *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         }
         *(s16 *)out_rounds = 36;
         *(s16 *)out_points = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2340);
+        LeagueRound *rounds = (LeagueRound *)allocate(2340);
         if (rounds == 0) {
             REPORT_ERROR(sco_first_source, 177);
             return 0;
@@ -265,7 +265,7 @@ RoundScheduleTable *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 18, 18, 11, 0, 5, 1, this->year, 0);
         set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
-        u32 split_weekday = (s16)(rounds->field_492 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
+        u32 split_weekday = (s16)(rounds[18].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
         switch ((s32)split_weekday) {
         case 0:
             year_2 = this->year;
@@ -339,7 +339,7 @@ RoundScheduleTable *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 35, 6, 4, 1, 5, 1, this->year, 0);
         set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage == 0) {
         if (out_flag != 0) {
@@ -347,7 +347,7 @@ RoundScheduleTable *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         }
         *(s16 *)out_rounds = 3;
         *(s16 *)out_points = 160;
-        RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(195);
+        LeagueRound *playoff = (LeagueRound *)allocate(195);
         if (playoff == 0) {
             REPORT_ERROR(sco_first_source, 351);
             return 0;
@@ -358,7 +358,7 @@ RoundScheduleTable *ScoFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         set_round_draw((s32)playoff, 1, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff, 2, 4, 5, 1, 5, 1, this->year, 40);
         set_round_draw((s32)playoff, 2, 0, -1, -1, -1, 0);
-        return playoff;
+        return (CupRound *)playoff;
     }
     return 0;
 }
@@ -375,7 +375,7 @@ u32 League::add_division_teams_sco_first()
     this->team_count = 10;
     team_table = (char *)allocate(590);
     s16 i = 0;
-    this->table_entries = (LeagueTableEntry4 *)team_table;
+    this->table_entries = (LeagueTableEntry *)team_table;
     if (team_table == 0) {
         REPORT_ERROR(sco_first_source, 387);
         return 0;

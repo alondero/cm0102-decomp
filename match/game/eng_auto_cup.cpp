@@ -229,7 +229,7 @@ EnglishAutoglassTrophyObject::EnglishAutoglassTrophyObject(s16 year, s32 competi
     self->discipline_rules_id = 9;
     self->substitutes_named = 5;
     self->substitutes_allowed = 3;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         s32 stage_total = self->stage_count;
         if (stage_total > 0) {
             self->stages = allocate(stage_total * 4);
@@ -382,7 +382,7 @@ AsiaClubChampBase::~AsiaClubChampBase()
 }
 
 // fn_0056ade0 exact
-EngAutoCupRound *EngAutoCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
+CupRound *EngAutoCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
     char unused[256];
     char unused_2[256];
@@ -392,101 +392,101 @@ EngAutoCupRound *EngAutoCup::get_round_schedule(s8 stage, s32 round_count, s32 e
         }
         *(s16 *)round_count = 5;
         *(s16 *)extra_days = stage != -1 ? 1054 : 1053;
-        EngAutoCupRound *rounds = (EngAutoCupRound *)allocate(520);
+        CupRound *rounds = (CupRound *)allocate(520);
         if (rounds == 0) {
             REPORT_ERROR(eng_auto_cup_source, 202);
             return 0;
         }
         set_round_day((s32)rounds, 0, 7, 10, 0, 5, this->year);
         set_round_dates_with_time((s32)rounds, 0, 10, 11, 0, 1, 2, this->year, 0);
-        rounds->field_7 = 10;
-        rounds->field_9 = 0;
-        rounds->field_b = 0;
-        rounds->field_d = 131;
-        *(s8 *)((s32)rounds + 23) = 4;
+        rounds->round_name_id = 10;
+        rounds->fixture_round_number = 0;
+        rounds->draw_rule_flags = 0;
+        rounds->first_match_rule_flags = 131;
+        rounds->fixture_priority = 4;
         rounds->team_count = 24;
         rounds->tie_count = 12;
-        rounds->field_1c = 24;
-        rounds->field_f = 0;
-        rounds->field_1e = 0;
-        rounds->field_20 = 0;
-        rounds->field_21 = 1;
-        rounds->field_22 = 0;
-        *(s32 *)((s32)rounds + 92) = 0;
-        *(s32 *)((s32)rounds + 96) = 0;
-        *(s32 *)((s32)rounds + 100) = 0;
+        rounds->new_entrant_count = 24;
+        rounds->match_rule_flags = 0;
+        rounds->first_new_entrant = 0;
+        rounds->max_replays = 0;
+        rounds->legs_per_tie = 1;
+        rounds->replay_delay_days = 0;
+        rounds->match_prize_money = 0;
+        rounds->winner_prize_money = 0;
+        rounds->loser_prize_money = 0;
         set_round_day((s32)rounds, 1, 11, 11, 0, 2, this->year);
         set_round_dates_with_time((s32)rounds, 1, 14, 0, 1, 1, 2, this->year, 0);
-        *(s16 *)((s32)rounds + 111) = 20;
-        *(s16 *)((s32)rounds + 113) = 1;
-        *(s16 *)((s32)rounds + 115) = 0;
-        *(s16 *)((s32)rounds + 117) = 131;
-        *(s16 *)((s32)rounds + 119) = 0;
-        *(s8 *)((s32)rounds + 127) = 4;
-        *(s16 *)((s32)rounds + 128) = 16;
-        *(s16 *)((s32)rounds + 130) = 8;
-        *(s16 *)((s32)rounds + 132) = 4;
-        *(s16 *)((s32)rounds + 134) = 24;
-        *(s8 *)((s32)rounds + 136) = 0;
-        *(s8 *)((s32)rounds + 137) = 1;
-        *(s8 *)((s32)rounds + 138) = 0;
-        *(s32 *)((s32)rounds + 196) = 0;
-        *(s32 *)((s32)rounds + 200) = 0;
-        *(s32 *)((s32)rounds + 204) = 0;
+        rounds[1].round_name_id = 20;
+        rounds[1].fixture_round_number = 1;
+        rounds[1].draw_rule_flags = 0;
+        rounds[1].first_match_rule_flags = 131;
+        rounds[1].match_rule_flags = 0;
+        rounds[1].fixture_priority = 4;
+        rounds[1].team_count = 16;
+        rounds[1].tie_count = 8;
+        rounds[1].new_entrant_count = 4;
+        rounds[1].first_new_entrant = 24;
+        rounds[1].max_replays = 0;
+        rounds[1].legs_per_tie = 1;
+        rounds[1].replay_delay_days = 0;
+        rounds[1].match_prize_money = 0;
+        rounds[1].winner_prize_money = 0;
+        rounds[1].loser_prize_money = 0;
         set_round_day((s32)rounds, 2, 15, 0, 1, 2, this->year);
         set_round_dates_with_time((s32)rounds, 2, 4, 1, 1, 1, 2, this->year, 0);
-        *(s16 *)((s32)rounds + 215) = 120;
-        *(s16 *)((s32)rounds + 217) = 2;
-        *(s16 *)((s32)rounds + 219) = 0;
-        *(s16 *)((s32)rounds + 221) = 131;
-        *(s16 *)((s32)rounds + 223) = 0;
-        *(s8 *)((s32)rounds + 231) = 4;
-        *(s16 *)((s32)rounds + 232) = 8;
-        *(s16 *)((s32)rounds + 234) = 4;
-        *(s16 *)((s32)rounds + 236) = 0;
-        *(s16 *)((s32)rounds + 238) = 0;
-        *(s8 *)((s32)rounds + 240) = 0;
-        *(s8 *)((s32)rounds + 241) = 1;
-        *(s8 *)((s32)rounds + 242) = 0;
-        *(s32 *)((s32)rounds + 300) = 0;
-        *(s32 *)((s32)rounds + 304) = 0;
-        *(s32 *)((s32)rounds + 308) = 0;
+        rounds[2].round_name_id = 120;
+        rounds[2].fixture_round_number = 2;
+        rounds[2].draw_rule_flags = 0;
+        rounds[2].first_match_rule_flags = 131;
+        rounds[2].match_rule_flags = 0;
+        rounds[2].fixture_priority = 4;
+        rounds[2].team_count = 8;
+        rounds[2].tie_count = 4;
+        rounds[2].new_entrant_count = 0;
+        rounds[2].first_new_entrant = 0;
+        rounds[2].max_replays = 0;
+        rounds[2].legs_per_tie = 1;
+        rounds[2].replay_delay_days = 0;
+        rounds[2].match_prize_money = 0;
+        rounds[2].winner_prize_money = 0;
+        rounds[2].loser_prize_money = 0;
         set_round_day((s32)rounds, 3, 5, 1, 1, 2, this->year);
         set_round_dates_with_time((s32)rounds, 3, 18, 1, 1, 1, 2, this->year, 0);
-        *(s16 *)((s32)rounds + 319) = 130;
-        *(s16 *)((s32)rounds + 321) = 3;
-        *(s16 *)((s32)rounds + 323) = 0;
-        *(s16 *)((s32)rounds + 325) = 131;
-        *(s16 *)((s32)rounds + 327) = 0;
-        *(s8 *)((s32)rounds + 335) = 4;
-        *(s16 *)((s32)rounds + 336) = 4;
-        *(s16 *)((s32)rounds + 338) = 2;
-        *(s16 *)((s32)rounds + 340) = 0;
-        *(s16 *)((s32)rounds + 342) = 0;
-        *(s8 *)((s32)rounds + 344) = 0;
-        *(s8 *)((s32)rounds + 345) = 1;
-        *(s8 *)((s32)rounds + 346) = 0;
-        *(s32 *)((s32)rounds + 404) = 0;
-        *(s32 *)((s32)rounds + 408) = 0;
-        *(s32 *)((s32)rounds + 412) = 0;
+        rounds[3].round_name_id = 130;
+        rounds[3].fixture_round_number = 3;
+        rounds[3].draw_rule_flags = 0;
+        rounds[3].first_match_rule_flags = 131;
+        rounds[3].match_rule_flags = 0;
+        rounds[3].fixture_priority = 4;
+        rounds[3].team_count = 4;
+        rounds[3].tie_count = 2;
+        rounds[3].new_entrant_count = 0;
+        rounds[3].first_new_entrant = 0;
+        rounds[3].max_replays = 0;
+        rounds[3].legs_per_tie = 1;
+        rounds[3].replay_delay_days = 0;
+        rounds[3].match_prize_money = 0;
+        rounds[3].winner_prize_money = 0;
+        rounds[3].loser_prize_money = 0;
         set_round_day((s32)rounds, 4, 19, 1, 1, 2, this->year);
         set_round_dates_with_time((s32)rounds, 4, 4, 2, 1, 1, 2, this->year, 0);
-        *(s16 *)((s32)rounds + 423) = 150;
-        *(s16 *)((s32)rounds + 425) = 4;
-        *(s16 *)((s32)rounds + 427) = 0;
-        *(s16 *)((s32)rounds + 429) = 0;
-        *(s16 *)((s32)rounds + 431) = 131;
-        *(s8 *)((s32)rounds + 439) = 6;
-        *(s16 *)((s32)rounds + 440) = 2;
-        *(s16 *)((s32)rounds + 442) = 1;
-        *(s16 *)((s32)rounds + 444) = 0;
-        *(s16 *)((s32)rounds + 446) = 0;
-        *(s8 *)((s32)rounds + 448) = 0;
-        *(s8 *)((s32)rounds + 449) = 2;
-        *(s8 *)((s32)rounds + 450) = 7;
-        *(s32 *)((s32)rounds + 508) = 0;
-        *(s32 *)((s32)rounds + 512) = 0;
-        *(s32 *)((s32)rounds + 516) = 0;
+        rounds[4].round_name_id = 150;
+        rounds[4].fixture_round_number = 4;
+        rounds[4].draw_rule_flags = 0;
+        rounds[4].first_match_rule_flags = 0;
+        rounds[4].match_rule_flags = 131;
+        rounds[4].fixture_priority = 6;
+        rounds[4].team_count = 2;
+        rounds[4].tie_count = 1;
+        rounds[4].new_entrant_count = 0;
+        rounds[4].first_new_entrant = 0;
+        rounds[4].max_replays = 0;
+        rounds[4].legs_per_tie = 2;
+        rounds[4].replay_delay_days = 7;
+        rounds[4].match_prize_money = 0;
+        rounds[4].winner_prize_money = 0;
+        rounds[4].loser_prize_money = 0;
         return rounds;
     }
     if (stage == 1) {
@@ -495,29 +495,29 @@ EngAutoCupRound *EngAutoCup::get_round_schedule(s8 stage, s32 round_count, s32 e
         }
         *(s16 *)round_count = 1;
         *(s16 *)extra_days = 0;
-        EngAutoCupRound *replay_rounds = (EngAutoCupRound *)allocate(104);
+        CupRound *replay_rounds = (CupRound *)allocate(104);
         if (replay_rounds == 0) {
             REPORT_ERROR(eng_auto_cup_source, 317);
             return 0;
         }
         set_round_day((s32)replay_rounds, 0, 12, 2, 1, 3, this->year);
         set_round_dates_with_time((s32)replay_rounds, 0, 20, 3, 1, 6, 1, this->year, 4);
-        replay_rounds->field_7 = 150;
-        replay_rounds->field_9 = 0;
-        replay_rounds->field_b = 0;
-        replay_rounds->field_d = 131;
-        *(s8 *)((s32)replay_rounds + 23) = 6;
+        replay_rounds->round_name_id = 150;
+        replay_rounds->fixture_round_number = 0;
+        replay_rounds->draw_rule_flags = 0;
+        replay_rounds->first_match_rule_flags = 131;
+        replay_rounds->fixture_priority = 6;
         replay_rounds->team_count = 2;
         replay_rounds->tie_count = 1;
-        replay_rounds->field_1c = 2;
-        replay_rounds->field_f = 0;
-        replay_rounds->field_1e = 0;
-        replay_rounds->field_20 = 0;
-        replay_rounds->field_21 = 1;
-        replay_rounds->field_22 = 0;
-        *(s32 *)((s32)replay_rounds + 92) = 0;
-        *(s32 *)((s32)replay_rounds + 96) = -1;
-        *(s32 *)((s32)replay_rounds + 100) = 0;
+        replay_rounds->new_entrant_count = 2;
+        replay_rounds->match_rule_flags = 0;
+        replay_rounds->first_new_entrant = 0;
+        replay_rounds->max_replays = 0;
+        replay_rounds->legs_per_tie = 1;
+        replay_rounds->replay_delay_days = 0;
+        replay_rounds->match_prize_money = 0;
+        replay_rounds->winner_prize_money = -1;
+        replay_rounds->loser_prize_money = 0;
         return replay_rounds;
     }
     return 0;
@@ -941,7 +941,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 EngAutoCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b)
+s32 EngAutoCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, MatchReportSide *param_b)
 {
     if (event <= 0) {
         if (stage == -1 || stage == 2) {

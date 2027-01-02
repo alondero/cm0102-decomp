@@ -23,7 +23,7 @@ s32 compare_clubs_by_strength(s32 first, s32 second)
     if (second_nation == 0) {
         return 1;
     }
-    double coefficient_diff = second_nation->continent->field_be - first_nation->continent->field_be;
+    double coefficient_diff = second_nation->continent->ranking_coefficient - first_nation->continent->ranking_coefficient;
     if (coefficient_diff > 0.0) {
         return 1;
     }
@@ -112,7 +112,7 @@ WorldClubCupObject::WorldClubCupObject(u16 year, u32 competition)
     self->field_4a = 3;
     self->field_50 = -1;
     self->field_b1 = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     if ((s32)((WorldClubCup *)self)->setup_entrants() < 0) {
@@ -150,7 +150,7 @@ WorldClubCupObject::WorldClubCupObject(u16 year, u32 competition)
             left_button_down = 0;
         }
     } else {
-        ((Cup2 *)self)->rank_teams();
+        ((Cup *)self)->rank_teams();
     }
 }
 
@@ -251,7 +251,7 @@ fn_0092b6a0::~fn_0092b6a0()
 }
 
 // fn_0092b770 exact
-RoundScheduleTable *WorldClubCup::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *WorldClubCup::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[256];
     char unused_2[256];
@@ -261,7 +261,7 @@ RoundScheduleTable *WorldClubCup::get_round_schedule(s8 stage, s32 team_total, s
         }
         *(s16 *)team_total = 1;
         *(s16 *)name_id = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(104);
+        CupRound *rounds = (CupRound *)allocate(104);
         if (rounds == 0) {
             REPORT_ERROR(world_club_cup_source, 154);
         } else {
@@ -270,19 +270,19 @@ RoundScheduleTable *WorldClubCup::get_round_schedule(s8 stage, s32 team_total, s
             rounds->team_count = 2;
             rounds->new_entrant_count = 2;
             rounds->round_name_id = 0;
-            rounds->round_number = 0;
-            rounds->draw_flags = 0;
-            rounds->match_flags = 3;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 0;
+            rounds->first_match_rule_flags = 3;
             rounds->fixture_priority = 6;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
             rounds->first_new_entrant = 0;
             rounds->max_replays = 0;
-            rounds->leg_count = 1;
-            rounds->second_leg_gap_days = 0;
-            rounds->appearance_money = 0;
-            rounds->winner_prize = 0;
-            rounds->loser_prize = 0;
+            rounds->legs_per_tie = 1;
+            rounds->replay_delay_days = 0;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = 0;
+            rounds->loser_prize_money = 0;
             return rounds;
         }
     }

@@ -149,16 +149,16 @@ __forceinline void T::add_(s32 a1)
 
 s32 T::pick_fair_play_club()
 {
-    UefaSeeding *self = (UefaSeeding *)((s32)this);
-    s32 best_club;
-    s32 random_club;
+    UefaSeeding *self = (UefaSeeding *)this;
+    Club *best_club;
+    Club *random_club;
     s32 cup;
     s32 objects;
     Club *candidate;
     Club *club_address;
     s32 club_index;
     s32 entry;
-    s32 club_base;
+    Club *club_base;
     s32 remaining;
     s16 count;
     s8 best_score;
@@ -169,14 +169,14 @@ s32 T::pick_fair_play_club()
     tries = 0;
     best_club = 0;
     best_score = 100;
-    if (*(s16 *)&game_year == 2001) {
+    if (game_year == 2001) {
         return 0;
     }
-    objects = *(s32 *)&competition_objects;
+    objects = (s32)competition_objects;
     if (objects == 0) {
         goto none;
     }
-    cup = *(s32 *)(objects + *(s32 *)&ENGLISH_PREMIER_DIVISION * 4);
+    cup = *(s32 *)(objects + ENGLISH_PREMIER_DIVISION * 4);
     if (cup == 0) {
     none:
         return 0;
@@ -186,7 +186,7 @@ s32 T::pick_fair_play_club()
             if (tries < 80) {
                 tries++;
                 offset = here::random_below(*(s16 *)(cup + 62)) * 59;
-                if (is_managed_by_human((Club *)(*(s32 *)(*(s32 *)(cup + 177) + offset)), 0, 1, (Person *)0, 0) == 0) {
+                if (is_managed_by_human((Club *)*(s32 *)(*(s32 *)(cup + 177) + offset), 0, 1, (Person *)0, 0) == 0) {
                     club = *(s32 *)(*(s32 *)(cup + 177) + offset);
                     if (*(s32 *)(club + 475) == -1) {
                         add_(club);
@@ -203,11 +203,11 @@ s32 T::pick_fair_play_club()
     count = self->shortlist_count;
     if (count > 0) {
         entry = (s32)self->shortlist_clubs;
-        club_base = *(s32 *)&clubs;
+        club_base = clubs;
         remaining = count;
         do {
             club_index = *(s32 *)entry;
-            club_address = (Club *)(club_base + club_index * 581);
+            club_address = &club_base[club_index];
             candidate = club_address;
             if (club_address->euro_flag == -1) {
                 if ((s32)candidate->last_division == *(s32 *)(cup + 4)) {
@@ -215,13 +215,13 @@ s32 T::pick_fair_play_club()
                     if (score >= best_score) {
                         goto next_round;
                     }
-                    best_club = (s32)candidate;
+                    best_club = candidate;
                 } else {
                     score = candidate->last_position;
                     if (score + 30 >= best_score) {
                         goto next_round;
                     }
-                    best_club = (s32)candidate;
+                    best_club = candidate;
                     score += 30;
                 }
                 best_score = score;
@@ -233,8 +233,8 @@ s32 T::pick_fair_play_club()
     }
     if (count <= 0 || best_club == 0) {
         while (1) {
-            random_club = *(s32 *)(here::random_below(*(s16 *)(cup + 62)) * 59 + *(s32 *)(cup + 177));
-            if (*(s32 *)(random_club + 475) != -1) {
+            random_club = (Club *)*(s32 *)(here::random_below(*(s16 *)(cup + 62)) * 59 + *(s32 *)(cup + 177));
+            if (random_club->euro_flag != -1) {
                 if (best_club != 0) {
                     break;
                 }
@@ -245,9 +245,9 @@ s32 T::pick_fair_play_club()
         }
     }
     Message message(23, 0);
-    ((T *)(u32)(u8 *)&message)->set_value(0, *(s32 *)best_club);
-    ((T *)*(s32 *)&news_manager)->send_to_division((u32)(u8 *)&message, *(s32 *)(cup + 4));
-    return best_club;
+    ((T *)&message)->set_value(0, best_club->id);
+    ((T *)news_manager)->send_to_division((u32)&message, *(s32 *)(cup + 4));
+    return (s32)best_club;
 }
 
 // fn_00903b50 plays
@@ -1410,7 +1410,7 @@ u32 T::fn_009050d0(u32 list, s16 count, s32 nation_id, s8 position, s32 skip_ent
                 found++;
                 continue;
             }
-            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)(found->person), 0, 1, (Person *)0, 0) != 0) {
+            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)found->person, 0, 1, (Person *)0, 0) != 0) {
                 found++;
                 continue;
             }
@@ -1463,12 +1463,12 @@ u32 UefaCup::load_uefa_seeding()
             return 0;
         }
         if (*list_count != (s8)(s32)zero) {
-            old_list = this->field_43b;
+            old_list = this->seeding_list;
             if (old_list != zero) {
                 free_memory((s32)old_list);
             }
             list = (char *)allocate(120);
-            this->field_43b = list;
+            this->seeding_list = list;
             if (list == zero) {
                 REPORT_ERROR(uefa_seeding_source, 1571);
                 return 0;

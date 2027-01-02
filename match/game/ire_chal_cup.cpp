@@ -66,7 +66,7 @@ IrishSeniorChallengeCupObject::IrishSeniorChallengeCupObject(s16 year, s32 compe
     self->substitutes_allowed = 3;
     self->discipline_rules_id = 16;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         if (((IreChalCup *)self)->draw_cup_entrants() == 0) {
             REPORT_ERROR(ire_chal_cup_source, 67);
         } else {
@@ -80,7 +80,7 @@ IrishSeniorChallengeCupObject::IrishSeniorChallengeCupObject(s16 year, s32 compe
                 if (value == 0) {
                     REPORT_ERROR(ire_chal_cup_source, 88);
                 } else {
-                    ((Cup2 *)self)->rank_teams();
+                    ((Cup *)self)->rank_teams();
                 }
             }
         }
@@ -161,7 +161,7 @@ fn_00634290::~fn_00634290()
     if (pointer != 0) {
         free_memory(pointer);
     }
-    pointer = self->field_a3;
+    pointer = self->round_schedule;
     if (pointer != 0) {
         free_memory(pointer);
     }
@@ -182,7 +182,7 @@ fn_00634290::~fn_00634290()
 }
 
 // fn_00634360 exact
-RoundSchedule2 *IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
+CupRound *IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out, u32 optional_out)
 {
     IreChalCup *self = this;
     u32 scratch[128];
@@ -193,7 +193,7 @@ RoundSchedule2 *IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_
         }
         *(u16 *)count_out = 6;
         *(u16 *)zero_out = 0;
-        RoundSchedule2 *p = (RoundSchedule2 *)allocate(0x270);
+        CupRound *p = (CupRound *)allocate(0x270);
         if (p == 0) {
             {
                 char file_name[256];
@@ -206,112 +206,112 @@ RoundSchedule2 *IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_
         } else {
             set_round_day((s32)p, 0, 1, 10, 0, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 0, 0x1c, 10, 0, 6, 1, (u32)(s32)(s16)self->year, 0);
-            p->round_name_id = 10;
-            p->round_number = 0;
-            p->field_b = 0;
-            p->match_rule_flags = 0;
-            p->fixture_priority = 4;
-            p->team_count = 0x14;
-            p->tie_count = 10;
-            p->new_entrant_count = 0x14;
-            p->replay_rule_flags = 3;
-            p->first_entrant_index = 0;
-            p->max_replays = 1;
-            p->leg_count = 1;
+            p->round_name_id = (s16)10;
+            p->fixture_round_number = 0;
+            p->draw_rule_flags = 0;
+            p->first_match_rule_flags = 0;
+            p->fixture_priority = (s8)4;
+            p->team_count = (s16)0x14;
+            p->tie_count = (s16)10;
+            p->new_entrant_count = (s16)0x14;
+            p->match_rule_flags = (s16)3;
+            p->first_new_entrant = 0;
+            p->max_replays = (s8)1;
+            p->legs_per_tie = (s8)1;
             p->replay_delay_days = 0;
-            *(u32 *)((u32)p + 0x5c) = 0;
-            *(u32 *)((u32)p + 0x60) = 0xffffffffu;
-            *(u32 *)((u32)p + 100) = 0;
+            p->match_prize_money = 0;
+            p->winner_prize_money = 0xffffffffu;
+            p->loser_prize_money = 0;
             set_round_day((s32)p, 1, 6, 0xb, 0, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 1, 9, 0, 1, 6, 1, (u32)(s32)(s16)self->year, 0);
-            *(u16 *)((u32)p + 0x6f) = 0x14;
-            *(u16 *)((u32)p + 0x71) = 1;
-            *(u16 *)((u32)p + 0x73) = 0;
-            *(u16 *)((u32)p + 0x75) = 0;
-            *(u8 *)((u32)p + 0x7f) = 4;
-            *(u16 *)((u32)p + 0x80) = 0x20;
-            *(u16 *)((u32)p + 0x82) = 0x10;
-            *(u16 *)((u32)p + 0x84) = 0x16;
-            *(u16 *)((u32)p + 0x77) = 3;
-            *(u16 *)((u32)p + 0x86) = 0x14;
-            *(u8 *)((u32)p + 0x88) = 1;
-            *(u8 *)((u32)p + 0x89) = 1;
-            *(u8 *)((u32)p + 0x8a) = 0;
-            *(u32 *)((u32)p + 0xc4) = 0;
-            *(u32 *)((u32)p + 200) = 0xffffffffu;
-            *(u32 *)((u32)p + 0xcc) = 0;
+            p[1].round_name_id = (s16)0x14;
+            p[1].fixture_round_number = (s16)1;
+            p[1].draw_rule_flags = 0;
+            p[1].first_match_rule_flags = 0;
+            p[1].fixture_priority = (s8)4;
+            p[1].team_count = (s16)0x20;
+            p[1].tie_count = (s16)0x10;
+            p[1].new_entrant_count = (s16)0x16;
+            p[1].match_rule_flags = (s16)3;
+            p[1].first_new_entrant = (s16)0x14;
+            p[1].max_replays = (s8)1;
+            p[1].legs_per_tie = (s8)1;
+            p[1].replay_delay_days = 0;
+            p[1].match_prize_money = 0;
+            p[1].winner_prize_money = 0xffffffffu;
+            p[1].loser_prize_money = 0;
             set_round_day((s32)p, 2, 0x11, 0, 1, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 2, 6, 1, 1, 6, 1, (u32)(s32)(s16)self->year, 0);
-            *(u16 *)((u32)p + 0xd7) = 0x1e;
-            *(u16 *)((u32)p + 0xd9) = 2;
-            *(u16 *)((u32)p + 0xdb) = 0;
-            *(u16 *)((u32)p + 0xdd) = 0;
-            *(u16 *)((u32)p + 0xdf) = 3;
-            *(u8 *)((u32)p + 0xe7) = 4;
-            *(u16 *)((u32)p + 0xe8) = 0x10;
-            *(u16 *)((u32)p + 0xea) = 8;
-            *(u16 *)((u32)p + 0xec) = 0;
-            *(u16 *)((u32)p + 0xee) = 0;
-            *(u8 *)((u32)p + 0xf0) = 1;
-            *(u8 *)((u32)p + 0xf1) = 1;
-            *(u8 *)((u32)p + 0xf2) = 0;
-            *(u32 *)((u32)p + 300) = 0;
-            *(u32 *)((u32)p + 0x130) = 0xffffffffu;
-            *(u32 *)((u32)p + 0x134) = 0;
+            p[2].round_name_id = (s16)0x1e;
+            p[2].fixture_round_number = (s16)2;
+            p[2].draw_rule_flags = 0;
+            p[2].first_match_rule_flags = 0;
+            p[2].match_rule_flags = (s16)3;
+            p[2].fixture_priority = (s8)4;
+            p[2].team_count = (s16)0x10;
+            p[2].tie_count = (s16)8;
+            p[2].new_entrant_count = 0;
+            p[2].first_new_entrant = 0;
+            p[2].max_replays = (s8)1;
+            p[2].legs_per_tie = (s8)1;
+            p[2].replay_delay_days = 0;
+            p[2].match_prize_money = 0;
+            p[2].winner_prize_money = 0xffffffffu;
+            p[2].loser_prize_money = 0;
             set_round_day((s32)p, 3, 0xe, 1, 1, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 3, 4, 2, 1, 5, 1, (u32)(s32)(s16)self->year, 0);
-            *(u16 *)((u32)p + 0x13f) = 0x78;
-            *(u16 *)((u32)p + 0x141) = 3;
-            *(u16 *)((u32)p + 0x143) = 0;
-            *(u16 *)((u32)p + 0x145) = 0;
-            *(u16 *)((u32)p + 0x147) = 3;
-            *(u8 *)((u32)p + 0x14f) = 4;
-            *(u16 *)((u32)p + 0x150) = 8;
-            *(u16 *)((u32)p + 0x152) = 4;
-            *(u16 *)((u32)p + 0x154) = 0;
-            *(u16 *)((u32)p + 0x156) = 0;
-            *(u8 *)((u32)p + 0x158) = 1;
-            *(u8 *)((u32)p + 0x159) = 1;
-            *(u8 *)((u32)p + 0x15a) = 0;
-            *(u32 *)((u32)p + 0x194) = 0;
-            *(u32 *)((u32)p + 0x198) = 0xffffffffu;
-            *(u32 *)((u32)p + 0x19c) = 0;
+            p[3].round_name_id = (s16)0x78;
+            p[3].fixture_round_number = (s16)3;
+            p[3].draw_rule_flags = 0;
+            p[3].first_match_rule_flags = 0;
+            p[3].match_rule_flags = (s16)3;
+            p[3].fixture_priority = (s8)4;
+            p[3].team_count = (s16)8;
+            p[3].tie_count = (s16)4;
+            p[3].new_entrant_count = 0;
+            p[3].first_new_entrant = 0;
+            p[3].max_replays = (s8)1;
+            p[3].legs_per_tie = (s8)1;
+            p[3].replay_delay_days = 0;
+            p[3].match_prize_money = 0;
+            p[3].winner_prize_money = 0xffffffffu;
+            p[3].loser_prize_money = 0;
             set_round_day((s32)p, 4, 0xd, 2, 1, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 4, 2, 3, 1, 6, 1, (u32)(s32)(s16)self->year, 0);
-            *(u16 *)((u32)p + 0x1a7) = 0x82;
-            *(u16 *)((u32)p + 0x1a9) = 4;
-            *(u16 *)((u32)p + 0x1ab) = 0;
-            *(u16 *)((u32)p + 0x1ad) = 0;
-            *(u16 *)((u32)p + 0x1af) = 3;
-            *(u8 *)((u32)p + 0x1b7) = 4;
-            *(u16 *)((u32)p + 0x1b8) = 4;
-            *(u16 *)((u32)p + 0x1ba) = 2;
-            *(u16 *)((u32)p + 0x1bc) = 0;
-            *(u16 *)((u32)p + 0x1be) = 0;
-            *(u8 *)((u32)p + 0x1c0) = 1;
-            *(u8 *)((u32)p + 0x1c1) = 1;
-            *(u8 *)((u32)p + 0x1c2) = 0;
-            *(u32 *)((u32)p + 0x1fc) = 0;
-            *(u32 *)((u32)p + 0x200) = 0xffffffffu;
-            *(u32 *)((u32)p + 0x204) = 0;
+            p[4].round_name_id = (s16)0x82;
+            p[4].fixture_round_number = (s16)4;
+            p[4].draw_rule_flags = 0;
+            p[4].first_match_rule_flags = 0;
+            p[4].match_rule_flags = (s16)3;
+            p[4].fixture_priority = (s8)4;
+            p[4].team_count = (s16)4;
+            p[4].tie_count = (s16)2;
+            p[4].new_entrant_count = 0;
+            p[4].first_new_entrant = 0;
+            p[4].max_replays = (s8)1;
+            p[4].legs_per_tie = (s8)1;
+            p[4].replay_delay_days = 0;
+            p[4].match_prize_money = 0;
+            p[4].winner_prize_money = 0xffffffffu;
+            p[4].loser_prize_money = 0;
             set_round_day((s32)p, 5, 3, 3, 1, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 5, 0x1e, 3, 1, 6, 1, (u32)(s32)(s16)self->year, 0x400);
-            *(u16 *)((u32)p + 0x217) = 3;
-            *(u16 *)((u32)p + 0x20f) = 0x96;
-            *(u16 *)((u32)p + 0x211) = 5;
-            *(u16 *)((u32)p + 0x213) = 0;
-            *(u16 *)((u32)p + 0x215) = 0;
-            *(u8 *)((u32)p + 0x21f) = 6;
-            *(u16 *)((u32)p + 0x220) = 2;
-            *(u16 *)((u32)p + 0x222) = 1;
-            *(u16 *)((u32)p + 0x224) = 0;
-            *(u16 *)((u32)p + 0x226) = 0;
-            *(u8 *)((u32)p + 0x228) = 1;
-            *(u8 *)((u32)p + 0x229) = 1;
-            *(u8 *)((u32)p + 0x22a) = 0;
-            *(u32 *)((u32)p + 0x264) = 0;
-            *(u32 *)((u32)p + 0x268) = 0xffffffffu;
-            *(u32 *)((u32)p + 0x26c) = 0;
+            p[5].match_rule_flags = (s16)3;
+            p[5].round_name_id = (s16)0x96;
+            p[5].fixture_round_number = (s16)5;
+            p[5].draw_rule_flags = 0;
+            p[5].first_match_rule_flags = 0;
+            p[5].fixture_priority = (s8)6;
+            p[5].team_count = (s16)2;
+            p[5].tie_count = (s16)1;
+            p[5].new_entrant_count = 0;
+            p[5].first_new_entrant = 0;
+            p[5].max_replays = (s8)1;
+            p[5].legs_per_tie = (s8)1;
+            p[5].replay_delay_days = 0;
+            p[5].match_prize_money = 0;
+            p[5].winner_prize_money = 0xffffffffu;
+            p[5].loser_prize_money = 0;
             return p;
         }
     }
@@ -473,10 +473,10 @@ void IreChalCup::start_new_season()
         free_memory(entrants);
         this->entrants = 0;
     }
-    s32 round_block = this->field_a3;
+    s32 round_block = this->round_schedule;
     if (round_block != 0) {
         free_memory(round_block);
-        this->field_a3 = 0;
+        this->round_schedule = 0;
     }
     if (this->rounds != 0) {
         for (s32 round = 0; round < this->field_3c; round++) {
@@ -610,54 +610,54 @@ IrishFirstDivisionObject::IrishFirstDivisionObject(u16 year, u32 competition)
     *(u16 *)((u8 *)pointer + 0x40) = year;
     *(u32 *)((u8 *)pointer + 0x04) = competition;
     *((u8 *)pointer + 0x50) = 0x10;
-    if (((T *)(s32 *)pointer)->load_stored_league((s8)1) != 0) {
+    if (((T *)pointer)->load_stored_league((s8)1) != 0) {
         return;
     }
     *(s8 *)((u8 *)pointer + 0x44) = -1;
     *(u32 *)((u8 *)pointer + 0x30) = 0xffffffffu;
     *(u32 *)((u8 *)pointer + 0x2c) = 1;
     *(u32 *)((u8 *)pointer + 0x0c) = allocate(4);
-    if (((T *)(void *)pointer)->set_up_rules() == 0) {
+    if (((T *)pointer)->set_up_rules() == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            here::split_path((u32)(s8 *)ire_first_source, 0, 0, (void *)file_name, (void *)file_type);
-            here::print_to_text((u32)(u8 *)message_text, (u32)(s8 *)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x49);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::split_path((u32)ire_first_source, 0, 0, (void *)file_name, (void *)file_type);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x49);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     } else {
-        if (((T *)(u32)pointer)->collect_division_clubs() == 0) {
+        if (((T *)pointer)->collect_division_clubs() == 0) {
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
-                here::split_path((u32)(s8 *)ire_first_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-                here::print_to_text((u32)(u8 *)message_text, (u32)(s8 *)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x50);
-                here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-                *(u32 *)&left_button_down = 0;
+                here::split_path((u32)ire_first_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
+                here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x50);
+                here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                left_button_down = 0;
             }
             return;
         } else {
-            if (((T *)(s32 *)pointer)->make_fixture_list() == 0) {
+            if (((T *)pointer)->make_fixture_list() == 0) {
                 {
                     u8 file_name_3[256];
                     u8 file_type_4[256];
-                    here::split_path((u32)(s8 *)ire_first_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-                    here::print_to_text((u32)(u8 *)message_text, (u32)(s8 *)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x57);
-                    here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-                    *(u32 *)&left_button_down = 0;
+                    here::split_path((u32)ire_first_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
+                    here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x57);
+                    here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                    left_button_down = 0;
                 }
                 return;
             } else {
-                if (((T *)(s32)(u32)pointer)->sort_table(0) == 0) {
+                if (((T *)pointer)->sort_table(0) == 0) {
                     {
                         u8 file_name_5[256];
                         u8 file_type_6[256];
-                        here::split_path((u32)(s8 *)ire_first_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-                        here::print_to_text((u32)(u8 *)message_text, (u32)(s8 *)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x60);
-                        here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-                        *(u32 *)&left_button_down = 0;
+                        here::split_path((u32)ire_first_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
+                        here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x60);
+                        here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                        left_button_down = 0;
                     }
                     return;
                 } else {
@@ -667,14 +667,14 @@ IrishFirstDivisionObject::IrishFirstDivisionObject(u16 year, u32 competition)
                         {
                             u8 file_name_7[256];
                             u8 file_type_8[256];
-                            here::split_path((u32)(s8 *)ire_first_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-                            here::print_to_text((u32)(u8 *)message_text, (u32)(s8 *)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x67);
-                            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-                            *(u32 *)&left_button_down = 0;
+                            here::split_path((u32)ire_first_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
+                            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x67);
+                            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+                            left_button_down = 0;
                         }
                         return;
                     } else {
-                        ((T *)(u32)pointer)->rank_entrants();
+                        ((T *)pointer)->rank_entrants();
                         return;
                     }
                 }

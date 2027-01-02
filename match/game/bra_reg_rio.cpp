@@ -87,7 +87,7 @@ RioChampionshipObject::RioChampionshipObject(u16 year, u32 competition)
     *(u16 *)((u8 *)this_ + 0x40) = year;
     this_[1] = competition;
     *((u8 *)this_ + 0x50) = 7;
-    if (((T *)(s32 *)this_)->load_stored_league(1) != 0) {
+    if (((T *)this_)->load_stored_league(1) != 0) {
         return;
     }
     *((u8 *)this_ + 0x51) = 0xf;
@@ -100,42 +100,42 @@ RioChampionshipObject::RioChampionshipObject(u16 year, u32 competition)
             u8 file_name[256];
             u8 file_type[256];
             here::split_path((u32)bra_reg_rio_source, 0, 0, (void *)file_name, (void *)file_type);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x4e);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x4e);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(u32)this_)->fill_entrant_clubs_bra_reg_rio() == 0) {
+    if (((T *)this_)->fill_entrant_clubs_bra_reg_rio() == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
             here::split_path((u32)bra_reg_rio_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x55);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x55);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32 *)this_)->make_fixture_list() == 0) {
+    if (((T *)this_)->make_fixture_list() == 0) {
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
             here::split_path((u32)bra_reg_rio_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x5b);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x5b);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32)this_)->sort_table(0) == 0) {
+    if (((T *)this_)->sort_table(0) == 0) {
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
             here::split_path((u32)bra_reg_rio_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x62);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x62);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
@@ -146,12 +146,12 @@ RioChampionshipObject::RioChampionshipObject(u16 year, u32 competition)
             u8 file_name_7[256];
             u8 file_type_8[256];
             here::split_path((u32)bra_reg_rio_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x69);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x69);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
     } else {
-        ((T *)(u32)this_)->rank_entrants();
+        ((T *)this_)->rank_entrants();
     }
 }
 
@@ -260,7 +260,7 @@ RioChampionshipBase::~RioChampionshipBase()
 }
 
 // fn_00439d40 exact
-ScheduledRound2 *BraRegRio::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
+CupRound *BraRegRio::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -272,7 +272,7 @@ ScheduledRound2 *BraRegRio::get_round_schedule(s8 stage, s32 out_round_count, s3
         }
         *(s16 *)out_round_count = 22;
         *(s16 *)out_schedule_id = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(1430);
+        LeagueRound *rounds = (LeagueRound *)allocate(1430);
         if (rounds == 0) {
             REPORT_ERROR(bra_reg_rio_source, 166);
             return 0;
@@ -355,7 +355,7 @@ ScheduledRound2 *BraRegRio::get_round_schedule(s8 stage, s32 out_round_count, s3
         set_round_draw((s32)rounds, 20, 2, -1, -1, -1, 0);
         set_round_date((s32)rounds, 21, 3, 5, 0, 6, 1, this->year, 0);
         set_round_draw((s32)rounds, 21, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage == 2) {
         zero_fill = 0;
@@ -364,7 +364,7 @@ ScheduledRound2 *BraRegRio::get_round_schedule(s8 stage, s32 out_round_count, s3
         }
         *(s16 *)out_round_count = 1;
         *(s16 *)out_schedule_id = 0;
-        ScheduledRound2 *final_rounds = (ScheduledRound2 *)allocate(104);
+        CupRound *final_rounds = (CupRound *)allocate(104);
         if (final_rounds == 0) {
             REPORT_ERROR(bra_reg_rio_source, 314);
             return 0;
@@ -403,7 +403,7 @@ u32 League::fill_entrant_clubs_bra_reg_rio()
     s8 count = 0;
     this->team_count = 12;
     entries = (char *)allocate(708);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(bra_reg_rio_source, 361);
         return 0;
@@ -650,9 +650,9 @@ void Cup::finish_season_bra_reg_rio()
         return;
     }
     finish_season_league();
-    ((Finance2 *)finance_manager->get_club_finances(this->table_entries->winner_club))->add_other_income(0xa4cb8);
+    ((ClubAccounts *)finance_manager->get_club_finances(this->table_entries->winner_club))->add_other_income(0xa4cb8);
     ((T *)this)->send_prize_money_news((s32)this->table_entries->winner_club, 0xa4cb8, 0, 1, 0, 0, -2);
-    ((Finance2 *)finance_manager->get_club_finances(this->table_entries->runner_up_club))->add_other_income(0x3d090);
+    ((ClubAccounts *)finance_manager->get_club_finances(this->table_entries->runner_up_club))->add_other_income(0x3d090);
     ((T *)this)->send_prize_money_news((s32)this->table_entries->runner_up_club, 0x3d090, 0, 2, 0, 0, -2);
     fill_state_qualifiers();
 }
@@ -702,16 +702,16 @@ struct V4_0 { virtual void v0(); virtual u32 call(u32, u32); };
 
 u32 T::record_match_result_bra_reg_rio(u32 record, u32 option)
 {
-    u32 self = (u32)this;
+    League *self = (League *)this;
     ((T *)self)->apply_result(record, option);
     if (((MatchFixture *)record)->stage_index == -1) {
-        if (((MatchFixture *)record)->round_number >= 11) ((MatchFixture *)record)->stage_index = 1; else *(s8 *)(record + 0x42) = 0;
+        if (((MatchFixture *)record)->round_number >= 11) ((MatchFixture *)record)->stage_index = 1; else ((MatchFixture *)record)->stage_index = 0;
         while (((T *)self)->level < ((R *)record)->wanted)
-        ((T *)self)->create_stage_league_bra_reg_rio((u8)(s32)((League *)self)->current_stage + 1);
-        CompStats *saved = (CompStats *)((u32)((League *)self)->stats);
-        *(u32 *)(self + 8) = 0;
-        ((V4_0 *)*(u32 *)((u32)((League *)self)->child_stages + ((MatchFixture *)record)->stage_index * 4))->call(record, option);
-        *(u32 *)(self + 8) = (s32)saved;
+        ((T *)self)->create_stage_league_bra_reg_rio((u8)(s32)self->current_stage + 1);
+        CompStats *saved = self->stats;
+        self->stats = 0;
+        ((V4_0 *)*(u32 *)((u32)self->child_stages + ((MatchFixture *)record)->stage_index * 4))->call(record, option);
+        self->stats = saved;
         ((MatchFixture *)record)->stage_index = -1;
     }
     return 1;

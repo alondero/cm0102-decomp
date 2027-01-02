@@ -12,22 +12,22 @@ void NationAwards::give_old_ireland_awards_on_date(Date *date)
     char date_bytes[8];
     char unused[8];
     char unused_2[8];
-    YearRatings3 *ratings;
+    YearRatings *ratings;
     s16 year_2 = date->year;
     if (year_2 != 2001) {
         *(Words2 *)date_bytes = *(Words2 *)&Date(6, 4, year_of(date), -1);
         if (*(Date *)date_bytes == *date) {
-            award_top_three_scorers(date, (Club *)*(s32 *)this->awards, (YearRatings2 *)award_manager->recent_ratings, -1, -1, -1, -1, -1, 2, -1);
+            award_top_three_scorers(date, (Club *)*(s32 *)this->awards, (YearRatings *)award_manager->recent_ratings, -1, -1, -1, -1, -1, 2, -1);
         }
         *(Words2 *)date_bytes = *(Words2 *)&Date(6, 5, year_of(date), -1);
         if (*(Date *)date_bytes == *date) {
-            YearRatings2 *rating_list = (YearRatings2 *)award_manager->recent_ratings;
+            YearRatings *rating_list = (YearRatings *)award_manager->recent_ratings;
             award_from_shortlist(date, (YearAward *)*(s32 *)this->awards);
             award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 4), rating_list, -1, -1, -1, -1, -1, 3, -1);
         }
         *(Words2 *)date_bytes = *(Words2 *)&Date(16, 5, year_of(date), -1);
         if (*(Date *)date_bytes == *date) {
-            ratings = (YearRatings3 *)award_manager->recent_ratings;
+            ratings = (YearRatings *)award_manager->recent_ratings;
             award_top_three_rated(date, (YearAward *)*(s32 *)(this->awards + 8), ratings, AFRICA, 0, 1, 0);
             award_top_three_rated(date, (YearAward *)*(s32 *)(this->awards + 12), ratings, EUROPE, 0, 1, 0);
             award_top_three_rated(date, (YearAward *)*(s32 *)(this->awards + 16), ratings, SOUTH_AMERICA, 0, 1, 0);

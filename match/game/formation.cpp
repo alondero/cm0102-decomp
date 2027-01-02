@@ -99,7 +99,7 @@ struct T {
 
 void T::update_text_style(s16 style, u8 scale)
 {
-    Formation *self = (Formation *)((s32)this);
+    Formation *self = (Formation *)this;
     s32 library_error;
     u8 matrix[16];
     u8 text[24];
@@ -108,7 +108,7 @@ void T::update_text_style(s16 style, u8 scale)
     s32 style_state;
     double number;
     s32 scaler;
-    s32 result_2;
+    FontFace *result_2;
     s32 callbacks;
     s8 style_bits;
     style_state = self->font_cache;
@@ -135,9 +135,9 @@ void T::update_text_style(s16 style, u8 scale)
             *(s32 *)(text + 8) = 0x18000;
             callbacks = (u32)text;
         }
-        result_2 = here::open_font(*(s32 *)(style_state + 8), 2, 0, *(s32 *)(style_state + 12), callbacks, (u32)&library_error);
-        *(s32 *)(style_state + 16) = result_2;
-        scaler = here::create_scaler((s32)((FontFace *)result_2)->memory_pool, result_2, (u32)&library_error);
+        result_2 = (FontFace *)here::open_font(*(s32 *)(style_state + 8), 2, 0, *(s32 *)(style_state + 12), callbacks, (u32)&library_error);
+        *(s32 *)(style_state + 16) = (s32)result_2;
+        scaler = here::create_scaler((s32)result_2->memory_pool, (s32)result_2, (u32)&library_error);
         *(s32 *)(style_state + 20) = scaler;
         *(s16 *)(*(s32 *)(scaler + 313) + 48) = 3;
         *(s16 *)(*(s32 *)(*(s32 *)(style_state + 20) + 313) + 50) = 1;
@@ -231,12 +231,12 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
     if ((s8)(flags & 16) != 0) {
         glyph->field_0 = table->face->field_a8;
         glyph->field_4 = table->face->field_a4;
-        glyph->field_8 = table->face->field_ce + 4;
-        glyph->field_c = table->face->field_d6 + 4;
-        glyph->bitmap_height = table->face->field_d2 + 4;
+        glyph->field_8 = table->face->bitmap_width + 4;
+        glyph->bitmap_pitch = table->face->row_stride + 4;
+        glyph->bitmap_height = table->face->bitmap_height + 4;
         s32 value_9 = table->face->field_94;
         glyph->style_flags = flags;
-        s32 bitmap_size = glyph->bitmap_height * glyph->field_c;
+        s32 bitmap_size = glyph->bitmap_height * glyph->bitmap_pitch;
         glyph->field_18 = value_9;
         glyph->font_id = font;
         glyph->char_code = char_code;
@@ -269,9 +269,9 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
                                             }
                                             if (sample_row >= 2) {
                                                 Block171 *face_2 = table->face;
-                                                if (sample_row < face_2->field_d2 + 2 && sample_column >= 2) {
-                                                    if (sample_column < face_2->field_ce + 2) {
-                                                        pixel_total += *(u8 *)((sample_row - 2) * face_2->field_d6 + face_2->field_da + (s16)column_delta + pixel_column - 2);
+                                                if (sample_row < face_2->bitmap_height + 2 && sample_column >= 2) {
+                                                    if (sample_column < face_2->bitmap_width + 2) {
+                                                        pixel_total += *(u8 *)((sample_row - 2) * face_2->row_stride + face_2->field_da + (s16)column_delta + pixel_column - 2);
                                                     }
                                                     glyph_words = (s32 *)glyph;
                                                 }
@@ -306,10 +306,10 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
     } else {
         glyph->field_0 = table->face->field_a8;
         glyph->field_4 = table->face->field_a4;
-        glyph->field_8 = table->face->field_ce;
-        glyph->field_c = table->face->field_d6;
-        glyph->bitmap_height = table->face->field_d2;
-        s32 plain_bitmap_size = glyph->bitmap_height * glyph->field_c;
+        glyph->field_8 = table->face->bitmap_width;
+        glyph->bitmap_pitch = table->face->row_stride;
+        glyph->bitmap_height = table->face->bitmap_height;
+        s32 plain_bitmap_size = glyph->bitmap_height * glyph->bitmap_pitch;
         s32 value_20 = table->face->field_94;
         glyph->style_flags = flags;
         glyph->field_18 = value_20;
@@ -329,10 +329,10 @@ namespace here {
     void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::build_file_path((u32)(((((((u8 *)&video_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
-    if (v == 0) v = here::build_file_path((u32)(((((((u8 *)&extra_data_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
+    s32 v = here::build_file_path((u32)(((((((((((u8 *)&video_folder)))))))))), (u32)(((((((((((u8 *)&fonts_folder_name)))))))))));
+    if (v == 0) v = here::build_file_path((u32)(((((((((((u8 *)&extra_data_folder)))))))))), (u32)(((((((((((u8 *)&fonts_folder_name)))))))))));
     if (v != 0) {
-        here::copy_text_padded((u32)(((((((u8 *)&font_folder)))))), v, 260);
+        here::copy_text_padded((u32)(((((((((((u8 *)&font_folder)))))))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -359,10 +359,10 @@ namespace here {
     void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::build_file_path((u32)(((((((u8 *)&video_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
-    if (v == 0) v = here::build_file_path((u32)(((((((u8 *)&extra_data_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
+    s32 v = here::build_file_path((u32)(((((((((((u8 *)&video_folder)))))))))), (u32)(((((((((((u8 *)&fonts_folder_name)))))))))));
+    if (v == 0) v = here::build_file_path((u32)(((((((((((u8 *)&extra_data_folder)))))))))), (u32)(((((((((((u8 *)&fonts_folder_name)))))))))));
     if (v != 0) {
-        here::copy_text_padded((u32)(((((((u8 *)&font_folder)))))), v, 260);
+        here::copy_text_padded((u32)(((((((((((u8 *)&font_folder)))))))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -482,12 +482,12 @@ u32 load_font_list()
                                         if (font_total > 0) {
                                             *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12) = 12;
                                             do {
-                                                if (read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12), (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[9], 16) != 0 && ((Formation *)(u32)*(u8 (*)[16])(s32)&whole_frame[9])->swap_header_words() != 0 && *(s32 *)*(u8 (*)[16])(s32)&whole_frame[9] == 0x6e616d65 && read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8), (char *)(u32)*(u8 (*)[8])(s32)&whole_frame[6], 6) != 0 && ((Formation2 *)(u32)*(u8 (*)[8])(s32)&whole_frame[6])->swap_table_header_words() != 0) {
+                                                if (read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[1] + 12), (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[9], 16) != 0 && ((Formation *)(u32)*(u8 (*)[16])(s32)&whole_frame[9])->swap_header_words() != 0 && *(s32 *)*(u8 (*)[16])(s32)&whole_frame[9] == 0x6e616d65 && read_bytes_at((u32)whole_frame, *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8), (char *)(u32)*(u8 (*)[8])(s32)&whole_frame[6], 6) != 0 && ((FontNameTableRecord *)(u32)*(u8 (*)[8])(s32)&whole_frame[6])->swap_table_header_words() != 0) {
                                                     offset = (u16)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 4) + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8);
                                                     count_2 = 0;
                                                     if (*(u16 *)(*(u8 (*)[8])(s32)&whole_frame[6] + 2) > 0) {
                                                         do {
-                                                            if (read_bytes_at((u32)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((Formation2 *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((u32)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
+                                                            if (read_bytes_at((u32)whole_frame, count_2 * 12 + *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[9] + 8) + 6, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[13], 12) != 0 && ((FontNameTableRecord *)(u32)*(u8 (*)[12])(s32)&whole_frame[13])->swap_name_record_words() != 0 && read_name_string((u32)whole_frame, (u32)*(u8 (*)[12])(s32)&whole_frame[13], 4, offset, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216], 255) != 0) {
                                                                 *(s32 *)((u32)&whole_frame[281] + (u16)font_count * 10) = (s32)duplicate_text((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[216]);
                                                                 whole_frame_2 = (char *)*whole_frame;
                                                                 goto go_on;
@@ -548,7 +548,7 @@ u32 Formation::swap_header_words()
 }
 
 // fn_005b2650 exact
-u32 Formation2::swap_table_header_words()
+u32 FontNameTableRecord::swap_table_header_words()
 {
     u16 *self = (u16 *)this;
     u16 first = *self;
@@ -559,7 +559,7 @@ u32 Formation2::swap_table_header_words()
 }
 
 // fn_005b2680 exact
-u32 Formation2::swap_name_record_words()
+u32 FontNameTableRecord::swap_name_record_words()
 {
     u16 *self = (u16 *)this;
     u16 first = *self;
@@ -654,7 +654,7 @@ Formation *Formation::reset_formation()
     rebuild_position_grid();
     this->is_side_loaded = 1;
     this->has_name = 0;
-    this->field_1887 = 0;
+    this->has_file_copy = 0;
     return this;
 }
 
@@ -706,7 +706,7 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
     memset(this->slot_person_ids, -1, 44);
     rebuild_position_grid();
     this->has_name = 0;
-    this->field_1887 = 0;
+    this->has_file_copy = 0;
     this->is_side_loaded = 1;
     return this;
 }
@@ -2369,7 +2369,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     rebuild_position_grid();
     self->is_side_loaded = 1;
     self->has_name = self->formation_name != 0;
-    self->field_1887 = 1;
+    self->has_file_copy = 1;
     close_file((s32)file);
     return 1;
 }
@@ -2586,7 +2586,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                                 split_path(path, 0, 0, (char *)this, 0);
                                 this->is_side_loaded = 1;
                                 this->has_name = *name_field != 0;
-                                this->field_1887 = 1;
+                                this->has_file_copy = 1;
                                 return 1;
                             }
                         }
@@ -3444,7 +3444,7 @@ bool T::lacks_wide_advanced_players()  // fn_005b8960
     while (slot < 11) {
         if (slot >= 0 && slot <= 10) {
             use_pending = 0;
-            value_4 = *(s16 *)((s32)this + slot * 2 + 301);
+            value_4 = ((Formation *)this)->slot_positions[slot];
         } else {
             use_pending = 0;
             REPORT_ERROR(formation_source, 258);
@@ -3455,7 +3455,7 @@ bool T::lacks_wide_advanced_players()  // fn_005b8960
                 REPORT_ERROR(formation_source, 258);
                 slot_player = 1;
             } else {
-                slot_player = *(s16 *)((s32)this + slot * 2 + 301);
+                slot_player = ((Formation *)this)->slot_positions[slot];
             }
             if ((s8)(slot_player & 64) != 0) {
                 return 0;
@@ -3482,14 +3482,14 @@ bool T::lacks_wide_advanced_players()  // fn_005b8960
             REPORT_ERROR(formation_source, 258);
             pending_flags = 1;
         } else {
-            pending_flags = *(s16 *)((s32)this + slot * 2 + 301);
+            pending_flags = ((Formation *)this)->slot_positions[slot];
         }
         if ((s16)(pending_flags & 2176) != 0) {
             if (slot < 0 || slot > 10) {
                 REPORT_ERROR(formation_source, 258);
                 slot_player = 1;
             } else {
-                slot_player = *(s16 *)((s32)this + slot * 2 + 301);
+                slot_player = ((Formation *)this)->slot_positions[slot];
             }
             if ((s8)(slot_player & 32) != 0) {
                 return 0;
@@ -3562,7 +3562,7 @@ bool T::lacks_wide_deep_players()  // fn_005b8dc0
     for (s8 i = 0; i < 11; i++) {
         if (i >= 0 && i <= 10) {
             value_2 = 0;
-            value_5 = *(s16 *)((s32)this + i * 2 + 301);
+            value_5 = ((Formation *)this)->slot_positions[i];
         } else {
             value_2 = 0;
             REPORT_ERROR(formation_source, 258);
@@ -3573,7 +3573,7 @@ bool T::lacks_wide_deep_players()  // fn_005b8dc0
                 REPORT_ERROR(formation_source, 258);
                 slot_player = 1;
             } else {
-                slot_player = *(s16 *)((s32)this + i * 2 + 301);
+                slot_player = ((Formation *)this)->slot_positions[i];
             }
             if ((s8)(slot_player & 4) != 0) {
                 return 0;
@@ -3600,14 +3600,14 @@ bool T::lacks_wide_deep_players()  // fn_005b8dc0
             REPORT_ERROR(formation_source, 258);
             slot_flags = 1;
         } else {
-            slot_flags = *(s16 *)((s32)this + i * 2 + 301);
+            slot_flags = ((Formation *)this)->slot_positions[i];
         }
         if ((s16)(slot_flags & 2176) != 0) {
             if (i < 0 || i > 10) {
                 REPORT_ERROR(formation_source, 258);
                 slot_player = 1;
             } else {
-                slot_player = *(s16 *)((s32)this + i * 2 + 301);
+                slot_player = ((Formation *)this)->slot_positions[i];
             }
             if ((s8)(slot_player & 8) != 0) {
                 return 0;

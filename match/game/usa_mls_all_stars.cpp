@@ -109,10 +109,10 @@ MlsAllStarsObject::MlsAllStarsObject(s16 a1, s32 a2)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)usa_mls_all_stars_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(usa_mls_all_stars_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 68);
                 here::show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         } else {
             *(s32 *)(self + 163) = ((V3c_0 *)self)->call(-1, self + 60, self + 58, 0);
@@ -120,10 +120,10 @@ MlsAllStarsObject::MlsAllStarsObject(s16 a1, s32 a2)
                 {
                     u8 file_name_2[256];
                     u8 file_type_2[256];
-                    split_path((char *)((u32)usa_mls_all_stars_source), (char *)0, (char *)0, (char *)((s32)file_name_2), (char *)((s32)file_type_2));
+                    split_path(usa_mls_all_stars_source, (char *)0, (char *)0, (char *)file_name_2, (char *)file_type_2);
                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_2, (s32)file_type_2, 82);
                     here::show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
             } else {
                 v1 = (u32)new CompetitionStatsObject(self);
@@ -132,10 +132,10 @@ MlsAllStarsObject::MlsAllStarsObject(s16 a1, s32 a2)
                     {
                         u8 file_name_3[256];
                         u8 file_type_3[256];
-                        split_path((char *)((u32)usa_mls_all_stars_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_3));
+                        split_path(usa_mls_all_stars_source, (char *)0, (char *)0, (char *)file_name_3, (char *)file_type_3);
                         here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_3, (s32)file_type_3, 89);
                         here::show_message((u32)error_title, (u32)message_text, 0);
-                        *(s32 *)&left_button_down = 0;
+                        left_button_down = 0;
                     }
                 }
             }
@@ -240,7 +240,7 @@ fn_0090a330::~fn_0090a330()
 }
 
 // fn_0090a400 exact
-RoundScheduleTable *UsaMlsAllStars::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *UsaMlsAllStars::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[256];
     char unused_2[256];
@@ -250,7 +250,7 @@ RoundScheduleTable *UsaMlsAllStars::get_round_schedule(s8 stage, s32 team_total,
         }
         *(s16 *)team_total = 1;
         *(s16 *)name_id = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(104);
+        CupRound *rounds = (CupRound *)allocate(104);
         if (rounds == 0) {
             REPORT_ERROR(usa_mls_all_stars_source, 154);
         } else {
@@ -259,19 +259,19 @@ RoundScheduleTable *UsaMlsAllStars::get_round_schedule(s8 stage, s32 team_total,
             rounds->team_count = 2;
             rounds->new_entrant_count = 2;
             rounds->round_name_id = 0;
-            rounds->round_number = 0;
-            rounds->draw_flags = 0;
-            rounds->match_flags = 32;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 0;
+            rounds->first_match_rule_flags = 32;
             rounds->fixture_priority = 8;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
             rounds->first_new_entrant = 0;
             rounds->max_replays = 0;
-            rounds->leg_count = 1;
-            rounds->second_leg_gap_days = 0;
-            rounds->appearance_money = 0;
-            rounds->winner_prize = 0;
-            rounds->loser_prize = 0;
+            rounds->legs_per_tie = 1;
+            rounds->replay_delay_days = 0;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = 0;
+            rounds->loser_prize_money = 0;
             return rounds;
         }
     }
@@ -418,7 +418,7 @@ void Cup::pick_all_star_squads()
     s32 west_group = *side;
     s32 east_group = side[1];
     Date round_date;
-    ((ClubRecords2 *)&round_date)->copy_date((Date *)(u32)&Date(this->round_table->match_day, (s16)(this->round_table->match_year_offset + this->season_year)));
+    ((ClubRecords2 *)&round_date)->copy_date((Date *)(u32)&Date(this->round_table->second_day, (s16)(this->round_table->second_year_offset + this->season_year)));
     values[7] = 516;
     values[8] = 516;
     values[9] = 516;

@@ -257,7 +257,7 @@ BelFirstBase::~BelFirstBase()
 }
 
 // fn_005155e0 exact
-ScheduledRound2 *CroA2a::get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag)
+CupRound *CroA2a::get_round_schedule(s8 stage, s32 out_team_count, s32 out_start, s32 out_flag)
 {
     char unused[256];
     char unused_2[256];
@@ -269,7 +269,7 @@ ScheduledRound2 *CroA2a::get_round_schedule(s8 stage, s32 out_team_count, s32 ou
         }
         *(s16 *)out_team_count = 30;
         *(s16 *)out_start = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(1950);
+        LeagueRound *rounds = (LeagueRound *)allocate(1950);
         if (rounds == 0) {
             REPORT_ERROR(cro_a2a_source, 170);
             return 0;
@@ -334,7 +334,7 @@ ScheduledRound2 *CroA2a::get_round_schedule(s8 stage, s32 out_team_count, s32 ou
         set_round_draw((s32)rounds, 28, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 29, 6, 4, 1, 5, 1, this->year, 0);
         set_round_draw((s32)rounds, 29, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     value = 0;
     if (stage == 0) {
@@ -343,7 +343,7 @@ ScheduledRound2 *CroA2a::get_round_schedule(s8 stage, s32 out_team_count, s32 ou
         }
         *(s16 *)out_team_count = 1;
         *(s16 *)out_start = 0;
-        ScheduledRound2 *playoff_round = (ScheduledRound2 *)allocate(104);
+        CupRound *playoff_round = (CupRound *)allocate(104);
         if (playoff_round == 0) {
             REPORT_ERROR(cro_a2a_source, 280);
             return 0;
@@ -385,7 +385,7 @@ u32 League::pick_league_clubs_cro_a2a()
     self->team_count = 16;
     allocated = (char *)allocate(0x3b0);
     u32 scan = 0;
-    self->table_entries = (LeagueTableEntry4 *)allocated;
+    self->table_entries = (LeagueTableEntry *)allocated;
     if (allocated == 0) {
         split_path(cro_a2a_source, 0, 0, local + 256, local);
         print_to_text(message_text, error_format, version_text(), local + 256, local, 0x145);
@@ -453,7 +453,7 @@ u32 CroA2a::set_up_rules()
     base[0x4a] = 3;
     base[0x49] = 7;
     ((League *)base)->awaiting_next_phase = 1;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
     return 1;
 }
 

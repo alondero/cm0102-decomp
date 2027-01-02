@@ -255,7 +255,7 @@ DenLeagueBase::~DenLeagueBase()
 }
 
 // fn_00573660 exact
-RoundScheduleTable *EngPrm::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
+CupRound *EngPrm::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
     char text[8];
     char unused[256];
@@ -266,7 +266,7 @@ RoundScheduleTable *EngPrm::get_round_schedule(s8 stage, s32 round_count, s32 ex
         }
         *(s16 *)round_count = 38;
         *(s16 *)extra_days = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2470);
+        LeagueRound *rounds = (LeagueRound *)allocate(2470);
         if (rounds == 0) {
             REPORT_ERROR(eng_prm_source, 167);
         } else {
@@ -351,7 +351,7 @@ RoundScheduleTable *EngPrm::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_draw((s32)rounds, 17, 1, 6, 1, 2, 0);
             set_round_draw((s32)rounds, 17, 2, 0, 2, 2, 0);
             set_round_draw((s32)rounds, 17, 3, -1, -1, -1, 0);
-            u32 november_start_shift = (s16)(rounds->field_451 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
+            u32 november_start_shift = (s16)(rounds[17].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
             switch ((s32)november_start_shift) {
             case 0:
                 set_round_date((s32)rounds, 18, 20, 11, 0, -1, 1, this->year, 0);
@@ -506,7 +506,7 @@ RoundScheduleTable *EngPrm::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_draw((s32)rounds, 36, 3, -1, -1, -1, 0);
             set_round_date((s32)rounds, 37, 20, 4, 1, 6, 1, this->year, 0);
             set_round_draw((s32)rounds, 37, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -526,7 +526,7 @@ u32 League::select_league_clubs_eng_prm()
     this->team_count = 20;
     allocate_2 = (char *)allocate(1180);
     s16 count_2 = 0;
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(eng_prm_source, 494);
         return 0;
@@ -584,7 +584,7 @@ u32 EngPrm::set_up_rules()
     u32 global_value = ENGLISH_FIRST_DIVISION;
     ((League *)base)->lower_division_id = global_value;
     base[0x52] = 2;
-    LeagueFixtureDate *call_result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    LeagueRound *call_result = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = call_result;
     return 1;
 }
@@ -691,7 +691,7 @@ void League::promote_one_conference_club()
             s16 capacity_wanted = conference->required_capacity;
             s16 seats_wanted = conference->required_seats;
             s32 date = conference->competition->id;
-            if (((Finance2 *)finance_manager->get_club_finances(*candidates))->expand_stadium(seats_wanted, capacity_wanted, date, 1) == 0) {
+            if (((ClubAccounts *)finance_manager->get_club_finances(*candidates))->expand_stadium(seats_wanted, capacity_wanted, date, 1) == 0) {
                 *(s8 *)((u32)((WcAsiaLeague *)conference)->get_team_entry(conference->team_count - 1) + 55) = -2;
                 ((Comp *)conference)->send_promotion_news(&competitions[ENGLISH_CONFERENCE], *candidates, 0, 2);
                 free_memory((s32)candidates);

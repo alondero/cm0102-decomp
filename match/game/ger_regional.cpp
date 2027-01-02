@@ -282,101 +282,101 @@ s32 GerRegional::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s
         if (flag_out != 0) {
             *(s32 *)flag_out = 1;
         }
-        s32 rounds = allocate((s16)match_count * 65);
+        LeagueRound *rounds = (LeagueRound *)allocate((s16)match_count * 65);
         if (rounds == 0) {
             REPORT_ERROR(ger_regional_source, 177);
         } else {
             if (stage == -1) {
                 *(s16 *)prize_code = 1107;
-                here::set_round_date(rounds, 0, 30, 6, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 1, 6, 7, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 2, 13, 7, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 20, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 0, 30, 6, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 1, 6, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 2, 13, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 20, 7, 0, 6, 1, this->year, 0);
                 if ((s16)match_count == 38) {
                     round = 5;
-                    here::set_round_date(rounds, 4, 23, 7, 0, 2, 2, this->year, 0);
+                    here::set_round_date((s32)rounds, 4, 23, 7, 0, 2, 2, this->year, 0);
                 }
-                here::set_round_date(rounds, round++, 3, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 10, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 17, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 24, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 1, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 8, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 15, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 18, 9, 0, 2, 2, this->year, 0);
-                here::set_round_date(rounds, round++, 22, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 29, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 5, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 12, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 19, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 26, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 3, 11, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 10, 11, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 28, 0, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 4, 1, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 3, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 10, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 17, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 24, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 1, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 8, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 15, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 18, 9, 0, 2, 2, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 22, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 29, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 5, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 12, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 19, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 26, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 3, 11, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 10, 11, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 28, 0, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 4, 1, 1, 6, 1, this->year, 0);
                 if ((s16)match_count == 38) {
-                    here::set_round_date(rounds, round++, 10, 5, 1, 6, 1, this->year, 0);
+                    here::set_round_date((s32)rounds, round++, 10, 5, 1, 6, 1, this->year, 0);
                 }
-                here::set_round_date(rounds, round++, 11, 1, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 14, 1, 1, 2, 2, this->year, 0);
-                here::set_round_date(rounds, round++, 18, 1, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 25, 1, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 11, 1, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 14, 1, 1, 2, 2, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 18, 1, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 25, 1, 1, 6, 1, this->year, 0);
                 if ((s16)match_count == 38) {
-                    here::set_round_date(rounds, round++, 4, 2, 1, 6, 1, this->year, 0);
+                    here::set_round_date((s32)rounds, round++, 4, 2, 1, 6, 1, this->year, 0);
                 }
-                here::set_round_date(rounds, round++, 11, 2, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 18, 2, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 1, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 8, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 11, 2, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 18, 2, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 1, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 8, 3, 1, 6, 1, this->year, 0);
                 if ((s16)match_count == 38) {
-                    here::set_round_date(rounds, round++, 16, 3, 1, 0, 2, this->year, 0);
+                    here::set_round_date((s32)rounds, round++, 16, 3, 1, 0, 2, this->year, 0);
                 }
-                here::set_round_date(rounds, round++, 22, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round++, 6, 4, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round, 13, 4, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, round + 1, 20, 4, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 22, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round++, 6, 4, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round, 13, 4, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, round + 1, 20, 4, 1, 6, 1, this->year, 0);
             } else {
                 *(s16 *)prize_code = 1110;
-                here::set_round_date(rounds, 0, 30, 6, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 1, 6, 7, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 2, 13, 7, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 3, 20, 7, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 4, 27, 7, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 5, 3, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 6, 10, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 7, 17, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 8, 24, 8, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 9, 1, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 10, 8, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 11, 15, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 12, 22, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 13, 25, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 14, 29, 9, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 15, 5, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 16, 12, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 17, 19, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 18, 26, 10, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 19, 3, 11, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 20, 10, 11, 0, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 21, 25, 1, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 22, 25, 1, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 23, 4, 2, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 24, 11, 2, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 25, 18, 2, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 26, 1, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 27, 8, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 28, 15, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 29, 22, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 30, 29, 3, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 31, 6, 4, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 32, 13, 4, 1, 6, 1, this->year, 0);
-                here::set_round_date(rounds, 33, 20, 4, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 0, 30, 6, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 1, 6, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 2, 13, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 3, 20, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 4, 27, 7, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 5, 3, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 6, 10, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 7, 17, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 8, 24, 8, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 9, 1, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 10, 8, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 11, 15, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 12, 22, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 13, 25, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 14, 29, 9, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 15, 5, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 16, 12, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 17, 19, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 18, 26, 10, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 19, 3, 11, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 20, 10, 11, 0, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 21, 25, 1, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 22, 25, 1, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 23, 4, 2, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 24, 11, 2, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 25, 18, 2, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 26, 1, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 27, 8, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 28, 15, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 29, 22, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 30, 29, 3, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 31, 6, 4, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 32, 13, 4, 1, 6, 1, this->year, 0);
+                here::set_round_date((s32)rounds, 33, 20, 4, 1, 6, 1, this->year, 0);
             }
             *(s16 *)round_count = match_count;
             for (s16 i = 0; i < (s16)match_count; i++) {
-                set_round_draw(rounds, i, 0, -1, -1, -1, 0);
+                set_round_draw((s32)rounds, i, 0, -1, -1, -1, 0);
             }
-            return rounds;
+            return (s32)rounds;
         }
     }
     return 0;
@@ -400,7 +400,7 @@ u32 League::load_north_regional_teams()
     this->matches_per_team = -1;
     s8 slot = 0;
     allocate_2 = (char *)allocate(this->team_count * 59);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(ger_regional_source, 315);
         return 0;
@@ -418,7 +418,7 @@ u32 League::load_north_regional_teams()
                 }
                 set_table_entry(slot, club, 0, 0);
                 if (get_linked_club(club, (Person *)&out_info, 1) != 0 && out_info == 0) {
-                    this->table_entries[team_count].outcome = -4;
+                    this->table_entries[team_count].outcome_status = -4;
                 }
                 team_count++;
                 slot = team_count;
@@ -459,8 +459,8 @@ u32 GerRegional::set_up_rules_3()
     ((League *)base)->higher_division_id = global_value;
     ((League *)base)->lower_division_id = 0xffffffffu;
     ((League *)base)->table_rule_flags = 0x42;
-    slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->field_3c;
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->round_schedule_function;
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = result;
     return 1;
 }

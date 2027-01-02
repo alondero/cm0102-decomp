@@ -347,9 +347,9 @@ s32 pump_messages()  // fn_0068d520
     u8 text[28];
     u8 unused[256];
     u8 unused_2[256];
-    if (*(s32 *)&input_block_timer != 0) {
-        if (--*(s32 *)&input_block_timer == 0) {
-            *(s32 *)&left_button_down = 0;
+    if (input_block_timer != 0) {
+        if (--input_block_timer == 0) {
+            left_button_down = 0;
         }
     }
     if (PeekMessageA(text, 0, 0, 0, 0) != 0) {
@@ -364,10 +364,10 @@ s32 pump_messages()  // fn_0068d520
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((char *)((u32)run_game_text_5), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    split_path(run_game_text_5, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 276);
                     here::show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 here::shut_down_game();
                 here::exit_program(*(s32 *)(text + 8));
@@ -375,7 +375,7 @@ s32 pump_messages()  // fn_0068d520
         }
     }
     s32 result = get_elapsed_milliseconds();
-    *(s32 *)&current_tick_count = result;
+    current_tick_count = result;
     return result;
 }
 
@@ -438,7 +438,7 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
                 BeginPaint(main_window, (u32)frame.text_2);
                 current_page_2 = current_page;
                 current_page = 0;
-                ((Display *)page_displays->display)->draw_screen(-1, -1, -1, -1);
+                page_displays->display->draw_screen(-1, -1, -1, -1);
                 current_page = current_page_2;
                 left_button_down = 0;
                 right_button_down = 0;
@@ -461,7 +461,7 @@ s32 LinkedList::handle_window_message(s32 window, u32 message, u32 word_param, u
                         restore_lost_surfaces();
                         s16 current_page_3 = current_page;
                         current_page = 0;
-                        ((Display *)page_displays->display)->draw_screen(-1, -1, -1, -1);
+                        page_displays->display->draw_screen(-1, -1, -1, -1);
                         current_page = current_page_3;
                         left_button_down = 0;
                         right_button_down = 0;

@@ -341,7 +341,7 @@ WcEuropeLeagueBase::~WcEuropeLeagueBase()
 }
 
 // fn_009185c0 exact
-RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+CupRound *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     char unused[256];
     char unused_2[256];
@@ -353,7 +353,7 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
         }
         *(s16 *)out_rounds = 10;
         *(s16 *)out_name_id = stage + 1001;
-        RoundScheduleTable *group_rounds = (RoundScheduleTable *)allocate(650);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(650);
         if (group_rounds == 0) {
             REPORT_ERROR(wc_europe_league_source, 219);
             return 0;
@@ -378,7 +378,7 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
         set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
         set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
-        return group_rounds;
+        return (CupRound *)group_rounds;
     }
     if (stage == this->runners_up_index || stage != this->playoff_index) {
         return 0;
@@ -389,7 +389,7 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
     }
     *(s16 *)out_rounds = 1;
     *(s16 *)out_name_id = 0;
-    RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(104);
+    CupRound *playoff = (CupRound *)allocate(104);
     if (playoff == 0) {
         REPORT_ERROR(wc_europe_league_source, 277);
         return 0;
@@ -397,18 +397,18 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
     set_round_day((s32)playoff, 0, 11, 9, 1, 2, this->year);
     set_round_dates_with_time((s32)playoff, 0, 11, 10, 1, 5, 1, this->year, 0);
     playoff->round_name_id = 160;
-    playoff->round_number = 0;
-    playoff->draw_flags = 0;
-    playoff->match_flags = 0;
+    playoff->fixture_round_number = 0;
+    playoff->draw_rule_flags = 0;
+    playoff->first_match_rule_flags = 0;
     playoff->fixture_priority = 10;
     playoff->match_rule_flags = 3;
     playoff->first_new_entrant = 0;
     playoff->max_replays = 0;
-    playoff->leg_count = 2;
-    playoff->second_leg_gap_days = 4;
-    playoff->appearance_money = 0;
-    playoff->winner_prize = 0;
-    playoff->loser_prize = 0;
+    playoff->legs_per_tie = 2;
+    playoff->replay_delay_days = 4;
+    playoff->match_prize_money = 0;
+    playoff->winner_prize_money = 0;
+    playoff->loser_prize_money = 0;
     s8 host_count = this->host_count;
     if (host_count != 0 && host_count != 1) {
         playoff->team_count = 6;
@@ -596,7 +596,7 @@ void League::draw_groups_wc_europe_league()
     *(s8 *)(frame.order + 9) = 9;
     frame.count = 0;
     memory = (char *)allocate(table_size);
-    this->group_slots = (Row24 *)memory;
+    this->group_slots = (GroupClubSlots *)memory;
     if (memory == 0) {
         REPORT_ERROR(wc_europe_league_source, 635);
         return;
@@ -651,7 +651,7 @@ s32 League::init_group_clubs_wc_europe_league()
     s16 size = get_group_size_wc_europe_league(-1);
     this->team_count = size;
     allocate_2 = (char *)allocate(size * 59);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(wc_europe_league_source, allocate_2, allocate_2, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 690);
@@ -707,7 +707,7 @@ u32 WcEuropeLeague::set_up_rules()
     ((League *)s)->draw_day = result_word;
     ((League *)s)->draw_year_offset = 0;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, u32))((u32)vtable + 0x3c);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     ((League *)s)->fixture_list = result;
     return 1;
 }
@@ -913,7 +913,7 @@ void WcEuropeLeague::build_playoffs()
     KnockoutStage *stage;
     s32 count_4;
     s32 stage_entry;
-    Row59_446 *stage_rows;
+    LeagueTableEntry *stage_rows;
     s8 last_group;
     s8 playoff_index;
     s32 group;
@@ -968,7 +968,7 @@ void WcEuropeLeague::build_playoffs()
                         do {
                             stage_rows = stage->stage_teams;
                             stage_entry = (s32)&stage_rows[count_4];
-                            if (stage_rows[count_4].field_37 != 7) {
+                            if (stage_rows[count_4].outcome_status != 7) {
                                 staff_records->record_yearly_award((Club *)*(s32 *)stage_entry, this->competition, 1052, 100);
                                 competition_manager->activate_next_competition(stage->stage_teams[count_4].club->nation);
                                 entry_index_2 = entry_index;
@@ -1408,10 +1408,10 @@ void League::mark_qualified_runners_up()
                         table = (League *)((s32 *)this->child_stages)[group];
                     }
                     s32 count = table->team_count;
-                    LeagueTableEntry4 *entry = table->table_entries;
+                    LeagueTableEntry *entry = table->table_entries;
                     for (s32 i = 0; i < count; i = i + 1, entry = entry + 1) {
                         if (entry->club == best_club) {
-                            table->table_entries[i].outcome = 7;
+                            table->table_entries[i].outcome_status = 7;
                             ((V44_0 *)this)->call((s32)best_club, 7, group, 0, 0, 0);
                             return;
                         }
@@ -2172,7 +2172,7 @@ u32 League::add_preset_fixtures()
         if (count_2 == 0) {
             this->team_count = team_count;
             allocate_2 = (char *)allocate(this->team_count * 59);
-            this->table_entries = (LeagueTableEntry4 *)allocate_2;
+            this->table_entries = (LeagueTableEntry *)allocate_2;
             if (allocate_2 == 0) {
                 {
                     char file_name_1[256];

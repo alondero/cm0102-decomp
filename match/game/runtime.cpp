@@ -10,7 +10,7 @@ namespace here {
 
 extern "C" char *delete_object(s32 value)  // fn_00944c94
 {
-    return (char *)(here::free_memory(value));
+    return (char *)here::free_memory(value);
 }
 
 // fn_00944c9f exact alone
@@ -1146,12 +1146,12 @@ extern "C" void shut_down_program(s32 value, s32 value_2, s32 value_3)  // fn_00
 
 extern "C" void call_function_table(s32 value, s32 value_2)  // fn_009459ef
 {
-    while (*(u32 *)&value < (u32)value_2) {
-        s32 initializer = *(s32 *)*(u32 *)&value;
+    while ((u32)value < (u32)value_2) {
+        s32 initializer = *(s32 *)value;
         if (initializer != 0) {
             ((void (*)())initializer)();
         }
-        *(u32 *)&value += 4;
+        value += 4;
     }
 }
 
@@ -1809,13 +1809,13 @@ extern "C" __declspec(naked) void classify_power_exponent()  // fn_009461e5
 
 extern "C" u32 add_exit_handler(u32 exit_callback)  // fn_0094620d
 {
-    if (get_block_size((s32)((*(u32 * *)&exit_table))) < (u32)((u8 *)(*(u32 * *)&exit_table_end) - (u8 *)(*(u32 * *)&exit_table) + 4)) {
-        u32 *p = (u32 *)resize_memory_block((s32)((*(u32 * *)&exit_table)), get_block_size((s32)((*(u32 * *)&exit_table))) + 16);
+    if (get_block_size((s32)exit_table) < (u32)((u8 *)exit_table_end - (u8 *)exit_table + 4)) {
+        u32 *p = (u32 *)resize_memory_block((s32)exit_table, get_block_size((s32)exit_table) + 16);
         if (p == 0) {
             return 0;
         }
-        (*(u32 * *)&exit_table_end) = &p[(*(u32 * *)&exit_table_end) - (*(u32 * *)&exit_table)];
-        (*(u32 * *)&exit_table) = p;
+        exit_table_end = (s32)&p[(u32 *)exit_table_end - (u32 *)exit_table];
+        exit_table = (u32)p;
     }
     *(*(u32 * *)&exit_table_end)++ = exit_callback;
     return exit_callback;
@@ -1899,7 +1899,7 @@ extern "C" void __stdcall destroy_array_while_unwinding(u32 at, u32 size, s32 co
             at -= size;
             (((Object *)at)->*destroy)();
         }
-    } __except (end_if_thrown_by_cpp((u32 **)((u32)GetExceptionInformation()))) {
+    } __except (end_if_thrown_by_cpp((u32 **)(u32)GetExceptionInformation())) {
     }
 }
 
@@ -2116,12 +2116,12 @@ extern "C" char *copy_text_padded(char *destination, char *source, s32 max_lengt
     u32 source_word;
     s32 word_source;
     s8 current_byte;
-    if (*(u32 *)&max_length != 0) {
+    if (max_length != 0) {
         destination_cursor = (s32)destination;
-        if ((*(s32 *)&source & 3) == 0) {
-            dwords_left = *(u32 *)&max_length >> 2;
+        if (((s32)source & 3) == 0) {
+            dwords_left = (u32)max_length >> 2;
             destination_cursor = (s32)destination;
-            word_source = *(s32 *)&source;
+            word_source = (s32)source;
             if (dwords_left == 0) {
                 destination_cursor = (s32)destination;
                 goto go_on;
@@ -2129,14 +2129,14 @@ extern "C" char *copy_text_padded(char *destination, char *source, s32 max_lengt
             goto otherwise_2;
         }
         while (1) {
-            current_byte = *(s8 *)*(s32 *)&source;
+            current_byte = *(s8 *)source;
             (*(s32 *)&source)++;
             *(s8 *)destination_cursor = current_byte;
             destination_cursor++;
-            (*(u32 *)&max_length)--;
-            if (*(u32 *)&max_length != 0) {
+            (u32)max_length--;
+            if (max_length != 0) {
                 if (current_byte != 0) {
-                    if ((*(s32 *)&source & 3) == 0) {
+                    if (((s32)source & 3) == 0) {
                         break;
                     }
                 } else {
@@ -2144,123 +2144,123 @@ extern "C" char *copy_text_padded(char *destination, char *source, s32 max_lengt
                         do {
                             *(s8 *)destination_cursor = current_byte;
                             destination_cursor++;
-                            (*(u32 *)&max_length)--;
-                            if (*(u32 *)&max_length == 0) {
-                                return (char *)((s32)destination);
+                            (u32)max_length--;
+                            if (max_length == 0) {
+                                return destination;
                             }
                         } while ((destination_cursor & 3) != 0);
                     }
-                    length_low_byte = *(u32 *)&max_length;
-                    fill_dwords = *(u32 *)&max_length >> 2;
+                    length_low_byte = max_length;
+                    fill_dwords = (u32)max_length >> 2;
                     if (fill_dwords == 0) {
                         *(s8 *)destination_cursor = current_byte;
                         destination_cursor++;
-                        (*(u32 *)&max_length)--;
-                        if (*(u32 *)&max_length == 0) {
-                            return (char *)((s32)destination);
+                        (u32)max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
                         *(s8 *)destination_cursor = current_byte;
                         destination_cursor++;
-                        (*(u32 *)&max_length)--;
-                        if (*(u32 *)&max_length == 0) {
-                            return (char *)((s32)destination);
+                        (u32)max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
                         *(s8 *)destination_cursor = current_byte;
                         destination_cursor++;
-                        (*(u32 *)&max_length)--;
-                        if (*(u32 *)&max_length == 0) {
-                            return (char *)((s32)destination);
+                        (u32)max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
                         *(s8 *)destination_cursor = current_byte;
                         destination_cursor++;
-                        (*(u32 *)&max_length)--;
-                        if (*(u32 *)&max_length == 0) {
-                            return (char *)((s32)destination);
+                        (u32)max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
                         *(s8 *)destination_cursor = current_byte;
                         destination_cursor++;
-                        (*(u32 *)&max_length)--;
-                        if (*(u32 *)&max_length == 0) {
-                            return (char *)((s32)destination);
+                        (u32)max_length--;
+                        if (max_length == 0) {
+                            return destination;
                         }
                         goto otherwise;
                     }
                     goto go_on_4;
                 }
             } else {
-                return (char *)((s32)destination);
+                return destination;
             }
         }
-        dwords_left = *(u32 *)&max_length >> 2;
-        word_source = *(s32 *)&source;
+        dwords_left = (u32)max_length >> 2;
+        word_source = (s32)source;
         if (dwords_left != 0) {
             goto otherwise_2;
         }
         again:;
-        *(u32 *)&max_length = *(u32 *)&max_length & 3;
-        if (*(u32 *)&max_length == 0) {
-            return (char *)((s32)destination);
+        max_length = (u32)max_length & 3;
+        if (max_length == 0) {
+            return destination;
         }
         go_on:;
         do {
-            current_byte = *(s8 *)*(s32 *)&source;
+            current_byte = *(s8 *)source;
             (*(s32 *)&source)++;
             *(s8 *)destination_cursor = current_byte;
             destination_cursor++;
             if (current_byte == 0) {
-                (*(u32 *)&max_length)--;
-                if (*(u32 *)&max_length == 0) {
-                    return (char *)((s32)destination);
+                (u32)max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 *(s8 *)destination_cursor = current_byte;
                 destination_cursor++;
-                (*(u32 *)&max_length)--;
-                if (*(u32 *)&max_length == 0) {
-                    return (char *)((s32)destination);
+                (u32)max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 *(s8 *)destination_cursor = current_byte;
                 destination_cursor++;
-                (*(u32 *)&max_length)--;
-                if (*(u32 *)&max_length == 0) {
-                    return (char *)((s32)destination);
+                (u32)max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 *(s8 *)destination_cursor = current_byte;
                 destination_cursor++;
-                (*(u32 *)&max_length)--;
-                if (*(u32 *)&max_length == 0) {
-                    return (char *)((s32)destination);
+                (u32)max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 *(s8 *)destination_cursor = current_byte;
                 destination_cursor++;
-                (*(u32 *)&max_length)--;
-                if (*(u32 *)&max_length == 0) {
-                    return (char *)((s32)destination);
+                (u32)max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 *(s8 *)destination_cursor = current_byte;
                 destination_cursor++;
-                (*(u32 *)&max_length)--;
-                if (*(u32 *)&max_length == 0) {
-                    return (char *)((s32)destination);
+                (u32)max_length--;
+                if (max_length == 0) {
+                    return destination;
                 }
                 goto otherwise;
             }
-            (*(u32 *)&max_length)--;
-        } while (*(u32 *)&max_length != 0);
-        return (char *)((s32)destination);
+            (u32)max_length--;
+        } while (max_length != 0);
+        return destination;
         otherwise:;
         *(s8 *)destination_cursor = current_byte;
         destination_cursor++;
-        (*(u32 *)&max_length)--;
-        if (*(u32 *)&max_length == 0) {
-            return (char *)((s32)destination);
+        (u32)max_length--;
+        if (max_length == 0) {
+            return destination;
         }
         goto otherwise;
         otherwise_2:;
         while (1) {
-            length_low_byte = *(u32 *)&max_length;
-            tail_length_byte = *(u32 *)&max_length;
+            length_low_byte = max_length;
+            tail_length_byte = max_length;
             source_word = *(u32 *)word_source;
-            *(s32 *)&source = word_source + 4;
+            source = (char *)(word_source + 4);
             if (((~*(s32 *)word_source ^ *(s32 *)word_source + 0x7efefeff) & 0x81010100u) != 0) {
                 if ((s8)source_word != 0) {
                     if ((s8)(source_word >> 8) != 0) {
@@ -2284,7 +2284,7 @@ extern "C" char *copy_text_padded(char *destination, char *source, s32 max_lengt
             *(s32 *)destination_cursor = source_word;
             destination_cursor += 4;
             dwords_left--;
-            word_source = *(s32 *)&source;
+            word_source = (s32)source;
             if (dwords_left == 0) {
                 goto again;
             }
@@ -2305,13 +2305,13 @@ extern "C" char *copy_text_padded(char *destination, char *source, s32 max_lengt
             } while (fill_dwords != 0);
         }
         tail_bytes = tail_length_byte & 3;
-        *(u32 *)&max_length = tail_bytes;
+        max_length = tail_bytes;
         if (tail_bytes != 0) {
             goto otherwise;
         }
-        return (char *)((s32)destination);
+        return destination;
     }
-    return (char *)((s32)destination);
+    return destination;
 }
 
 // fn_009467ce exact
@@ -3325,14 +3325,14 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
             *(s32 *)&frame.text_3[12] = 0;
             frame.text_3[24] = 0;
             default_time = make_time_from_fields(1980, 1, 1, 0, 0, 0, -1);
-            ((Block221 *)file_status)->field_1c = default_time;
-            ((Block221 *)file_status)->field_18 = default_time;
-            ((Block221 *)file_status)->field_20 = default_time;
+            ((FileStatus *)file_status)->modification_time = default_time;
+            ((FileStatus *)file_status)->field_18 = default_time;
+            ((FileStatus *)file_status)->field_20 = default_time;
         } else {
             if (FileTimeToLocalFileTime((u32)frame.text_3, (u32)frame.text_4) != 0 && FileTimeToSystemTime((u32)frame.text_4, (u32)frame.values_3) != 0) {
                 packed_date = make_time_from_fields(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
                 access_time_low = frame.values_2[0];
-                ((Block221 *)file_status)->field_1c = packed_date;
+                ((FileStatus *)file_status)->modification_time = packed_date;
                 if (access_time_low != 0 || frame.values_2[1] != 0) {
                     if (FileTimeToLocalFileTime((u32)frame.values_2, (u32)frame.text_4) != 0 && FileTimeToSystemTime((u32)frame.text_4, (u32)frame.values_3) != 0) {
                         packed_date = make_time_from_fields(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
@@ -3344,9 +3344,9 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
                     }
                 }
                 creation_time_low = frame.values[0];
-                ((Block221 *)file_status)->field_18 = packed_date;
+                ((FileStatus *)file_status)->field_18 = packed_date;
                 if (creation_time_low == 0 && frame.values[1] == 0) {
-                    created_time = ((Block221 *)file_status)->field_1c;
+                    created_time = ((FileStatus *)file_status)->modification_time;
                 } else if (FileTimeToLocalFileTime((u32)frame.values, (u32)frame.text_4) != 0 && FileTimeToSystemTime((u32)frame.text_4, (u32)frame.values_3) != 0) {
                     created_time = make_time_from_fields(frame.values_3[0], frame.values_3[1], frame.values_3[3], frame.values_3[4], frame.values_3[5], frame.values_3[6], -1);
                 } else {
@@ -3355,7 +3355,7 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
                     result = -1;
                     return result;
                 }
-                ((Block221 *)file_status)->field_20 = created_time;
+                ((FileStatus *)file_status)->field_20 = created_time;
                 FindClose(find_handle);
             } else {
                 ;
@@ -3365,15 +3365,15 @@ extern "C" u32 get_file_status(char *text, s32 file_status)  // fn_009475b5
                 return result;
             }
         }
-        ((Block221 *)file_status)->field_6 = get_file_mode_bits(frame.file_attributes, text);
-        ((Block221 *)file_status)->field_14 = *(s32 *)&frame.text_3[12];
+        ((FileStatus *)file_status)->field_6 = get_file_mode_bits(frame.file_attributes, text);
+        ((FileStatus *)file_status)->field_14 = *(s32 *)&frame.text_3[12];
         drive_index = drive_number - 1;
-        ((Block221 *)file_status)->field_0 = drive_index;
-        ((Block221 *)file_status)->field_10 = drive_index;
-        ((Block221 *)file_status)->field_8 = 1;
-        ((Block221 *)file_status)->field_4 = 0;
-        ((Block221 *)file_status)->field_c = 0;
-        ((Block221 *)file_status)->field_a = 0;
+        ((FileStatus *)file_status)->field_0 = drive_index;
+        ((FileStatus *)file_status)->field_10 = drive_index;
+        ((FileStatus *)file_status)->field_8 = 1;
+        ((FileStatus *)file_status)->field_4 = 0;
+        ((FileStatus *)file_status)->field_c = 0;
+        ((FileStatus *)file_status)->field_a = 0;
         result = 0;
         return result;
     }
@@ -4351,7 +4351,7 @@ extern "C" void build_multibyte_case_tables()  // fn_009486b0
     u8 lowVector[256];
     u8 testString[256];
     CPINFO cpInfo;
-    if (get_code_page_info_import((*(u32 *)&multibyte_codepage), &cpInfo) == 1) {
+    if (get_code_page_info_import((u32)multibyte_codepage, &cpInfo) == 1) {
         for (ich = 0; ich < 256; ich++) {
             testString[ich] = (u8)ich;
         }
@@ -4361,9 +4361,9 @@ extern "C" void build_multibyte_case_tables()  // fn_009486b0
                 testString[ich] = 32;
             }
         }
-        get_character_types(1, testString, 256, wVector, (*(u32 *)&multibyte_codepage), (*(u32 *)&multibyte_locale), 0);
-        map_string_by_locale((*(u32 *)&multibyte_locale), 0x100, testString, 256, lowVector, 256, (*(u32 *)&multibyte_codepage), 0);
-        map_string_by_locale((*(u32 *)&multibyte_locale), 0x200, testString, 256, upVector, 256, (*(u32 *)&multibyte_codepage), 0);
+        get_character_types(1, testString, 256, wVector, (u32)multibyte_codepage, (u32)multibyte_locale, 0);
+        map_string_by_locale((u32)multibyte_locale, 0x100, testString, 256, lowVector, 256, (u32)multibyte_codepage, 0);
+        map_string_by_locale((u32)multibyte_locale, 0x200, testString, 256, upVector, 256, (u32)multibyte_codepage, 0);
         for (ich = 0; ich < 256; ich++) {
             if (wVector[ich] & 1) {
                 multibyte_char_types[ich + 1] |= 0x10;
@@ -4681,7 +4681,7 @@ extern "C" G9 *small_heap_next_search_header;  // g_00de43ec
 extern "C" G9 *find_small_block_region(u8 *p)  // fn_00948b90
 {
     G9 *h;
-    G9 *end = small_heap_header_list + heap_header_count;
+    G9 *end = (G9 *)(small_heap_header_list + heap_header_count);
     for (h = small_heap_header_list; h < end; h++) {
         if ((u32)(p - h->data) < 0x100000) {
             return h;
@@ -4731,7 +4731,7 @@ extern "C" void free_small_block(Header *header, u8 *alloc)  // fn_00948bbb
     Entry *prev;
     u32 indPrev;
     region = header->region;
-    u32 offset = alloc - header->data;
+    u32 offset = (u32)(alloc - header->data);
     s32 indGroup = offset >> 15;
     group = &region->grp[indGroup];
     entry = (Entry *)(alloc - 4);
@@ -5115,7 +5115,7 @@ extern "C" G9 *add_small_block_region()  // fn_009491ed
         heap_header_capacity += 16;
         small_heap_header_list = h;
     }
-    h = small_heap_header_list + heap_header_count;
+    h = (G9 *)(small_heap_header_list + heap_header_count);
     h->region = (u32 *)heap_allocate_import(heap_handle, 8, 0x41c4);
     if (h->region == 0) {
         return 0;
@@ -5406,7 +5406,7 @@ extern "C" void decommit_unused_pages(s32 count)  // fn_00949829
     s32 *preg;
     s32 *cur;
     u32 *pent;
-    preg = *(s32 **)&small_heap_rover;
+    preg = (s32 *)small_heap_rover;
     do {
         if (preg[4] != -1) {
             s32 decommitted = 0;
@@ -5415,7 +5415,7 @@ extern "C" void decommit_unused_pages(s32 count)  // fn_00949829
                 if (*pent == 240) {
                     if ((*(s32 (__stdcall **)(s32, s32, s32))virtual_free)(off + preg[4], 0x1000, 0x4000)) {
                         *pent = 0xffffffff;
-                        --*(s32 *)&old_heap_free_page_count;
+                        --old_heap_free_page_count;
                         if (preg[3] == 0 || (u32)preg[3] > (u32)pent) {
                             preg[3] = (s32)pent;
                         }
@@ -5441,7 +5441,7 @@ extern "C" void decommit_unused_pages(s32 count)  // fn_00949829
                 }
             }
         }
-    } while (preg != *(s32 **)&small_heap_rover && count > 0);
+    } while (preg != (s32 *)small_heap_rover && count > 0);
 }
 
 // fn_009498eb exact
@@ -5498,9 +5498,9 @@ extern "C" char *allocate_paragraph_block(s32 paragraphs)  // fn_00949987
 {
     s32 result;
     s32 first_page;
-    s32 new_region;
+    Preferences *new_region;
     s32 new_pages;
-    s32 open_region;
+    Preferences *open_region;
     s32 free_map_entry;
     s32 next_free_block;
     u32 page_map_entry;
@@ -5510,20 +5510,20 @@ extern "C" char *allocate_paragraph_block(s32 paragraphs)  // fn_00949987
     s32 commit_size;
     s32 map_scan;
     u32 map_entry;
-    s32 region;
+    Preferences *region;
     u32 first_map_entry;
     s32 wrapped_free_paragraphs;
     s32 wrapped_page_address;
     s32 free_paragraphs;
     s32 page_address;
     s32 region_data_base;
-    region = (*(s32 *)&small_heap_search_rover);
+    region = small_heap_search_rover;
     while (1) {
-        region_data_base = *(s32 *)(region + 16);
+        region_data_base = (s32)region->disliked_clubs[0];
         if (region_data_base != -1) {
-            map_entry = *(s32 *)(region + 8);
-            page_address = (map_entry - region - 24 >> 3) * 0x1000 + region_data_base;
-            if (map_entry < (u32)(region + 0x2018)) {
+            map_entry = (u32)region->favourite_clubs[1];
+            page_address = (map_entry - (s32)region - 24 >> 3) * 0x1000 + region_data_base;
+            if (map_entry < (u32)(region + 158)) {
                 do {
                     free_paragraphs = *(s32 *)map_entry;
                     if (free_paragraphs >= paragraphs && *(u32 *)(map_entry + 4) > (u32)paragraphs) {
@@ -5531,19 +5531,19 @@ extern "C" char *allocate_paragraph_block(s32 paragraphs)  // fn_00949987
                         if (result == 0) {
                             *(s32 *)(map_entry + 4) = paragraphs;
                         } else {
-                            (*(s32 *)&small_heap_search_rover) = region;
+                            small_heap_search_rover = region;
                             *(s32 *)map_entry -= paragraphs;
-                            *(s32 *)(region + 8) = map_entry;
-                            return (char *)(result);
+                            region->favourite_clubs[1] = (Club *)map_entry;
+                            return (char *)result;
                         }
                     }
                     map_entry += 8;
                     page_address += 0x1000;
-                } while (map_entry < (u32)(region + 0x2018));
+                } while (map_entry < (u32)(region + 158));
             }
-            first_map_entry = *(u32 *)(region + 8);
-            wrapped_page_address = *(s32 *)(region + 16);
-            map_entry = region + 24;
+            first_map_entry = (u32)region->favourite_clubs[1];
+            wrapped_page_address = (s32)region->disliked_clubs[0];
+            map_entry = (s32)region + 24;
             if (map_entry < first_map_entry) {
                 do {
                     wrapped_free_paragraphs = *(s32 *)map_entry;
@@ -5552,10 +5552,10 @@ extern "C" char *allocate_paragraph_block(s32 paragraphs)  // fn_00949987
                         if (result == 0) {
                             *(s32 *)(map_entry + 4) = paragraphs;
                         } else {
-                            (*(s32 *)&small_heap_search_rover) = region;
+                            small_heap_search_rover = region;
                             *(s32 *)map_entry -= paragraphs;
-                            *(s32 *)(region + 8) = map_entry;
-                            return (char *)(result);
+                            region->favourite_clubs[1] = (Club *)map_entry;
+                            return (char *)result;
                         }
                     }
                     wrapped_page_address += 0x1000;
@@ -5563,30 +5563,30 @@ extern "C" char *allocate_paragraph_block(s32 paragraphs)  // fn_00949987
                 } while (map_entry < first_map_entry);
             }
         }
-        region = *(s32 *)region;
-        if (region == (*(s32 *)&small_heap_search_rover)) {
-            open_region = (u32)small_heap_list;
-            while (*(s32 *)(open_region + 16) == -1 || *(s32 *)(open_region + 12) == 0) {
-                open_region = *(s32 *)open_region;
-                if (open_region == (u32)small_heap_list) {
-                    new_region = create_paragraph_region();
+        region = (Preferences *)region->id;
+        if (region == small_heap_search_rover) {
+            open_region = (Preferences *)small_heap_list;
+            while ((s32)open_region->disliked_clubs[0] == -1 || open_region->favourite_clubs[2] == 0) {
+                open_region = (Preferences *)open_region->id;
+                if ((s32)open_region == (u32)small_heap_list) {
+                    new_region = (Preferences *)create_paragraph_region();
                     if (new_region != 0) {
-                        first_page = *(s32 *)(new_region + 16);
+                        first_page = (s32)new_region->disliked_clubs[0];
                         *(s8 *)(first_page + 8) = paragraphs;
                         next_free_block = first_page + paragraphs + 8;
-                        (*(s32 *)&small_heap_search_rover) = new_region;
+                        small_heap_search_rover = new_region;
                         *(s32 *)first_page = next_free_block;
                         *(s32 *)(first_page + 4) = -paragraphs + 240;
-                        *(s32 *)(new_region + 24) -= (u8)paragraphs;
+                        *(s32 *)&new_region->disliked_clubs[2] -= (u8)paragraphs;
                         result = first_page + 256;
-                        return (char *)(result);
+                        return (char *)result;
                     }
                     result = 0;
-                    return (char *)(result);
+                    return (char *)result;
                 }
             }
-            free_map_entry = *(s32 *)(open_region + 12);
-            new_pages = (free_map_entry - open_region - 24 >> 3) * 0x1000 + *(s32 *)(open_region + 16);
+            free_map_entry = (s32)open_region->favourite_clubs[2];
+            new_pages = (free_map_entry - (s32)open_region - 24 >> 3) * 0x1000 + (s32)open_region->disliked_clubs[0];
             map_scan = free_map_entry;
             if (*(s32 *)free_map_entry == -1) {
                 count = 0;
@@ -5618,22 +5618,22 @@ extern "C" char *allocate_paragraph_block(s32 paragraphs)  // fn_00949987
                         count--;
                     } while (count != 0);
                 }
-                (*(s32 *)&small_heap_search_rover) = open_region;
-                map_end = open_region + 0x2018;
+                small_heap_search_rover = open_region;
+                map_end = (u32)(open_region + 158);
                 while (page_map_entry < map_end && *(s32 *)page_map_entry != -1) {
                     page_map_entry += 8;
                 }
-                *(s32 *)(open_region + 12) = page_map_entry < map_end ? page_map_entry : 0;
+                open_region->favourite_clubs[2] = (Club *)(page_map_entry < map_end ? page_map_entry : 0);
                 *(s8 *)(new_pages + 8) = paragraphs;
-                *(s32 *)(open_region + 8) = free_map_entry;
+                open_region->favourite_clubs[1] = (Club *)free_map_entry;
                 *(s32 *)free_map_entry -= paragraphs;
                 *(s32 *)(new_pages + 4) -= paragraphs;
                 result = new_pages + 256;
                 *(s32 *)new_pages = new_pages + paragraphs + 8;
-                return (char *)(result);
+                return (char *)result;
             }
             result = 0;
-            return (char *)(result);
+            return (char *)result;
         }
     }
 }
@@ -5966,17 +5966,17 @@ extern "C" u32 find_catch_for_foreign_exception(char *value, s32 value_2, s32 va
     s32 try_block_index;
     u32 local_c_2;
     s32 try_block_entry;
-    if (*(s32 *)&structured_exception_translator == 0 || (local_c_2 = here::call_exception_translator((s32)value, value_2, value_3, value_4, value_5, value_7, value_8)) == 0) {
+    if (structured_exception_translator == 0 || (local_c_2 = here::call_exception_translator((s32)value, value_2, value_3, value_4, value_5, value_7, value_8)) == 0) {
         try_block_entry = find_try_block_range(value_5, value_7, value_6, (u32)&try_block_index, (u32)&local_c);
         while (1) {
-            local_c_2 = *&try_block_index;
-            if (local_c_2 >= *(u32 *)&local_c) {
+            local_c_2 = try_block_index;
+            if (local_c_2 >= (u32)local_c) {
                 break;
             }
             if (value_6 >= *(s32 *)try_block_entry && value_6 <= *(s32 *)(try_block_entry + 4) && (*(s32 *)(*(s32 *)(try_block_entry + 12) * 16 + *(s32 *)(try_block_entry + 16) - 12) == 0 || *(s8 *)(*(s32 *)(*(s32 *)(try_block_entry + 12) * 16 + *(s32 *)(try_block_entry + 16) - 12) + 8) == 0)) {
                 here::enter_catch_block((s32)value, value_2, value_3, value_4, value_5, *(s32 *)(try_block_entry + 12) * 16 + *(s32 *)(try_block_entry + 16) - 16, 0, try_block_entry, value_7, value_8, 1);
             }
-            *&try_block_index += 1;
+            try_block_index += 1;
             try_block_entry += 20;
         }
     }
@@ -6369,17 +6369,17 @@ extern "C" s32 report_inconsistent_exception_tables()  // fn_0094a5e2
 extern "C" u8 *fill_bytes(u8 *to, s32 value, s32 count)  // fn_0094a640
 {
     u8 *p = to;
-    if (*(u32 *)&count >= 4) {
+    if ((u32)count >= 4) {
         u32 four = (u8)value * 0x01010101;
         while (((u32)p & 3) != 0) {
             *p++ = (u8)value;
-            (*(u32 *)&count)--;
+            (u32)count--;
         }
-        for (; *(u32 *)&count >= 4; *(u32 *)&count -= 4, p += 4) {
+        for (; (u32)count >= 4; *(u32 *)&count -= 4, p += 4) {
             *(u32 *)p = four;
         }
     }
-    while ((*(u32 *)&count)-- != 0) {
+    while ((u32)count-- != 0) {
         *p++ = (u8)value;
     }
     return to;
@@ -6515,7 +6515,7 @@ extern "C" s8 *format_exponent_notation(double *value, char *buf, s32 ndec, s32 
 {
     StrFlt *pflt;
     char *p;
-    if ((*(u8 *)&is_general_format)) {
+    if (is_general_format) {
         char *q = buf + (pending_float_digits->sign == 45);
         pflt = pending_float_digits;
         shift_text_right(q, ndec > 0);
@@ -6529,9 +6529,9 @@ extern "C" s8 *format_exponent_notation(double *value, char *buf, s32 ndec, s32 
     }
     if (ndec > 0) {
         *p = p[1];
-        *++p = (*(u8 *)&decimal_point);
+        *++p = decimal_point;
     }
-    p = copy_text(p + ndec + ((*(u8 *)&is_general_format) == 0), exponent_template_text);
+    p = copy_text(p + ndec + (is_general_format == 0), exponent_template_text);
     if (caps != 0) {
         *p = 69;
     }
@@ -6554,7 +6554,7 @@ extern "C" s8 *format_exponent_notation(double *value, char *buf, s32 ndec, s32 
         }
         p[1] += exp;
     }
-    return (s8 *)(buf);
+    return (s8 *)buf;
 }
 
 // fn_0094a913 plays
@@ -6702,11 +6702,11 @@ extern "C" char *format_float_number(s32 value, char *value_2, s32 value_3, s32 
 {
     if (value_3 != 101 && value_3 != 69) {
         if (value_3 == 102) {
-            return (char *)((s32)format_fixed_notation(value, (char *)((s32)value_2), value_4));
+            return format_fixed_notation(value, value_2, value_4);
         }
-        return (char *)(here::format_general_notation(value, (s32)value_2, value_4, value_5));
+        return (char *)here::format_general_notation(value, (s32)value_2, value_4, value_5);
     }
-    return (char *)((s32)format_exponent_notation((double *)value, (char *)((s32)value_2), value_4, value_5));
+    return (char *)format_exponent_notation((double *)value, value_2, value_4, value_5);
 }
 
 // fn_0094ab27 exact
@@ -7091,28 +7091,28 @@ extern "C" u8 *step_back_one_char(u8 *start, u8 *current)  // fn_0094b258
 extern "C" u32 set_error_from_system(s32 value)  // fn_0094b2a0
 {
     s32 count = 0;
-    *(s32 *)&dos_error_code = (u32)value;
+    dos_error_code = (u32)value;
     s32 result = (u32)system_error_map;
-    while (result < (s32)(u32)system_error_map_end) {
+    while (result < (s32)system_error_map_end) {
         if ((u32)value == *(s32 *)result) {
             s32 result_2 = *(s32 *)((u32)system_error_map_numbers + count * 8);
-            *(s32 *)&error_number = result_2;
+            error_number = result_2;
             return result_2;
         }
         result += 8;
         count++;
     }
     if ((u32)value >= 19 && (u32)value <= 36) {
-        *(s32 *)&error_number = 13;
+        error_number = 13;
         return result;
     }
     if ((u32)value >= 188) {
-        *(s32 *)&error_number = 8;
+        error_number = 8;
         if ((u32)value <= 202) {
             return result;
         }
     }
-    *(s32 *)&error_number = 22;
+    error_number = 22;
     return result;
 }
 
@@ -8078,9 +8078,9 @@ extern "C" s32 check_char_type(s32 c, s32 mask)  // fn_0094c322
     u16 t;
     s32 n;
     if ((u32)(c + 1) <= 0x100) {
-        return (*(u16 * *)&char_type_table)[c] & mask;
+        return ((u16 *)char_type_table)[c] & mask;
     }
-    if ((*(u16 * *)&char_type_table)[(u8)(c >> 8)] & 0x8000) {
+    if (((u16 *)char_type_table)[(u8)(c >> 8)] & 0x8000) {
         b[0] = (u8)(c >> 8);
         b[1] = (u8)c;
         b[2] = 0;
@@ -9435,9 +9435,9 @@ extern "C" s32 spawn_on_search_path(s32 value, char *value_2, s32 value_3, s32 v
     s32 last_char_pointer;
     s32 search_path_cursor;
     s32 search_path_variable;
-    result = spawn_with_extension_search(value, (char *)((s32)value_2), (char **)value_3, (char **)value_4);
-    if (result == -1 && error_number == 2 && (s32)find_multibyte_character((u8 *)((s32)value_2), 47) == 0) {
-        search_path_variable = (s32)get_environment_value((char *)((u32)search_path_variable_name));
+    result = spawn_with_extension_search(value, value_2, (char **)value_3, (char **)value_4);
+    if (result == -1 && error_number == 2 && find_multibyte_character((u8 *)value_2, 47) == 0) {
+        search_path_variable = (s32)get_environment_value(search_path_variable_name);
         if (search_path_variable != 0) {
             memory = allocate(260);
             if (memory != 0) {
@@ -9450,7 +9450,7 @@ extern "C" s32 spawn_on_search_path(s32 value, char *value_2, s32 value_3, s32 v
                             here::append_to_text(memory, (u32)path_separator);
                         }
                         directory_length = measure_text((char *)memory);
-                        if ((u32)(directory_length + measure_text((char *)((s32)value_2))) < 260) {
+                        if ((u32)(directory_length + measure_text(value_2)) < 260) {
                             here::append_to_text(memory, (s32)value_2);
                             result = spawn_with_extension_search(value, (char *)memory, (char **)value_3, (char **)value_4);
                             if (result == -1) {
@@ -9502,7 +9502,7 @@ extern "C" s32 spawn_with_extension_search(s32 mode, char *name, char **argv, ch
     base = (char *)find_last_multibyte_letter((u8 *)name, 47);
     if (base == 0) {
         if (end == 0 && (end = (char *)find_multibyte_character((u8 *)name, 58)) == 0) {
-            path = (char *)(void *)allocate(measure_text(name) + 3);
+            path = (char *)allocate(measure_text(name) + 3);
             if (path == 0) {
                 return -1;
             }
@@ -9519,7 +9519,7 @@ extern "C" s32 spawn_with_extension_search(s32 mode, char *name, char **argv, ch
             r = spawn_with_packed_environment(mode, path, (u32)argv, (u32)envp);
         }
     } else {
-        full = (char *)(void *)allocate(measure_text(path) + 5);
+        full = (char *)allocate(measure_text(path) + 5);
         if (full == 0) {
             return -1;
         }
@@ -9553,7 +9553,7 @@ extern "C" s32 spawn_with_packed_environment(u32 value, char *value_2, u32 value
     if (here::build_child_command_and_environment(value_3, value_4, &value_4, &value_3, (u32)value_2) == -1) {
         return -1;
     }
-    s32 result = start_child_program(value, (char *)((u32)value_2), value_4, value_3);
+    s32 result = start_child_program(value, value_2, value_4, value_3);
     fn_009452ca(value_4);
     fn_009452ca(value_3);
     return result;
@@ -9944,7 +9944,7 @@ extern "C" s32 __stdcall is_memory_word_readable(volatile u32 **at)  // fn_0094e
 {
     s32 readable;
     __try {
-        volatile u32 *p = *at;
+        volatile u32 *p = (u32 *)*at;
         readable = 1;
     } __except (GetExceptionCode() == 0xc0000005) {
         readable = 0;
@@ -10143,9 +10143,9 @@ extern "C" void build_argument_table()  // fn_0094e72c
     }
     get_module_file_name_import(0, ((char *)module_path_buffer), 260);
     program_path_text = ((char *)module_path_buffer);
-    cmdstart = *(*(char * *)&command_line_text) == 0 ? ((char *)module_path_buffer) : (*(char * *)&command_line_text);
+    cmdstart = *(char *)command_line_text == 0 ? ((char *)module_path_buffer) : (char *)command_line_text;
     split_command_line((u8 *)cmdstart, (u8 **)0, (u8 *)0, &numargs, &numchars);
-    p = (char **)(void *)allocate(numargs * 4 + numchars);
+    p = (char **)allocate(numargs * 4 + numchars);
     if (p == 0) {
         exit_with_runtime_error(8);
     }
@@ -10332,9 +10332,9 @@ extern "C" s8 *copy_process_environment_block()  // fn_0094e979
             } while (*wp != 0);
             wp++;
         }
-        wsize = wp - wenv + 1;
+        wsize = (s32)(wp - wenv + 1);
         size = WideCharToMultiByte(0, 0, wenv, wsize, 0, 0, 0, 0);
-        if (size == 0 || (out = (char *)(void *)allocate(size)) == 0) {
+        if (size == 0 || (out = (char *)allocate(size)) == 0) {
             FreeEnvironmentStringsW(wenv);
             return 0;
         }
@@ -10343,7 +10343,7 @@ extern "C" s8 *copy_process_environment_block()  // fn_0094e979
             out = 0;
         }
         FreeEnvironmentStringsW(wenv);
-        return (s8 *)(out);
+        return (s8 *)out;
     }
     if (env_strings_method == 2) {
     useA:
@@ -10357,15 +10357,15 @@ extern "C" s8 *copy_process_environment_block()  // fn_0094e979
             } while (*ap != 0);
             ap++;
         }
-        size = ap - aenv + 1;
-        out = (char *)(void *)allocate(size);
+        size = (s32)(ap - aenv + 1);
+        out = (char *)allocate(size);
         if (out == 0) {
             out = 0;
         } else {
             copy_overlapping_bytes(out, aenv, size);
         }
         FreeEnvironmentStringsA(aenv);
-        return (s8 *)(out);
+        return (s8 *)out;
     }
     return 0;
 }
@@ -10410,7 +10410,7 @@ extern "C" void show_runtime_error_message(s32 rterrnum)  // fn_0094eae4
     }
     if (rterrnum == runtime_error_message_table[tblindx].num) {
         if (error_output_mode == 1 || (error_output_mode == 0 && application_type == 1)) {
-            write_file_import(get_standard_handle_import(0xfffffff4), runtime_error_message_table[tblindx].txt, measure_text((char *)(runtime_error_message_table[tblindx].txt)), &bytes_written, 0);
+            write_file_import(get_standard_handle_import(0xfffffff4), runtime_error_message_table[tblindx].txt, measure_text((char *)runtime_error_message_table[tblindx].txt), &bytes_written, 0);
         } else if (rterrnum != 0xfc) {
             char progname[260];
             char *pch;
@@ -10419,15 +10419,15 @@ extern "C" void show_runtime_error_message(s32 rterrnum)  // fn_0094eae4
                 copy_text(progname, runtime_error_text_unknown_program);
             }
             pch = progname;
-            if (measure_text((char *)pch) + 1 > 60) {
-                pch += measure_text((char *)pch) - 59;
-                copy_text_padded(pch, (char *)commentary_line_text_1, 3);
+            if (measure_text(pch) + 1 > 60) {
+                pch += measure_text(pch) - 59;
+                copy_text_padded(pch, commentary_line_text_1, 3);
             }
             copy_text(outmsg, runtime_error_text_program);
-            append_to_text(outmsg, (char *)pch);
-            append_to_text(outmsg, (char *)paragraph_break);
-            append_to_text(outmsg, (char *)(runtime_error_message_table[tblindx].txt));
-            show_message_box_late_bound((char *)outmsg, (char *)runtime_error_box_title, 0x12010);
+            append_to_text(outmsg, pch);
+            append_to_text(outmsg, paragraph_break);
+            append_to_text(outmsg, (char *)runtime_error_message_table[tblindx].txt);
+            show_message_box_late_bound(outmsg, runtime_error_box_title, 0x12010);
         }
     }
 }
@@ -10657,7 +10657,7 @@ extern "C" u32 parse_integer_text(u8 *nptr, u8 **endptr, s32 ibase, s32 flags)  
         *endptr = p;
     }
     if (flags & 2) {
-        number = (u32)(-(s32)number);
+        number = (u32)-(s32)number;
     }
     return number;
 }
@@ -11655,7 +11655,7 @@ extern "C" s32 open_file_handle(char *path, s32 open_flags, s32 share_flags, u32
                             here::close_file_handle(file_handle);
                             return -1;
                         }
-                    } else if (read_from_handle(file_handle, (void *)((u32)((u8 *)&share_flags + 3)), 1) == 0 && (s8)((share_flags & 0xffffffu | 0 << 24) >> 24) == 26 && change_open_file_size(file_handle, *(s32 *)(text + 12)) == -1 || seek_file_handle(file_handle, 0, 0) == -1) {
+                    } else if (read_from_handle(file_handle, (void *)((u8 *)&share_flags + 3), 1) == 0 && (s8)((share_flags & 0xffffffu | 0 << 24) >> 24) == 26 && change_open_file_size(file_handle, *(s32 *)(text + 12)) == -1 || seek_file_handle(file_handle, 0, 0) == -1) {
                         here::close_file_handle(file_handle);
                         return -1;
                     }
@@ -12209,7 +12209,7 @@ extern "C" u32 start_child_program(s32 wait_mode, char *program_path, u32 comman
             return result;
         }
     }
-    string_cursor = *(s32 *)&command_line;
+    string_cursor = command_line;
     *(s32 *)(frame.text_48 + 16) = string_cursor;
     while (1) {
         if (*(s8 *)string_cursor != 0) {
@@ -12227,7 +12227,7 @@ extern "C" u32 start_child_program(s32 wait_mode, char *program_path, u32 comman
     }
     here::fill_bytes((u32)frame.text_4, 0, 68);
     *(s32 *)frame.text_4 = 68;
-    handle_count = (*(s32 *)&file_handle_count);
+    handle_count = file_handle_count;
     if (handle_count != 0) {
         last_handle = handle_count - 1;
         do {
@@ -12303,12 +12303,12 @@ extern "C" u32 start_child_program(s32 wait_mode, char *program_path, u32 comman
             CloseHandle(*(s32 *)frame.text_48);
         } else if (wait_mode == 4) {
             CloseHandle(*(s32 *)frame.text_48);
-            *(s32 *)&command_line = zero_value;
+            command_line = zero_value;
         } else {
-            *(s32 *)&command_line = *(s32 *)frame.text_48;
+            command_line = *(s32 *)frame.text_48;
         }
         CloseHandle(*(s32 *)(frame.text_48 + 4));
-        result = *(s32 *)&command_line;
+        result = command_line;
         return result;
     }
     ;
@@ -13536,21 +13536,21 @@ extern "C" u32 convert_extended_to_digits(u32 mantissa_low, u32 mantissa_high, s
         *(s8 *)(output_record + 2) = 32;
     }
     mantissa_upper = *(u32 *)((u8 *)&mantissa_low + 4);
-    if (biased_exponent != 0 || mantissa_upper != 0 || *(s32 *)&mantissa_low != mantissa_upper) {
+    if (biased_exponent != 0 || mantissa_upper != 0 || mantissa_low != mantissa_upper) {
         if (biased_exponent == 0x7fff) {
             *(s16 *)output_record = 1;
-            if ((mantissa_upper != 0x80000000u || *(s32 *)&mantissa_low != 0) && (mantissa_upper & 0x40000000) == 0) {
+            if ((mantissa_upper != 0x80000000u || mantissa_low != 0) && (mantissa_upper & 0x40000000) == 0) {
                 copy_text(output_record + 4, (u32)signalling_nan_text);
                 *(s8 *)(output_record + 3) = 6;
             } else if (sign_bit != 0 && mantissa_upper == -0x40000000) {
-                if (*(s32 *)&mantissa_low == 0) {
+                if (mantissa_low == 0) {
                     copy_text(output_record + 4, (u32)indefinite_number_text);
                     *(s8 *)(output_record + 3) = 5;
                 } else {
                     copy_text(output_record + 4, (u32)quiet_nan_text);
                     *(s8 *)(output_record + 3) = 6;
                 }
-            } else if (mantissa_upper == 0x80000000u && *(s32 *)&mantissa_low == 0) {
+            } else if (mantissa_upper == 0x80000000u && mantissa_low == 0) {
                 copy_text(output_record + 4, (u32)float_infinity_text);
                 *(s8 *)(output_record + 3) = 5;
             } else {
@@ -13590,7 +13590,7 @@ extern "C" u32 convert_extended_to_digits(u32 mantissa_low, u32 mantissa_high, s
         binary_shift = *(u16 *)&frame.part_16 - 0x3ffe;
         *&frame.part_16 = 0;
         for (left = 8; left != 0; left--) {
-            shift_three_words_left((u32 *)((u32)&frame.part_c));
+            shift_three_words_left((u32 *)(u32)&frame.part_c);
         }
         if (binary_shift < 0) {
             right_shifts = (u8)-binary_shift;
@@ -13606,10 +13606,10 @@ extern "C" u32 convert_extended_to_digits(u32 mantissa_low, u32 mantissa_high, s
         if (digits_left > 0) {
             do {
                 memcpy((s32 *)&mantissa_low, (s32 *)&frame.part_c, 12);
-                shift_three_words_left((u32 *)((u32)&frame.part_c));
-                shift_three_words_left((u32 *)((u32)&frame.part_c));
+                shift_three_words_left((u32 *)(u32)&frame.part_c);
+                shift_three_words_left((u32 *)(u32)&frame.part_c);
                 here::add_three_word_numbers((u32)&frame.part_c, (u32)&mantissa_low);
-                shift_three_words_left((u32 *)((u32)&frame.part_c));
+                shift_three_words_left((u32 *)(u32)&frame.part_c);
                 next_digit = *(s8 *)((u8 *)&frame.part_16 + 1);
                 *(s8 *)((u8 *)&frame.part_16 + 1) = 0;
                 digits_left--;
@@ -14100,7 +14100,7 @@ extern "C" u32 multiply_extended_numbers(s32 destination, s32 operand)  // fn_00
     u16 *operand_word;
     u16 *destination_word;
     operand_sign_exponent = (u16)*(s16 *)(operand + 10);
-    ((Block164 *)sum)->field_0 = 0;
+    ((ExtendedProduct *)sum)->field_0 = 0;
     *(s32 *)(sum + 4) = 0;
     *(s32 *)(sum + 8) = 0;
     destination_sign_exponent = *(u16 *)(destination + 10);
@@ -14179,19 +14179,19 @@ extern "C" u32 multiply_extended_numbers(s32 destination, s32 operand)  // fn_00
                     }
                 }
             }
-            if (*(u16 *)sum > 0x8000 || (((Block164 *)sum)->field_0 & 0x1ffff) == 0x18000) {
+            if (*(u16 *)sum > 0x8000 || (((ExtendedProduct *)sum)->field_0 & 0x1ffff) == 0x18000) {
                 if (*(s32 *)(sum + 2) == -1) {
                     *(s32 *)(sum + 2) = 0;
-                    if (((Block164 *)sum)->field_6 == -1) {
-                        ((Block164 *)sum)->field_6 = 0;
-                        if (((Block164 *)sum)->field_a == -1) {
+                    if (((ExtendedProduct *)sum)->mantissa_middle == -1) {
+                        ((ExtendedProduct *)sum)->mantissa_middle = 0;
+                        if (((ExtendedProduct *)sum)->mantissa_high == -1) {
                             result++;
-                            ((Block164 *)sum)->field_a = -0x8000;
+                            ((ExtendedProduct *)sum)->mantissa_high = -0x8000;
                         } else {
-                            ((Block164 *)sum)->field_a += 1;
+                            ((ExtendedProduct *)sum)->mantissa_high += 1;
                         }
                     } else {
-                        ((Block164 *)sum)->field_6 += 1;
+                        ((ExtendedProduct *)sum)->mantissa_middle += 1;
                     }
                 } else {
                     *(s32 *)(sum + 2) += 1;

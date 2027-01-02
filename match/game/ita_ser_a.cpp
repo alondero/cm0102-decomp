@@ -436,22 +436,22 @@ RoundScheduleEntry *ItaSerA::get_round_schedule(s8 stage, s32 count_out, s32 ext
         }
         set_round_day((s32)allocate_2, 0, 13, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)allocate_2, 0, 19, 4, 1, 6, 1, this->year, 0);
-        allocate_2->field_7 = 160;
-        allocate_2->field_9 = 0;
-        allocate_2->field_b = 0;
-        allocate_2->field_d = 512;
-        allocate_2->field_17 = 5;
+        allocate_2->round_name_id = 160;
+        allocate_2->round_number = 0;
+        allocate_2->draw_flags = 0;
+        allocate_2->match_flags = 512;
+        allocate_2->fixture_priority = 5;
         allocate_2->team_count = this->tiebreak_tie_count * 2;
         allocate_2->tie_count = this->tiebreak_tie_count;
-        allocate_2->field_1c = this->tiebreak_tie_count * 2;
-        allocate_2->field_f = 3;
-        allocate_2->field_1e = 0;
-        allocate_2->field_20 = 0;
-        allocate_2->field_21 = 2;
-        allocate_2->field_22 = 3;
-        allocate_2->field_5c = 0;
-        allocate_2->field_60 = 0;
-        allocate_2->field_64 = 0;
+        allocate_2->new_entrant_count = this->tiebreak_tie_count * 2;
+        allocate_2->match_rule_flags = 3;
+        allocate_2->first_new_entrant = 0;
+        allocate_2->max_replays = 0;
+        allocate_2->leg_count = 2;
+        allocate_2->replay_or_leg_gap_days = 3;
+        allocate_2->appearance_money = 0;
+        allocate_2->winner_prize = 0;
+        allocate_2->loser_prize = 0;
         return allocate_2;
     }
     return 0;
@@ -471,7 +471,7 @@ u32 League::collect_division_clubs_ita_ser_a()
     this->team_count = 18;
     allocate_2 = (char *)allocate(1062);
     s16 index = 0;
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(ita_ser_a_source, 595);
         return 0;
@@ -783,23 +783,23 @@ s32 League::award_club_outcome_ita_ser_a(Club *club, s32 outcome, s8 position, s
                     memcpy((s32 *)text, (s32 *)&this->table_entries[j], 59);
                     memcpy((s32 *)&this->table_entries[j], (s32 *)&this->table_entries[j - 1], 59);
                     memcpy((s32 *)&this->table_entries[j - 1], (s32 *)text, 59);
-                    this->table_entries[j].table_position = j;
-                    this->table_entries[j - 1].table_position = j - 1;
-                    this->table_entries[j].outcome = -1;
-                    this->table_entries[j - 1].outcome = -1;
+                    this->table_entries[j].position_index = j;
+                    this->table_entries[j - 1].position_index = j - 1;
+                    this->table_entries[j].outcome_status = -1;
+                    this->table_entries[j - 1].outcome_status = -1;
                     break;
                 }
                 if (j < this->team_count && (this->table_entries[j + 1].club == rivals->home_club || this->table_entries[j + 1].club == rivals->away_club)) {
-                    this->table_entries[j].table_position = j;
-                    this->table_entries[j + 1].table_position = j + 1;
-                    this->table_entries[j].outcome = -1;
-                    this->table_entries[j + 1].outcome = -1;
+                    this->table_entries[j].position_index = j;
+                    this->table_entries[j + 1].position_index = j + 1;
+                    this->table_entries[j].outcome_status = -1;
+                    this->table_entries[j + 1].outcome_status = -1;
                     break;
                 }
             }
         }
         for (i = 0; i < this->team_count; i++) {
-            if (this->table_entries[i].outcome == 1) {
+            if (this->table_entries[i].outcome_status == 1) {
                 goto done;
             }
         }
@@ -1144,8 +1144,8 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
             table_entries = (char *)this->table_entries;
             s32 count_4 = 0;
             do {
-                if (((LeagueTableEntry4 *)table_entries)[count_4].points == ((LeagueTableEntry4 *)table_entries)[count_4 + 1].points && *(s8 *)((u32)&frame.part_c + count_4) != *(s8 *)((u32)frame.text_d + count_4)) {
-                    this->sort_teams_level_on_points(((LeagueTableEntry4 *)table_entries)[count_3].points);
+                if (((LeagueTableEntry *)table_entries)[count_4].points == ((LeagueTableEntry *)table_entries)[count_4 + 1].points && *(s8 *)((u32)&frame.part_c + count_4) != *(s8 *)((u32)frame.text_d + count_4)) {
+                    this->sort_teams_level_on_points(((LeagueTableEntry *)table_entries)[count_3].points);
                     this->stage = (char *)1;
                     this->child_stages = (char *)allocate(4);
                     ((V28_0 *)this)->call();

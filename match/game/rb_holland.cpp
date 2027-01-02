@@ -61,7 +61,7 @@ void T::record_international_cards(u8 *card, MatchFixture *match)
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(((PlayerCardTally *)card)->person_id, 1);
+        u8 *p = (u8 *)get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d] == 1) {
             count = 1;
             reason = 2;
@@ -89,8 +89,8 @@ void T::record_international_cards(u8 *card, MatchFixture *match)
             news.fe = -1;
             news.ff = 0;
             news.b2 = !card[0x48];
-            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
+            ((T *)discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }

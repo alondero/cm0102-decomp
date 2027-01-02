@@ -398,7 +398,7 @@ void write_manager_club_comment_news(NewsObject *news, s32 full, CompText *comp_
         subject_common_name = (char *)news->get_value(9);
         s32 award_index = news->get_value(10);
         club = &clubs[club_index];
-        s32 award_row = (s32)&((Row101 *)all_awards)[award_index];
+        s32 award_row = (s32)&((AwardDefinition *)all_awards)[award_index];
         {
             char text_2[400];
             format_name_by_indexes(first_index, second_index, common_index, text_2, 400, 1, person_index);
@@ -726,7 +726,7 @@ void draw_association_meeting_screen()
     s16 light_grey_colour_2 = light_grey_colour;
     *(s32 *)frame.row = 0;
     ((CompText *)&text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour_2, 0, 0);
-    display = (Display *)page_displays[current_page].display;
+    display = page_displays[current_page].display;
     *(s32 *)frame.row += 2;
     s16 table = display->create_area(110, 140, 780, 545, 2, (char *)&frame.option_table_columns, columns, 0, 1, 0, -1);
     s8 option = 1;
@@ -737,7 +737,7 @@ void draw_association_meeting_screen()
         if (choice == option) {
             grey_colour_2 = yellow_colour;
         }
-        s16 button_index = ((SearchEditSession *)&screens)->add_button(table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour_2, text_buffer, 100, option);
+        s16 button_index = screens.add_button(table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour_2, text_buffer, 100, option);
         if (option == 1) {
             screens.set_page_value(2, button_index, 0);
         }
@@ -746,11 +746,11 @@ void draw_association_meeting_screen()
         *(s8 *)&frame.part_a[2] = option;
     } while (option <= 2);
     draw_menubar(4, 0);
-    s16 table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)frame.part_a, 1, 0, 1, frame.colour, -1);
+    s16 table_2 = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)frame.part_a, 1, 0, 1, frame.colour, -1);
     format_text(text_buffer, cancel_label);
-    ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
+    screens.add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, 0);
     format_text(text_buffer, confirm_label);
-    ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
+    screens.add_button(table_2, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, 0);
 }
 
 // fn_0058b0f0 exact
@@ -997,7 +997,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_0058b560 exact
-ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
+CupRound *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
     char unused[256];
     char unused_2[256];
@@ -1009,7 +1009,7 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
         }
         *(s16 *)round_count = 3;
         *(s16 *)extra_days = stage + 1001;
-        ScheduledRound2 *group_rounds = (ScheduledRound2 *)allocate(195);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(195);
         if (group_rounds == 0) {
             REPORT_ERROR(fifa_confed_source, 149);
             return 0;
@@ -1028,7 +1028,7 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
                 set_round_draw((s32)group_rounds, 1, 1, 2, 2, 3, 4);
                 set_round_draw((s32)group_rounds, 2, 0, 4, 1, 3, 4);
                 set_round_draw((s32)group_rounds, 2, 1, 4, 2, 3, 64);
-                return group_rounds;
+                return (CupRound *)group_rounds;
             }
         } else {
             set_round_draw((s32)group_rounds, 0, 0, 6, 1, 3, 4);
@@ -1038,7 +1038,7 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
             set_round_draw((s32)group_rounds, 2, 0, 3, 1, 3, 4);
             set_round_draw((s32)group_rounds, 2, 1, 3, 2, 3, 64);
         }
-        return group_rounds;
+        return (CupRound *)group_rounds;
     }
     if (stage == 1) {
         value = 0;
@@ -1047,7 +1047,7 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
         }
         *(s16 *)round_count = 3;
         *(s16 *)extra_days = 0;
-        ScheduledRound2 *final_rounds = (ScheduledRound2 *)allocate(312);
+        CupRound *final_rounds = (CupRound *)allocate(312);
         if (final_rounds == 0) {
             REPORT_ERROR(fifa_confed_source, 199);
             return 0;
@@ -1075,40 +1075,40 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
         final_rounds->loser_prize_money = 0;
         set_round_day((s32)final_rounds, 1, 7, 7, 0, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 1, 9, 7, 0, 2, 1, this->year, 4);
-        *(s16 *)((s32)final_rounds + 111) = 150;
-        *(s16 *)((s32)final_rounds + 113) = 1;
-        *(s16 *)((s32)final_rounds + 115) = 0;
-        *(s16 *)((s32)final_rounds + 117) = 131;
-        *(s8 *)((s32)final_rounds + 127) = 10;
-        *(s16 *)((s32)final_rounds + 128) = 2;
-        *(s16 *)((s32)final_rounds + 130) = 1;
-        *(s16 *)((s32)final_rounds + 132) = 0;
-        *(s16 *)((s32)final_rounds + 119) = 0;
-        *(s16 *)((s32)final_rounds + 134) = 0;
-        *(s8 *)((s32)final_rounds + 136) = 0;
-        *(s8 *)((s32)final_rounds + 137) = 1;
-        *(s8 *)((s32)final_rounds + 138) = 0;
-        *(s32 *)((s32)final_rounds + 196) = 0;
-        *(s32 *)((s32)final_rounds + 200) = 0;
-        *(s32 *)((s32)final_rounds + 204) = 0;
+        final_rounds[1].round_name_id = 150;
+        final_rounds[1].fixture_round_number = 1;
+        final_rounds[1].draw_rule_flags = 0;
+        final_rounds[1].first_match_rule_flags = 131;
+        final_rounds[1].fixture_priority = 10;
+        final_rounds[1].team_count = 2;
+        final_rounds[1].tie_count = 1;
+        final_rounds[1].new_entrant_count = 0;
+        final_rounds[1].match_rule_flags = 0;
+        final_rounds[1].first_new_entrant = 0;
+        final_rounds[1].max_replays = 0;
+        final_rounds[1].legs_per_tie = 1;
+        final_rounds[1].replay_delay_days = 0;
+        final_rounds[1].match_prize_money = 0;
+        final_rounds[1].winner_prize_money = 0;
+        final_rounds[1].loser_prize_money = 0;
         set_round_day((s32)final_rounds, 2, 7, 7, 0, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 2, 8, 7, 0, 1, 1, this->year, 64);
-        *(s16 *)((s32)final_rounds + 215) = 140;
-        *(s16 *)((s32)final_rounds + 217) = 2;
-        *(s16 *)((s32)final_rounds + 219) = 0;
-        *(s16 *)((s32)final_rounds + 221) = 131;
-        *(s8 *)((s32)final_rounds + 231) = 10;
-        *(s16 *)((s32)final_rounds + 232) = 2;
-        *(s16 *)((s32)final_rounds + 234) = 1;
-        *(s16 *)((s32)final_rounds + 236) = 0;
-        *(s16 *)((s32)final_rounds + 223) = 0;
-        *(s16 *)((s32)final_rounds + 238) = 0;
-        *(s8 *)((s32)final_rounds + 240) = 0;
-        *(s8 *)((s32)final_rounds + 241) = 1;
-        *(s8 *)((s32)final_rounds + 242) = 0;
-        *(s32 *)((s32)final_rounds + 300) = 0;
-        *(s32 *)((s32)final_rounds + 304) = 0;
-        *(s32 *)((s32)final_rounds + 308) = 0;
+        final_rounds[2].round_name_id = 140;
+        final_rounds[2].fixture_round_number = 2;
+        final_rounds[2].draw_rule_flags = 0;
+        final_rounds[2].first_match_rule_flags = 131;
+        final_rounds[2].fixture_priority = 10;
+        final_rounds[2].team_count = 2;
+        final_rounds[2].tie_count = 1;
+        final_rounds[2].new_entrant_count = 0;
+        final_rounds[2].match_rule_flags = 0;
+        final_rounds[2].first_new_entrant = 0;
+        final_rounds[2].max_replays = 0;
+        final_rounds[2].legs_per_tie = 1;
+        final_rounds[2].replay_delay_days = 0;
+        final_rounds[2].match_prize_money = 0;
+        final_rounds[2].winner_prize_money = 0;
+        final_rounds[2].loser_prize_money = 0;
         return final_rounds;
     }
     return 0;
@@ -1177,7 +1177,7 @@ u32 League::init_group_clubs_fifa_confed()
     char *allocate_2;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(fifa_confed_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 448);
@@ -1248,7 +1248,7 @@ u32 T::set_up_rules()  // fn_0058bdb0
     u32 result = ((V3c_0 *)self)->call(0xffffffffu, self + 0xa9, self + 0x3a, 0);
     *(u32 *)(self + 0xba) = result;
     u16 word40 = *(u16 *)(self + 0x40);
-    ((T *)(s16 *)buffer)->set_date(0x14, 1, word40, 5);
+    ((T *)buffer)->set_date(0x14, 1, word40, 5);
     u16 first_word = buffer[0];
     *(u16 *)(self + 0xb8) = 0;
     *(u16 *)(self + 0xb6) = first_word;
@@ -1260,7 +1260,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 FifaConfed::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b)
+s32 FifaConfed::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, MatchReportSide *param_b)
 {
     if (event < 1) {
         if (stage == 6) {

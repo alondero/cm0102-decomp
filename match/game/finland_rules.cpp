@@ -53,8 +53,8 @@ void FinlandRules::update_staff_awards()
     if (staff_b != 0) {
         ((MonthAward *)this->month_awards[11])->record_winner(staff_b->id, staff_b->club->id, staff_records->current_month, staff_records->current_year);
     }
-    ((MonthAward *)this->month_awards[5])->pick_month_winner((Nation *)this->field_a, -1);
-    ((MonthAward *)this->month_awards[10])->pick_month_winner((Nation *)this->field_a, -1);
+    ((MonthAward *)this->month_awards[5])->pick_month_winner((Nation *)this->month_ratings, -1);
+    ((MonthAward *)this->month_awards[10])->pick_month_winner((Nation *)this->month_ratings, -1);
 }
 
 // fn_005a9930 exact

@@ -95,7 +95,7 @@ SaoPauloChampionshipObject::SaoPauloChampionshipObject(u16 year, u32 competition
     *(u16 *)((u8 *)self + 0x40) = year;
     *(u32 *)((u8 *)self + 4) = competition;
     *((u8 *)self + 0x50) = 7;
-    if (((T *)(s32 *)self)->load_stored_league(1) != 0) {
+    if (((T *)self)->load_stored_league(1) != 0) {
         return;
     }
     *((u8 *)self + 0x51) = 0x0f;
@@ -103,64 +103,64 @@ SaoPauloChampionshipObject::SaoPauloChampionshipObject(u16 year, u32 competition
     *(u32 *)((u8 *)self + 0x30) = (u32)-1;
     *(u32 *)((u8 *)self + 0x2c) = 1;
     *(u32 *)((u8 *)self + 0x0c) = allocate(4);
-    if (((T *)(void *)self)->set_up_rules() == 0) {
+    if (((T *)self)->set_up_rules() == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
             here::split_path((u32)bra_reg_sp_source, 0, 0, (void *)file_name, (void *)file_type);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x4d);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x4d);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(u32)self)->fill_entrant_clubs_bra_reg_sp() == 0) {
+    if (((T *)self)->fill_entrant_clubs_bra_reg_sp() == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
             here::split_path((u32)bra_reg_sp_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x54);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x54);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32 *)self)->make_fixture_list() == 0) {
+    if (((T *)self)->make_fixture_list() == 0) {
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
             here::split_path((u32)bra_reg_sp_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x5b);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x5b);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32)(u32)self)->sort_table(0) == 0) {
+    if (((T *)self)->sort_table(0) == 0) {
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
             here::split_path((u32)bra_reg_sp_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x64);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x64);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    created = (u32 *)(u32)new CompetitionStatsObject((u32)self);
+    created = (u32 *)new CompetitionStatsObject((u32)self);
     *(u32 *)((u8 *)self + 8) = (u32)created;
-    if ((u32)created == 0) {
+    if (created == 0) {
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
             here::split_path((u32)bra_reg_sp_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x6b);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x6b);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     } else {
-        ((T *)(u32)self)->rank_entrants();
+        ((T *)self)->rank_entrants();
         return;
     }
 }
@@ -276,7 +276,7 @@ SaoPauloChampionshipBase::~SaoPauloChampionshipBase()
 }
 
 // fn_0043c5a0 exact
-Row65_198 *BraRegSp::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
+CupRound *BraRegSp::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -288,7 +288,7 @@ Row65_198 *BraRegSp::get_round_schedule(s8 stage, s32 out_round_count, s32 out_s
         }
         *(s16 *)out_round_count = 15;
         *(s16 *)out_schedule_id = 0;
-        Row65_198 *league_rounds = (Row65_198 *)allocate(975);
+        LeagueRound *league_rounds = (LeagueRound *)allocate(975);
         if (league_rounds == 0) {
             REPORT_ERROR(bra_reg_sp_source, 168);
             return 0;
@@ -349,7 +349,7 @@ Row65_198 *BraRegSp::get_round_schedule(s8 stage, s32 out_round_count, s32 out_s
         set_round_draw((s32)league_rounds, 13, 2, -1, -1, -1, 0);
         set_round_date((s32)league_rounds, 14, 20, 4, 0, 6, 1, this->year, 0);
         set_round_draw((s32)league_rounds, 14, 0, -1, -1, -1, 0);
-        return league_rounds;
+        return (CupRound *)league_rounds;
     }
     zero_fill = 0;
     if (stage == 0) {
@@ -358,47 +358,47 @@ Row65_198 *BraRegSp::get_round_schedule(s8 stage, s32 out_round_count, s32 out_s
         }
         *(s16 *)out_round_count = 2;
         *(s16 *)out_schedule_id = 0;
-        Row65_198 *playoff_rounds = (Row65_198 *)allocate(208);
+        CupRound *playoff_rounds = (CupRound *)allocate(208);
         if (playoff_rounds == 0) {
             REPORT_ERROR(bra_reg_sp_source, 280);
             return 0;
         }
         set_round_day((s32)playoff_rounds, 0, 21, 4, 0, 6, this->year);
         set_round_dates_with_time((s32)playoff_rounds, 0, 27, 4, 0, 6, 1, this->year, 0);
-        playoff_rounds->field_7 = 130;
-        playoff_rounds->field_9 = 0;
-        playoff_rounds->field_b = 0;
-        playoff_rounds->field_d = 512;
-        playoff_rounds->field_17 = 8;
-        playoff_rounds->field_18 = 4;
-        playoff_rounds->field_1a = 2;
-        playoff_rounds->field_1c = 4;
-        playoff_rounds->field_f = 2052;
-        playoff_rounds->field_1e = 0;
-        playoff_rounds->field_20 = 0;
-        playoff_rounds->field_21 = 2;
-        playoff_rounds->field_22 = 7;
-        *(s32 *)((s32)playoff_rounds + 92) = 0;
-        *(s32 *)((s32)playoff_rounds + 96) = 0;
-        *(s32 *)((s32)playoff_rounds + 100) = 0;
+        playoff_rounds->round_name_id = 130;
+        playoff_rounds->fixture_round_number = 0;
+        playoff_rounds->draw_rule_flags = 0;
+        playoff_rounds->first_match_rule_flags = 512;
+        playoff_rounds->fixture_priority = 8;
+        playoff_rounds->team_count = 4;
+        playoff_rounds->tie_count = 2;
+        playoff_rounds->new_entrant_count = 4;
+        playoff_rounds->match_rule_flags = 2052;
+        playoff_rounds->first_new_entrant = 0;
+        playoff_rounds->max_replays = 0;
+        playoff_rounds->legs_per_tie = 2;
+        playoff_rounds->replay_delay_days = 7;
+        playoff_rounds->match_prize_money = 0;
+        playoff_rounds->winner_prize_money = 0;
+        playoff_rounds->loser_prize_money = 0;
         set_round_day((s32)playoff_rounds, 1, 4, 5, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff_rounds, 1, 10, 5, 0, 6, 1, this->year, 0);
-        *(s16 *)((s32)playoff_rounds + 113) = 1;
-        *(s16 *)((s32)playoff_rounds + 130) = 1;
-        *(s16 *)((s32)playoff_rounds + 111) = 150;
-        *(s16 *)((s32)playoff_rounds + 115) = 0;
-        *(s16 *)((s32)playoff_rounds + 117) = 0;
-        *(s8 *)((s32)playoff_rounds + 127) = 8;
-        *(s16 *)((s32)playoff_rounds + 128) = 2;
-        *(s16 *)((s32)playoff_rounds + 132) = 0;
-        *(s16 *)((s32)playoff_rounds + 119) = 2052;
-        *(s16 *)((s32)playoff_rounds + 134) = 0;
-        *(s8 *)((s32)playoff_rounds + 136) = 0;
-        *(s8 *)((s32)playoff_rounds + 137) = 2;
-        *(s8 *)((s32)playoff_rounds + 138) = 7;
-        *(s32 *)((s32)playoff_rounds + 196) = 0;
-        *(s32 *)((s32)playoff_rounds + 200) = 0xa4cb8;
-        *(s32 *)((s32)playoff_rounds + 204) = 0x2ab98;
+        playoff_rounds[1].fixture_round_number = 1;
+        playoff_rounds[1].tie_count = 1;
+        playoff_rounds[1].round_name_id = 150;
+        playoff_rounds[1].draw_rule_flags = 0;
+        playoff_rounds[1].first_match_rule_flags = 0;
+        playoff_rounds[1].fixture_priority = 8;
+        playoff_rounds[1].team_count = 2;
+        playoff_rounds[1].new_entrant_count = 0;
+        playoff_rounds[1].match_rule_flags = 2052;
+        playoff_rounds[1].first_new_entrant = 0;
+        playoff_rounds[1].max_replays = 0;
+        playoff_rounds[1].legs_per_tie = 2;
+        playoff_rounds[1].replay_delay_days = 7;
+        playoff_rounds[1].match_prize_money = 0;
+        playoff_rounds[1].winner_prize_money = 0xa4cb8;
+        playoff_rounds[1].loser_prize_money = 0x2ab98;
         return playoff_rounds;
     }
     return 0;
@@ -415,7 +415,7 @@ u32 League::fill_entrant_clubs_bra_reg_sp()
     s8 count = 0;
     this->team_count = 16;
     entries = (char *)allocate(944);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(bra_reg_sp_source, 345);
         return 0;

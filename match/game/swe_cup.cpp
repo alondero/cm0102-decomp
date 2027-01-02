@@ -213,7 +213,7 @@ SwedishCupObject::SwedishCupObject(s16 year, s32 competition)
     self->discipline_rules_id = 29;
     self->is_draw_complete = 0;
     self->entrant_clubs = 0;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         s32 round_count = self->stage_count;
         if (round_count > 0) {
             self->stages = allocate(round_count * 4);
@@ -363,7 +363,7 @@ SweCupBase::~SweCupBase()
 }
 
 // fn_0088cf40 exact
-RoundSchedule2 *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_id, s32 draw_flag)
+CupRound *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_id, s32 draw_flag)
 {
     char unused[256];
     char unused_2[256];
@@ -376,59 +376,59 @@ RoundSchedule2 *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_i
         }
         *(s16 *)stage_count = 2;
         *(s16 *)name_id = round + 1124;
-        RoundSchedule2 *group_stages = (RoundSchedule2 *)allocate(208);
+        CupRound *group_stages = (CupRound *)allocate(208);
         if (group_stages == 0) {
             REPORT_ERROR(swe_cup_source, 203);
             return 0;
         }
         set_round_day((s32)group_stages, 0, 15, 6, 0, 5, this->year);
         set_round_dates_with_time((s32)group_stages, 0, 27, 6, 0, 6, 1, this->year, 0);
-        group_stages->round_name_id = 10;
-        group_stages->round_number = 0;
-        group_stages->field_b = 1;
-        group_stages->match_rule_flags = 131;
-        group_stages->fixture_priority = 4;
+        group_stages->round_name_id = (s16)10;
+        group_stages->fixture_round_number = 0;
+        group_stages->draw_rule_flags = (s16)1;
+        group_stages->first_match_rule_flags = (s16)131;
+        group_stages->fixture_priority = (s8)4;
         if (round % 2 == 0) {
             team_count = 30;
-            group_stages->team_count = 30;
-            group_stages->tie_count = 15;
+            group_stages->team_count = (s16)30;
+            group_stages->tie_count = (s16)15;
         } else {
             team_count = 28;
-            group_stages->tie_count = 14;
-            group_stages->team_count = 28;
+            group_stages->tie_count = (s16)14;
+            group_stages->team_count = (s16)28;
         }
-        group_stages->new_entrant_count = team_count;
-        group_stages->replay_rule_flags = 0;
-        group_stages->first_entrant_index = 0;
+        group_stages->new_entrant_count = (s16)team_count;
+        group_stages->match_rule_flags = 0;
+        group_stages->first_new_entrant = 0;
         group_stages->max_replays = 0;
-        group_stages->leg_count = 1;
+        group_stages->legs_per_tie = (s8)1;
         group_stages->replay_delay_days = 0;
-        *(s32 *)((s32)group_stages + 92) = 0;
-        *(s32 *)((s32)group_stages + 96) = -1;
-        *(s32 *)((s32)group_stages + 100) = 0;
+        group_stages->match_prize_money = 0;
+        group_stages->winner_prize_money = -1;
+        group_stages->loser_prize_money = 0;
         set_round_day((s32)group_stages, 1, 28, 6, 0, 0, this->year);
         set_round_dates_with_time((s32)group_stages, 1, 27, 7, 0, 2, 2, this->year, 0);
-        *(s16 *)((s32)group_stages + 111) = 20;
-        *(s16 *)((s32)group_stages + 113) = 1;
-        *(s16 *)((s32)group_stages + 115) = 1;
-        *(s16 *)((s32)group_stages + 117) = 131;
-        *(s16 *)((s32)group_stages + 119) = 0;
-        *(s8 *)((s32)group_stages + 127) = 4;
-        *(s16 *)((s32)group_stages + 128) = 16;
-        *(s16 *)((s32)group_stages + 130) = 8;
+        group_stages[1].round_name_id = (s16)20;
+        group_stages[1].fixture_round_number = (s16)1;
+        group_stages[1].draw_rule_flags = (s16)1;
+        group_stages[1].first_match_rule_flags = (s16)131;
+        group_stages[1].match_rule_flags = 0;
+        group_stages[1].fixture_priority = (s8)4;
+        group_stages[1].team_count = (s16)16;
+        group_stages[1].tie_count = (s16)8;
         if (round % 2 == 0) {
-            *(s16 *)((s32)group_stages + 132) = 1;
-            *(s16 *)((s32)group_stages + 134) = 30;
+            group_stages[1].new_entrant_count = (s16)1;
+            group_stages[1].first_new_entrant = (s16)30;
         } else {
-            *(s16 *)((s32)group_stages + 132) = 2;
-            *(s16 *)((s32)group_stages + 134) = 28;
+            group_stages[1].new_entrant_count = (s16)2;
+            group_stages[1].first_new_entrant = (s16)28;
         }
-        *(s8 *)((s32)group_stages + 136) = 0;
-        *(s8 *)((s32)group_stages + 137) = 1;
-        *(s8 *)((s32)group_stages + 138) = 0;
-        *(s32 *)((s32)group_stages + 196) = 0;
-        *(s32 *)((s32)group_stages + 200) = -1;
-        *(s32 *)((s32)group_stages + 204) = 0;
+        group_stages[1].max_replays = 0;
+        group_stages[1].legs_per_tie = (s8)1;
+        group_stages[1].replay_delay_days = 0;
+        group_stages[1].match_prize_money = 0;
+        group_stages[1].winner_prize_money = -1;
+        group_stages[1].loser_prize_money = 0;
         return group_stages;
     }
     if (round == 7) {
@@ -438,119 +438,119 @@ RoundSchedule2 *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_i
         }
         *(s16 *)stage_count = 6;
         *(s16 *)name_id = 0;
-        RoundSchedule2 *cup_stages = (RoundSchedule2 *)allocate(624);
+        CupRound *cup_stages = (CupRound *)allocate(624);
         if (cup_stages == 0) {
             REPORT_ERROR(swe_cup_source, 281);
             return 0;
         }
         set_round_day((s32)cup_stages, 0, 29, 7, 0, 3, this->year);
         set_round_dates_with_time((s32)cup_stages, 0, 25, 8, 0, 2, 2, this->year, 0);
-        cup_stages->round_name_id = 30;
-        cup_stages->round_number = 0;
-        cup_stages->field_b = 1;
-        cup_stages->match_rule_flags = 131;
-        cup_stages->replay_rule_flags = 0;
-        cup_stages->fixture_priority = 4;
-        cup_stages->team_count = 64;
-        cup_stages->tie_count = 32;
-        cup_stages->new_entrant_count = 64;
-        cup_stages->first_entrant_index = 0;
+        cup_stages->round_name_id = (s16)30;
+        cup_stages->fixture_round_number = 0;
+        cup_stages->draw_rule_flags = (s16)1;
+        cup_stages->first_match_rule_flags = (s16)131;
+        cup_stages->match_rule_flags = 0;
+        cup_stages->fixture_priority = (s8)4;
+        cup_stages->team_count = (s16)64;
+        cup_stages->tie_count = (s16)32;
+        cup_stages->new_entrant_count = (s16)64;
+        cup_stages->first_new_entrant = 0;
         cup_stages->max_replays = 0;
-        cup_stages->leg_count = 1;
+        cup_stages->legs_per_tie = (s8)1;
         cup_stages->replay_delay_days = 0;
-        *(s32 *)((s32)cup_stages + 92) = 0;
-        *(s32 *)((s32)cup_stages + 96) = -1;
-        *(s32 *)((s32)cup_stages + 100) = 0;
+        cup_stages->match_prize_money = 0;
+        cup_stages->winner_prize_money = -1;
+        cup_stages->loser_prize_money = 0;
         set_round_day((s32)cup_stages, 1, 26, 8, 0, 3, this->year);
         set_round_dates_with_time((s32)cup_stages, 1, 29, 2, 1, 6, 1, this->year, 0);
-        *(s16 *)((s32)cup_stages + 111) = 40;
-        *(s16 *)((s32)cup_stages + 113) = 1;
-        *(s16 *)((s32)cup_stages + 115) = 1;
-        *(s16 *)((s32)cup_stages + 117) = 131;
-        *(s16 *)((s32)cup_stages + 119) = 0;
-        *(s8 *)((s32)cup_stages + 127) = 4;
-        *(s16 *)((s32)cup_stages + 128) = 32;
-        *(s16 *)((s32)cup_stages + 130) = 16;
-        *(s16 *)((s32)cup_stages + 132) = 0;
-        *(s16 *)((s32)cup_stages + 134) = 0;
-        *(s8 *)((s32)cup_stages + 136) = 0;
-        *(s8 *)((s32)cup_stages + 137) = 0;
-        *(s8 *)((s32)cup_stages + 138) = 0;
-        *(s32 *)((s32)cup_stages + 196) = 0;
-        *(s32 *)((s32)cup_stages + 200) = -1;
-        *(s32 *)((s32)cup_stages + 204) = 0;
+        cup_stages[1].round_name_id = (s16)40;
+        cup_stages[1].fixture_round_number = (s16)1;
+        cup_stages[1].draw_rule_flags = (s16)1;
+        cup_stages[1].first_match_rule_flags = (s16)131;
+        cup_stages[1].match_rule_flags = 0;
+        cup_stages[1].fixture_priority = (s8)4;
+        cup_stages[1].team_count = (s16)32;
+        cup_stages[1].tie_count = (s16)16;
+        cup_stages[1].new_entrant_count = 0;
+        cup_stages[1].first_new_entrant = 0;
+        cup_stages[1].max_replays = 0;
+        cup_stages[1].legs_per_tie = 0;
+        cup_stages[1].replay_delay_days = 0;
+        cup_stages[1].match_prize_money = 0;
+        cup_stages[1].winner_prize_money = -1;
+        cup_stages[1].loser_prize_money = 0;
         set_round_day((s32)cup_stages, 2, 30, 2, 1, 0, this->year);
         set_round_dates_with_time((s32)cup_stages, 2, 9, 3, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)cup_stages + 215) = 50;
-        *(s16 *)((s32)cup_stages + 217) = 2;
-        *(s16 *)((s32)cup_stages + 219) = 1;
-        *(s16 *)((s32)cup_stages + 221) = 131;
-        *(s8 *)((s32)cup_stages + 231) = 4;
-        *(s16 *)((s32)cup_stages + 232) = 16;
-        *(s16 *)((s32)cup_stages + 234) = 8;
-        *(s16 *)((s32)cup_stages + 236) = 0;
-        *(s16 *)((s32)cup_stages + 223) = 3;
-        *(s16 *)((s32)cup_stages + 238) = 0;
-        *(s8 *)((s32)cup_stages + 240) = 0;
-        *(s8 *)((s32)cup_stages + 241) = 1;
-        *(s8 *)((s32)cup_stages + 242) = 0;
-        *(s32 *)((s32)cup_stages + 300) = 0;
-        *(s32 *)((s32)cup_stages + 304) = -1;
-        *(s32 *)((s32)cup_stages + 308) = 0;
+        cup_stages[2].round_name_id = (s16)50;
+        cup_stages[2].fixture_round_number = (s16)2;
+        cup_stages[2].draw_rule_flags = (s16)1;
+        cup_stages[2].first_match_rule_flags = (s16)131;
+        cup_stages[2].fixture_priority = (s8)4;
+        cup_stages[2].team_count = (s16)16;
+        cup_stages[2].tie_count = (s16)8;
+        cup_stages[2].new_entrant_count = 0;
+        cup_stages[2].match_rule_flags = (s16)3;
+        cup_stages[2].first_new_entrant = 0;
+        cup_stages[2].max_replays = 0;
+        cup_stages[2].legs_per_tie = (s8)1;
+        cup_stages[2].replay_delay_days = 0;
+        cup_stages[2].match_prize_money = 0;
+        cup_stages[2].winner_prize_money = -1;
+        cup_stages[2].loser_prize_money = 0;
         set_round_day((s32)cup_stages, 3, 10, 3, 1, 3, this->year);
         set_round_dates_with_time((s32)cup_stages, 3, 30, 3, 1, 2, 2, this->year, 0);
-        *(s16 *)((s32)cup_stages + 319) = 120;
-        *(s16 *)((s32)cup_stages + 321) = 3;
-        *(s16 *)((s32)cup_stages + 323) = 0;
-        *(s16 *)((s32)cup_stages + 325) = 131;
-        *(s8 *)((s32)cup_stages + 335) = 6;
-        *(s16 *)((s32)cup_stages + 336) = 8;
-        *(s16 *)((s32)cup_stages + 338) = 4;
-        *(s16 *)((s32)cup_stages + 340) = 0;
-        *(s16 *)((s32)cup_stages + 327) = 0;
-        *(s16 *)((s32)cup_stages + 342) = 0;
-        *(s8 *)((s32)cup_stages + 344) = 0;
-        *(s8 *)((s32)cup_stages + 345) = 1;
-        *(s8 *)((s32)cup_stages + 346) = 0;
-        *(s32 *)((s32)cup_stages + 404) = 0;
-        *(s32 *)((s32)cup_stages + 408) = -1;
-        *(s32 *)((s32)cup_stages + 412) = 0;
+        cup_stages[3].round_name_id = (s16)120;
+        cup_stages[3].fixture_round_number = (s16)3;
+        cup_stages[3].draw_rule_flags = 0;
+        cup_stages[3].first_match_rule_flags = (s16)131;
+        cup_stages[3].fixture_priority = (s8)6;
+        cup_stages[3].team_count = (s16)8;
+        cup_stages[3].tie_count = (s16)4;
+        cup_stages[3].new_entrant_count = 0;
+        cup_stages[3].match_rule_flags = 0;
+        cup_stages[3].first_new_entrant = 0;
+        cup_stages[3].max_replays = 0;
+        cup_stages[3].legs_per_tie = (s8)1;
+        cup_stages[3].replay_delay_days = 0;
+        cup_stages[3].match_prize_money = 0;
+        cup_stages[3].winner_prize_money = -1;
+        cup_stages[3].loser_prize_money = 0;
         set_round_day((s32)cup_stages, 4, 1, 4, 1, 3, this->year);
         set_round_dates_with_time((s32)cup_stages, 4, 7, 4, 1, 2, 1, this->year, 0);
-        *(s16 *)((s32)cup_stages + 423) = 130;
-        *(s16 *)((s32)cup_stages + 425) = 4;
-        *(s16 *)((s32)cup_stages + 427) = 0;
-        *(s16 *)((s32)cup_stages + 429) = 131;
-        *(s8 *)((s32)cup_stages + 439) = 6;
-        *(s16 *)((s32)cup_stages + 440) = 4;
-        *(s16 *)((s32)cup_stages + 442) = 2;
-        *(s16 *)((s32)cup_stages + 444) = 0;
-        *(s16 *)((s32)cup_stages + 431) = 0;
-        *(s16 *)((s32)cup_stages + 446) = 0;
-        *(s8 *)((s32)cup_stages + 448) = 0;
-        *(s8 *)((s32)cup_stages + 449) = 0;
-        *(s8 *)((s32)cup_stages + 450) = 0;
-        *(s32 *)((s32)cup_stages + 508) = 0;
-        *(s32 *)((s32)cup_stages + 512) = -1;
-        *(s32 *)((s32)cup_stages + 516) = 0;
+        cup_stages[4].round_name_id = (s16)130;
+        cup_stages[4].fixture_round_number = (s16)4;
+        cup_stages[4].draw_rule_flags = 0;
+        cup_stages[4].first_match_rule_flags = (s16)131;
+        cup_stages[4].fixture_priority = (s8)6;
+        cup_stages[4].team_count = (s16)4;
+        cup_stages[4].tie_count = (s16)2;
+        cup_stages[4].new_entrant_count = 0;
+        cup_stages[4].match_rule_flags = 0;
+        cup_stages[4].first_new_entrant = 0;
+        cup_stages[4].max_replays = 0;
+        cup_stages[4].legs_per_tie = 0;
+        cup_stages[4].replay_delay_days = 0;
+        cup_stages[4].match_prize_money = 0;
+        cup_stages[4].winner_prize_money = -1;
+        cup_stages[4].loser_prize_money = 0;
         set_round_day((s32)cup_stages, 5, 8, 4, 1, 3, this->year);
         set_round_dates_with_time((s32)cup_stages, 5, 21, 4, 1, 2, 1, this->year, 4);
-        *(s16 *)((s32)cup_stages + 527) = 150;
-        *(s16 *)((s32)cup_stages + 529) = 5;
-        *(s16 *)((s32)cup_stages + 531) = 0;
-        *(s16 *)((s32)cup_stages + 533) = 0;
-        *(s8 *)((s32)cup_stages + 543) = 6;
-        *(s16 *)((s32)cup_stages + 544) = 2;
-        *(s16 *)((s32)cup_stages + 546) = 1;
-        *(s16 *)((s32)cup_stages + 548) = 0;
-        *(s16 *)((s32)cup_stages + 535) = 131;
-        *(s16 *)((s32)cup_stages + 550) = 0;
-        *(s8 *)((s32)cup_stages + 552) = 0;
-        *(s8 *)((s32)cup_stages + 553) = 2;
-        *(s8 *)((s32)cup_stages + 554) = 7;
-        *(s32 *)((s32)cup_stages + 612) = 0;
-        *(s32 *)((s32)cup_stages + 616) = -1;
-        *(s32 *)((s32)cup_stages + 620) = 0;
+        cup_stages[5].round_name_id = (s16)150;
+        cup_stages[5].fixture_round_number = (s16)5;
+        cup_stages[5].draw_rule_flags = 0;
+        cup_stages[5].first_match_rule_flags = 0;
+        cup_stages[5].fixture_priority = (s8)6;
+        cup_stages[5].team_count = (s16)2;
+        cup_stages[5].tie_count = (s16)1;
+        cup_stages[5].new_entrant_count = 0;
+        cup_stages[5].match_rule_flags = (s16)131;
+        cup_stages[5].first_new_entrant = 0;
+        cup_stages[5].max_replays = 0;
+        cup_stages[5].legs_per_tie = (s8)2;
+        cup_stages[5].replay_delay_days = (s8)7;
+        cup_stages[5].match_prize_money = 0;
+        cup_stages[5].winner_prize_money = -1;
+        cup_stages[5].loser_prize_money = 0;
         return cup_stages;
     }
     return 0;
@@ -936,7 +936,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 SweCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, Fixture *match, Row1573_418 *extra)
+s32 SweCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, Fixture *match, MatchReportSide *extra)
 {
     if (stage < 7) {
         if (outcome == -1 || outcome == 2) {

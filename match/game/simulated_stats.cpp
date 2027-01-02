@@ -40,7 +40,7 @@ s32 T::init(s32 save_file)  // fn_0084b940
         char cd_executable_path[260];
         char find_result[276];
     } frame;
-    s32 self = (s32)this;
+    SimulatedStats *self = (SimulatedStats *)this;
 
 
 
@@ -89,7 +89,7 @@ s32 T::init(s32 save_file)  // fn_0084b940
                     do {
                         if (GetDriveTypeA(drive) == 5) {
                             here::print_to_text((u32)frame.cd_executable_path, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                            if (find_first_matching_file((char *)((u32)frame.cd_executable_path), (FileSearch *)((u32)frame.find_result), 0) != 0) {
+                            if (find_first_matching_file((char *)(u32)frame.cd_executable_path, (FileSearch *)(u32)frame.find_result, 0) != 0) {
                                 here::close_file_search((u32)frame.find_result);
                             } else {
                                 goto go_on;
@@ -109,46 +109,46 @@ s32 T::init(s32 save_file)  // fn_0084b940
 go_on:;
     if (save_file != 0) {
         ((T *)self)->load(save_file);
-        return self;
+        return (s32)self;
     }
-    club_list = allocate(*(s32 *)&club_count * 4);
+    club_list = allocate(club_count * 4);
     if (club_list == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)simulated_stats_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(simulated_stats_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 73);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         here::shut_down_game();
         do_nothing_at_all();
         here::exit_program(-1);
     }
-    if (*(s32 *)&club_count > 0) {
-        reserve_division_address = *(s32 *)&clubs + 96;
+    if (club_count > 0) {
+        reserve_division_address = (s32)&clubs->reserve_division;
         i = 0;
         list_write_address = club_list;
         do {
             division = *(s32 *)(reserve_division_address - 9);
-            if (division == 0 || *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)division * 4) == 0) {
+            if (division == 0 || *(s32 *)((s32)competition_objects + *(s32 *)division * 4) == 0) {
                 reserve_division = *(s32 *)reserve_division_address;
-                if ((reserve_division == 0 || *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)reserve_division * 4) == 0) && ((T *)(*(s32 *)&competition_manager))->is_human_or_all_star_club(i * 581 + *(s32 *)&clubs) == 0) {
+                if ((reserve_division == 0 || *(s32 *)((s32)competition_objects + *(s32 *)reserve_division * 4) == 0) && ((T *)competition_manager)->is_human_or_all_star_club((s32)&clubs[i]) == 0) {
                     club_total++;
                     next_write_address = list_write_address + 4;
-                    *(s32 *)list_write_address = ((Club *)(i * 581 + *(s32 *)&clubs))->id;
+                    *(s32 *)list_write_address = (&clubs[i])->id;
                     list_write_address = next_write_address;
                 }
             }
             i++;
             reserve_division_address += 581;
-        } while (i < *(s32 *)&club_count);
+        } while (i < club_count);
     }
     groups = club_total / 16;
     leftover = club_total % 16;
-    *(s32 *)self = groups;
+    self->group_count = groups;
     if (leftover != 0) {
-        *(s32 *)self = groups + 1;
+        self->group_count = groups + 1;
     }
     clubs_to_sort = club_total;
     if (club_total - 1 > 0) {
@@ -164,7 +164,7 @@ go_on:;
                 do {
                     first_id = *(s32 *)first_address;
                     other_id = *(s32 *)other_address;
-                    if (((Club *)(*(s32 *)&clubs + first_id * 581))->reputation < ((Club *)(*(s32 *)&clubs + other_id * 581))->reputation) {
+                    if ((&clubs[first_id])->reputation < (&clubs[other_id])->reputation) {
                         *(s32 *)sort_address = other_id;
                         *(s32 *)other_address = first_id;
                     }
@@ -201,27 +201,27 @@ go_on:;
             }
         }
     }
-    *(s32 *)(self + 4) = allocate(*(s32 *)self * 68);
+    self->groups = (char *)allocate(self->group_count * 68);
     next_club_index = 0;
-    for (group_index = 0; group_index < *(s32 *)self; group_index++) {
+    for (group_index = 0; group_index < self->group_count; group_index++) {
         slot = 0;
         source_address = club_list + next_club_index * 4;
-        *(s32 *)(group_index * 68 + *(s32 *)(self + 4)) = 0;
+        *(s32 *)(group_index * 68 + (s32)self->groups) = 0;
         while (slot < 16) {
             if (next_club_index == club_total) {
                 {
                     u8 source_file_name[256];
                     u8 source_extension[256];
-                    split_path((char *)((u32)simulated_stats_source), (char *)0, (char *)0, (char *)((s32)source_file_name), (char *)((s32)source_extension));
+                    split_path(simulated_stats_source, (char *)0, (char *)0, (char *)source_file_name, (char *)source_extension);
                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), source_file_name, source_extension, 149);
                     here::show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
             }
             next_source_address = source_address + 4;
-            *(s32 *)(*(s32 *)(self + 4) + *(s32 *)(group_index * 68 + *(s32 *)(self + 4)) * 4 + group_index * 17 * 4 + 4) = *(s32 *)source_address;
+            *(s32 *)((s32)self->groups + *(s32 *)(group_index * 68 + (s32)self->groups) * 4 + group_index * 17 * 4 + 4) = *(s32 *)source_address;
             next_club_index++;
-            *(s32 *)(*(s32 *)(self + 4) + group_index * 68) += 1;
+            *(s32 *)((s32)self->groups + group_index * 68) += 1;
             if (leftover != 0 && group_index < -leftover + 16 && slot == 14) {
                 break;
             }
@@ -230,7 +230,7 @@ go_on:;
         }
     }
     free_memory(club_list);
-    return self;
+    return (s32)self;
 }
 
 // fn_0084be10 exact

@@ -1335,10 +1335,10 @@ s32 T::format_numeric_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 248);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1346,10 +1346,10 @@ s32 T::format_numeric_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 255);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1366,7 +1366,7 @@ s32 T::format_numeric_date(s32 out_text, s16 size, u8 time_of_day)
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1403,10 +1403,10 @@ s32 T::format_short_numeric_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 306);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1414,10 +1414,10 @@ s32 T::format_short_numeric_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 313);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1438,7 +1438,7 @@ s32 T::format_short_numeric_date(s32 out_text, s16 size, u8 time_of_day)
     } else if (get_current_language() == 10) {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1454,7 +1454,7 @@ s32 T::format_short_numeric_date(s32 out_text, s16 size, u8 time_of_day)
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1500,10 +1500,10 @@ u32 T::format_weekday_numeric_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 385);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1511,10 +1511,10 @@ u32 T::format_weekday_numeric_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 392);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1550,14 +1550,14 @@ u32 T::format_weekday_numeric_date(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)date_text, (u32)weekday_name_text);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)weekday_numeric_date_format, 100, (u32)date_text, date, month + 1, year % 100);
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1592,7 +1592,7 @@ u32 T::format_weekday_numeric_date(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)date_text, (u32)weekday_name_text);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)weekday_numeric_date_time_format, 100, (u32)date_text, date, month + 1, year % 100, (u32)numeric_date_buffer);
@@ -1629,10 +1629,10 @@ u32 T::format_short_weekday_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 447);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1640,10 +1640,10 @@ u32 T::format_short_weekday_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 454);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1679,14 +1679,14 @@ u32 T::format_short_weekday_date(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)long_date_text, (u32)weekday_short_text_saturday);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)short_weekday_date_text_plain, (u32)long_date_text, (s32)format_ordinal(date, 1), (s32)get_short_month_name(month), year);
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1721,7 +1721,7 @@ u32 T::format_short_weekday_date(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)long_date_text, (u32)weekday_short_text_saturday);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)short_weekday_date_text_with_time, (u32)long_date_text, (s32)format_ordinal(date, 1), (s32)get_short_month_name(month), year, (u32)numeric_date_buffer);
@@ -1754,10 +1754,10 @@ s32 T::format_short_month_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)out_text, (char *)out_text, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)out_text, (char *)out_text, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 507);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1765,10 +1765,10 @@ s32 T::format_short_month_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 514);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1784,7 +1784,7 @@ s32 T::format_short_month_date(s32 out_text, s16 size, u8 time_of_day)
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1830,10 +1830,10 @@ u32 T::format_short_day_month(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 564);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1841,10 +1841,10 @@ u32 T::format_short_day_month(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 571);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1880,14 +1880,14 @@ u32 T::format_short_day_month(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)long_date_text, (u32)weekday_short_text_saturday);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)short_day_month_text_plain, (u32)long_date_text, (s32)format_ordinal(date, 1), (s32)get_short_month_name(month));
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)numeric_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(numeric_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)numeric_date_buffer, (u32)date_format_3, (u32)empty_text);
@@ -1922,7 +1922,7 @@ u32 T::format_short_day_month(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)long_date_text, (u32)weekday_short_text_saturday);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)short_day_month_text_with_time, (u32)long_date_text, (s32)format_ordinal(date, 1), (s32)get_short_month_name(month), (u32)numeric_date_buffer);
@@ -1959,10 +1959,10 @@ u32 T::format_long_weekday_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 624);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1970,10 +1970,10 @@ u32 T::format_long_weekday_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 631);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -2009,14 +2009,14 @@ u32 T::format_long_weekday_date(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)date_text, (u32)weekday_name_text);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)long_weekday_date_text_plain, 100, (u32)date_text, (s32)format_ordinal(date, 1), (s32)get_month_name(month), year);
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)long_date_buffer, (u32)time_of_day_text_3);
@@ -2051,7 +2051,7 @@ u32 T::format_long_weekday_date(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)date_text, (u32)weekday_name_text);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)long_weekday_date_text_with_time, 100, (u32)date_text, (s32)format_ordinal(date, 1), (s32)get_month_name(month), year, (u32)long_date_buffer);
@@ -2088,10 +2088,10 @@ u32 T::format_long_day_month(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 687);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -2099,10 +2099,10 @@ u32 T::format_long_day_month(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 694);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -2138,14 +2138,14 @@ u32 T::format_long_day_month(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)date_text, (u32)weekday_name_text);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)long_day_month_text_plain, 100, (u32)date_text, (s32)format_ordinal(date, 1), (s32)get_month_name(month));
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)long_date_buffer, (u32)time_of_day_text_3);
@@ -2180,7 +2180,7 @@ u32 T::format_long_day_month(s32 out_text, s16 size, u8 time_of_day)
             here::format_text((u32)date_text, (u32)weekday_name_text);
             break;
         default:
-            (s8 *)strcpy((char *)((s8 *)date_text), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(date_text, empty_text);
             break;
         }
         here::format_text(out_text, (u32)long_day_month_text_with_time, 100, (u32)date_text, (s32)format_ordinal(date, 1), (s32)get_month_name(month), (u32)long_date_buffer);
@@ -2208,10 +2208,10 @@ s32 T::format_long_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 749);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -2219,10 +2219,10 @@ s32 T::format_long_date(s32 out_text, s16 size, u8 time_of_day)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)date_source_file), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(date_source_file, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 756);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -2239,7 +2239,7 @@ s32 T::format_long_date(s32 out_text, s16 size, u8 time_of_day)
     } else {
         switch (time_of_day) {
         default:
-            (s8 *)strcpy((char *)((s8 *)long_date_buffer), (char *)((s8 *)empty_text));
+            (s8 *)strcpy(long_date_buffer, empty_text);
             break;
         case 2:
             here::format_text((u32)long_date_buffer, (u32)time_of_day_text_3);

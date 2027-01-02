@@ -182,12 +182,12 @@ SimpleLeagueBase::~SimpleLeagueBase()
 {
     u8 *self = (u8 *)this;
     ((League *)self)->free_table(0);
-    u32 pointer = *(u32 *)(self + 186);
+    CompStats *pointer = (CompStats *)*(u32 *)(self + 186);
     if (pointer != 0) {
-        free_memory(pointer);
+        free_memory((s32)pointer);
         *(u32 *)(self + 186) = 0;
     }
-    pointer = *(u32 *)(self + 8);
+    pointer = (CompStats *)*(u32 *)(self + 8);
     if (pointer != 0) {
         ((T *)pointer)->destroy_competition_stats();
         delete_object((s32)pointer);
@@ -195,7 +195,7 @@ SimpleLeagueBase::~SimpleLeagueBase()
 }
 
 // fn_009250f0 exact
-RoundScheduleTable *WelFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+CupRound *WelFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     char text[8];
     char unused[256];
@@ -206,7 +206,7 @@ RoundScheduleTable *WelFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
         }
         *(s16 *)out_rounds = 34;
         *(s16 *)out_name_id = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2210);
+        LeagueRound *rounds = (LeagueRound *)allocate(2210);
         if (rounds == 0) {
             REPORT_ERROR(wel_first_source, 161);
         } else {
@@ -242,7 +242,7 @@ RoundScheduleTable *WelFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
             set_round_draw((s32)rounds, 14, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 15, 16, 11, 0, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 15, 0, -1, -1, -1, 0);
-            u32 weekday_shift = (s16)(rounds->field_3cf - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
+            u32 weekday_shift = (s16)(rounds[15].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
             switch ((s32)weekday_shift) {
             case 0:
                 set_round_date((s32)rounds, 16, 27, 11, 0, -1, 1, this->year, 0);
@@ -326,7 +326,7 @@ RoundScheduleTable *WelFirst::get_round_schedule(s8 stage, s32 out_rounds, s32 o
             set_round_draw((s32)rounds, 32, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 33, 28, 3, 1, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 33, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -344,7 +344,7 @@ u32 League::setup_league_table_wel_first()
     this->team_count = 18;
     memory = (char *)allocate(1062);
     s32 i = 0;
-    this->table_entries = (LeagueTableEntry4 *)memory;
+    this->table_entries = (LeagueTableEntry *)memory;
     if (memory == 0) {
         REPORT_ERROR(wel_first_source, 404);
         return 0;

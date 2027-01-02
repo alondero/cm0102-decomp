@@ -680,9 +680,9 @@ void RuleBook::expire_old_records()
                 discipline = discipline_manager;
                 s8 years = 2;
                 BanRecord *ban = (BanRecord *)((s32)discipline->ban_records + ban_index * 20);
-                if (this->field_17 == -1) {
+                if (this->nation_id == -1) {
                     years = 2;
-                    if (this->field_1b == -1) {
+                    if (this->continent_id == -1) {
                         years = 4;
                     }
                 }
@@ -1306,7 +1306,7 @@ void RuleBook::compact_player_records()
         kept = 0;
         do {
             if ((s32)source->ratings != -1) {
-                if ((s32)source != (s32)target) {
+                if (source != target) {
                     target->ratings = source->ratings;
                     target->rating_count = source->rating_count;
                     target->rating_capacity = source->rating_capacity;

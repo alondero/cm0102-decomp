@@ -232,7 +232,7 @@ namespace here {
     void set_round_date(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0068a160
 }
 
-RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[512];
     s32 zero_fill;
@@ -243,7 +243,7 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
         }
         *(s16 *)team_total = 24;
         *(s16 *)name_id = 1076;
-        RoundScheduleTable *league_rounds = (RoundScheduleTable *)allocate(1560);
+        LeagueRound *league_rounds = (LeagueRound *)allocate(1560);
         if (league_rounds == 0) {
             REPORT_ERROR(aus_nsl_source, 167);
             return 0;
@@ -296,7 +296,7 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
         set_round_draw((s32)league_rounds, 22, 0, -1, -1, -1, 0);
         here::set_round_date((s32)league_rounds, 23, 15, 2, 1, 5, 1, this->year, 0);
         set_round_draw((s32)league_rounds, 23, 0, -1, -1, -1, 0);
-        return league_rounds;
+        return (CupRound *)league_rounds;
     }
     zero_fill = 0;
     if (stage == 0) {
@@ -305,7 +305,7 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
         }
         *(s16 *)team_total = 10;
         *(s16 *)name_id = 1077;
-        RoundScheduleTable *finals_rounds = (RoundScheduleTable *)allocate(650);
+        LeagueRound *finals_rounds = (LeagueRound *)allocate(650);
         if (finals_rounds == 0) {
             REPORT_ERROR(aus_nsl_source, 291);
             return 0;
@@ -330,14 +330,14 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
         set_round_draw((s32)finals_rounds, 8, 0, -1, -1, -1, 0);
         here::set_round_date((s32)finals_rounds, 9, 29, 5, 1, 5, 1, this->year, 0);
         set_round_draw((s32)finals_rounds, 9, 0, -1, -1, -1, 0);
-        return finals_rounds;
+        return (CupRound *)finals_rounds;
     }
     if (has_groups != 0) {
         *(s32 *)has_groups = 0;
     }
     *(s16 *)team_total = 1;
     *(s16 *)name_id = 150;
-    RoundScheduleTable *decider_rounds = (RoundScheduleTable *)allocate(104);
+    CupRound *decider_rounds = (CupRound *)allocate(104);
     if (decider_rounds == 0) {
         REPORT_ERROR(aus_nsl_source, 356);
         return 0;
@@ -345,22 +345,22 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
     set_round_day((s32)decider_rounds, 0, 1, 6, 1, 0, this->year);
     set_round_dates_with_time((s32)decider_rounds, 0, 7, 6, 1, 5, 1, this->year, 0);
     decider_rounds->round_name_id = 0;
-    decider_rounds->round_number = 0;
-    decider_rounds->draw_flags = 0;
-    decider_rounds->match_flags = 131;
+    decider_rounds->fixture_round_number = 0;
+    decider_rounds->draw_rule_flags = 0;
+    decider_rounds->first_match_rule_flags = 131;
     decider_rounds->fixture_priority = 5;
     decider_rounds->team_count = 2;
     decider_rounds->tie_count = 1;
     decider_rounds->new_entrant_count = 2;
     decider_rounds->match_rule_flags = 0;
-    decider_rounds->replay_match_flags = 0;
+    decider_rounds->replay_rule_flags = 0;
     decider_rounds->first_new_entrant = 0;
     decider_rounds->max_replays = 0;
-    decider_rounds->leg_count = 1;
-    decider_rounds->second_leg_gap_days = 0;
-    decider_rounds->appearance_money = 0;
-    decider_rounds->winner_prize = 0x2ee0;
-    decider_rounds->loser_prize = 0x1388;
+    decider_rounds->legs_per_tie = 1;
+    decider_rounds->replay_delay_days = 0;
+    decider_rounds->match_prize_money = 0;
+    decider_rounds->winner_prize_money = 0x2ee0;
+    decider_rounds->loser_prize_money = 0x1388;
     return decider_rounds;
 }
 
@@ -441,7 +441,7 @@ u32 League::pick_league_clubs_aus_nsl()
     this->team_count = 13;
     s16 picked = 0;
     allocate_2 = (char *)allocate(767);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(aus_nsl_source, 577);
         return 0;

@@ -119,10 +119,10 @@ TeamAward *TeamAward::construct_team_selection_award(s32 first_value, s32 second
     s32 base = (s32)self + 78;
     ((Date *)(base + 500))->init_default_date_2();
     ((Date *)(base + 508))->init_default_date_2();
-    self->field_25 = extra_flag;
+    self->period_years = extra_flag;
     self->substitute_count = 3;
     self->field_25c = formation;
-    self->field_0 = construct_team_award_2_text_1;
+    self->vtable = construct_team_award_2_text_1;
     self->field_4 = 0;
     self->member_list_first_offset = (Club *)-1;
     self->member_list_last_offset = (Club *)-1;
@@ -160,7 +160,7 @@ void TeamAward::destroy_team_award()
 {
     u32 *dst = (u32 *)this;
     *dst = (u32)construct_team_award_2_text_1;
-    ((AwardManager2 *)dst)->reset_vtable();
+    ((AwardManager *)dst)->reset_vtable();
 }
 
 // fn_008af660 exact
@@ -515,9 +515,9 @@ void T::copy_three_dates(u16 *first, u16 *second, u16 *third)
 {
     u8 *self = (u8 *)this;
     u32 output[2];
-    ((T *)(u32 *)(self + 0x242))->copy_date(output, first);
-    ((T *)(u32 *)(self + 0x24a))->copy_date(output, second);
-    ((T *)(u32 *)(self + 0x1d))->copy_date(output, third);
+    ((T *)(self + 0x242))->copy_date(output, first);
+    ((T *)(self + 0x24a))->copy_date(output, second);
+    ((T *)(self + 0x1d))->copy_date(output, third);
 }
 
 // fn_008aff50 exact
@@ -528,7 +528,7 @@ struct T {
 s32 TeamAward::set_award_period(s32 date)
 {
     char text[16];
-    ((T *)&this->position_masks[270])->copy_date((u32)&text[8], ((Date *)text)->init_year_day(-1, date - this->field_25));
+    ((T *)&this->position_masks[270])->copy_date((u32)&text[8], ((Date *)text)->init_year_day(-1, date - this->period_years));
     return ((T *)((s32)this + 586))->copy_date((u32)text, ((Date *)&text[8])->init_year_day(-1, date));
 }
 
@@ -552,7 +552,7 @@ u32 TeamAward::give_team_award()
             if (person != 0) {
                 raise_person_reputation(person, club, this->field_15, this->field_17, this->field_19);
             }
-            staff_records->record_manager_signing(person, club, this->field_5, this->field_244, this->field_25);
+            staff_records->record_manager_signing(person, club, this->field_5, this->field_244, this->period_years);
         }
         entry += 25;
     }

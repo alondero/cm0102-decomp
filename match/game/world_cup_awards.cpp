@@ -146,7 +146,7 @@ WorldCupAwardsObject::WorldCupAwardsObject(u32 stream)
     *(u32 *)(self + 0x13) = 0;
     *(u8 *)(self + 0x12) = 4;
     if (!stream || !((NationAwards *)self)->load_from_file((char *)stream)) {
-        ((WorldCupAwards2 *)self)->create_awards((char *)stream);
+        ((WorldCupAwardSet *)self)->create_awards((char *)stream);
     }
 }
 
@@ -154,7 +154,7 @@ WorldCupAwardsObject::WorldCupAwardsObject(u32 stream)
 struct TeamSelectionAwardObject { u8 body[0x25d]; TeamSelectionAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_008af520
 struct YearlyAwardObject { u8 body[0x2b]; YearlyAwardObject(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32); };  // fn_0092fe80
 
-TeamAward *WorldCupAwards2::create_awards(char *load_file)
+TeamAward *WorldCupAwardSet::create_awards(char *load_file)
 {
     u8 frame[4];
     TeamAward *result;

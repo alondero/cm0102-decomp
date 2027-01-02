@@ -107,9 +107,9 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                             } else {
                                 current_minute = ((MatchEng *)engine)->match_clock / 11;
                             }
-                            if (period_end != self->field_2d68) {
+                            if (period_end != self->last_period_end_clock) {
                                 zero = 0;
-                                self->field_2d68 = period_end;
+                                self->last_period_end_clock = period_end;
                                 self->event_count = 0;
                                 self->read_slot = 0;
                                 self->archive_slot = 0;
@@ -337,7 +337,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                                 }
                             }
                             self->has_pending_lines = 1;
-                            self->field_a = new_event_count;
+                            self->side_event_position = new_event_count;
                             takes_side_flag = *(s8 *)((u32)commentary_event_takes_side_flags + event_row_offset);
                             event_row_offset = (u8)takes_side_flag;
                             if (takes_side_flag != 0) {
@@ -353,7 +353,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                             pending_side = self->event_team_side;
                             return_value = (u8)pending_side;
                             if (pending_side != -1) {
-                                self->field_a = new_event_count;
+                                self->side_event_position = new_event_count;
                                 self->has_pending_lines = 1;
                                 if (team != pending_side) {
                                     self->other_side_followed = 1;
@@ -379,7 +379,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                             if (result_8 != 0) {
                                 result_7 = self->other_side_followed;
                                 if (result_7 != 0) {
-                                    marked_event_count = self->field_a;
+                                    marked_event_count = self->side_event_position;
                                     result_3 = (u16)marked_event_count;
                                     if (marked_event_count == self->event_count) {
                                         if (event_id > 0x1f86 && event_id < 0x1fbe) {
@@ -485,7 +485,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
 }
 
 // fn_006d78b0 plays
-CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
+CommentaryLine *MatchEng2::get_next_commentary_line(s32 out_text)
 {
     CommentaryLine *record;
     s32 line_entry;
@@ -506,21 +506,21 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
     i = 0;
     position = 0;
     if (out_text != 0) {
-        *(s32 *)out_text = (s32)this + this->line_count * 134 + 216;
+        *(s32 *)out_text = (s32)this + this->read_slot * 134 + 216;
     }
-    line_record_address = this->line_count * 14 + (s32)this;
+    line_record_address = this->read_slot * 14 + (s32)this;
     record = (CommentaryLine *)(line_record_address + 48);
     if (*(s16 *)(line_record_address + 48) == 0) {
         while (1) {
-            new_line_count = this->line_count += 1;
+            new_line_count = this->read_slot += 1;
             if (new_line_count >= 12) {
-                this->line_count = 0;
+                this->read_slot = 0;
             }
-            *(s8 *)((s32)this + this->line_count * 14 + 61) = -1;
-            *(s16 *)((s32)this + this->line_count * 14 + 48) = *(s16 *)((s32)this + this->line_count * 14 + 48) & 0x7fff;
-            line_count = this->line_count;
-            if (line_count != this->field_8) {
-                if (line_count != this->field_a) {
+            *(s8 *)((s32)this + this->read_slot * 14 + 61) = -1;
+            *(s16 *)((s32)this + this->read_slot * 14 + 48) = *(s16 *)((s32)this + this->read_slot * 14 + 48) & 0x7fff;
+            line_count = this->read_slot;
+            if (line_count != this->event_count) {
+                if (line_count != this->side_event_position) {
                     line_entry = line_count * 14 + (s32)this;
                     record = (CommentaryLine *)(line_entry + 48);
                     if (*(s16 *)(line_entry + 48) != 0) {
@@ -531,7 +531,7 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
                     return 0;
                 }
             } else {
-                this->field_2d68 = -1;
+                this->last_period_end_clock = -1;
                 this->has_pending_lines = 0;
                 return 0;
             }
@@ -576,18 +576,18 @@ CommentaryLine *MatchEvents::get_next_commentary_line(s32 out_text)
         }
     }
     if (position >= (s16)strlen((char *)*(s32 *)(record->text_index * 272 + *(s32 *)((u32)commentary_line_tables + table_offset * 2) + 264))) {
-        this->line_count++;
-        if (this->line_count >= 12) {
-            this->line_count = 0;
+        this->read_slot++;
+        if (this->read_slot >= 12) {
+            this->read_slot = 0;
         }
-        *(s8 *)((s32)this + this->line_count * 14 + 61) = -1;
-        *(s16 *)((s32)this + this->line_count * 14 + 48) = *(s16 *)((s32)this + this->line_count * 14 + 48) & 0x7fff;
-        line_count_2 = this->line_count;
-        if (line_count_2 == this->field_8) {
-            this->field_2d68 = -1;
+        *(s8 *)((s32)this + this->read_slot * 14 + 61) = -1;
+        *(s16 *)((s32)this + this->read_slot * 14 + 48) = *(s16 *)((s32)this + this->read_slot * 14 + 48) & 0x7fff;
+        line_count_2 = this->read_slot;
+        if (line_count_2 == this->event_count) {
+            this->last_period_end_clock = -1;
             this->has_pending_lines = 0;
         }
-        if (line_count_2 == this->field_a) {
+        if (line_count_2 == this->side_event_position) {
             this->has_pending_lines = 0;
         }
     }
@@ -805,7 +805,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                         switch ((s32)tag_code) {
                                         case 13:
                                         case 45:
-                                            if (*(s8 *)(template_index + (s32)template_text + 2) == 49 && record->field_5 != -1) {
+                                            if (*(s8 *)(template_index + (s32)template_text + 2) == 49 && record->player_index != -1) {
                                                 next_template_char_2 = *template_text;
                                                 next_template_ptr_2 = template_text;
                                                 if (next_template_char_2 != 0) {
@@ -822,7 +822,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                                     count_3 = 0;
                                                 }
                                                 *(s8 *)((u32)frame.text_3 + count_3) = 0;
-                                                format_team_player_name(teams, record->field_5, record->team_side, frame.word, 200, (s8)((s16)here::get_text_width(font, (u32)frame.text_3) < 300), value_4, 1);
+                                                format_team_player_name(teams, record->player_index, record->team_side, frame.word, 200, (s8)((s16)here::get_text_width(font, (u32)frame.text_3) < 300), value_4, 1);
                                                 frame.suffix_form[0] = 0;
                                                 player_tag_end = template_index + 3;
                                                 player_tag_char = *(s8 *)(player_tag_end + (s32)template_text);
@@ -875,7 +875,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                                 *(s8 *)((u32)frame.text_2 + count + player_fold_length) = 0;
                                                 goto otherwise_4;
                                             }
-                                            if (record->field_7 != -1) {
+                                            if (record->other_player_index != -1) {
                                                 next_template_char = *template_text;
                                                 next_template_ptr = template_text;
                                                 if (next_template_char != 0) {
@@ -892,7 +892,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                                     count_2 = 0;
                                                 }
                                                 *(s8 *)((u32)frame.text_4 + count_2) = 0;
-                                                format_team_player_name(teams, record->field_7, record->field_8, frame.word, 200, (s8)((s16)here::get_text_width(font, (u32)frame.text_4) < 300), value_4, 1);
+                                                format_team_player_name(teams, record->other_player_index, record->field_8, frame.word, 200, (s8)((s16)here::get_text_width(font, (u32)frame.text_4) < 300), value_4, 1);
                                                 frame.suffix_form[0] = 0;
                                                 second_player_tag_end = template_index + 3;
                                                 second_player_tag_char = *(s8 *)(second_player_tag_end + (s32)template_text);
@@ -1046,16 +1046,16 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                             goto otherwise_4;
                                         case 1:
                                         case 33:
-                                            arguments = record->field_9;
+                                            arguments = record->text_argument;
                                             if (*(s8 *)(template_index + (s32)template_text + 2) == 49) {
                                                 arguments = arguments + 1;
                                             }
                                             break;
                                         case 43:
-                                            print_to_text((char *)((u32)frame.text_2 + count), string_format, format_ordinal(record->field_9, -1));
+                                            print_to_text((char *)((u32)frame.text_2 + count), string_format, format_ordinal(record->text_argument, -1));
                                             goto otherwise_4;
                                         case 11:
-                                            arguments = record->field_9;
+                                            arguments = record->text_argument;
                                             break;
                                         case 12:
                                         case 44:
@@ -1078,7 +1078,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                         case 15:
                                             if (*(s8 *)(template_index + (s32)template_text + 2) == 102) {
                                                 if (teams->referee_index > -1) {
-                                                    referee_roll = (record->field_7 + record->field_5 + teams->club_id + club_id) % 5;
+                                                    referee_roll = (record->other_player_index + record->player_index + teams->club_id + club_id) % 5;
                                                     if (get_current_language() == 4) {
                                                         referee_roll_checked = referee_roll;
                                                         if (referee_roll == 0) {
@@ -1117,7 +1117,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                                         case 47:
                                             if (*(s8 *)(template_index + (s32)template_text + 2) == 102) {
                                                 if (teams->referee_index > -1) {
-                                                    second_referee_roll = (record->field_7 + record->field_5 + teams->club_id + club_id) % 5;
+                                                    second_referee_roll = (record->other_player_index + record->player_index + teams->club_id + club_id) % 5;
                                                     if (get_current_language() == 4) {
                                                         second_referee_roll_checked = second_referee_roll;
                                                         if (second_referee_roll == 0) {
@@ -1379,7 +1379,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                     }
                 }
                 *(s8 *)(current_page + (s32)this + 16) = -1;
-                if (record->field_d <= 0 && this->field_2db0 >= 101) {
+                if (record->field_d <= 0 && this->text_duration_percent >= 101) {
                     media_row_offset = *(s16 *)&frame.text[4] * 18;
                     if (*(s8 *)(record->event_text_index * 272 + *(s32 *)((u32)commentary_line_tables + media_row_offset) + 4) != 0) {
                         if (*(s8 *)((u32)commentary_event_page_bar_flags + media_row_offset) == 0) {
@@ -1406,7 +1406,7 @@ u32 MatchEvents::show_commentary_line(Block113 *record, MatchReportSheet *teams,
                 }
                 current_page_2 = current_page;
                 this->field_2d6c[current_page_2] = here::get_tick_count();
-                percent_scaled_duration = *(s16 *)(commentary_line_tables[*(s16 *)&frame.text[4]].event_texts + record->event_text_index * 272 + 2) * this->field_2db0;
+                percent_scaled_duration = *(s16 *)(commentary_line_tables[*(s16 *)&frame.text[4]].event_texts + record->event_text_index * 272 + 2) * this->text_duration_percent;
                 result = percent_scaled_duration * 0x51eb851f;
                 this->field_2dac = (s16)(percent_scaled_duration / 100);
                 return result;
@@ -1422,14 +1422,14 @@ namespace here {
     u32 get_tick_count();  // fn_0090c510
 }
 
-u8 MatchEvents::is_commentary_finished(s32 widgets)
+u8 MatchEng2::is_commentary_finished(s32 widgets)
 {
     s8 is_waiting;
     u32 now = here::get_tick_count();
     s16 i = 0;
     while (1) {
         if (((s32 *)widgets)[i] != 0) {
-            u32 start_time = this->field_2d6c[i];
+            u32 start_time = ((MatchEvents *)this)->field_2d6c[i];
             if (now <= this->field_2dac + start_time && now >= start_time) {
                 is_waiting = 0;
             } else {
@@ -1656,7 +1656,7 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, MatchReportSh
                                 *(s8 *)((u32)folded_commentary_text + (folded_count + folded_length)) = 0;
                                 break;
                                 go_on:;
-                                other_team_side = record->field_7;
+                                other_team_side = record->other_team_side;
                                 if (other_team_side != -1) {
                                     format_team_player_name(teams, other_team_side, record->field_8, (char *)(u32)*(u8 (*)[198])(s32)&whole_frame[400], 200, 0, 0, 1);
                                     *(s8 *)*(u8 (*)[2000])(s32)&whole_frame[600] = 0;
@@ -1811,19 +1811,19 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, MatchReportSh
                             case 1:
                             case 33:
                                 if (*(s8 *)(i + (s32)source_text + 2) == 49) {
-                                    print_to_text((char *)((u32)folded_commentary_text + folded_length), number_format, record->field_9 + 1);
+                                    print_to_text((char *)((u32)folded_commentary_text + folded_length), number_format, record->message_number + 1);
                                     break;
                                 }
-                                print_to_text((char *)((u32)folded_commentary_text + folded_length), number_format, record->field_9);
+                                print_to_text((char *)((u32)folded_commentary_text + folded_length), number_format, record->message_number);
                                 break;
                             case 11:
                             case 43:
-                                print_to_text((char *)((u32)folded_commentary_text + folded_length), string_format, format_ordinal(record->field_9, -1));
+                                print_to_text((char *)((u32)folded_commentary_text + folded_length), string_format, format_ordinal(record->message_number, -1));
                                 break;
                             case 47:
                                 if (*(s8 *)(i + (s32)source_text + 2) == 102) {
                                     if (teams->referee_index > -1) {
-                                        referee_variant = (record->field_7 + record->team_side + teams->club_id) % 5;
+                                        referee_variant = (record->other_team_side + record->team_side + teams->club_id) % 5;
                                         if (get_current_language() == 4) {
                                             referee_variant_check = referee_variant;
                                             if (referee_variant == 0) {
@@ -1854,7 +1854,7 @@ char *MatchEvents::format_commentary_text(CommentaryEvent *record, MatchReportSh
                             case 15:
                                 if (*(s8 *)(i + (s32)source_text + 2) == 102) {
                                     if (teams->referee_index > -1) {
-                                        official_variant = (record->field_7 + record->team_side + teams->club_id) % 5;
+                                        official_variant = (record->other_team_side + record->team_side + teams->club_id) % 5;
                                         if (get_current_language() == 4) {
                                             official_variant_check = official_variant;
                                             if (official_variant == 0) {

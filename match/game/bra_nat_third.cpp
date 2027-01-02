@@ -228,17 +228,17 @@ fn_0042d540::~fn_0042d540()
 {
     void *self = (void *)this;
     void(__fastcall *slot)(u32, u32);
-    u32 loaded_member = *(u32 *)((u32)self + 0xeeu);
+    CompStats *loaded_member = (CompStats *)*(u32 *)((u32)self + 0xeeu);
     if (loaded_member != 0u) {
-        free_memory(loaded_member);
+        free_memory((s32)loaded_member);
     }
     ((League *)self)->free_table((NewsObject2 *)0);
-    loaded_member = *(u32 *)((u32)self + 0xbau);
+    loaded_member = (CompStats *)*(u32 *)((u32)self + 0xbau);
     if (loaded_member != 0u) {
-        free_memory(loaded_member);
+        free_memory((s32)loaded_member);
         *(u32 *)((u32)self + 0xbau) = 0u;
     }
-    loaded_member = *(u32 *)((u32)self + 0x30u);
+    loaded_member = (CompStats *)*(u32 *)((u32)self + 0x30u);
     u32 index = 0u;
     if ((s32)loaded_member >= 0) {
         do {
@@ -247,16 +247,16 @@ fn_0042d540::~fn_0042d540()
                 slot = (void (__fastcall *)(u32, u32))*(u32 *)*(u32 *)element;
                 ((V0_0 *)element)->call(1u);
             }
-            loaded_member = *(u32 *)((u32)self + 0x30u);
+            loaded_member = (CompStats *)*(u32 *)((u32)self + 0x30u);
             ++index;
         } while ((s32)index <= (s32)loaded_member);
     }
-    loaded_member = *(u32 *)((u32)self + 0x0cu);
+    loaded_member = (CompStats *)*(u32 *)((u32)self + 0x0cu);
     if (loaded_member != 0u) {
-        free_memory(loaded_member);
+        free_memory((s32)loaded_member);
         *(u32 *)((u32)self + 0x0cu) = 0u;
     }
-    loaded_member = *(u32 *)((u32)self + 8u);
+    loaded_member = (CompStats *)*(u32 *)((u32)self + 8u);
     if (loaded_member != 0u) {
         ((T *)loaded_member)->destroy_competition_stats();
         delete_object((s32)loaded_member);
@@ -268,10 +268,10 @@ namespace here {
     void set_round_date(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0068a160
 }
 
-RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
+CupRound *BraNatThird::build_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[512];
-    RoundScheduleTable *knockout_rounds;
+    CupRound *knockout_rounds;
     s32 zero_setting;
     s32 value_2;
     if (stage < 7) {
@@ -281,7 +281,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
         }
         *(s16 *)out_round_count = 14;
         *(s16 *)out_schedule_id = stage + 1056;
-        RoundScheduleTable *group_rounds = (RoundScheduleTable *)allocate(910);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(910);
         if (group_rounds == 0) {
             REPORT_ERROR(bra_nat_third_source, 187);
             return 0;
@@ -314,7 +314,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
         set_round_draw((s32)group_rounds, 12, 0, -1, -1, -1, 0);
         here::set_round_date((s32)group_rounds, 13, 7, 9, 0, 6, 1, this->year, 0);
         set_round_draw((s32)group_rounds, 13, 0, -1, -1, -1, 0);
-        return group_rounds;
+        return (CupRound *)group_rounds;
     }
     if (stage == 7) {
         zero_setting = 0;
@@ -324,7 +324,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
         }
         *(s16 *)out_round_count = 1;
         *(s16 *)out_schedule_id = 0;
-        knockout_rounds = (RoundScheduleTable *)allocate(104);
+        knockout_rounds = (CupRound *)allocate(104);
         if (knockout_rounds == 0) {
             REPORT_ERROR(bra_nat_third_source, 269);
             return 0;
@@ -332,15 +332,15 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
         set_round_day((s32)knockout_rounds, 0, 8, 9, 0, 0, this->year);
         set_round_dates_with_time((s32)knockout_rounds, 0, 14, 9, 0, 6, 1, this->year, 0);
         knockout_rounds->round_name_id = 20;
-        knockout_rounds->round_number = 0;
-        knockout_rounds->draw_flags = 0;
-        knockout_rounds->match_flags = 512;
+        knockout_rounds->fixture_round_number = 0;
+        knockout_rounds->draw_rule_flags = 0;
+        knockout_rounds->first_match_rule_flags = 512;
         knockout_rounds->fixture_priority = 5;
         knockout_rounds->team_count = 16;
         knockout_rounds->tie_count = 8;
         knockout_rounds->new_entrant_count = 16;
         knockout_rounds->match_rule_flags = 1;
-        knockout_rounds->replay_match_flags = 0;
+        knockout_rounds->replay_rule_flags = 0;
     } else {
         if (stage < 10) {
             value_2 = 0;
@@ -349,7 +349,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             }
             *(s16 *)out_round_count = 6;
             *(s16 *)out_schedule_id = stage + 1142;
-            RoundScheduleTable *second_rounds = (RoundScheduleTable *)allocate(390);
+            LeagueRound *second_rounds = (LeagueRound *)allocate(390);
             if (second_rounds == 0) {
                 REPORT_ERROR(bra_nat_third_source, 310);
                 return 0;
@@ -366,7 +366,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             set_round_draw((s32)second_rounds, 4, 0, -1, -1, -1, 0);
             here::set_round_date((s32)second_rounds, 5, 2, 11, 0, 6, 1, this->year, 0);
             set_round_draw((s32)second_rounds, 5, 0, -1, -1, -1, 0);
-            return second_rounds;
+            return (CupRound *)second_rounds;
         }
         if (stage == 10) {
             zero_setting = 0;
@@ -376,7 +376,7 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             }
             *(s16 *)out_round_count = 1;
             *(s16 *)out_schedule_id = 0;
-            knockout_rounds = (RoundScheduleTable *)allocate(104);
+            knockout_rounds = (CupRound *)allocate(104);
             if (knockout_rounds == 0) {
                 REPORT_ERROR(bra_nat_third_source, 349);
                 return 0;
@@ -384,26 +384,26 @@ RoundScheduleTable *BraNatThird::build_round_schedule(s8 stage, s32 out_round_co
             set_round_day((s32)knockout_rounds, 0, 3, 11, 0, 0, this->year);
             set_round_dates_with_time((s32)knockout_rounds, 0, 9, 11, 0, 6, 1, this->year, 0);
             knockout_rounds->round_name_id = 150;
-            knockout_rounds->round_number = 0;
-            knockout_rounds->draw_flags = 0;
-            knockout_rounds->match_flags = 0;
+            knockout_rounds->fixture_round_number = 0;
+            knockout_rounds->draw_rule_flags = 0;
+            knockout_rounds->first_match_rule_flags = 0;
             knockout_rounds->fixture_priority = 5;
             knockout_rounds->team_count = 2;
             knockout_rounds->tie_count = 1;
             knockout_rounds->new_entrant_count = 2;
             knockout_rounds->match_rule_flags = 1;
-            knockout_rounds->replay_match_flags = 1;
+            knockout_rounds->replay_rule_flags = 1;
         } else {
             return 0;
         }
     }
     knockout_rounds->first_new_entrant = zero_setting;
     knockout_rounds->max_replays = zero_setting;
-    knockout_rounds->leg_count = 2;
-    knockout_rounds->second_leg_gap_days = 7;
-    knockout_rounds->appearance_money = zero_setting;
-    knockout_rounds->winner_prize = zero_setting;
-    knockout_rounds->loser_prize = zero_setting;
+    knockout_rounds->legs_per_tie = 2;
+    knockout_rounds->replay_delay_days = 7;
+    knockout_rounds->match_prize_money = zero_setting;
+    knockout_rounds->winner_prize_money = zero_setting;
+    knockout_rounds->loser_prize_money = zero_setting;
     return knockout_rounds;
     return 0;
 }
@@ -438,7 +438,7 @@ u32 League::fill_entrant_clubs_bra_nat_third()
         }
     }
     entries = (char *)allocate(this->team_count * 59);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         {
             char unused_3[256];
@@ -494,7 +494,7 @@ u32 BraNatThird::set_league_rules()
     ((League *)base)->lower_division_id = 0xffffffffu;
     ((League *)base)->table_rule_flags = 8;
     base[0x49] = 7;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 
@@ -837,7 +837,7 @@ void BraNatThird::start_round_of_sixteen()
         s32 runner_up_points_slot = points_cursor + 6;
         club_cursor = runner_up_club_slot + 6;
         points_cursor = runner_up_points_slot + 6;
-        *(s32 *)(club_cursor - 12) = (s32)((Row59_446 *)stage_teams)->club;
+        *(s32 *)(club_cursor - 12) = (s32)((LeagueTableEntry *)stage_teams)->club;
         *(s16 *)(points_cursor - 12) = *(s16 *)(stage_teams + 25);
         s16 runner_up_points = *(s16 *)(stage_teams + 84);
         *(s32 *)runner_up_club_slot = *(s32 *)(stage_teams + 59);
@@ -957,7 +957,7 @@ struct V3c_0 {
 
 u32 T::start_final()
 {
-    BraNatThird *self = (BraNatThird *)((s32)this);
+    BraNatThird *self = (BraNatThird *)this;
     u8 frame[4];
     s32 value;
     s32 round_count;
@@ -973,16 +973,16 @@ u32 T::start_final()
         }
         *p++ = *(s32 *)*(s32 *)(source_stage_object + 177);
     }
-    s32 schedule = ((V3c_0 *)(s32)self)->call(10, (u32)&round_count, (u32)&value, 0);
-    *(s32 *)((s32)self->stages + 40) = (s32)(u32)new CupStageObject((s32)self, 2, (u32)finalists, *&round_count, (s32)self->competition, schedule, self->year, 10, 1, *&value, 20, 0, 0, 0, 0);
+    s32 schedule = ((V3c_0 *)self)->call(10, (u32)&round_count, (u32)&value, 0);
+    *(s32 *)((s32)self->stages + 40) = (s32)new CupStageObject((s32)self, 2, (u32)finalists, round_count, (s32)self->competition, schedule, self->year, 10, 1, value, 20, 0, 0, 0, 0);
     if (*(s32 *)((s32)self->stages + 40) == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)bra_nat_third_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(bra_nat_third_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 914);
-            result = show_message((char *)((u32)error_title), (char *)((u32)message_text), 0);
-            *(s32 *)&left_button_down = 0;
+            result = show_message(error_title, message_text, 0);
+            left_button_down = 0;
         }
         return result;
     }
@@ -997,7 +997,7 @@ s32 BraNatThird::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_
     s8 next_stage_number;
     s8 found_stage;
     s8 index;
-    Row59_446 *stage_teams;
+    LeagueTableEntry *stage_teams;
     KnockoutStage *stage_2;
     BraNatThird *bra_nat_third;
     s16 team_total;
@@ -1035,7 +1035,7 @@ s32 BraNatThird::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extra_
                             }
                         } else {
                             found_stage = 8;
-                            stage_teams[index].field_37 = 0;
+                            stage_teams[index].outcome_status = 0;
                             break;
                         }
                     }

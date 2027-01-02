@@ -14,8 +14,8 @@ void NationAwards::give_yearly_awards(s32 date)
     if (*(Date *)text == *(Date *)date) {
         YearRatings *season = award_manager->year_ratings;
         award_top_three_managers((Date *)date, (MonthAward *)*(s32 *)this->awards, SWEDISH_PREMIER_DIVISION);
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 4), (YearRatings2 *)season, -1, -1, -1, SWEDEN, -1, 0, -1);
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 8), (YearRatings2 *)season, -1, -1, -1, SWEDEN, -1, 3, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 4), season, -1, -1, -1, SWEDEN, -1, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 8), season, -1, -1, -1, SWEDEN, -1, 3, -1);
         award_season_best((Date *)date, (Club *)*(s32 *)(this->awards + 12), -1, -1, -1, SWEDEN, -1, 1, 17);
         award_season_best((Date *)date, (Club *)*(s32 *)(this->awards + 16), -1, -1, -1, SWEDEN, -1, 6, 17);
         award_season_best((Date *)date, (Club *)*(s32 *)(this->awards + 20), -1, -1, -1, SWEDEN, -1, 56, 17);
@@ -604,9 +604,9 @@ u32 Tactics::record_formation_results(MatchFixture *match)
                     double scored_per_game = (double)floored_goals_for / games;
                     double scoring_strength_term = scored_per_game * points_squared;
                     double games_per_goal_conceded = games / (double)conceded_divisor;
-                    record->field_10 = games_per_goal_conceded * scoring_strength_term * scored_per_game;
-                    record->field_18 = games_per_goal_conceded * scored_per_game * points_squared * points_per_game;
-                    record->field_20 = games_per_goal_conceded * games_per_goal_conceded * scoring_strength_term;
+                    record->mentality_one_rating = games_per_goal_conceded * scoring_strength_term * scored_per_game;
+                    record->other_mentality_rating = games_per_goal_conceded * scored_per_game * points_squared * points_per_game;
+                    record->mentality_three_to_five_rating = games_per_goal_conceded * games_per_goal_conceded * scoring_strength_term;
                 }
                 side++;
             } while (side < 2);
@@ -1128,10 +1128,10 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)tactics_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(tactics_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name, (s32)file_type, 1215);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1139,10 +1139,10 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)tactics_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(tactics_source, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_1, (s32)file_type_2, 1223);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -1150,16 +1150,16 @@ u32 T::swap_selected_players(s32 club, s8 first, s8 second, s32 reserve)
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((char *)((u32)tactics_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+            split_path(tactics_source, (char *)0, (char *)0, (char *)file_name_3, (char *)file_type_4);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), (s32)file_name_3, (s32)file_type_4, 1231);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    s32 slot = ((T *)((s32)this))->get_tactics_slot(club, reserve);
+    s32 slot = this->get_tactics_slot(club, reserve);
     if (slot != -1) {
-        here::swap_bytes((s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[first], (s32)&(*(R145 **)(((s32)this) + 1537))[slot].a[second], 4);
+        here::swap_bytes((s32)&((R145 *)((Tactics *)this)->club_tactics)[slot].a[first], (s32)&((R145 *)((Tactics *)this)->club_tactics)[slot].a[second], 4);
         if (((Tactics *)this)->selection_backup_count != 0) {
             s32 saved = ((s32)this) + 56;
             for (s32 left = 16; left != 0; left--) {
@@ -1470,8 +1470,8 @@ u32 Tactics::set_penalty_order_taker(Club *club, s8 choice, Person *person, s32 
                 s32 offset = slot * 145;
                 *(s32 *)((s32)this->club_tactics + choice * 4 + offset + 86) = -1;
                 if (choice == 0) {
-                    ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->field_56 = ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->field_5a;
-                    ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->field_5a = -1;
+                    ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->first_penalty_taker_id = ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->second_penalty_taker_id;
+                    ((ClubTacticsChoice *)((s32)this->club_tactics + offset))->second_penalty_taker_id = -1;
                 }
                 return 1;
             }
@@ -1950,8 +1950,8 @@ s32 Tactics::load_tactics(char *path)
                         *(s32 *)&text[8] = 20;
                         ((ClubTacticsChoice *)choices)[old_choice_index].captain_id = old_captain_id;
                         self->club_tactics[old_choice_index].formation_index = *(s16 *)(old_field_address - 2);
-                        self->club_tactics[old_choice_index].field_5a = -1;
-                        self->club_tactics[old_choice_index].field_56 = -1;
+                        self->club_tactics[old_choice_index].second_penalty_taker_id = -1;
+                        self->club_tactics[old_choice_index].first_penalty_taker_id = -1;
                         id_offset = 0;
                         do {
                             next_id_offset = id_offset + 4;
@@ -2057,8 +2057,8 @@ s32 Tactics::load_tactics(char *path)
                                 ids_remaining = 20;
                                 self->club_tactics[extra_choice_index].captain_id = *(s32 *)(id_source_address + 80);
                                 self->club_tactics[extra_choice_index].formation_index = *(s16 *)(id_source_address - 2);
-                                self->club_tactics[extra_choice_index].field_5a = -1;
-                                self->club_tactics[extra_choice_index].field_56 = -1;
+                                self->club_tactics[extra_choice_index].second_penalty_taker_id = -1;
+                                self->club_tactics[extra_choice_index].first_penalty_taker_id = -1;
                                 squad_offset = 0;
                                 do {
                                     next_squad_offset = squad_offset + 4;

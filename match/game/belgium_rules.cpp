@@ -12,7 +12,7 @@ void NationAwards::run_daily_awards_belgium_rules(s32 date)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(29, 11, year_of((Date *)date), -1);
     if (*(Date *)text == *(Date *)date) {
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 4), (YearRatings2 *)award_manager->year_ratings, -1, BELGIUM, -1, -1, -1, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)(this->awards + 4), award_manager->year_ratings, -1, BELGIUM, -1, -1, -1, 0, -1);
     }
     *(Words2 *)text = *(Words2 *)&Date(6, 5, year_of((Date *)date), -1);
     if (*(Date *)text == *(Date *)date) {
@@ -152,7 +152,7 @@ s32 ItalyRules::check_transfer_allowed_belgium_rules(Club *club, Person *person,
         if (is_date_in_window(date, this->transfer_windows) != 0) {
             return can_register_signing(club, person, other_club, date, reason);
         }
-        if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) != 0) {
+        if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) != 0) {
             if (other_club != 0) {
                 division_3 = other_club->division;
                 if (division_3 == 0 || division_3->id != BELGIAN_FIRST_DIVISION) {
@@ -170,7 +170,7 @@ s32 ItalyRules::check_transfer_allowed_belgium_rules(Club *club, Person *person,
             }
             return can_register_signing(club, person, other_club, date, reason);
         }
-        if (!(is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) == 0)) {
+        if (!(is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) == 0)) {
             division = club->division;
             if (division != 0 && division->id == BELGIAN_FIRST_DIVISION && (other_club == 0 || other_club->nation != club->nation)) {
                 return can_register_signing(club, person, other_club, date, reason);
@@ -230,7 +230,7 @@ void BelgiumRules::fill_info_block(s32 value, s32 info)
 }
 
 // fn_00424fa0 exact
-void BelgiumRules::post_window_news(Block223 *window, s8 kind, s32 year)
+void BelgiumRules::post_window_news(TransferWindow *window, s8 kind, s32 year)
 {
     if (window->window_number == 0 || kind != 3) {
         Date date = ((ArgentinaRules *)window)->get_date_in_year(year);

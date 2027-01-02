@@ -396,7 +396,7 @@ u32 League::add_division_teams()
     this->team_count = 10;
     team_table = (char *)allocate(590);
     s16 i = 0;
-    this->table_entries = (LeagueTableEntry4 *)team_table;
+    this->table_entries = (LeagueTableEntry *)team_table;
     if (team_table == 0) {
         REPORT_ERROR(nir_first_source, 400);
         return 0;
@@ -450,7 +450,7 @@ u32 NirFirst::set_up_rules_3()
     ((League *)base)->lower_division_id = 0xffffffffu;
     base[0x52] = 2;
     vtable = (u8 *)((League *)base)->vtable;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 
@@ -558,7 +558,7 @@ void NirFirst::start_promotion_playoff()
     u32 found_2 = 0;
     for (i = 0; i < self->team_count; i++) {
         p = (TeamEntry *)((u32)self->table + i * 0x3b);
-        if (*(u8 *)((u32)p + 0x37) == 1) {
+        if ((u8)p[3].field_d == 1) {
             found_2 = 1;
             *clubs = (u32)p->club;
         }
@@ -582,7 +582,7 @@ void NirFirst::start_promotion_playoff()
     }
     do {
         p = other->get_team_entry(i);
-        if (*(u8 *)((u32)p + 0x37) == 2) {
+        if ((u8)p[3].field_d == 2) {
             p = other->get_team_entry(i);
             found = 1;
             clubs[1] = (u32)p->club;

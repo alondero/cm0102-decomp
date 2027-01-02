@@ -116,7 +116,7 @@ MiniLeagueObject::MiniLeagueObject(u16 count_arg, u32 clubs_arg, u32 league_arg,
     self->second_zone_places = 0;
     self->lower_zone_places = 0;
     self->relegation_places = 0;
-    self->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
+    self->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
     if (self->create_table(clubs) == 0) {
         {
             char file_name[256];
@@ -359,7 +359,7 @@ struct T {
 
 u32 T::get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_replays)  // fn_00766970
 {
-    MiniLeague *self = (MiniLeague *)((s32)this);
+    MiniLeague *self = (MiniLeague *)this;
     s32 rounds;
     if (round == -1) {
         if (has_replays != 0) {
@@ -372,38 +372,38 @@ u32 T::get_round_schedule(s8 round, s32 stage_count, s32 first_stage, s32 has_re
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)mini_league_source), (char *)rounds, (char *)rounds, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(mini_league_source, (char *)rounds, (char *)rounds, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 182);
                 here::show_message((u32)error_title, (u32)message_text, rounds);
-                *(s32 *)&left_button_down = rounds;
+                left_button_down = rounds;
             }
         } else {
             s32 date_low = self->start_date;
             s32 date_high = self->field_f2;
-            Date date = *(Date *)(s32 *)((s32)self + 238);
+            Date date = *(Date *)((s32)self + 238);
             *(s16 *)rounds = date_low;
             *(s16 *)(rounds + 2) = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 4) = 1;
             *(s32 *)(rounds + 61) = 1;
-            here::set_round_draw(rounds, 0, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
-            here::set_round_draw(rounds, 0, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
+            here::set_round_draw(rounds, 0, 0, ((T *)&date)->weekday(), 2, 3, 16);
+            here::set_round_draw(rounds, 0, 1, ((T *)&date)->weekday(), 1, 3, 16);
             here::set_round_draw(rounds, 0, 2, -1, -1, -1, 0);
-            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->add_days_to_date(1)));
+            ((T *)&date)->copy_date((u32)&((Plain *)&date)->add_days_to_date(1));
             *(s16 *)(rounds + 65) = *(s16 *)&date;
             *(s16 *)(rounds + 67) = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 69) = 1;
             *(s32 *)(rounds + 126) = 1;
-            here::set_round_draw(rounds, 1, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
-            here::set_round_draw(rounds, 1, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
+            here::set_round_draw(rounds, 1, 0, ((T *)&date)->weekday(), 2, 3, 16);
+            here::set_round_draw(rounds, 1, 1, ((T *)&date)->weekday(), 1, 3, 16);
             here::set_round_draw(rounds, 1, 2, -1, -1, -1, 0);
-            ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->add_days_to_date(1)));
+            ((T *)&date)->copy_date((u32)&((Plain *)&date)->add_days_to_date(1));
             *(s16 *)(rounds + 130) = *(s16 *)&date;
             s16 year_offset = *(s16 *)((u8 *)&date + 2) - self->year;
             *(s8 *)(rounds + 134) = 1;
             *(s16 *)(rounds + 132) = year_offset;
             *(s32 *)(rounds + 191) = 1;
-            here::set_round_draw(rounds, 2, 0, ((T *)(u32)(u8 *)&date)->weekday(), 2, 3, 16);
-            here::set_round_draw(rounds, 2, 1, ((T *)(u32)(u8 *)&date)->weekday(), 1, 3, 16);
+            here::set_round_draw(rounds, 2, 0, ((T *)&date)->weekday(), 2, 3, 16);
+            here::set_round_draw(rounds, 2, 1, ((T *)&date)->weekday(), 1, 3, 16);
             here::set_round_draw(rounds, 2, 2, -1, -1, -1, 0);
             return rounds;
         }
@@ -420,7 +420,7 @@ u32 League::create_table(s32 club_ids)
     Club *club;
     char *table;
     table = (char *)allocate(this->team_count * 59);
-    this->table_entries = (LeagueTableEntry4 *)table;
+    this->table_entries = (LeagueTableEntry *)table;
     if (table == 0) {
         REPORT_ERROR(mini_league_source, 238);
         return 0;

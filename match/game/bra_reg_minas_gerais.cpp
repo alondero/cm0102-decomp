@@ -213,7 +213,7 @@ namespace here {
     void set_round_date(s32, s32, s32, s32, s32, s32, s32, s32, s32);  // fn_0068a160
 }
 
-ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
+CupRound *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_count, s32 out_schedule_id, s32 out_is_league)
 {
     char unused[512];
     s32 zero_fill;
@@ -224,7 +224,7 @@ ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_c
         }
         *(s16 *)out_round_count = 22;
         *(s16 *)out_schedule_id = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(1430);
+        LeagueRound *rounds = (LeagueRound *)allocate(1430);
         if (rounds == 0) {
             REPORT_ERROR(bra_reg_minas_gerais_source, 166);
             return 0;
@@ -307,7 +307,7 @@ ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_c
         set_round_draw((s32)rounds, 20, 2, -1, -1, -1, 0);
         here::set_round_date((s32)rounds, 21, 3, 5, 0, 6, 1, this->year, 0);
         set_round_draw((s32)rounds, 21, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage == 2) {
         zero_fill = 0;
@@ -316,7 +316,7 @@ ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_c
         }
         *(s16 *)out_round_count = 1;
         *(s16 *)out_schedule_id = 0;
-        ScheduledRound2 *final_rounds = (ScheduledRound2 *)allocate(104);
+        CupRound *final_rounds = (CupRound *)allocate(104);
         if (final_rounds == 0) {
             REPORT_ERROR(bra_reg_minas_gerais_source, 314);
             return 0;
@@ -355,7 +355,7 @@ u32 League::fill_entrant_clubs_bra_reg_minas_gerais()
     s8 count = 0;
     this->team_count = 12;
     entries = (char *)allocate(708);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(bra_reg_minas_gerais_source, 361);
         return 0;
@@ -581,9 +581,9 @@ void Cup::finish_season()
         return;
     }
     finish_season_league();
-    ((Finance2 *)finance_manager->get_club_finances(this->table_entries->winner_club))->add_other_income(0x55730);
+    ((ClubAccounts *)finance_manager->get_club_finances(this->table_entries->winner_club))->add_other_income(0x55730);
     ((T *)this)->send_prize_money_news((s32)this->table_entries->winner_club, 0x55730, 0, 1, 0, 0, -2);
-    ((Finance2 *)finance_manager->get_club_finances(this->table_entries->runner_up_club))->add_other_income(0x186a0);
+    ((ClubAccounts *)finance_manager->get_club_finances(this->table_entries->runner_up_club))->add_other_income(0x186a0);
     ((T *)this)->send_prize_money_news((s32)this->table_entries->runner_up_club, 0x186a0, 0, 2, 0, 0, -2);
     fill_state_qualifiers();
 }

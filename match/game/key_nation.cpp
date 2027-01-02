@@ -822,37 +822,37 @@ u32 format_competition_season(s16 year, Competition *competition, char *out, s32
 {
     u8 unused[256];
     u8 unused_2[256];
-    if ((s32)out == 0 || size < 10) {
+    if (out == 0 || size < 10) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)key_nation_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(key_nation_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 848);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    if ((s32)competition != 0) {
-        s32 competition_nation_slot = get_competition_nation_slot((Competition *)((s32)competition));
+    if (competition != 0) {
+        s32 competition_nation_slot = get_competition_nation_slot(competition);
         if (competition_nation_slot != 0 && competition_nation_slot != 1) {
             s32 slot_entry_index = competition_nation_slot * 9;
             u8 *r = ((u8 *)nation_season_table) + slot_entry_index * 8; if (*(s32 *)(r + 23) != 0) {
-                if (*(u16 *)&year == 0) {
-                    *(u16 *)&year = *(s16 *)&game_year;
+                if (year == 0) {
+                    year = game_year;
                     if (*(s16 *)&game_date < *(u16 *)(r + 21)) {
                         (*(u16 *)&year)--;
                     }
                 }
-                here::print_to_text((s32)out, (u32)club_season_text_1, *(u16 *)&year, (*(u16 *)&year + 1) % 10);
+                here::print_to_text((s32)out, (u32)club_season_text_1, (u16)year, ((u16)year + 1) % 10);
                 return 1;
             }
         }
     }
-    if (*(u16 *)&year == 0) {
-        *(u16 *)&year = *(s16 *)&game_year;
+    if (year == 0) {
+        year = game_year;
     }
-    here::print_to_text((s32)out, (u32)number_format, *(u16 *)&year);
+    here::print_to_text((s32)out, (u32)number_format, (u16)year);
     return 1;
 }
 

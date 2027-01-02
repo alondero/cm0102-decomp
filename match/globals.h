@@ -14118,7 +14118,7 @@ extern u8 position_selection_scores[]; // g_00a15d50
 extern char match_man_source[]; // g_00a15da4
 extern char player_to_squad_text_1[]; // g_00a15dd0
 extern char find_offside_receiver_text_1[]; // g_00a15e10
-extern Row36 distance_table[]; // g_00a15e44
+extern DistanceTableRow distance_table[]; // g_00a15e44
 extern char set_up_match_player_text_1[]; // g_00a15ff4
 extern char match_pl_source[]; // g_00a16058
 extern char move_player_towards_text_1[]; // g_00a16084
@@ -20030,10 +20030,10 @@ extern char numeric_date_buffer[]; // g_00ae24ac
 extern char message_text[]; // g_00ae24d0
 extern char message_body[]; // g_00ae26c4
 extern char message_title[]; // g_00ae28bc
-extern Display network_packet; // g_00ae28f8
+extern PacketBuffer network_packet; // g_00ae28f8
 extern char *packet_cursor; // g_00ae28fc
 extern u32 packet_length; // g_00ae2900
-extern Display outgoing_packet_buffer; // g_00ae2908
+extern PacketBuffer outgoing_packet_buffer; // g_00ae2908
 extern char *screen_sequence_number; // g_00ae290c
 extern u32 g_00ae2910;
 extern s16 remote_player; // g_00ae2914
@@ -20583,7 +20583,7 @@ extern s8 is_player_config_loaded; // g_00b74348
 extern s8 is_colourblind_mode; // g_00b74349
 extern s8 g_00b7434a;
 extern PlayerRegen *player_regen; // g_00b7434c
-extern PlayerStats2 *player_stats; // g_00b74350
+extern PlayerStats *player_stats; // g_00b74350
 extern ClubRecords2 print_end_date; // g_00b74358
 extern s16 print_end_year; // g_00b7435a
 extern ClubRecords2 print_start_date; // g_00b74360
@@ -20609,8 +20609,8 @@ extern s32 seat_first_redraw_flag; // g_00b74c3a
 extern s32 seat_first_waiting_flag; // g_00b74c3e
 extern s16 seat_first_saved_list; // g_00b74c46
 extern s32 seat_first_saved_list_line; // g_00b74c48
-extern Row768 page_displays[]; // g_00b74c4c
-extern Row768_432 seat_continue_countdown_starts[]; // g_00b74c50
+extern PageDisplaySlot page_displays[]; // g_00b74c4c
+extern SeatContinueCountdown seat_continue_countdown_starts[]; // g_00b74c50
 extern u8 seat_history_second_slots[]; // g_00b74c54
 extern s32 settings_button_callback; // g_00b77c3e
 extern s32 settings_button_open_key; // g_00b77c42

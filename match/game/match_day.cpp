@@ -151,13 +151,13 @@ s32 compare_manager_stats_rows(ManagerStatsEntry *row_a, ManagerStatsEntry *row_
         }
         if (reputation_a < 3750) {
             first_added_person_id_a = person_count - 16;
-            if (!(person_id_a >= first_added_person_id_a ? row_a->field_8e >= 50 : *(s8 *)(difference + 24) >= 35)) {
+            if (!(person_id_a >= first_added_person_id_a ? row_a->matches_managed_count >= 50 : *(s8 *)(difference + 24) >= 35)) {
                 reputation_a = -1;
             }
         }
         if (reputation_b < 3750) {
             first_added_person_id_b = person_count - 16;
-            if (!(person_id_b >= first_added_person_id_b ? row_b->field_8e >= 50 : *(s8 *)&person_b->age >= 35)) {
+            if (!(person_id_b >= first_added_person_id_b ? row_b->matches_managed_count >= 50 : *(s8 *)&person_b->age >= 35)) {
                 reputation_b = -1;
             }
         }
@@ -217,7 +217,7 @@ s32 compare_manager_stats_rows(ManagerStatsEntry *row_a, ManagerStatsEntry *row_
     } else if (sort_key == 9) {
         difference = row_b->field_9e - row_a->field_9e;
     } else if (sort_key == 10) {
-        field_8e_b = row_b->field_8e;
+        field_8e_b = row_b->matches_managed_count;
         if (field_8e_b != 0) {
             divisor_b = field_8e_b;
             scaled_field_90_b = row_b->field_90 * 100;
@@ -229,7 +229,7 @@ s32 compare_manager_stats_rows(ManagerStatsEntry *row_a, ManagerStatsEntry *row_
         } else {
             weighted_score_b = -1;
         }
-        field_8e_a = row_a->field_8e;
+        field_8e_a = row_a->matches_managed_count;
         if (field_8e_a != 0) {
             divisor_a = field_8e_a;
             scaled_field_90_a = row_a->field_90 * 100;
@@ -340,14 +340,14 @@ MatchDay *MatchDay::build_match_day(Date *date, s8 mode)
     self->nation_section_capacity = 0;
     self->nation_section_count = 0;
     self->competition_sections = 0;
-    self->field_11 = 0;
+    self->competition_section_capacity = 0;
     self->competition_section_count = 0;
     self->matches = 0;
-    self->field_1d = 0;
+    self->match_capacity = 0;
     self->match_count = 0;
     self->progress_count = 0;
-    self->field_29 = 0;
-    self->field_2a = 0;
+    self->human_nation_section_count = 0;
+    self->human_competition_count = 0;
     self->has_human_matches = 0;
     self->background_index = -1;
     self->background_state = 1;
@@ -409,10 +409,10 @@ MatchDay *MatchDay::build_match_day(Date *date, s8 mode)
                                 nation_section->disliked_clubs[1] = 0;
                                 self->nation_section_count += 1;
                             }
-                            match_capacity = self->field_1d;
+                            match_capacity = self->match_capacity;
                             if (self->match_count == match_capacity) {
                                 s32 grown_match_capacity = (s32)&match_capacity->name[1];
-                                self->field_1d = (Club *)grown_match_capacity;
+                                self->match_capacity = (Club *)grown_match_capacity;
                                 s32 new_matches = resize_memory_block(self->matches, grown_match_capacity * 105);
                                 self->matches = new_matches;
                                 if (new_matches == 0) {
@@ -435,7 +435,7 @@ MatchDay *MatchDay::build_match_day(Date *date, s8 mode)
                             match->match_engine = 0;
                             match->live_progress = 0;
                             match->match_record = 0;
-                            match->field_63 = 0;
+                            match->competition_section = 0;
                             match->match_state = -1;
                             if ((s32)nation_section->favourite_clubs[2] == -1) {
                                 nation_section->favourite_clubs[2] = self->match_count;
@@ -453,10 +453,10 @@ MatchDay *MatchDay::build_match_day(Date *date, s8 mode)
                             do {
                                 s32 match_address = match_index * 105 + self->matches;
                                 if (*(s32 *)(match_address + 4) != last_group_key) {
-                                    group_capacity = self->field_11;
+                                    group_capacity = self->competition_section_capacity;
                                     if (self->competition_section_count == group_capacity) {
                                         s32 grown_group_capacity = (s32)&group_capacity->name[1];
-                                        self->field_11 = (Club *)grown_group_capacity;
+                                        self->competition_section_capacity = (Club *)grown_group_capacity;
                                         s32 grown_groups = resize_memory_block(self->competition_sections, grown_group_capacity * 84);
                                         cleared_button = 0;
                                         zero_word = 0;
@@ -556,7 +556,7 @@ void MatchDay::free_match_day()
     if (second_buffer != 0) {
         free_memory(second_buffer);
         this->competition_sections = 0;
-        this->field_11 = 0;
+        this->competition_section_capacity = 0;
         this->competition_section_count = 0;
     }
     if (this->matches != 0) {
@@ -583,7 +583,7 @@ void MatchDay::free_match_day()
         }
         free_memory(this->matches);
         this->matches = 0;
-        this->field_1d = 0;
+        this->match_capacity = 0;
         this->match_count = 0;
     }
 }
@@ -734,15 +734,15 @@ void MatchDay::play_match_day()
                         memset((s32 *)((s32)queued_fixture->live_progress + 197), 0, 64);
                         carried_club_setting = 0;
                         highest_waiting_setting = 0;
-                        queued_fixture->live_progress->field_105 = 0;
-                        queued_fixture->live_progress->field_106 = 0;
+                        queued_fixture->live_progress->watching_seat_count = 0;
+                        queued_fixture->live_progress->ready_seat_count = 0;
                         queued_fixture->live_progress->seats_updated_count = 0;
                         queued_fixture->live_progress->pause_count = 0;
                         queued_fixture->live_progress->delay_duration = 0;
                         queued_fixture->live_progress->last_update_time = 0;
-                        queued_fixture->live_progress->field_111 = 1;
+                        queued_fixture->live_progress->is_step_due = 1;
                         queued_fixture->live_progress->redraw_pending = 0;
-                        queued_fixture->live_progress->field_119 = 0;
+                        queued_fixture->live_progress->is_played_out = 0;
                         while (seat_offset < 16) {
                             seat_people_base = persons;
                             seat_candidate = &seat_people_base[person_count - seat_offset - 1];
@@ -781,7 +781,7 @@ void MatchDay::play_match_day()
                                 }
                                 if (*(s32 *)((s32)queued_fixture->live_progress + screens.find_person_seat(seat_manager) * 4 + 5) == 0) {
                                     *(s32 *)((s32)queued_fixture->live_progress + screens.find_person_seat(seat_manager) * 4 + 5) = 1;
-                                    queued_fixture->live_progress->field_105++;
+                                    queued_fixture->live_progress->watching_seat_count++;
                                 }
                                 seat_has_match[screens.find_person_seat(seat_manager)] = 1;
                                 carried_club_setting = highest_club_setting;
@@ -812,7 +812,7 @@ void MatchDay::play_match_day()
                 for (k = 0; k < 16; k++) {
                     scores_person = (Person *)((s32)&persons[person_count] + k * 110 - 1760);
                     if (screens.find_person_seat(scores_person) != -1 && seat_has_match[screens.find_person_seat(scores_person)] == 0) {
-                        open_latest_scores_screen(scores_person, self->live_match->field_63);
+                        open_latest_scores_screen(scores_person, self->live_match->competition_section);
                     }
                 }
                 screens.run_screen_loop();
@@ -1051,8 +1051,8 @@ u32 MatchDay::mark_human_matches()
     s32 cleared_flag;
     human_managers->clear_stale_pending_fixtures();
     cleared_flag = 0;
-    self->field_29 = 0;
-    self->field_2a = 0;
+    self->human_nation_section_count = 0;
+    self->human_competition_count = 0;
     self->has_human_matches = 0;
     if (self->nation_section_count > 0) {
         i = 0;
@@ -1098,10 +1098,10 @@ u32 MatchDay::mark_human_matches()
                             } else {
                                 match->involves_human = (Person *)1;
                                 if (group_entry[5] == 0) {
-                                    self->field_29++;
+                                    self->human_nation_section_count++;
                                 }
                                 if (competition_record[4] == 0) {
-                                    self->field_2a++;
+                                    self->human_competition_count++;
                                 }
                                 group_entry[5] = 1;
                                 competition_record[4] = 1;
@@ -1154,9 +1154,9 @@ u32 MatchDay::watch_or_skip_match(Fixture *match)
     LiveMatchProgress *progress = match->live_progress;
     if (*(s32 *)((s32)progress + current_page_2 * 4 + 69) == 0) {
         *(s32 *)((s32)progress + current_page_2 * 4 + 69) = 1;
-        progress->field_106 += 1;
+        progress->ready_seat_count += 1;
     }
-    if (progress->field_106 == progress->field_105) {
+    if (progress->ready_seat_count == progress->watching_seat_count) {
         engine = (MatchEng *)new MatchEngineObject();
         match->match_engine = engine;
         if (engine == 0) {
@@ -1193,7 +1193,7 @@ u32 MatchDay::watch_or_skip_match(Fixture *match)
             }
             match->match_engine = 0;
             virtual_staff->remove_fixture_squads((MatchFixture *)fixture);
-            progress->field_119 = 1;
+            progress->is_played_out = 1;
         } else {
             MatchEng2 *commentary_2 = match->match_engine->commentary;
             if (commentary_2 != 0) {
@@ -1253,7 +1253,7 @@ u32 MatchDay::step_live_match(Fixture *match)
         progress = match->live_progress;
         engine = match->match_engine;
         progress_flags = *(s8 *)progress;
-        if (progress_flags != 0 && progress->seats_updated_count != progress->field_105) {
+        if (progress_flags != 0 && progress->seats_updated_count != progress->watching_seat_count) {
             page = current_page;
             page_flag_address = (s32)progress + page * 4 + 133;
             if (*(s32 *)((s32)progress + page * 4 + 133) == 0) {
@@ -1263,7 +1263,7 @@ u32 MatchDay::step_live_match(Fixture *match)
                 return 0;
             }
         } else {
-            if (progress->pause_count == 0 && ((s8)(progress_flags & 8) == 0 || ((MatchEvents *)engine->commentary)->is_commentary_finished((s32)&progress->field_5) != 0)) {
+            if (progress->pause_count == 0 && ((s8)(progress_flags & 8) == 0 || engine->commentary->is_commentary_finished((s32)&progress->field_5) != 0)) {
                 if (engine->commentary->speed_setting == 20) {
                     delay = 0;
                 } else {
@@ -1271,7 +1271,7 @@ u32 MatchDay::step_live_match(Fixture *match)
                 }
                 if ((u32)here::get_tick_count() >= (u32)(progress->last_update_time + delay)) {
                     if ((s8)(*(s8 *)progress & 8) != 0) {
-                        highlight = ((MatchEvents *)engine->commentary)->get_next_commentary_line(0);
+                        highlight = engine->commentary->get_next_commentary_line(0);
                         if (highlight != 0) {
                             if (((T *)engine->commentary)->get_commentary_code_class(highlight->commentary_code) == 2) {
                                 progress->redraw_pending = 1;
@@ -1289,7 +1289,7 @@ u32 MatchDay::step_live_match(Fixture *match)
                     }
                     zero_delay = 0;
                     zero_delay = 0;
-                    if (progress->field_111 != 0) {
+                    if (progress->is_step_due != 0) {
                         progress->redraw_pending = 0;
                         match_state = engine->play_match_step(1);
                         match->match_state = match_state;
@@ -1298,7 +1298,7 @@ u32 MatchDay::step_live_match(Fixture *match)
                         }
                         commentary = engine->commentary;
                         if (commentary->has_pending_lines != 0) {
-                            next_commentary_line = ((MatchEvents *)commentary)->get_next_commentary_line(0);
+                            next_commentary_line = commentary->get_next_commentary_line(0);
                             if (next_commentary_line != 0) {
                                 if (((T *)engine->commentary)->get_commentary_code_class(next_commentary_line->commentary_code) == 2) {
                                     progress->redraw_pending = 1;
@@ -1311,7 +1311,7 @@ u32 MatchDay::step_live_match(Fixture *match)
                                 progress->seats_updated_count = 1;
                                 progress->delay_duration = 0;
                                 time_now = here::get_tick_count();
-                                progress->field_111 = 0;
+                                progress->is_step_due = 0;
                                 progress->last_update_time = time_now;
                                 return 1;
                             }
@@ -1351,7 +1351,7 @@ u32 MatchDay::step_live_match(Fixture *match)
                         *(s8 *)progress = *(s8 *)progress | 4;
                         progress->delay_duration = -(match->match_record->field_51 * 50) + 550;
                     }
-                    progress->field_111 = 1;
+                    progress->is_step_due = 1;
                     if (*(s8 *)progress != 0) {
                         memset((s32 *)((s32)progress + 133), 0, 64);
                         *(s32 *)((s32)progress + current_page * 4 + 133) = 1;
@@ -1437,7 +1437,7 @@ u32 MatchDay::prepare_next_background_match()
             if (index < (s32)this->match_count) {
                 do {
                     Fixture *match = (Fixture *)(index * 105 + this->matches);
-                    if (match->home_extra_time_goals != -2 && (this->background_state != 1 || *(s32 *)(match->field_63 + 16) != (s32)ignore_absence) && is_managed_by_human(match->away_club, (s32)ignore_absence, match->away_goals, ignore_absence, (s32)ignore_absence) == 0 && is_managed_by_human(match->day_away_club, (s32)ignore_absence, match->away_is_first_team, ignore_absence, (s32)ignore_absence) == 0 && match->home_extra_time_goals == -1 && (s32)match->match_engine == (s32)ignore_absence && match->involves_human == ignore_absence) {
+                    if (match->home_extra_time_goals != -2 && (this->background_state != 1 || *(s32 *)(match->competition_section + 16) != (s32)ignore_absence) && is_managed_by_human(match->away_club, (s32)ignore_absence, match->away_goals, ignore_absence, (s32)ignore_absence) == 0 && is_managed_by_human(match->day_away_club, (s32)ignore_absence, match->away_is_first_team, ignore_absence, (s32)ignore_absence) == 0 && match->home_extra_time_goals == -1 && (s32)match->match_engine == (s32)ignore_absence && match->involves_human == ignore_absence) {
                         virtual_staff->fill_fixture_squads((MatchFixture *)&match->fixture_type, -3, (s32)ignore_absence);
                         engine = (Person *)new MatchEngineObject();
                         match->match_engine = (MatchEng *)engine;
@@ -1995,7 +1995,7 @@ void leave_shared_match()
                             }
                             if (*(s32 *)((s32)progress + current_page * 4 + 197) != 0) {
                                 *(s32 *)((s32)progress + current_page * 4 + 197) = 0;
-                                progress->field_108--;
+                                progress->marking_roll--;
                             }
                             if (is_last != 0) {
                                 if (match->match_engine == 0) {
@@ -2158,7 +2158,7 @@ u32 apply_match_player_results(MatchFixture *fixture, Row1573_416 *side_records)
                                         club_reputation = (double)*(s16 *)(side_record + 398);
                                         if ((double)new_current_reputation <= club_reputation * 1.1 && (double)*(s16 *)(player_row + 7) <= club_reputation * 0.9 && (double)player_person->player->current_ability <= club_reputation * 0.024) {
                                         } else {
-                                            if (*(u8 *)player_row <= 6 && ((Row1573_416 *)side_record)->field_120 + ((Row1573_416 *)side_record)->field_11f <= side_records[team == 0].field_120 + side_records[team == 0].field_11f && (double)(random_below(10) + 5) < rating && player_person->player->morale < random_below(10)) {
+                                            if (*(u8 *)player_row <= 6 && ((Row1573_416 *)side_record)->shootout_goals + ((Row1573_416 *)side_record)->goals <= side_records[team == 0].shootout_goals + side_records[team == 0].goals && (double)(random_below(10) + 5) < rating && player_person->player->morale < random_below(10)) {
                                                 grievance_stats_totals = (double *)player_stats;
                                                 if (grievance_stats_totals[3] != 0.0) {
                                                     overall_average_rating = grievance_stats_totals[2] / grievance_stats_totals[3];
@@ -2184,7 +2184,7 @@ u32 apply_match_player_results(MatchFixture *fixture, Row1573_416 *side_records)
                     }
                     if (is_recent != 0 && stats != 0 && side_records->field_4c == 0) {
                         player_stat_2 = stats->get_player_stat(player_person->player, 1);
-                        if (*(u8 *)player_row >= 9 && ((Row1573_416 *)side_record)->field_120 + ((Row1573_416 *)side_record)->field_11f >= side_records[team == 0].field_120 + side_records[team == 0].field_11f && (double)(random_below(5) + 2) < player_stat_2 && (s8)praise_given == 0) {
+                        if (*(u8 *)player_row >= 9 && ((Row1573_416 *)side_record)->shootout_goals + ((Row1573_416 *)side_record)->goals >= side_records[team == 0].shootout_goals + side_records[team == 0].goals && (double)(random_below(5) + 2) < player_stat_2 && (s8)praise_given == 0) {
                             praise_stats_totals = (double *)player_stats;
                             if (praise_stats_totals[3] != 0.0) {
                                 season_average_rating = praise_stats_totals[2] / praise_stats_totals[3];
@@ -2557,7 +2557,7 @@ void react_to_match_result(Club *club, Club *opponent_club, MatchFixture *fixtur
                         competition = fixture->competition;
                         if (competition != 0 && competition == club->division && is_national_team(club) == 0 && youngster->loyalty > 15 && youngster->ambition > (s8)(random_below(5) + 10)) {
                             player_2 = youngster->player;
-                            if (player_2 != 0 && player_2->current_reputation < 0x109a && ((PlayerStats *)player_stats)->count_club_appearances(youngster, club) == 0) {
+                            if (player_2 != 0 && player_2->current_reputation < 0x109a && player_stats->count_club_appearances(youngster, club) == 0) {
                                 post_manager_backing_news(youngster, club);
                                 if (is_favourite_club(youngster, club) == 0) {
                                     add_favourite_club(youngster, club, 1);

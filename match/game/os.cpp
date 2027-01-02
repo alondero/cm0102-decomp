@@ -186,7 +186,7 @@ struct T {
 };
 #pragma pack(1)
 
-void Os::write_physio_report_news(NewsObject *news_item, s32 part, CompText *comp_text)
+void Physio::write_physio_report_news(NewsObject *news_item, s32 part, CompText *comp_text)
 {
     struct Frame {
         char arguments[200];

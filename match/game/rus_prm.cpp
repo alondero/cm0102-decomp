@@ -186,13 +186,13 @@ DenLeagueBase::~DenLeagueBase()
 }
 
 // fn_007ead50 exact
-RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
+CupRound *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
 {
     char unused[256];
     char unused_2[256];
-    RoundScheduleTable *playoff;
+    CupRound *playoff;
     s32 value;
-    RoundScheduleTable *rounds;
+    LeagueRound *rounds;
     s32 i;
     char *objects;
     if (stage == -1) {
@@ -202,7 +202,7 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
         }
         *(s16 *)out_rounds = 30;
         *(s16 *)out_points = 0;
-        rounds = (RoundScheduleTable *)allocate(1950);
+        rounds = (LeagueRound *)allocate(1950);
         if (rounds == 0) {
             REPORT_ERROR(rus_prm_source, 170);
             return 0;
@@ -279,7 +279,7 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
         if ((s16)i != 30) {
             REPORT_ERROR(rus_prm_source, 252);
         }
-        return rounds;
+        return (CupRound *)rounds;
     }
     value = 0;
     if (stage == 0) {
@@ -288,7 +288,7 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
         }
         *(s16 *)out_rounds = 1;
         *(s16 *)out_points = 0;
-        playoff = (RoundScheduleTable *)allocate(104);
+        playoff = (CupRound *)allocate(104);
         if (playoff == 0) {
             REPORT_ERROR(rus_prm_source, 271);
             return 0;
@@ -296,9 +296,9 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
         set_round_day((s32)playoff, 0, 13, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff, 0, 18, 10, 0, 5, 1, this->year, 0);
         playoff->round_name_id = 160;
-        playoff->round_number = 0;
-        playoff->draw_flags = 0;
-        playoff->match_flags = 515;
+        playoff->fixture_round_number = 0;
+        playoff->draw_rule_flags = 0;
+        playoff->first_match_rule_flags = 515;
         playoff->fixture_priority = 5;
         playoff->team_count = this->playoff_tie_count * 2;
         playoff->tie_count = this->playoff_tie_count;
@@ -306,11 +306,11 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
         playoff->match_rule_flags = 0;
         playoff->first_new_entrant = 0;
         playoff->max_replays = 0;
-        playoff->leg_count = 1;
-        playoff->second_leg_gap_days = 0;
-        playoff->appearance_money = 0;
-        playoff->winner_prize = 0;
-        playoff->loser_prize = 0;
+        playoff->legs_per_tie = 1;
+        playoff->replay_delay_days = 0;
+        playoff->match_prize_money = 0;
+        playoff->winner_prize_money = 0;
+        playoff->loser_prize_money = 0;
         return playoff;
     }
     return 0;
@@ -328,7 +328,7 @@ u32 League::collect_division_clubs_rus_prm()
     this->team_count = 16;
     allocate_2 = (char *)allocate(944);
     s16 index = 0;
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(rus_prm_source, 316);
         return 0;
@@ -387,7 +387,7 @@ u32 RusPrm::set_russian_premier_rules()
     s[0x4a] = 3;
     s[0x49] = 7;
     ((League *)s)->awaiting_next_phase = 1;
-    ((League *)s)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
+    ((League *)s)->fixture_list = (LeagueRound *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     return 1;
 }
 
@@ -478,16 +478,16 @@ u32 RusPrm::create_russian_playoff()
     s32 frame__4;
     s32 frame__0;
     s32 result;
-    s32 table = this->field_b1;
+    s32 table = this->table;
     s16 club_count_2 = 0;
     if (*(s16 *)(table + 25) == *(s16 *)(table + 84)) {
         club_count_2 = 2;
         *(s32 *)&frame__8 = *(s32 *)table;
         *(s32 *)((u8 *)&frame__8 + 4) = *(s32 *)(table + 59);
         *(s8 *)(table + 58) = 2;
-        *(s8 *)(this->field_b1 + 116) = 1;
-        *(s8 *)(this->field_b1 + 55) = 1;
-        *(s8 *)(this->field_b1 + 114) = 1;
+        *(s8 *)(this->table + 116) = 1;
+        *(s8 *)(this->table + 55) = 1;
+        *(s8 *)(this->table + 114) = 1;
     }
     s32 pairs = club_count_2 / 2;
     this->playoff_tie_count = pairs;
@@ -537,23 +537,23 @@ s32 League::award_club_outcome_rus_prm(Club *club, s32 outcome, s8 stage, s32 pl
                     memcpy((s32 *)text, (s32 *)&this->table_entries[i], 59);
                     memcpy((s32 *)&this->table_entries[i], (s32 *)&this->table_entries[i - 1], 59);
                     memcpy((s32 *)&this->table_entries[i - 1], (s32 *)text, 59);
-                    this->table_entries[i].table_position = i;
-                    this->table_entries[i - 1].table_position = i - 1;
-                    this->table_entries[i].outcome = -1;
-                    this->table_entries[i - 1].outcome = -1;
+                    this->table_entries[i].position_index = i;
+                    this->table_entries[i - 1].position_index = i - 1;
+                    this->table_entries[i].outcome_status = -1;
+                    this->table_entries[i - 1].outcome_status = -1;
                     break;
                 }
                 if (i < this->team_count && ((s32)this->table_entries[i + 1].club == (s32)preferences_2->favourite_staff[0] || (s32)this->table_entries[i + 1].club == (s32)preferences_2->favourite_staff[1])) {
-                    this->table_entries[i].table_position = i;
-                    this->table_entries[i + 1].table_position = i + 1;
-                    this->table_entries[i].outcome = -1;
-                    this->table_entries[i + 1].outcome = -1;
+                    this->table_entries[i].position_index = i;
+                    this->table_entries[i + 1].position_index = i + 1;
+                    this->table_entries[i].outcome_status = -1;
+                    this->table_entries[i + 1].outcome_status = -1;
                     break;
                 }
             }
         }
         for (j = 0; j < this->team_count; j++) {
-            if (this->table_entries[j].outcome == 1) {
+            if (this->table_entries[j].outcome_status == 1) {
                 goto done;
             }
         }

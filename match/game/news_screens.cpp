@@ -224,8 +224,8 @@ void draw_news_page()
     }
     ((CompText *)&headline)->set_text(text_buffer);
     ((CompText *)&headline)->add_replacement(frame.arguments, 2007, (s32)manager);
-    ((Display *)page_displays[current_page].display)->create_area(100, 10, 790, 70, 1, 0, 1, 0, 48, frame.colour, -1);
-    display = (Display *)page_displays[current_page].display;
+    page_displays[current_page].display->create_area(100, 10, 790, 70, 1, 0, 1, 0, 48, frame.colour, -1);
+    display = page_displays[current_page].display;
     frame.row = 0;
     title_widget = ((T *)display)->create_area(100, 25, 790, 55, 1, 0, 1, 0, 1, frame.colour, -1);
     ((CompText *)&headline)->draw_wrapped_text(title_widget, 100, 790, (u32)&frame.row, 7, frame.colour_2, 3, 0);
@@ -258,7 +258,7 @@ void draw_news_page()
     frame.page_bottom = 545;
     here::draw_two_row_page_tabs((u32)&folder_tabs, 8, news_folder, (u32)frame.text, (u32)&frame.page_bottom, 1);
     visible_rows = 90 / here::get_font_height(2);
-    news_table = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)frame.text, 780, *(s32 *)frame.text + 90, 2, (char *)&frame.news_table_columns, visible_rows, 0, 1, 0, -1);
+    news_table = page_displays[current_page].display->create_area(110, *(s32 *)frame.text, 780, *(s32 *)frame.text + 90, 2, (char *)&frame.news_table_columns, visible_rows, 0, 1, 0, -1);
     frame.row = 0;
     *(s32 *)&frame.found_count[8] = -1;
     selected_news = 0;
@@ -351,11 +351,11 @@ void draw_news_page()
                     frame.found_count[12] = news_item->time_of_day;
                     date_this_year = (Date *)((T *)news_item)->get_match_date((u32)((u8 *)&frame__50 + 16));
                     date_this_year->format_short_day_month(text_buffer, 2000, *(s32 *)&frame.found_count[12]);
-                    ((SearchEditSession *)&screens)->add_label(news_table, 0, frame.row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
+                    screens.add_label(news_table, 0, frame.row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
                 } else {
                     date_other_year = (Date *)((T *)news_item)->get_match_date((u32)((u8 *)&frame__50 + 8));
                     date_other_year->format_short_numeric_date(text_buffer, 2000, 255);
-                    ((SearchEditSession *)&screens)->add_label(news_table, 0, frame.row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
+                    screens.add_label(news_table, 0, frame.row, 48, navy_colour, 12, 1, light_grey_colour, text_buffer);
                 }
                 if (news_item->is_read != 0) {
                     item_colour = silver_colour;
@@ -365,7 +365,7 @@ void draw_news_page()
                 if (news_item->news_id == selected_news_id) {
                     news_item->format_news_text(manager, (CompText *)&headline, 0, 0);
                     print_to_text(text_buffer, news_headline_format, *(s32 *)&headline);
-                    ((SearchEditSession *)&screens)->add_label(news_table, 1, frame.row, 528, dark_red_colour, 1, 2, item_colour, text_buffer);
+                    screens.add_label(news_table, 1, frame.row, 528, dark_red_colour, 1, 2, item_colour, text_buffer);
                     if (news_item->is_read == 0) {
                         news_manager->mark_news_read(manager, news_item->news_id, 1);
                         screens.set_page_value(4, 1, 0);
@@ -387,7 +387,7 @@ void draw_news_page()
                     }
                 } else {
                     print_to_text(text_buffer, news_headline_format, *(s32 *)&headline);
-                    ((SearchEditSession *)&screens)->add_button(news_table, 1, frame.row, 2, 0, 1, 2, item_colour, text_buffer, 2, news_item->news_id);
+                    screens.add_button(news_table, 1, frame.row, 2, 0, 1, 2, item_colour, text_buffer, 2, news_item->news_id);
                 }
                 frame.row++;
             next_round_2:;
@@ -399,8 +399,8 @@ void draw_news_page()
     visible_row_count = visible_rows;
     if (frame.row < visible_row_count) {
         do {
-            ((SearchEditSession *)&screens)->add_label(news_table, 0, frame.row, 2, 0, 1, 2, light_grey_colour, 0);
-            ((SearchEditSession *)&screens)->add_label(news_table, 1, frame.row, 2, 0, 1, 2, light_grey_colour, 0);
+            screens.add_label(news_table, 0, frame.row, 2, 0, 1, 2, light_grey_colour, 0);
+            screens.add_label(news_table, 1, frame.row, 2, 0, 1, 2, light_grey_colour, 0);
             filled_rows = frame.row += 1;
         } while (filled_rows < visible_row_count);
     }
@@ -431,10 +431,10 @@ void draw_news_page()
     action_top = *(s32 *)frame.text + 95;
     action_bottom = action_top + 20;
     *(s32 *)frame.text = action_top;
-    action_widget = ((Display *)page_displays[current_page].display)->create_area(405, action_top, 655, action_bottom, 2, (char *)&frame.action_columns, 1, 0, 2, 0, -1);
+    action_widget = page_displays[current_page].display->create_area(405, action_top, 655, action_bottom, 2, (char *)&frame.action_columns, 1, 0, 2, 0, -1);
     format_text(text_buffer, news_page_text_9);
-    ((SearchEditSession *)&screens)->add_label(action_widget, 0, 0, 1, 0, 12, 1, light_grey_colour, text_buffer);
-    ((Display *)page_displays[current_page].display)->draw_text_box(0x80008, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, pale_cyan_colour, (char *)*(s32 *)&frame.found_count[4], 25, 9, 0, action_widget);
+    screens.add_label(action_widget, 0, 0, 1, 0, 12, 1, light_grey_colour, text_buffer);
+    page_displays[current_page].display->draw_text_box(0x80008, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 1, pale_cyan_colour, (char *)*(s32 *)&frame.found_count[4], 25, 9, 0, action_widget);
     format_text(text_buffer, news_page_text_10);
     if (news_manager->count_unread_news(manager, 0) != 0) {
         screens.draw_button(655, *(s32 *)frame.text, 780, *(s32 *)frame.text + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 5, 0);
@@ -469,9 +469,9 @@ void draw_news_page()
                 modal_page = current_page;
                 if (seat_modal_page_counts[modal_page].modal_page_count == 0) {
                     if ((game_settings->options & 0x20000) != 0) {
-                        ((Display *)page_displays[modal_page].display)->draw_text_box(2050, 110, action_top, 235, action_bottom, 0, 0, 48, grey_colour, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 3, frame.param_c, -1);
+                        page_displays[modal_page].display->draw_text_box(2050, 110, action_top, 235, action_bottom, 0, 0, 48, grey_colour, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 3, frame.param_c, -1);
                     } else {
-                        ((Display *)page_displays[modal_page].display)->draw_text_box(2, 110, action_top, 235, action_bottom, 0, 0, 48, grey_colour, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 3, frame.param_c, -1);
+                        page_displays[modal_page].display->draw_text_box(2, 110, action_top, 235, action_bottom, 0, 0, 48, grey_colour, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 3, frame.param_c, -1);
                     }
                     menubar_flag = 1;
                 } else {

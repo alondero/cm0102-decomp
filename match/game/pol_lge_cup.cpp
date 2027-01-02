@@ -105,7 +105,7 @@ PolishLeagueCupObject::PolishLeagueCupObject(u16 year, u32 competition)
     self->participant_kind = 1;
     self->discipline_rules_id = 0x1f;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     if (((PolLgeCup *)self)->pick_entrants() == 0) {
@@ -146,7 +146,7 @@ PolishLeagueCupObject::PolishLeagueCupObject(u16 year, u32 competition)
             left_button_down = 0;
         }
     } else {
-        ((Cup2 *)self)->rank_teams();
+        ((Cup *)self)->rank_teams();
     }
 }
 
@@ -246,7 +246,7 @@ fn_007ca6d0::~fn_007ca6d0()
 }
 
 // fn_007ca7a0 plays
-ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs)
+CupRound *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 two_legs)
 {
     char unused[512];
     if (stage == -1) {
@@ -257,7 +257,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
         }
         *(s16 *)round_count = total;
         *(s16 *)extra_count = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(total * 104);
+        CupRound *rounds = (CupRound *)allocate(total * 104);
         if (rounds == 0) {
             REPORT_ERROR(pol_lge_cup_source, 156);
         } else {
@@ -284,7 +284,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             }
             set_round_day((s32)rounds, first_round, 16, 6, 0, 6, this->year);
             set_round_dates_with_time((s32)rounds, first_round, 19, 6, 0, 2, 2, this->year, 0);
-            ScheduledRound2 *first_round_entry = &rounds[first_round];
+            CupRound *first_round_entry = &rounds[first_round];
             first_round_entry->fixture_round_number = first_round;
             first_round_entry->draw_rule_flags = 0;
             first_round_entry->first_match_rule_flags = 0;
@@ -313,9 +313,9 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_dates_with_time((s32)rounds, next_round, 26, 6, 0, 2, 2, this->year, 0);
             set_round_broadcast_slot(rounds, next_round, 0, -1, -1, -1, 0);
             if (next_index == 1) {
-                *(s16 *)((s32)rounds + 111) = 20;
-                *(s16 *)((s32)rounds + 132) = 9;
-                *(s16 *)((s32)rounds + 134) = 18;
+                rounds[1].round_name_id = 20;
+                rounds[1].new_entrant_count = 9;
+                rounds[1].first_new_entrant = 18;
             } else {
                 s32 round = (s32)&rounds[next_index];
                 *(s16 *)(round + 7) = 30;
@@ -323,7 +323,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
                 *(s16 *)(round + 30) = 20;
             }
             s8 third_round = first_round + 2;
-            ScheduledRound2 *next_round_entry = &rounds[next_index];
+            CupRound *next_round_entry = &rounds[next_index];
             next_round_entry->fixture_round_number = next_round;
             next_round_entry->draw_rule_flags = 0;
             next_round_entry->first_match_rule_flags = 0;
@@ -341,9 +341,9 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_day((s32)rounds, third_round_2, 6, 7, 0, 6, this->year);
             set_round_dates_with_time((s32)rounds, third_round_2, 30, 7, 0, 2, 2, this->year, 0);
             if (third_round == 2) {
-                *(s16 *)((s32)rounds + 215) = 30;
-                *(s16 *)((s32)rounds + 236) = 7;
-                *(s16 *)((s32)rounds + 238) = 27;
+                rounds[2].round_name_id = 30;
+                rounds[2].new_entrant_count = 7;
+                rounds[2].first_new_entrant = 27;
             } else {
                 s32 round_2 = (s32)&rounds[third_round];
                 *(s16 *)(round_2 + 7) = 40;
@@ -351,7 +351,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
                 *(s16 *)(round_2 + 30) = 29;
             }
             s8 fourth_round = first_round + 3;
-            ScheduledRound2 *third_round_entry = &rounds[third_round];
+            CupRound *third_round_entry = &rounds[third_round];
             third_round_entry->fixture_round_number = third_round_2;
             third_round_entry->draw_rule_flags = 0;
             third_round_entry->first_match_rule_flags = 0;
@@ -369,7 +369,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_day((s32)rounds, fourth_round_2, 10, 8, 0, 6, this->year);
             set_round_dates_with_time((s32)rounds, fourth_round_2, 21, 1, 1, 2, 2, this->year, 0);
             s8 fifth_round = first_round + 4;
-            ScheduledRound2 *fourth_round_entry = &rounds[fourth_round];
+            CupRound *fourth_round_entry = &rounds[fourth_round];
             fourth_round_entry->round_name_id = 120;
             fourth_round_entry->fixture_round_number = fourth_round_2;
             fourth_round_entry->draw_rule_flags = 0;
@@ -390,7 +390,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_day((s32)rounds, fifth_round_2, 4, 2, 1, 6, this->year);
             set_round_dates_with_time((s32)rounds, fifth_round_2, 21, 2, 1, 2, 2, this->year, 0);
             s8 sixth_round = first_round + 5;
-            ScheduledRound2 *fifth_round_entry = &rounds[fifth_round];
+            CupRound *fifth_round_entry = &rounds[fifth_round];
             fifth_round_entry->round_name_id = 130;
             fifth_round_entry->fixture_round_number = fifth_round_2;
             fifth_round_entry->draw_rule_flags = 0;
@@ -410,7 +410,7 @@ ScheduledRound2 *PolLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 ex
             s16 sixth_round_2 = sixth_round;
             set_round_day((s32)rounds, sixth_round_2, 5, 3, 1, 3, this->year);
             set_round_dates_with_time((s32)rounds, sixth_round_2, 9, 4, 1, 2, 2, this->year, 0);
-            ScheduledRound2 *sixth_round_entry = &rounds[sixth_round];
+            CupRound *sixth_round_entry = &rounds[sixth_round];
             sixth_round_entry->round_name_id = 150;
             sixth_round_entry->fixture_round_number = sixth_round_2;
             sixth_round_entry->draw_rule_flags = 0;

@@ -14,7 +14,7 @@ void ArgSecond::write_outcome_news_england_awards(s32 club, s32 round, s32 stage
 }
 
 // fn_00578660 plays
-char *EnglandAwards2::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
+char *CompetitionBase::set_club_status(Club *club, s8 stage, u8 named_subs, u8 used_subs, u8 extra_subs)
 {
     char *rules;
     s32 mapped_used_subs;

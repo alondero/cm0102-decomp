@@ -335,8 +335,8 @@ struct T {
 void ban_player_for_incident(Club_ *person, void *club, Item_ *offence)  // fn_007daf50
 {
     News news;
-    if (person && person->p39 && person->p39->d57 && club && offence && offence->id >= 0 && !(*(Check_ * *)&friendly_manager)->is_any_friendly_competition(offence->d14)
-        && person->id < person_count && (*(Type_ ** *)&competition_objects)[offence->id] && ((*(u8 * *)&person_contract_index)[person->id * 79 + 11] & 0x40)) {
+    if (person && person->p39 && person->p39->d57 && club && offence && offence->id >= 0 && !((Check_ *)friendly_manager)->is_any_friendly_competition(offence->d14)
+        && person->id < person_count && ((Type_ **)competition_objects)[offence->id] && (((u8 *)person_contract_index)[person->id * 79 + 11] & 0x40)) {
         news.count = 1;
         news.f2 = -1;
         news.f1 = 0;
@@ -344,18 +344,18 @@ void ban_player_for_incident(Club_ *person, void *club, Item_ *offence)  // fn_0
         news.b1 = 0;
         news.reason = 5;
         news.amount = 1;
-        news.kind = (*(Type_ ** *)&competition_objects)[offence->id]->kind;
+        news.kind = ((Type_ **)competition_objects)[offence->id]->kind;
         news.fd = -1;
         news.fe = -1;
         news.ff = -1;
-        if ((*(T * *)&discipline_manager)->check_player_suspended(person, offence->d14, 1, 0)) {
+        if (((T *)discipline_manager)->check_player_suspended(person, offence->d14, 1, 0)) {
             news.b0 = 1;
         } else {
             news.b0 = 0;
         }
         news.b1 = 0;
-        (*(Log_ * *)&media_manager)->add_match_incident_news(person, club, offence);
-        (*(T * *)&discipline_manager)->add_ban(person->id, &news);
+        ((Log_ *)media_manager)->add_match_incident_news(person, club, offence);
+        ((T *)discipline_manager)->add_ban(person->id, &news);
         add_club_disliked_person((Club *)(offence->d1c == (s32)club ? offence->d20 : offence->d1c), (Person *)person, 1);
     }
 }
@@ -398,7 +398,7 @@ void T::record_argentina_cards(u8 *card, MatchFixture *match)
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(((PlayerCardTally *)card)->person_id, 1);
+        u8 *p = (u8 *)get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d] == 1) {
             count = 1;
             reason = 2;
@@ -426,8 +426,8 @@ void T::record_argentina_cards(u8 *card, MatchFixture *match)
             news.fe = -1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
+            ((T *)discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }
@@ -480,7 +480,7 @@ void T::record_asia_cards(u8 *card, s32 match)  // fn_007db3b0
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(((PlayerCardTally *)card)->person_id, 1);
+        u8 *p = (u8 *)get_player_record(((PlayerCardTally *)card)->person_id, 1);
         if (card[0x2d] == 1) {
             count = 1;
             reason = 2;
@@ -508,8 +508,8 @@ void T::record_asia_cards(u8 *card, s32 match)  // fn_007db3b0
             news.fe = 41;
             news.ff = -1;
             news.b2 = !card[0x48];
-            (*(T * *)&discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[((PlayerCardTally *)card)->person_id], &news, match);
+            ((T *)discipline_manager)->add_ban(((PlayerCardTally *)card)->person_id, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[((PlayerCardTally *)card)->person_id], &news, match);
         }
     }
 }

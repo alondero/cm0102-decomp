@@ -165,54 +165,54 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
     *(u16 *)((u8 *)pointer + 0x40) = year;
     pointer[1] = competition;
     *((u8 *)pointer + 0x50) = 0x18;
-    if (((T *)(s32 *)pointer)->load_stored_league(1) != 0) {
+    if (((T *)pointer)->load_stored_league(1) != 0) {
         return;
     }
     *(s8 *)((u8 *)pointer + 0x44) = -1;
     *(u32 *)((u8 *)pointer + 0x30) = 0xffffffffu;
     *(u32 *)((u8 *)pointer + 0x2c) = 0;
     pointer[3] = 0;
-    if (((T *)(u8 *)pointer)->set_up_rules() == 0) {
+    if (((T *)pointer)->set_up_rules() == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
             here::split_path((u32)sco_second_source, 0, 0, (void *)file_name, (void *)file_type);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x42);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x42);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(u32)pointer)->fill_entrant_clubs_sco_second() == 0) {
+    if (((T *)pointer)->fill_entrant_clubs_sco_second() == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
             here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x49);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x49);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32 *)pointer)->make_fixture_list() == 0) {
+    if (((T *)pointer)->make_fixture_list() == 0) {
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
             here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x50);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x50);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
-    if (((T *)(s32)pointer)->sort_table(0) == 0) {
+    if (((T *)pointer)->sort_table(0) == 0) {
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
             here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x57);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x57);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
         return;
     }
@@ -223,12 +223,12 @@ ScottishSecondDivisionObject::ScottishSecondDivisionObject(u16 year, u32 competi
             u8 file_name_7[256];
             u8 file_type_8[256];
             here::split_path((u32)sco_second_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            here::print_to_text((u32)(u8 *)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x5e);
-            here::show_message((s8 *)error_title, (s8 *)(u8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x5e);
+            here::show_message((s8 *)error_title, (s8 *)message_text, 0);
+            left_button_down = 0;
         }
     } else {
-        ((T *)(u32)pointer)->rank_entrants();
+        ((T *)pointer)->rank_entrants();
     }
 }
 
@@ -342,7 +342,7 @@ ScottishSecondDivisionBase::~ScottishSecondDivisionBase()
 }
 
 // fn_007f3540 exact
-RoundScheduleTable *ScoSecond::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
+CupRound *ScoSecond::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
 {
     char text[8];
     char unused[256];
@@ -353,7 +353,7 @@ RoundScheduleTable *ScoSecond::get_round_schedule(s8 stage, s32 out_rounds, s32 
         }
         *(s16 *)out_rounds = 36;
         *(s16 *)out_points = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2340);
+        LeagueRound *rounds = (LeagueRound *)allocate(2340);
         if (rounds == 0) {
             REPORT_ERROR(sco_second_source, 165);
         } else {
@@ -393,7 +393,7 @@ RoundScheduleTable *ScoSecond::get_round_schedule(s8 stage, s32 out_rounds, s32 
             set_round_draw((s32)rounds, 16, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 17, 18, 11, 0, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 17, 0, -1, -1, -1, 0);
-            u32 split_weekday = (s16)(rounds->field_451 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
+            u32 split_weekday = (s16)(rounds[17].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 15;
             switch ((s32)split_weekday) {
             case 0:
                 set_round_date((s32)rounds, 18, 26, 11, 0, -1, 2, this->year, 0);
@@ -466,7 +466,7 @@ RoundScheduleTable *ScoSecond::get_round_schedule(s8 stage, s32 out_rounds, s32 
             set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 35, 6, 4, 1, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -483,7 +483,7 @@ u32 League::fill_entrant_clubs_sco_second()
     s8 count = 0;
     this->team_count = 10;
     entries = (char *)allocate(590);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(sco_second_source, 343);
         return 0;
@@ -554,8 +554,8 @@ u32 T::set_up_rules()  // fn_007f3f80
         self[0xc1] = 2;
         self[0xc0] = 0;
     }
-    *(u32 *)(self + 0x1c) = *(u32 *)&SCOTTISH_FIRST_DIVISION;
-    *(u32 *)(self + 0x20) = *(u32 *)&SCOTTISH_THIRD_DIVISION;
+    *(u32 *)(self + 0x1c) = SCOTTISH_FIRST_DIVISION;
+    *(u32 *)(self + 0x20) = SCOTTISH_THIRD_DIVISION;
     self[0x4a] = 3;
     u32 vtable = *(u32 *)object;
     self[0x49] = 5;

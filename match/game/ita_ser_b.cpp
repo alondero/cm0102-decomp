@@ -370,22 +370,22 @@ RoundScheduleEntry *ItaSerB::get_round_schedule(s8 stage, s32 count_out, s32 ext
         }
         set_round_day((s32)allocate_2, 0, 15, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)allocate_2, 0, 21, 4, 1, 6, 1, this->year, 0);
-        allocate_2->field_7 = 160;
-        allocate_2->field_9 = 0;
-        allocate_2->field_b = 0;
-        allocate_2->field_d = 512;
-        allocate_2->field_17 = 5;
+        allocate_2->round_name_id = 160;
+        allocate_2->round_number = 0;
+        allocate_2->draw_flags = 0;
+        allocate_2->match_flags = 512;
+        allocate_2->fixture_priority = 5;
         allocate_2->team_count = this->tiebreak_tie_count * 2;
         allocate_2->tie_count = this->tiebreak_tie_count;
-        allocate_2->field_1c = this->tiebreak_tie_count * 2;
-        allocate_2->field_f = 3;
-        allocate_2->field_1e = 0;
-        allocate_2->field_20 = 0;
-        allocate_2->field_21 = 2;
-        allocate_2->field_22 = 3;
-        allocate_2->field_5c = 0;
-        allocate_2->field_60 = 0;
-        allocate_2->field_64 = 0;
+        allocate_2->new_entrant_count = this->tiebreak_tie_count * 2;
+        allocate_2->match_rule_flags = 3;
+        allocate_2->first_new_entrant = 0;
+        allocate_2->max_replays = 0;
+        allocate_2->leg_count = 2;
+        allocate_2->replay_or_leg_gap_days = 3;
+        allocate_2->appearance_money = 0;
+        allocate_2->winner_prize = 0;
+        allocate_2->loser_prize = 0;
         return allocate_2;
     }
     return 0;
@@ -404,7 +404,7 @@ u32 League::pick_division_clubs_ita_ser_b()
     self->team_count = 0x14;
     allocation = (char *)allocate(0x49c);
     u32 scanned = 0;
-    self->table_entries = (LeagueTableEntry4 *)allocation;
+    self->table_entries = (LeagueTableEntry *)allocation;
     if (allocation == 0) {
         split_path(ita_ser_b_source, 0, 0, &scratch[256], scratch);
         print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x19d);
@@ -587,16 +587,16 @@ void T::start_tiebreak_playoffs()  // fn_00646bb0
         s32 values_c[20];
         u8 unused_5c[524];
     } locals;
-    ItaSerB *self = (ItaSerB *)((s32)this);
+    ItaSerB *self = (ItaSerB *)this;
     u8 frame[4];
     u8 kinds[20];
     u8 *const pointer = kinds + 1;
 
 
 
-    s32 always_zero;
+    Cup *always_zero;
     s32 round_dates;
-    s32 playoff;
+    Cup *playoff;
     s16 tied_team_total;
     s8 tie_total;
     s16 team_total;
@@ -652,7 +652,7 @@ void T::start_tiebreak_playoffs()  // fn_00646bb0
                     always_zero = 0;
                 }
             }
-            if (place > (s16)always_zero) {
+            if (place > (s16)(s32)always_zero) {
                 same_points_row_offset = place * 59;
                 standings_address = self->table;
                 row_address = standings_address + same_points_row_offset;
@@ -670,27 +670,27 @@ void T::start_tiebreak_playoffs()  // fn_00646bb0
     }
     tie_total = tied_team_total / 2;
     self->tiebreak_tie_count = tie_total;
-    if (tie_total == (s8)always_zero) {
-        *(s32 *)((s32)self + 44) = always_zero;
-        *(s32 *)((s32)self + 48) = -1;
-        self->field_e6 = always_zero;
+    if (tie_total == (s8)(s32)always_zero) {
+        self->field_2c = always_zero;
+        self->current_stage = (Cup *)-1;
+        self->field_e6 = (s32)always_zero;
     } else {
-        round_dates = ((V3c_0 *)(s32)self)->call(always_zero, (u32)&locals.part_4, (u32)&locals.part_8, always_zero);
-        playoff = (u32)new CupStageObject((s32)self, tied_team_total, (u32)locals.values_c, *&locals.part_4, self->competition, round_dates, self->year, always_zero, 1, *&locals.part_8, 20, always_zero, always_zero, always_zero, always_zero);
-        *(s32 *)self->stages = playoff;
-        if (*(s32 *)self->stages == always_zero) {
+        round_dates = ((V3c_0 *)self)->call((s32)always_zero, (u32)&locals.part_4, (u32)&locals.part_8, (s32)always_zero);
+        playoff = (Cup *)new CupStageObject((s32)self, tied_team_total, (u32)locals.values_c, *&locals.part_4, self->competition, round_dates, self->year, (s32)always_zero, 1, *&locals.part_8, 20, (s32)always_zero, (s32)always_zero, (s32)always_zero, (s32)always_zero);
+        *(s32 *)self->stages = (s32)playoff;
+        if (*(s32 *)self->stages == (s32)always_zero) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)ita_ser_b_source), (char *)always_zero, (char *)always_zero, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(ita_ser_b_source, (char *)always_zero, (char *)always_zero, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 654);
-                here::show_message((u32)error_title, (u32)message_text, always_zero);
-                *(s32 *)&left_button_down = always_zero;
+                here::show_message((u32)error_title, (u32)message_text, (s32)always_zero);
+                left_button_down = (s32)always_zero;
             }
         } else {
             free_memory(round_dates);
-            ((T *)*(s32 *)self->stages)->advance_to_round(always_zero);
-            *(s32 *)((s32)self + 48) = always_zero;
+            ((T *)*(s32 *)self->stages)->advance_to_round((s32)always_zero);
+            self->current_stage = always_zero;
             self->sort_rules = 6;
         }
     }
@@ -716,23 +716,23 @@ s32 League::award_club_outcome_ita_ser_b(Club *club, s32 outcome, s8 position, s
                     memcpy((s32 *)text, (s32 *)&this->table_entries[j], 59);
                     memcpy((s32 *)&this->table_entries[j], (s32 *)&this->table_entries[j - 1], 59);
                     memcpy((s32 *)&this->table_entries[j - 1], (s32 *)text, 59);
-                    this->table_entries[j].table_position = j;
-                    this->table_entries[j - 1].table_position = j - 1;
-                    this->table_entries[j].outcome = -1;
-                    this->table_entries[j - 1].outcome = -1;
+                    this->table_entries[j].position_index = j;
+                    this->table_entries[j - 1].position_index = j - 1;
+                    this->table_entries[j].outcome_status = -1;
+                    this->table_entries[j - 1].outcome_status = -1;
                     break;
                 }
                 if (j < this->team_count && (this->table_entries[j + 1].club == rivals->home_club || this->table_entries[j + 1].club == rivals->away_club)) {
-                    this->table_entries[j].table_position = j;
-                    this->table_entries[j + 1].table_position = j + 1;
-                    this->table_entries[j].outcome = -1;
-                    this->table_entries[j + 1].outcome = -1;
+                    this->table_entries[j].position_index = j;
+                    this->table_entries[j + 1].position_index = j + 1;
+                    this->table_entries[j].outcome_status = -1;
+                    this->table_entries[j + 1].outcome_status = -1;
                     break;
                 }
             }
         }
         for (i = 0; i < this->team_count; i++) {
-            if (this->table_entries[i].outcome == 1) {
+            if (this->table_entries[i].outcome_status == 1) {
                 goto done;
             }
         }
@@ -817,12 +817,12 @@ namespace here {
 
 void League::sort_teams_level_on_points(s16 points)
 {
-    LeagueTableEntry4 *first_entry = 0;
+    LeagueTableEntry *first_entry = 0;
     s16 tied_count = 0;
     rank_head_to_head(this->table_entries);
     s16 team_count = this->team_count;
     if (team_count > 0) {
-        LeagueTableEntry4 *table_entries = this->table_entries;
+        LeagueTableEntry *table_entries = this->table_entries;
         s32 count = team_count;
         tied_count = 0;
         first_entry = 0;
@@ -841,7 +841,7 @@ void League::sort_teams_level_on_points(s16 points)
     s16 count_2 = 0;
     if (this->team_count > 0) {
         do {
-            this->table_entries[count_2].table_position = count_2;
+            this->table_entries[count_2].position_index = count_2;
             count_2++;
         } while (count_2 < this->team_count);
     }

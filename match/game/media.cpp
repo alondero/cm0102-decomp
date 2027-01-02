@@ -1906,13 +1906,13 @@ void Media::format_grievance_news(NewsObject *news, s32 full, CompText *comp_tex
                                             break;
                                         case 3:
                                             if (is_home_nation != 0) {
-                                                format_text(out, grievance_news_text_65, ((Row56 *)cities_3)[city_index].field_1e, ((Row56 *)cities_3)[city_index].field_1e, arguments_3, (s32)&((Row56 *)cities_3)[city_index] + 4);
+                                                format_text(out, grievance_news_text_65, ((Row56 *)cities_3)[city_index].name_gender, ((Row56 *)cities_3)[city_index].name_gender, arguments_3, (s32)&((Row56 *)cities_3)[city_index] + 4);
                                                 break;
                                             }
                                             {
                                                 char out_10[120];
                                                 get_nation_adjective(clubs[club_index_2].nation, out_10, 120, 29);
-                                                format_text(out, grievance_news_text_66, 100, ((Row56 *)cities_3)[city_index].field_1e, ((Row56 *)cities_3)[city_index].field_1e, out_10, arguments_3, (s32)&((Row56 *)cities_3)[city_index] + 4);
+                                                format_text(out, grievance_news_text_66, 100, ((Row56 *)cities_3)[city_index].name_gender, ((Row56 *)cities_3)[city_index].name_gender, out_10, arguments_3, (s32)&((Row56 *)cities_3)[city_index] + 4);
                                                 break;
                                                 case 4:
                                                     format_text(out, grievance_news_text_67, arguments_6, arguments_6, clubs[club_index_2].short_name_gender, clubs[club_index_2].short_name_gender, nations[nation_index].name_gender, nations[nation_index].name_gender, out_2, clubs[club_index_2].short_name, arguments_3, (s32)nations[nation_index].name);
@@ -3078,7 +3078,7 @@ void Media::add_player_response_news(Person *person, Club *club, s32 topic, s8 r
             count = 0;
             if (entry_count > 0) {
                 person_id = person->id;
-                entry_address = (s32)&this->entries->field_10;
+                entry_address = (s32)&this->entries->response;
                 do {
                     if (*(s32 *)(entry_address - 8) == person_id && *(s8 *)entry_address == 2) {
                         goto go_on;
@@ -4511,7 +4511,7 @@ char *Media::get_response_choice_text(s16 topic, s8 choice, char *out, s16 size)
 u32 Media::has_pending_media_entry(Person *person)
 {
     for (s32 i = 0; i < this->entry_count; i++) {
-        if (this->entries[i].person_id == person->id && this->entries[i].field_10 == 2) {
+        if (this->entries[i].person_id == person->id && this->entries[i].response == 2) {
             return 1;
         }
     }
@@ -4967,7 +4967,7 @@ struct Bits4_4 {
 double Media::rate_player_for_comment(Person *person, Club *club, StaffContracts *contract, s16 topic, s8 response, float penalty)
 {
     double rating_average;
-    PlayerStats2 *stats;
+    PlayerStats *stats;
     s32 clamped_club_reputation;
     s32 floored_player_reputation;
     s32 praised_player_reputation;
@@ -4983,15 +4983,15 @@ double Media::rate_player_for_comment(Person *person, Club *club, StaffContracts
         }
     }
     stats = player_stats;
-    if (stats->rating_count != 0.0) {
-        rating_average = stats->rating_total / stats->rating_count;
+    if (*(double *)&stats->field_18 != 0.0) {
+        rating_average = *(double *)&stats->field_10 / *(double *)&stats->field_18;
     } else {
         rating_average = 6.8;
     }
     float average_rating = rating_average;
     float games = stats->get_weighted_stat(person->player, 6, 1, 6.5);
     float weighted_stat = player_stats->get_weighted_stat(person->player, 6, 17, 6.5);
-    float recent_form = (double)((PlayerStats *)player_stats)->get_recent_form_rating(person->player) * 0.2;
+    float recent_form = (double)player_stats->get_recent_form_rating(person->player) * 0.2;
     if (games > 1.0) {
         games_divisor = games;
     } else {
@@ -6341,7 +6341,7 @@ u32 Media::change_board_confidence(Club *club, Person *person, s16 topic, s16 ch
             form_player = person->player;
             is_in_good_form = 0;
             if (form_player != 0) {
-                recent_form_rating = ((PlayerStats *)player_stats)->get_recent_form_rating(form_player);
+                recent_form_rating = player_stats->get_recent_form_rating(form_player);
                 rating_stats = (double *)player_stats;
                 if (rating_stats[3] != 0.0) {
                     average_rating = rating_stats[2] / rating_stats[3];
@@ -6434,11 +6434,11 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
         char text_231[119];
         char text_2a8[120];
     } frame;
-    Media *self = (Media *)((s32)this);
-    s32 person;
-    s32 other_person;
+    Media *self = (Media *)this;
+    Person *person;
+    Person *other_person;
     s32 other_person_index;
-    s32 person_2;
+    Person *person_2;
     s32 subject_player_index;
     Club *club;
     s32 club_index;
@@ -6541,7 +6541,7 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
     u32 flagged_nine_case_offset;
     u32 early_case_offset;
     NonPlayer *other_non_player;
-    s32 subject_first_name_index;
+    Club *subject_first_name_index;
     s8 flag_field;
     s8 skip_field;
     s8 next_field;
@@ -6569,16 +6569,16 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
     value_25 = ((T *)news)->get_value(2);
     wording_seed = ((T *)news)->get_value(3);
     club_index = ((T *)news)->get_value(4);
-    club = (Club *)(*(s32 *)&clubs + club_index * 581);
+    club = &clubs[club_index];
     speaker_role_code = ((T *)news)->get_value(5);
     manager_index = ((T *)news)->get_value(6);
-    *(s32 *)(frame.text_120 + 120) = *(s32 *)&persons + manager_index * 110;
+    *(s32 *)(frame.text_120 + 120) = (s32)&persons[manager_index];
     *(s32 *)(frame.text_84 + 136) = ((T *)news)->get_value(7);
     *(s32 *)(frame.text_84 + 120) = ((T *)news)->get_value(8);
     *(s32 *)(frame.text_84 + 140) = ((T *)news)->get_value(9);
     if (((T *)news)->get_value(10) > -1) {
         subject_player_index = ((T *)news)->get_value(10);
-        person_2 = *(s32 *)&persons + subject_player_index * 110;
+        person_2 = &persons[subject_player_index];
         *(s32 *)(frame.text_120 + 128) = ((T *)news)->get_value(11);
         *(s32 *)(frame.text_84 + 132) = ((T *)news)->get_value(12);
         other_field_start = 15;
@@ -6592,7 +6592,7 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
     }
     if (((T *)news)->get_value(other_presence_field) > -1) {
         other_person_index = ((T *)news)->get_value((s8)other_field_start);
-        other_person = *(s32 *)&persons + other_person_index * 110;
+        other_person = &persons[other_person_index];
         *(s32 *)(frame.text_84 + 148) = ((T *)news)->get_value((s8)(other_field_start + 1));
         *(s32 *)(frame.text_84 + 128) = ((T *)news)->get_value((s8)(other_field_start + 2));
         next_field = other_field_start + 4;
@@ -6616,20 +6616,20 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
     ((T *)news)->get_value((s8)(flag_field + 5));
     value_44 = ((T *)news)->get_value((s8)(flag_field + 6));
     if (person_2 != 0) {
-        subject_first_name_index = *(s32 *)(frame.text_120 + 128);
-        here::format_name_by_indexes(subject_first_name_index, *(s32 *)(frame.text_84 + 132), *(s32 *)(frame.text_84 + 152), (u32)frame.text_0, 120, 1, ((Person *)person_2)->id);
-        here::format_name_by_indexes(subject_first_name_index, *(s32 *)(frame.text_84 + 132), *(s32 *)(frame.text_84 + 152), (u32)frame.text_1a8, 120, 5, ((Person *)person_2)->id);
+        subject_first_name_index = (Club *)*(s32 *)(frame.text_120 + 128);
+        here::format_name_by_indexes((s32)subject_first_name_index, *(s32 *)(frame.text_84 + 132), *(s32 *)(frame.text_84 + 152), (u32)frame.text_0, 120, 1, person_2->id);
+        here::format_name_by_indexes((s32)subject_first_name_index, *(s32 *)(frame.text_84 + 132), *(s32 *)(frame.text_84 + 152), (u32)frame.text_1a8, 120, 5, person_2->id);
     }
     if (other_person != 0) {
-        here::format_name_by_indexes(*(s32 *)(frame.text_84 + 148), *(s32 *)(frame.text_84 + 128), *(s32 *)(frame.text_84 + 144), (u32)frame.text_120, 120, 1, ((Person *)other_person)->id);
-        here::format_name_by_indexes(*(s32 *)(frame.text_84 + 148), *(s32 *)(frame.text_84 + 128), *(s32 *)(frame.text_84 + 144), (u32)&frame.part_230, 120, 5, ((Person *)other_person)->id);
+        here::format_name_by_indexes(*(s32 *)(frame.text_84 + 148), *(s32 *)(frame.text_84 + 128), *(s32 *)(frame.text_84 + 144), (u32)frame.text_120, 120, 1, other_person->id);
+        here::format_name_by_indexes(*(s32 *)(frame.text_84 + 148), *(s32 *)(frame.text_84 + 128), *(s32 *)(frame.text_84 + 144), (u32)&frame.part_230, 120, 5, other_person->id);
     }
     manager_person = *(s32 *)(frame.text_120 + 120);
     here::format_name_by_indexes(*(s32 *)(frame.text_84 + 136), *(s32 *)(frame.text_84 + 120), *(s32 *)(frame.text_84 + 140), (u32)frame.text_84, 120, 1, *(s32 *)manager_person);
     here::format_name_by_indexes(*(s32 *)(frame.text_84 + 136), *(s32 *)(frame.text_84 + 120), *(s32 *)(frame.text_84 + 140), (u32)frame.text_2a8, 120, 5, *(s32 *)manager_person);
-    viewing_manager = *(s32 *)((u32)page_managers + current_page * 768);
+    viewing_manager = page_managers[current_page].manager;
     if (other_person != 0) {
-        other_non_player = (NonPlayer *)((s32)((Person *)other_person)->non_player);
+        other_non_player = other_person->non_player;
         if (other_non_player != 0 && other_non_player->interference % 20 >= random_roll % 5) {
             use_other_name = 1;
         } else {
@@ -7415,18 +7415,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                         arguments_40 = club->short_name_gender;
                                         if (use_other_name != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_117, arguments_40, arguments_40, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_117, arguments_40, arguments_40, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_118, arguments_40, arguments_40, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_118, arguments_40, arguments_40, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     arguments_39 = club->short_name_gender;
                                     if (use_other_name != 0) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_119, arguments_39, arguments_39, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_119, arguments_39, arguments_39, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_120, arguments_39, arguments_39, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_120, arguments_39, arguments_39, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (value_25 == 2) {
@@ -7467,26 +7467,26 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                             arguments_38 = club->short_name_gender;
                                             if (use_other_name != 0) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_129, arguments_38, arguments_38, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_129, arguments_38, arguments_38, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_130, arguments_38, arguments_38, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_130, arguments_38, arguments_38, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                         if (use_other_name != 0) {
                                             if (confidence_reason == 3) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_131, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0, (s32)club + 56);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_131, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0, (s32)club->short_name);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_132, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_132, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                         arguments_37 = club->short_name_gender;
                                         if (confidence_reason == 3) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_133, arguments_37, arguments_37, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_133, arguments_37, arguments_37, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_134, arguments_37, arguments_37, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_134, arguments_37, arguments_37, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 } else if (viewing_manager == manager_person) {
@@ -7496,10 +7496,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                     }
                                 } else {
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_135, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_135, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_136, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_136, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_137, 100, (u32)frame.text_0);
@@ -7537,10 +7537,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             }
                             arguments_36 = club->short_name_gender;
                             if (use_other_name != 0) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_140, arguments_36, arguments_36, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_140, arguments_36, arguments_36, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_141, arguments_36, arguments_36, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_141, arguments_36, arguments_36, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                         if (value_25 == 1) {
@@ -7564,10 +7564,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             }
                             arguments_35 = club->short_name_gender;
                             if (use_other_name != 0) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_144, arguments_35, arguments_35, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_144, arguments_35, arguments_35, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_145, arguments_35, arguments_35, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_145, arguments_35, arguments_35, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                     } else if (speaker_role_code == 5) {
@@ -7595,18 +7595,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                         arguments_34 = club->short_name_gender;
                                         if (use_other_name != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_150, arguments_34, arguments_34, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_150, arguments_34, arguments_34, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_151, arguments_34, arguments_34, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_151, arguments_34, arguments_34, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     arguments_33 = club->short_name_gender;
                                     if (use_other_name != 0) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_152, arguments_33, arguments_33, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_152, arguments_33, arguments_33, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_153, arguments_33, arguments_33, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_153, arguments_33, arguments_33, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (value_25 == 2) {
@@ -7648,18 +7648,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                             arguments_32 = club->short_name_gender;
                                             if (use_other_name != 0) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_159, arguments_32, arguments_32, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_159, arguments_32, arguments_32, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_160, arguments_32, arguments_32, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_160, arguments_32, arguments_32, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                         arguments_31 = club->short_name_gender;
                                         if (use_other_name != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_161, arguments_31, arguments_31, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_161, arguments_31, arguments_31, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_162, arguments_31, arguments_31, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_162, arguments_31, arguments_31, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 } else if (viewing_manager == manager_person) {
@@ -7669,10 +7669,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                     }
                                 } else {
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_163, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_163, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_164, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_164, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_165, 100, (u32)frame.text_0);
@@ -7710,10 +7710,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             }
                             arguments_30 = club->short_name_gender;
                             if (use_other_name != 0) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_168, arguments_30, arguments_30, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_168, arguments_30, arguments_30, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_169, arguments_30, arguments_30, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_169, arguments_30, arguments_30, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                         if (value_25 == 1) {
@@ -7737,10 +7737,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             }
                             arguments_28 = club->short_name_gender;
                             if (use_other_name != 0) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_172, arguments_28, arguments_28, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_172, arguments_28, arguments_28, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_173, arguments_28, arguments_28, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_173, arguments_28, arguments_28, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                     } else {
@@ -7769,18 +7769,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                             arguments_27 = club->short_name_gender;
                                             if (use_other_name != 0) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_178, arguments_27, arguments_27, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_178, arguments_27, arguments_27, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_179, arguments_27, arguments_27, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_179, arguments_27, arguments_27, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                         arguments_26 = club->short_name_gender;
                                         if (use_other_name != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_180, arguments_26, arguments_26, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_180, arguments_26, arguments_26, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_181, arguments_26, arguments_26, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_181, arguments_26, arguments_26, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     if (value_25 == 2) {
@@ -7803,18 +7803,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                             arguments_25 = club->short_name_gender;
                                             if (use_other_name != 0) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_186, arguments_25, arguments_25, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_186, arguments_25, arguments_25, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_187, arguments_25, arguments_25, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_187, arguments_25, arguments_25, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                         arguments_24 = club->short_name_gender;
                                         if (use_other_name != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_188, arguments_24, arguments_24, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_188, arguments_24, arguments_24, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_189, arguments_24, arguments_24, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_189, arguments_24, arguments_24, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     if (viewing_manager == manager_person) {
@@ -7830,10 +7830,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         goto go_on_7;
                                     }
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_193, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_193, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_194, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_194, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 case 0:
                                 case 1:
@@ -7868,10 +7868,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 }
                                 arguments_23 = club->short_name_gender;
                                 if (use_other_name != 0) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_197, arguments_23, arguments_23, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_197, arguments_23, arguments_23, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_198, arguments_23, arguments_23, 100, (s32)club + 56, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_198, arguments_23, arguments_23, 100, (s32)club->short_name, (u32)frame.text_84);
                                 goto go_on_7;
                             }
                             if (value_25 == 1) {
@@ -7885,17 +7885,17 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 }
                                 arguments_22 = club->short_name_gender;
                                 if (use_other_name != 0) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_201, arguments_22, arguments_22, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_201, arguments_22, arguments_22, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_202, arguments_22, arguments_22, 100, (s32)club + 56, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_202, arguments_22, arguments_22, 100, (s32)club->short_name, (u32)frame.text_84);
                                 goto go_on_7;
                             }
                             if (viewing_manager == manager_person) {
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_203);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_204, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_204, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                         if (speaker_role_code == 2) {
@@ -7923,18 +7923,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                             arguments_21 = club->short_name_gender;
                                             if (use_other_name != 0) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_209, arguments_21, arguments_21, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_209, arguments_21, arguments_21, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_210, arguments_21, arguments_21, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_210, arguments_21, arguments_21, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                         arguments_20 = club->short_name_gender;
                                         if (use_other_name != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_211, arguments_20, arguments_20, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_211, arguments_20, arguments_20, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_212, arguments_20, arguments_20, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_212, arguments_20, arguments_20, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     if (value_25 == 2) {
@@ -7957,13 +7957,13 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                             arguments_19 = club->short_name_gender;
                                             if (use_other_name != 0) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_217, arguments_19, arguments_19, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_217, arguments_19, arguments_19, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_218, arguments_19, arguments_19, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_218, arguments_19, arguments_19, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_219, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_219, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     if (viewing_manager == manager_person) {
@@ -7975,15 +7975,15 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         goto go_on_7;
                                     }
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_222, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_222, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     arguments_16 = club->short_name_gender;
                                     if (use_other_name != 0) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_223, arguments_16, arguments_16, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_120, (u32)&frame.part_230);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_223, arguments_16, arguments_16, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_120, (u32)&frame.part_230);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_266, arguments_16, arguments_16, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_266, arguments_16, arguments_16, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 case 0:
                                 case 1:
@@ -8022,13 +8022,13 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 }
                                 if (use_other_name != 0) {
                                     if (confidence_reason != 63 && confidence_reason != 96) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_227, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_227, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_228, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_228, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_229, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_229, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                                 goto go_on_7;
                             }
                             if (value_25 == 1) {
@@ -8042,20 +8042,20 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 }
                                 if (use_other_name != 0) {
                                     if (confidence_reason != 63 && confidence_reason != 96) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_232, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230, (u32)frame.text_2a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_232, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230, (u32)frame.text_2a8);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_233, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_233, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)&frame.part_230);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_234, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_234, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                                 goto go_on_7;
                             }
                             if (viewing_manager == manager_person) {
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_235);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_236, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_236, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                         if (person_2 != 0) {
@@ -8083,16 +8083,16 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         if (use_other_name != 0) {
                                             arguments_18 = club->short_name_gender;
                                             if (random_roll > 0x1d4c) {
-                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_241, arguments_18, arguments_18, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0, (u32)&frame.part_230);
+                                                here::format_text((u32)text_buffer, (u32)confidence_news_text_241, arguments_18, arguments_18, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0, (u32)&frame.part_230);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_242, arguments_18, arguments_18, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_242, arguments_18, arguments_18, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_243, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_243, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_244, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_244, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (value_25 == 2) {
@@ -8113,15 +8113,15 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                         goto go_on_7;
                                     }
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_218, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_218, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     arguments_17 = club->short_name_gender;
                                     if (use_other_name != 0) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_249, arguments_17, arguments_17, 100, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_249, arguments_17, arguments_17, 100, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_219, arguments_17, arguments_17, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_219, arguments_17, arguments_17, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (viewing_manager == manager_person) {
@@ -8133,11 +8133,11 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                     goto go_on_7;
                                 }
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 3 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_222, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_222, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 arguments_16 = club->short_name_gender;
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_266, arguments_16, arguments_16, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_266, arguments_16, arguments_16, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             case 0:
                             case 1:
@@ -8180,10 +8180,10 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             }
                             arguments_15 = club->short_name_gender;
                             if (use_other_name != 0) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_256, arguments_15, arguments_15, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_256, arguments_15, arguments_15, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_257, arguments_15, arguments_15, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_257, arguments_15, arguments_15, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                         if (value_25 == 1) {
@@ -8203,7 +8203,7 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_261);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_262, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_262, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                             goto go_on_7;
                         }
                         if (viewing_manager == manager_person) {
@@ -8212,17 +8212,17 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         }
                         arguments_14 = club->short_name_gender;
                         if (use_other_name != 0) {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_264, arguments_14, arguments_14, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_264, arguments_14, arguments_14, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                             goto go_on_7;
                         }
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_265, arguments_14, arguments_14, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_265, arguments_14, arguments_14, 100, (s32)club->short_name, (u32)frame.text_84);
                         goto go_on_7;
                     }
                     arguments_29 = club->short_name_gender;
                     if (use_other_name != 0) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_269, arguments_29, arguments_29, 100, (s32)club + 56, (u32)frame.text_120, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_269, arguments_29, arguments_29, 100, (s32)club->short_name, (u32)frame.text_120, (u32)frame.text_84);
                     } else {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_270, arguments_29, arguments_29, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_270, arguments_29, arguments_29, 100, (s32)club->short_name, (u32)frame.text_84);
                     }
                 }
             }
@@ -8230,39 +8230,39 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
             if (confidence_reason == 3) {
                 if (speaker_role_code != 9 && speaker_role_code != 5 && speaker_role_code != 4) {
                     if (value_25 == 1) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_271, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_0);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_271, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_0);
                         goto go_on_7;
                     }
                     arguments_13 = club->short_name_gender;
                     if (value_25 == 2) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_272, arguments_13, arguments_13, (s32)club + 56, (u32)frame.text_0);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_272, arguments_13, arguments_13, (s32)club->short_name, (u32)frame.text_0);
                         goto go_on_7;
                     }
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_273, arguments_13, arguments_13, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_273, arguments_13, arguments_13, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                     goto go_on_7;
                 }
                 if (value_25 == 1) {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_274, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_0);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_274, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_0);
                     goto go_on_7;
                 }
                 arguments_12 = club->short_name_gender;
                 if (value_25 == 2) {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_275, arguments_12, arguments_12, (s32)club + 56, (u32)frame.text_0);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_275, arguments_12, arguments_12, (s32)club->short_name, (u32)frame.text_0);
                     goto go_on_7;
                 }
-                here::format_text((u32)text_buffer, (u32)confidence_news_text_276, arguments_12, arguments_12, (s32)club + 56, (u32)frame.text_84);
+                here::format_text((u32)text_buffer, (u32)confidence_news_text_276, arguments_12, arguments_12, (s32)club->short_name, (u32)frame.text_84);
                 goto go_on_7;
             }
             if (confidence_reason == 33) {
                 if (speaker_role_code != 9 && speaker_role_code != 5 && speaker_role_code != 4) {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_277, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_277, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                     goto go_on_7;
                 }
-                if (person_2 != 0 && (*(s32 *)((s32)club + 167) == person_2 || *(s32 *)((s32)club + 171) == person_2 || *(s32 *)((s32)club + 175) == person_2)) {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_278, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                if (person_2 != 0 && (club->disliked_staff[0] == person_2 || club->disliked_staff[1] == person_2 || club->disliked_staff[2] == person_2)) {
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_278, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                     goto go_on_7;
                 }
-                here::format_text((u32)text_buffer, (u32)confidence_news_text_279, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                here::format_text((u32)text_buffer, (u32)confidence_news_text_279, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                 goto go_on_7;
             }
             if (confidence_reason != 60 && confidence_reason != 61) {
@@ -8272,29 +8272,29 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             if (value_25 == 1) {
                                 if (confidence_reason != 48 && confidence_reason != 45) {
                                     if (confidence_reason == 46) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_280, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8, (s32)club + 56);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_280, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8, (s32)club->short_name);
                                         goto go_on_7;
                                     }
                                     if (confidence_reason == 49) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_281, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8, (s32)club + 56);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_281, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8, (s32)club->short_name);
                                         goto go_on_7;
                                     }
                                     if (confidence_reason == 50) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_282, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8, (s32)club + 56);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_282, club->short_name_gender, club->short_name_gender, 100, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8, (s32)club->short_name);
                                         goto go_on_7;
                                     }
                                     if (confidence_reason == 42) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_283, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_283, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                         goto go_on_7;
                                     }
                                     if (confidence_reason != 41 && confidence_reason != 44) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_284, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_284, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_285, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_285, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_286, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_286, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                 goto go_on_7;
                             }
                             if (value_25 == 2) {
@@ -8303,56 +8303,56 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                     reason_step_after_one = reason_step - 1;
                                     if (confidence_reason != 42) {
                                         if (reason_step_after_one - value_25 != 0) {
-                                            if (*(s32 *)((s32)club + 167) != person_2 && *(s32 *)((s32)club + 171) != person_2 && *(s32 *)((s32)club + 175) != person_2) {
-                                                if (((Person *)person_2)->ambition > 15 && ((Person *)person_2)->loyalty < 6) {
-                                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_287, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                            if (club->disliked_staff[0] != person_2 && club->disliked_staff[1] != person_2 && club->disliked_staff[2] != person_2) {
+                                                if (person_2->ambition > 15 && person_2->loyalty < 6) {
+                                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_287, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                                     goto go_on_7;
                                                 }
-                                                temperament_club_name = (s32)club + 56;
+                                                temperament_club_name = (s32)club->short_name;
                                                 arguments_11 = club->short_name_gender;
-                                                if (((Person *)person_2)->pressure < 6) {
+                                                if (person_2->pressure < 6) {
                                                     here::format_text((u32)text_buffer, (u32)confidence_news_text_288, arguments_11, arguments_11, 100, temperament_club_name, (u32)frame.text_1a8);
                                                     goto go_on_7;
                                                 }
                                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_289, arguments_11, arguments_11, 100, temperament_club_name, (u32)frame.text_1a8);
                                                 goto go_on_7;
                                             }
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_290, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_290, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                             goto go_on_7;
                                         }
                                     } else {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_291, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_291, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                         goto go_on_7;
                                     }
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_292, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_292, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_293, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_293, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                             goto go_on_7;
                         }
                         if (value_25 == 1) {
-                            if (*(s32 *)((s32)club + 167) != person_2 && *(s32 *)((s32)club + 171) != person_2 && *(s32 *)((s32)club + 175) != person_2) {
+                            if (club->disliked_staff[0] != person_2 && club->disliked_staff[1] != person_2 && club->disliked_staff[2] != person_2) {
                                 if (club->reputation < 0x109a) {
-                                    unlisted_player = (Player *)((s32)((Person *)person_2)->player);
+                                    unlisted_player = person_2->player;
                                     if (unlisted_player != 0 && unlisted_player->work_rate > 15) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_294, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_294, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8);
                                     } else {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_295, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_295, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8);
                                     }
                                 } else {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_295, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_295, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8);
                                 }
                             } else {
-                                listed_player = (Player *)((s32)((Person *)person_2)->player);
+                                listed_player = person_2->player;
                                 if (listed_player->work_rate < 6) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_296, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8);
-                                } else if ((((Person *)person_2)->pressure < 10 || ((Person *)person_2)->professionalism < 10) && listed_player->aggression > 15) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_297, club->short_name_gender, club->short_name_gender, (s32)club + 56, (u32)frame.text_1a8);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_296, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8);
+                                } else if ((person_2->pressure < 10 || person_2->professionalism < 10) && listed_player->aggression > 15) {
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_297, club->short_name_gender, club->short_name_gender, (s32)club->short_name, (u32)frame.text_1a8);
                                 } else {
-                                    professionalism_club_name = (s32)club + 56;
+                                    professionalism_club_name = (s32)club->short_name;
                                     arguments_10 = club->short_name_gender;
-                                    if (((Person *)person_2)->professionalism == 1) {
+                                    if (person_2->professionalism == 1) {
                                         here::format_text((u32)text_buffer, (u32)confidence_news_text_298, arguments_10, arguments_10, professionalism_club_name, (u32)frame.text_1a8);
                                     } else {
                                         here::format_text((u32)text_buffer, (u32)confidence_news_text_295, arguments_10, arguments_10, professionalism_club_name, (u32)frame.text_1a8);
@@ -8361,15 +8361,15 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             }
                             goto go_on_7;
                         }
-                        if ((person_2 == *(s32 *)((s32)club + 155) || person_2 == *(s32 *)((s32)club + 159) || person_2 == *(s32 *)((s32)club + 163)) && value_33 != 0) {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_299, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                        if ((person_2 == club->favourite_staff[0] || person_2 == club->favourite_staff[1] || person_2 == club->favourite_staff[2]) && value_33 != 0) {
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_299, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                             goto go_on_7;
                         }
-                        if (((Person *)person_2)->player->work_rate > 15 && ((Person *)person_2)->professionalism > 10) {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_300, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                        if (person_2->player->work_rate > 15 && person_2->professionalism > 10) {
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_300, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                             goto go_on_7;
                         }
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_301, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_1a8);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_301, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_1a8);
                         goto go_on_7;
                     }
                 }
@@ -8382,56 +8382,56 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 if (wording_seed % 2 != 0) {
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                         if (confidence_reason != 1) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_302, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_302, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                     } else if (confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_303, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_303, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
                                         arguments_9 = club->short_name_gender;
                                         if (club->id % 7 != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_304, arguments_9, arguments_9, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_304, arguments_9, arguments_9, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_305, arguments_9, arguments_9, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_305, arguments_9, arguments_9, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 } else if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_306, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_306, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (value_25 == 2) {
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_307, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_2a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_307, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_2a8);
                                         goto go_on_7;
                                     }
                                 } else if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_308, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_308, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                 if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_309, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_309, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                             } else if (confidence_reason != 1) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_358, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_358, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                            here::format_text((u32)text_buffer, (u32)club_spokesman_text, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                             goto go_on_7;
                         case 0:
                         case 1:
@@ -8456,15 +8456,15 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         }
                     }
                     if (value_25 == 2) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_310, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_310, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         goto go_on_7;
                     }
                     arguments_8 = club->short_name_gender;
                     if (value_25 == 1) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_311, arguments_8, arguments_8, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_2a8);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_311, arguments_8, arguments_8, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_2a8);
                         goto go_on_7;
                     }
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_312, arguments_8, arguments_8, 100, (s32)club + 56, (u32)frame.text_84);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_312, arguments_8, arguments_8, 100, (s32)club->short_name, (u32)frame.text_84);
                     goto go_on_7;
                 }
                 if (speaker_role_code == 5) {
@@ -8476,57 +8476,57 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 if (wording_seed % 2 != 0) {
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                         if (confidence_reason != 1) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_313, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_313, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                     if (confidence_reason == 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_314, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_314, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
                                         arguments_7 = club->short_name_gender;
                                         if (club->id % 7 != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_315, arguments_7, arguments_7, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_315, arguments_7, arguments_7, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_316, arguments_7, arguments_7, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_316, arguments_7, arguments_7, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_317, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_317, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (value_25 == 2) {
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_318, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_2a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_318, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_2a8);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason == 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                             } else if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34 && confidence_reason != 1) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_319, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_319, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_320, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_320, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                             goto go_on_7;
                         case 0:
                         case 1:
@@ -8551,15 +8551,15 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         }
                     }
                     if (value_25 == 2) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_321, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_2a8);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_321, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_2a8);
                         goto go_on_7;
                     }
                     arguments_6 = club->short_name_gender;
                     if (value_25 == 1) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_322, arguments_6, arguments_6, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_2a8);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_322, arguments_6, arguments_6, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_2a8);
                         goto go_on_7;
                     }
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_323, arguments_6, arguments_6, 100, (s32)club + 56, (u32)frame.text_84);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_323, arguments_6, arguments_6, 100, (s32)club->short_name, (u32)frame.text_84);
                     goto go_on_7;
                 }
                 if (speaker_role_code == 4) {
@@ -8570,61 +8570,61 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             if (value_25 == 1) {
                                 if (wording_seed % 2 != 0) {
                                     if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34 && confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_324, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_324, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_325, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_325, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
                                         arguments_5 = club->short_name_gender;
                                         if (club->id % 7 != 0) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_326, arguments_5, arguments_5, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_326, arguments_5, arguments_5, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_327, arguments_5, arguments_5, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_327, arguments_5, arguments_5, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_328, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_328, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (value_25 == 2) {
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_329, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_2a8);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_329, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0, (u32)frame.text_2a8);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                                 if (confidence_reason == 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_330, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_330, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                 if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_309, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_309, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (confidence_reason != 1) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_358, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_358, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_357, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                             goto go_on_7;
                         case 0:
                         case 1:
@@ -8649,18 +8649,18 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         }
                     }
                     if (value_25 == 2) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_331, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_2a8);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_331, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_2a8);
                         goto go_on_7;
                     }
                     if (value_25 == 1) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_332, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_332, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         goto go_on_7;
                     }
                     if (confidence_reason != 96 && confidence_reason != 63) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_333, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_333, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         goto go_on_7;
                     }
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_334, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_334, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                     goto go_on_7;
                 }
                 if (speaker_role_code == 2) {
@@ -8672,44 +8672,44 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11) {
                                     if (confidence_reason != 82) {
                                         if (confidence_reason != 35 && confidence_reason != 34 && confidence_reason != value_25) {
-                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_335, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                            here::format_text((u32)text_buffer, (u32)confidence_news_text_335, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                             goto go_on_7;
                                         }
                                     } else {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_338, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_338, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 }
                                 if (confidence_reason != 82) {
                                     arguments_4 = club->short_name_gender;
                                     if (confidence_reason == 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_336, arguments_4, arguments_4, 100, (s32)club + 56, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_336, arguments_4, arguments_4, 100, (s32)club->short_name, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_337, arguments_4, arguments_4, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_337, arguments_4, arguments_4, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_338, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_338, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (value_25 == 2) {
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_339, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_339, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 } else if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_340, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_340, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_341, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_341, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34 && confidence_reason != 1) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_342, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_342, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_356, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_356, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                             goto go_on_7;
                         case 0:
                         case 1:
@@ -8734,15 +8734,15 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         }
                     }
                     if (value_25 == 2) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_343, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_343, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                     } else if (value_25 == 1) {
                         if (confidence_reason != 96 && confidence_reason != 63) {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_344, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_344, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         } else {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_345, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_345, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         }
                     } else {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_346, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_346, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                     }
                 } else {
                     if (person_2 != 0) {
@@ -8752,44 +8752,44 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                             if (value_25 == 1) {
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != value_25) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_347, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_347, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 } else if (confidence_reason != 1) {
                                     arguments_3 = club->short_name_gender;
                                     if (confidence_reason == 82) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_338, arguments_3, arguments_3, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_338, arguments_3, arguments_3, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_337, arguments_3, arguments_3, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_337, arguments_3, arguments_3, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_348, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_348, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (value_25 == 2) {
                                 if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                     if (confidence_reason != 1) {
-                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_349, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                        here::format_text((u32)text_buffer, (u32)confidence_news_text_349, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                         goto go_on_7;
                                     }
                                 } else if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_350, club->short_name_gender, club->short_name_gender, 100, 100, random_roll % 20 + 65, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_350, club->short_name_gender, club->short_name_gender, 100, 100, random_roll % 20 + 65, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_351, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_351, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                                 goto go_on_7;
                             }
                             if (confidence_reason != 30 && confidence_reason != 31 && confidence_reason != 32 && confidence_reason != 8 && confidence_reason != 10 && confidence_reason != 11 && confidence_reason != 82 && confidence_reason != 35 && confidence_reason != 34) {
                                 if (confidence_reason != 1) {
-                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_342, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                    here::format_text((u32)text_buffer, (u32)confidence_news_text_342, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                     goto go_on_7;
                                 }
                             } else if (confidence_reason != 1) {
-                                here::format_text((u32)text_buffer, (u32)confidence_news_text_356, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club + 56, (u32)frame.text_84, (u32)frame.text_0);
+                                here::format_text((u32)text_buffer, (u32)confidence_news_text_356, club->short_name_gender, club->short_name_gender, 100, 100, (s32)club->short_name, (u32)frame.text_84, (u32)frame.text_0);
                                 goto go_on_7;
                             }
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_351, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_0);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_351, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_0);
                             goto go_on_7;
                         case 0:
                         case 1:
@@ -8814,23 +8814,23 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         }
                     }
                     if (value_25 == 2) {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_352, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_352, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                     } else if (value_25 == 1) {
                         if (confidence_reason != 96 && confidence_reason != 63) {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_353, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_353, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         } else {
-                            here::format_text((u32)text_buffer, (u32)confidence_news_text_354, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                            here::format_text((u32)text_buffer, (u32)confidence_news_text_354, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                         }
                     } else {
-                        here::format_text((u32)text_buffer, (u32)confidence_news_text_355, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                        here::format_text((u32)text_buffer, (u32)confidence_news_text_355, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                     }
                 }
             } else if (speaker_role_code != 9 && speaker_role_code != 5 && speaker_role_code != 4) {
                 if (value_25 == 1) {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_359, club->short_name_gender, club->short_name_gender, 100, (s32)club + 56, (u32)frame.text_84);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_359, club->short_name_gender, club->short_name_gender, 100, (s32)club->short_name, (u32)frame.text_84);
                 } else {
                     arguments_2 = club->short_name_gender;
-                    closing_club_name = (s32)club + 56;
+                    closing_club_name = (s32)club->short_name;
                     if (value_25 == 2) {
                         here::format_text((u32)text_buffer, (u32)confidence_news_text_360, arguments_2, arguments_2, 100, closing_club_name, (u32)frame.text_84);
                     } else {
@@ -8838,13 +8838,13 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                     }
                 }
             } else if (value_25 == 1) {
-                here::format_text((u32)text_buffer, (u32)confidence_news_text_362, club->short_name_gender, club->short_name_gender, (s32)club + 56);
+                here::format_text((u32)text_buffer, (u32)confidence_news_text_362, club->short_name_gender, club->short_name_gender, (s32)club->short_name);
             } else {
                 arguments = club->short_name_gender;
                 if (value_25 == 2) {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_363, arguments, arguments, (s32)club + 56);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_363, arguments, arguments, (s32)club->short_name);
                 } else {
-                    here::format_text((u32)text_buffer, (u32)confidence_news_text_364, arguments, arguments, (s32)club + 56);
+                    here::format_text((u32)text_buffer, (u32)confidence_news_text_364, arguments, arguments, (s32)club->short_name);
                 }
             }
         }
@@ -8885,9 +8885,9 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
             if (extra_remark_flags != 0 && viewing_manager == manager_person && confidence_reason != 1) {
                 europe_continent_id = EUROPE;
                 if ((s8)(extra_remark_flags & 1) != 0) {
-                    first_bit_nation = (Nation *)((s32)club->nation);
+                    first_bit_nation = club->nation;
                     if (first_bit_nation != 0) {
-                        first_bit_continent = (Continent *)((s32)first_bit_nation->continent);
+                        first_bit_continent = first_bit_nation->continent;
                         if (first_bit_continent != 0 && first_bit_continent->id != europe_continent_id) {
                             goto go_on_8;
                         }
@@ -8968,9 +8968,9 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         here::format_text((u32)text_buffer, (u32)board_confidence_text);
                         break;
                     case 1:
-                        middle_wording_nation = (Nation *)((s32)club->nation);
+                        middle_wording_nation = club->nation;
                         if (middle_wording_nation != 0) {
-                            middle_wording_continent = (Continent *)((s32)middle_wording_nation->continent);
+                            middle_wording_continent = middle_wording_nation->continent;
                             if (middle_wording_continent != 0 && middle_wording_continent->id != europe_continent_id) {
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_381);
                                 break;
@@ -8979,9 +8979,9 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
                         here::format_text((u32)text_buffer, (u32)confidence_news_text_382);
                         break;
                     case 0:
-                        first_wording_nation = (Nation *)((s32)club->nation);
+                        first_wording_nation = club->nation;
                         if (first_wording_nation != 0) {
-                            first_wording_continent = (Continent *)((s32)first_wording_nation->continent);
+                            first_wording_continent = first_wording_nation->continent;
                             if (first_wording_continent != 0 && first_wording_continent->id != europe_continent_id) {
                                 here::format_text((u32)text_buffer, (u32)confidence_news_text_383);
                                 break;
@@ -8998,19 +8998,19 @@ void T::format_confidence_news(s32 news, s32 full, s32 value)
         }
     }
     go_on_9:;
-    ((T *)value)->add_replacement((s32)club + 4, 2005, (s32)club);
-    ((T *)value)->add_replacement((s32)club + 56, 2005, (s32)club);
-    if (person_2 != 0 && matches_person_identity((Person *)person_2, (Club *)(*(s32 *)(frame.text_120 + 128)), (Club *)(*(s32 *)(frame.text_84 + 132)), (char *)(*(s32 *)(frame.text_84 + 152)), (CompStats *)0) != 0) {
-        ((T *)value)->add_replacement((u32)frame.text_0, 2007, person_2);
-        ((T *)value)->add_replacement((u32)frame.text_1a8, 2007, person_2);
+    ((T *)value)->add_replacement((s32)club->name, 2005, (s32)club);
+    ((T *)value)->add_replacement((s32)club->short_name, 2005, (s32)club);
+    if (person_2 != 0 && matches_person_identity(person_2, (Club *)*(s32 *)(frame.text_120 + 128), (Club *)*(s32 *)(frame.text_84 + 132), (char *)*(s32 *)(frame.text_84 + 152), (CompStats *)0) != 0) {
+        ((T *)value)->add_replacement((u32)frame.text_0, 2007, (s32)person_2);
+        ((T *)value)->add_replacement((u32)frame.text_1a8, 2007, (s32)person_2);
     }
-    if (other_person != 0 && matches_person_identity((Person *)other_person, (Club *)(*(s32 *)(frame.text_84 + 148)), (Club *)(*(s32 *)(frame.text_84 + 128)), (char *)(*(s32 *)(frame.text_84 + 144)), (CompStats *)0) != 0) {
-        ((T *)value)->add_replacement((u32)frame.text_120, 2007, other_person);
+    if (other_person != 0 && matches_person_identity(other_person, (Club *)*(s32 *)(frame.text_84 + 148), (Club *)*(s32 *)(frame.text_84 + 128), (char *)*(s32 *)(frame.text_84 + 144), (CompStats *)0) != 0) {
+        ((T *)value)->add_replacement((u32)frame.text_120, 2007, (s32)other_person);
     }
-    person = *(s32 *)(frame.text_120 + 120);
-    if (person != 0 && matches_person_identity((Person *)person, (Club *)(*(s32 *)(frame.text_84 + 136)), (Club *)(*(s32 *)(frame.text_84 + 120)), (char *)(*(s32 *)(frame.text_84 + 140)), (CompStats *)0) != 0) {
-        ((T *)value)->add_replacement((u32)frame.text_84, 2007, person);
-        ((T *)value)->add_replacement((u32)frame.text_2a8, 2007, person);
+    person = (Person *)*(s32 *)(frame.text_120 + 120);
+    if (person != 0 && matches_person_identity(person, (Club *)*(s32 *)(frame.text_84 + 136), (Club *)*(s32 *)(frame.text_84 + 120), (char *)*(s32 *)(frame.text_84 + 140), (CompStats *)0) != 0) {
+        ((T *)value)->add_replacement((u32)frame.text_84, 2007, (s32)person);
+        ((T *)value)->add_replacement((u32)frame.text_2a8, 2007, (s32)person);
     }
 }
 
@@ -11108,15 +11108,15 @@ void draw_media_response_screen()
     *(s32 *)frame.row = 0;
     ((CompText *)&text)->draw_wrapped_text(text_table, 110, 780, (u32)frame.row, 3, text_colour, 0, 0);
     *(s32 *)frame.row += 2;
-    s16 choice_table = ((Display *)page_displays[current_page].display)->create_area(110, 140, 780, 545, 2, (char *)&choice_layout, columns, 0, 1, 0, -1);
+    s16 choice_table = page_displays[current_page].display->create_area(110, 140, 780, 545, 2, (char *)&choice_layout, columns, 0, 1, 0, -1);
     s8 choice_number = 1;
     *(s8 *)&choice_layout.value = 1;
     do {
         media_manager->get_response_choice_text(foot.value, choice_layout.value, text_buffer, 2000);
         if (selected_choice != choice_number) {
-            button_id = ((SearchEditSession *)&screens)->add_button(choice_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer, 0x1485, choice_number);
+            button_id = screens.add_button(choice_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, text_buffer, 0x1485, choice_number);
         } else {
-            button_id = ((SearchEditSession *)&screens)->add_button(choice_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 0x1485, choice_number);
+            button_id = screens.add_button(choice_table, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, text_buffer, 0x1485, choice_number);
         }
         if (choice_number == 1) {
             screens.set_page_value(8, button_id, 0);
@@ -11125,14 +11125,14 @@ void draw_media_response_screen()
         *(s32 *)frame.row += 1;
         *(s8 *)&choice_layout.value = choice_number;
     } while (choice_number <= 3);
-    s16 button_table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&foot, 1, 0, 1, 0, -1);
+    s16 button_table = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)&foot, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((SearchEditSession *)&screens)->add_button(button_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109c, 0);
+    screens.add_button(button_table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109c, 0);
     format_text(text_buffer, ok_label);
     if (selected_choice == 0) {
-        ((SearchEditSession *)&screens)->add_button(button_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109b, 0);
+        screens.add_button(button_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109b, 0);
     } else {
-        ((SearchEditSession *)&screens)->add_button(button_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109b, 0);
+        screens.add_button(button_table, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 0x109b, 0);
     }
 }
 
@@ -14114,7 +14114,7 @@ void Media::ask_manager_for_comment(Club *club, s8 topic, Person *person, MatchS
                             ((NewsObject *)&news)->set_value(frame.count++, 2);
                         }
                     } else if (home_penalty_score < away_penalty_score) {
-                        if (fixture->field_20 == club) {
+                        if (fixture->away_club == club) {
                             ((NewsObject *)&news)->set_value(frame.count++, 1);
                         } else {
                             ((NewsObject *)&news)->set_value(frame.count++, 2);
@@ -18326,7 +18326,7 @@ void Media::apply_departure_reaction(Person *person, Club *club, Club *new_club,
             if (this->entry_count > 0) {
                 media_entry = this->entries;
                 if (media_entry->topic_id == 3024 && media_entry->club_id == 37 && club->id == 37) {
-                    media_choice = media_entry->field_10;
+                    media_choice = media_entry->response;
                     media_person_id = media_entry->person_id;
                     teammate_upset = 0;
                     if (media_person_id != -1) {

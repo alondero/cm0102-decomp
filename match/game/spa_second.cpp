@@ -200,7 +200,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_00853c90 exact
-RoundScheduleTable *SpaSecond::get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count)
+CupRound *SpaSecond::get_round_schedule(s8 stage, s32 round_count, CupRound *first_round, s32 stage_count)
 {
     char text[8];
     char unused[256];
@@ -210,8 +210,8 @@ RoundScheduleTable *SpaSecond::get_round_schedule(s8 stage, s32 round_count, Sch
             *(s32 *)stage_count = 1;
         }
         *(s16 *)round_count = 42;
-        first_round->field_0 = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2730);
+        first_round->day = 0;
+        LeagueRound *rounds = (LeagueRound *)allocate(2730);
         if (rounds == 0) {
             REPORT_ERROR(spa_second_source, 169);
         } else {
@@ -302,7 +302,7 @@ RoundScheduleTable *SpaSecond::get_round_schedule(s8 stage, s32 round_count, Sch
                 set_round_draw((s32)rounds, 16, 1, 5, 1, 3, 0);
                 set_round_draw((s32)rounds, 16, 2, 5, 1, 3, 0);
                 set_round_draw((s32)rounds, 16, 3, -1, -1, -1, 0);
-                u32 day_offset = (s16)(rounds->field_410 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
+                u32 day_offset = (s16)(rounds[16].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
                 switch ((s32)day_offset) {
                 case 0:
                     set_round_date((s32)rounds, 17, 26, 11, 0, -1, 2, this->year, 0);
@@ -470,7 +470,7 @@ RoundScheduleTable *SpaSecond::get_round_schedule(s8 stage, s32 round_count, Sch
                 set_round_draw((s32)rounds, 40, 3, -1, -1, -1, 0);
                 set_round_date((s32)rounds, 41, 6, 5, 1, 6, 1, this->year, 0);
                 set_round_draw((s32)rounds, 41, 0, -1, -1, -1, 0);
-                return rounds;
+                return (CupRound *)rounds;
             }
             set_round_date((s32)rounds, 0, 22, 7, 0, 6, 1, year, 0);
             set_round_draw((s32)rounds, 0, 0, 5, 1, 1, 0);
@@ -593,7 +593,7 @@ RoundScheduleTable *SpaSecond::get_round_schedule(s8 stage, s32 round_count, Sch
             set_round_draw((s32)rounds, 40, 1, -1, -1, -1, 0);
             set_round_date((s32)rounds, 41, 4, 5, 1, 6, 1, this->year, 0);
             set_round_draw((s32)rounds, 41, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -616,7 +616,7 @@ u32 League::enter_division_clubs_spa_second()
     u8 found = 0;
     u8 scratch_0 = 0;
     allocation = (char *)allocate(0x512);
-    self->table_entries = (LeagueTableEntry4 *)allocation;
+    self->table_entries = (LeagueTableEntry *)allocation;
     if (!allocation) {
         split_path(spa_second_source, 0, 0, scratch_108, scratch_8);
         print_to_text(message_text, error_format, version_text(), scratch_108, scratch_8, 0x298);

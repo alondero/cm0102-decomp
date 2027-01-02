@@ -16,7 +16,7 @@ void draw_player_search_results(s32 top, s32 bottom)
 {
     Person **person;
     u8 row_data[3];
-    SearchEng *search_engine;
+    SearchEngine *search_engine;
     Competition *division;
     Club *club;
     Person *person_2;
@@ -27,19 +27,19 @@ void draw_player_search_results(s32 top, s32 bottom)
     *(s8 *)((u8 *)&row_data + 1) = 2;
     *(s8 *)((u8 *)&row_data + 2) = 2;
     search_text = (char *)screens.get_page_value(19);
-    search_engine = (SearchEng *)screens.get_page_value(20);
+    search_engine = (SearchEngine *)screens.get_page_value(20);
     screens.get_page_value(25);
     screens.set_page_value(25, 0, 0);
     if (search_engine == 0) {
-        { SearchEngineObject *created = new SearchEngineObject(); search_engine = (SearchEng *)created; }
+        { SearchEngineObject *created = new SearchEngineObject(); search_engine = (SearchEngine *)created; }
         screens.set_page_value(20, (s32)search_engine, 0);
         screens.set_page_value(21, 1, 0);
     }
     s32 start_index = screens.get_page_value(22);
     s32 label_id = ((T *)page_displays[current_page].display)->create_area(110, top, 360, top + 20, 2, 0, 1, 0, 1, 0, -1);
     format_text(text_buffer, search_for_label);
-    ((SearchEditSession *)&screens)->add_label(label_id, 0, 0, 2, 0, 12, 1, light_grey_colour, text_buffer);
-    ((Display *)page_displays[current_page].display)->draw_text_box(0x1380018, 0, 0, 0, 0, 1, 0, 2, 0, 0, 12, 1, pale_cyan_colour, search_text, 25, 9, 0, label_id);
+    screens.add_label(label_id, 0, 0, 2, 0, 12, 1, light_grey_colour, text_buffer);
+    page_displays[current_page].display->draw_text_box(0x1380018, 0, 0, 0, 0, 1, 0, 2, 0, 0, 12, 1, pale_cyan_colour, search_text, 25, 9, 0, label_id);
     if (screens.get_page_value(21) != 0) {
         search_engine->find_matching_people(search_text, 0);
         screens.set_page_value(21, 0, 0);
@@ -81,21 +81,21 @@ void draw_player_search_results(s32 top, s32 bottom)
                     print_to_text(text_buffer, text_format, out);
                 }
                 s16 yellow_colour_2 = yellow_colour;
-                ((SearchEditSession *)&screens)->add_button(list, 0, row, 1, 0, 1, 3, yellow_colour_2, text_buffer, 2007, (s32)person_2);
+                screens.add_button(list, 0, row, 1, 0, 1, 3, yellow_colour_2, text_buffer, 2007, (s32)person_2);
             } else {
                 {
                     format_person_name(person_2, out, 2000, 3);
                     print_to_text(text_buffer, text_format, out);
                 }
                 s16 light_grey_colour_2 = light_grey_colour;
-                ((SearchEditSession *)&screens)->add_button(list, 0, row, 1, 0, 1, 3, light_grey_colour_2, text_buffer, 2007, (s32)person_2);
+                screens.add_button(list, 0, row, 1, 0, 1, 3, light_grey_colour_2, text_buffer, 2007, (s32)person_2);
             }
             if (club != 0) {
-                ((SearchEditSession *)&screens)->add_button(list, 1, row, 1, 0, 1, 2, yellow_colour, club->short_name, 2005, (s32)club);
+                screens.add_button(list, 1, row, 1, 0, 1, 2, yellow_colour, club->short_name, 2005, (s32)club);
                 division = club->division;
                 if (division != 0) {
                     if (((s32 *)competition_objects)[division->id] != 0) {
-                        ((SearchEditSession *)&screens)->add_button(list, 2, row, 1, 0, 1, 2, orange_colour, division->short_name, 2000, (s32)division);
+                        screens.add_button(list, 2, row, 1, 0, 1, 2, orange_colour, division->short_name, 2000, (s32)division);
                     } else {
                         s16 orange_colour_2 = orange_colour;
                         ((T *)&screens)->add_label(list, 2, row, 1, 0, 1, 2, orange_colour_2, (s32)division->short_name);
@@ -107,7 +107,7 @@ void draw_player_search_results(s32 top, s32 bottom)
                 }
             } else {
                 format_text(text_buffer, no_club_text);
-                ((SearchEditSession *)&screens)->add_label(list, 1, row, 1, 0, 1, 2, yellow_colour, text_buffer);
+                screens.add_label(list, 1, row, 1, 0, 1, 2, yellow_colour, text_buffer);
                 format_text(text_buffer, non_player_search_results_text_3);
                 s16 orange_colour_4 = orange_colour;
                 ((T *)&screens)->add_label(list, 2, row, 1, 0, 1, 2, orange_colour_4, (u32)text_buffer);
@@ -119,7 +119,7 @@ void draw_player_search_results(s32 top, s32 bottom)
     }
     s32 scroll_value = screens.get_page_value(23);
     if ((s16)list != -1) {
-        ((Area *)(page_displays[current_page].display + (s16)list * 3057 + 4))->set_scroll_line(scroll_value);
+        (&page_displays[current_page].display->areas[(s16)list])->set_scroll_line(scroll_value);
     }
     screens.set_page_value(24, (s16)list, 0);
 }
@@ -146,7 +146,7 @@ u32 handle_search_form_pick(s32 row)
         if ((s16)row != -1) {
             screens.set_page_value(5, screens.get_list_first_line(screens.get_page_value(6)), 0);
         }
-        if (pick(((ClubScreens *)page_displays[current_page].display)->get_row_value(row)) == 6) {
+        if (pick(page_displays[current_page].display->get_row_value(row)) == 6) {
             screens.set_page_value(3, 1, 0);
             screens.set_page_value(4, 0, 0);
             screens.set_page_value(5, 0, 0);
@@ -361,12 +361,12 @@ u32 handle_search_form_row_fine(s16 row)
 // fn_005a4eb0 exact
 void clear_search_engines()
 {
-    SearchEng *page_value;
-    SearchEng *page_value_2;
-    SearchEng *page_value_3;
-    SearchEng *page_value_4;
+    SearchEngine *page_value;
+    SearchEngine *page_value_2;
+    SearchEngine *page_value_3;
+    SearchEngine *page_value_4;
     if (screens.get_page_value(2) != 0) {
-        page_value_4 = (SearchEng *)screens.get_page_value(2);
+        page_value_4 = (SearchEngine *)screens.get_page_value(2);
         if (page_value_4 != 0) {
             page_value_4->destroy_search_engine();
             delete_object((s32)page_value_4);
@@ -374,7 +374,7 @@ void clear_search_engines()
         screens.set_page_value(2, 0, 0);
     }
     if (screens.get_page_value(8) != 0) {
-        page_value_3 = (SearchEng *)screens.get_page_value(8);
+        page_value_3 = (SearchEngine *)screens.get_page_value(8);
         if (page_value_3 != 0) {
             page_value_3->destroy_search_engine();
             delete_object((s32)page_value_3);
@@ -382,7 +382,7 @@ void clear_search_engines()
         screens.set_page_value(8, 0, 0);
     }
     if (screens.get_page_value(14) != 0) {
-        page_value_2 = (SearchEng *)screens.get_page_value(14);
+        page_value_2 = (SearchEngine *)screens.get_page_value(14);
         if (page_value_2 != 0) {
             page_value_2->destroy_search_engine();
             delete_object((s32)page_value_2);
@@ -390,7 +390,7 @@ void clear_search_engines()
         screens.set_page_value(14, 0, 0);
     }
     if (screens.get_page_value(20) != 0) {
-        page_value = (SearchEng *)screens.get_page_value(20);
+        page_value = (SearchEngine *)screens.get_page_value(20);
         if (page_value != 0) {
             page_value->destroy_search_engine();
             delete_object((s32)page_value);
@@ -1064,13 +1064,13 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                         } else {
                             board_patience_limit = 8;
                         }
-                        warnings_base = this->field_8;
+                        warnings_base = this->warning_counts;
                         warning_count_address = warnings_base + person_club_id;
                         warning_count = *(s8 *)(warnings_base + person_club_id);
                         if (warning_count < 100) {
                             *(s8 *)warning_count_address = warning_count + 1;
                         }
-                        warnings_base_reread = this->field_8;
+                        warnings_base_reread = this->warning_counts;
                         checked_warning_address = warnings_base_reread + person_club_id;
                         if (*(s8 *)(warnings_base_reread + person_club_id) < 0) {
                             *(s8 *)checked_warning_address = 0;
@@ -1088,7 +1088,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                             club_number = club->id;
                             board_record_offset = club_number * 73;
                             board_confidence = *(s16 *)(board_record_offset + (s32)manager_manager_3->club_records + 6);
-                            if (board_confidence < 0x109a && (current_warnings = *(s8 *)(this->field_8 + person_club_id_copy), current_warnings > (s8)board_patience_limit)) {
+                            if (board_confidence < 0x109a && (current_warnings = *(s8 *)(this->warning_counts + person_club_id_copy), current_warnings > (s8)board_patience_limit)) {
                                 penalty_chairman = club->chairman;
                                 if (penalty_chairman != 0) {
                                     discipline_attributes = penalty_chairman->non_player;
@@ -1155,7 +1155,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 news_manager->send_to_club((char *)&message, club);
                                 return;
                             }
-                            if (board_confidence < 0x109a && *(s8 *)(this->field_8 + person_club_id_copy) == (s8)board_patience_limit) {
+                            if (board_confidence < 0x109a && *(s8 *)(this->warning_counts + person_club_id_copy) == (s8)board_patience_limit) {
                                 ((ClubBoardStanding *)((s32)manager_manager_3->club_records + board_record_offset))->medium_term_confidence -= 100;
                                 limit_rating_a_address = (s32)&manager_manager_3->club_records[club->id].medium_term_confidence;
                                 limit_rating_a = *(s16 *)limit_rating_a_address;
@@ -1657,7 +1657,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                     case 3:
                         player = person->player;
                         if (player != 0) {
-                            s32 player_season_record = player->id * 39 + player_stats->season_records;
+                            s32 player_season_record = player->id * 39 + (s32)player_stats->season_records;
                             if (player_season_record != 0) {
                                 u8 player_season_code = ((Bits0_4 *)(player_season_record + 38))->field;
                                 if (player_season_code == 0) {

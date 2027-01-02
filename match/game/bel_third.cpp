@@ -100,9 +100,9 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
             u8 file_name[256];
             u8 file_type[256];
             here::split_path((u32)bel_third_source, 0, 0, (void *)file_name, (void *)file_type);
-            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name, file_type, 0x4a);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name, file_type, 0x4a);
             here::show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -111,9 +111,9 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
             u8 file_name_1[256];
             u8 file_type_2[256];
             here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_1, (void *)file_type_2);
-            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_1, file_type_2, 0x51);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_1, file_type_2, 0x51);
             here::show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -122,9 +122,9 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
             u8 file_name_3[256];
             u8 file_type_4[256];
             here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_3, (void *)file_type_4);
-            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_3, file_type_4, 0x58);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_3, file_type_4, 0x58);
             here::show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -135,9 +135,9 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
             u8 file_name_5[256];
             u8 file_type_6[256];
             here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_5, (void *)file_type_6);
-            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_5, file_type_6, 0x60);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_5, file_type_6, 0x60);
             here::show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return;
     }
@@ -146,9 +146,9 @@ BelgianThirdDivisionObject::BelgianThirdDivisionObject(u16 year, u32 id)
             u8 file_name_7[256];
             u8 file_type_8[256];
             here::split_path((u32)bel_third_source, 0, 0, (void *)file_name_7, (void *)file_type_8);
-            here::print_to_text((u32)message_text, (u32)error_format, (u32)(s8 *)version_text(), file_name_7, file_type_8, 0x67);
+            here::print_to_text((u32)message_text, (u32)error_format, (u32)version_text(), file_name_7, file_type_8, 0x67);
             here::show_message((s8 *)error_title, (s8 *)message_text, 0);
-            *(u32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
         ((T *)self)->create_second_series();
@@ -262,11 +262,11 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_00421a00 exact
-BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[256];
     char unused_2[256];
-    BelThirdRound *final_rounds;
+    CupRound *final_rounds;
     s32 zero_fill;
     s32 value_2;
     if (stage < 1) {
@@ -276,7 +276,7 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         }
         *(s16 *)team_total = 30;
         *(s16 *)name_id = stage != -1 ? 1056 : 1055;
-        BelThirdRound *league_rounds = (BelThirdRound *)allocate(1950);
+        LeagueRound *league_rounds = (LeagueRound *)allocate(1950);
         if (league_rounds == 0) {
             REPORT_ERROR(bel_third_source, 184);
             return 0;
@@ -341,7 +341,7 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         set_round_draw((s32)league_rounds, 28, 0, -1, -1, -1, 0);
         set_round_date((s32)league_rounds, 29, 6, 4, 1, 6, 1, this->year, 0);
         set_round_draw((s32)league_rounds, 29, 0, -1, -1, -1, 0);
-        return league_rounds;
+        return (CupRound *)league_rounds;
     }
     if (stage == 7) {
         value_2 = 0;
@@ -350,7 +350,7 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         }
         *(s16 *)team_total = 1;
         *(s16 *)name_id = 0;
-        BelThirdRound *playoff_rounds = (BelThirdRound *)allocate(104);
+        CupRound *playoff_rounds = (CupRound *)allocate(104);
         if (playoff_rounds == 0) {
             REPORT_ERROR(bel_third_source, 330);
             return 0;
@@ -358,21 +358,21 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         set_round_day((s32)playoff_rounds, 0, 7, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)playoff_rounds, 0, 13, 4, 1, 6, 2, this->year, 0);
         playoff_rounds->team_count = 2;
-        playoff_rounds->field_1c = 2;
-        playoff_rounds->field_7 = 150;
-        playoff_rounds->field_9 = 0;
-        playoff_rounds->field_b = 0;
-        playoff_rounds->field_d = 0;
-        playoff_rounds->field_17 = 5;
+        playoff_rounds->new_entrant_count = 2;
+        playoff_rounds->round_name_id = 150;
+        playoff_rounds->fixture_round_number = 0;
+        playoff_rounds->draw_rule_flags = 0;
+        playoff_rounds->first_match_rule_flags = 0;
+        playoff_rounds->fixture_priority = 5;
         playoff_rounds->tie_count = 1;
-        playoff_rounds->field_f = 3;
-        playoff_rounds->field_1e = 0;
-        playoff_rounds->field_20 = 0;
-        playoff_rounds->field_21 = 2;
-        playoff_rounds->field_22 = 4;
-        *(s32 *)((s32)playoff_rounds + 92) = 0;
-        *(s32 *)((s32)playoff_rounds + 96) = 0;
-        *(s32 *)((s32)playoff_rounds + 100) = 0;
+        playoff_rounds->match_rule_flags = 3;
+        playoff_rounds->first_new_entrant = 0;
+        playoff_rounds->max_replays = 0;
+        playoff_rounds->legs_per_tie = 2;
+        playoff_rounds->replay_delay_days = 4;
+        playoff_rounds->match_prize_money = 0;
+        playoff_rounds->winner_prize_money = 0;
+        playoff_rounds->loser_prize_money = 0;
         return playoff_rounds;
     }
     if (stage == 8) {
@@ -383,56 +383,56 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
         }
         *(s16 *)team_total = 3;
         *(s16 *)name_id = 1112;
-        final_rounds = (BelThirdRound *)allocate(312);
+        final_rounds = (CupRound *)allocate(312);
         if (final_rounds == 0) {
             REPORT_ERROR(bel_third_source, 370);
             return 0;
         }
         set_round_day((s32)final_rounds, 0, 7, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 0, 13, 4, 1, 6, 2, this->year, 0);
-        final_rounds->field_7 = 120;
-        final_rounds->field_9 = 0;
-        final_rounds->field_b = 0;
-        final_rounds->field_d = 0;
-        final_rounds->field_17 = 5;
+        final_rounds->round_name_id = 120;
+        final_rounds->fixture_round_number = 0;
+        final_rounds->draw_rule_flags = 0;
+        final_rounds->first_match_rule_flags = 0;
+        final_rounds->fixture_priority = 5;
         final_rounds->team_count = 6;
         final_rounds->tie_count = 3;
-        final_rounds->field_1c = 6;
-        final_rounds->field_f = 3;
-        final_rounds->field_1e = 0;
-        final_rounds->field_20 = 0;
-        final_rounds->field_21 = 2;
-        final_rounds->field_22 = 4;
-        *(s32 *)((s32)final_rounds + 92) = 0;
-        *(s32 *)((s32)final_rounds + 96) = 0;
-        *(s32 *)((s32)final_rounds + 100) = 0;
+        final_rounds->new_entrant_count = 6;
+        final_rounds->match_rule_flags = 3;
+        final_rounds->first_new_entrant = 0;
+        final_rounds->max_replays = 0;
+        final_rounds->legs_per_tie = 2;
+        final_rounds->replay_delay_days = 4;
+        final_rounds->match_prize_money = 0;
+        final_rounds->winner_prize_money = 0;
+        final_rounds->loser_prize_money = 0;
         set_round_day((s32)final_rounds, 1, 14, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 1, 20, 4, 1, 6, 2, this->year, 0);
-        *(s16 *)((s32)final_rounds + 111) = 130;
-        *(s16 *)((s32)final_rounds + 113) = 1;
-        *(s16 *)((s32)final_rounds + 115) = 0;
-        *(s16 *)((s32)final_rounds + 117) = 0;
-        *(s8 *)((s32)final_rounds + 127) = 5;
-        *(s16 *)((s32)final_rounds + 128) = 4;
-        *(s16 *)((s32)final_rounds + 130) = 2;
-        *(s16 *)((s32)final_rounds + 132) = 1;
-        *(s16 *)((s32)final_rounds + 119) = 3;
-        *(s16 *)((s32)final_rounds + 134) = 6;
-        *(s8 *)((s32)final_rounds + 136) = 0;
-        *(s8 *)((s32)final_rounds + 137) = 2;
-        *(s8 *)((s32)final_rounds + 138) = 4;
-        *(s32 *)((s32)final_rounds + 196) = 0;
-        *(s32 *)((s32)final_rounds + 200) = 0;
-        *(s32 *)((s32)final_rounds + 204) = 0;
+        final_rounds[1].round_name_id = 130;
+        final_rounds[1].fixture_round_number = 1;
+        final_rounds[1].draw_rule_flags = 0;
+        final_rounds[1].first_match_rule_flags = 0;
+        final_rounds[1].fixture_priority = 5;
+        final_rounds[1].team_count = 4;
+        final_rounds[1].tie_count = 2;
+        final_rounds[1].new_entrant_count = 1;
+        final_rounds[1].match_rule_flags = 3;
+        final_rounds[1].first_new_entrant = 6;
+        final_rounds[1].max_replays = 0;
+        final_rounds[1].legs_per_tie = 2;
+        final_rounds[1].replay_delay_days = 4;
+        final_rounds[1].match_prize_money = 0;
+        final_rounds[1].winner_prize_money = 0;
+        final_rounds[1].loser_prize_money = 0;
         set_round_day((s32)final_rounds, 2, 21, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 2, 31, 4, 1, 2, 2, this->year, 40);
-        *(s16 *)((s32)final_rounds + 215) = 150;
-        *(s16 *)((s32)final_rounds + 217) = 2;
-        *(s16 *)((s32)final_rounds + 219) = 0;
-        *(s16 *)((s32)final_rounds + 221) = 3;
-        *(s8 *)((s32)final_rounds + 231) = 5;
-        *(s16 *)((s32)final_rounds + 232) = 2;
-        *(s16 *)((s32)final_rounds + 234) = 1;
+        final_rounds[2].round_name_id = 150;
+        final_rounds[2].fixture_round_number = 2;
+        final_rounds[2].draw_rule_flags = 0;
+        final_rounds[2].first_match_rule_flags = 3;
+        final_rounds[2].fixture_priority = 5;
+        final_rounds[2].team_count = 2;
+        final_rounds[2].tie_count = 1;
     } else {
         if (stage == 9) {
             zero_fill = 0;
@@ -442,69 +442,69 @@ BelThirdRound *BelThird::build_round_schedule(s8 stage, s32 team_total, s32 name
             }
             *(s16 *)team_total = 3;
             *(s16 *)name_id = 1106;
-            final_rounds = (BelThirdRound *)allocate(312);
+            final_rounds = (CupRound *)allocate(312);
             if (final_rounds == 0) {
                 REPORT_ERROR(bel_third_source, 448);
                 return 0;
             }
             set_round_day((s32)final_rounds, 0, 7, 4, 1, 0, this->year);
             set_round_dates_with_time((s32)final_rounds, 0, 13, 4, 1, 6, 2, this->year, 0);
-            final_rounds->field_7 = 10;
-            final_rounds->field_9 = 0;
-            final_rounds->field_b = 0;
-            final_rounds->field_d = 3;
-            final_rounds->field_17 = 5;
+            final_rounds->round_name_id = 10;
+            final_rounds->fixture_round_number = 0;
+            final_rounds->draw_rule_flags = 0;
+            final_rounds->first_match_rule_flags = 3;
+            final_rounds->fixture_priority = 5;
             final_rounds->team_count = 12;
             final_rounds->tie_count = 6;
-            final_rounds->field_1c = 12;
-            final_rounds->field_f = 0;
-            final_rounds->field_1e = 0;
-            final_rounds->field_20 = 0;
-            final_rounds->field_21 = 1;
-            final_rounds->field_22 = 0;
-            *(s32 *)((s32)final_rounds + 92) = 0;
-            *(s32 *)((s32)final_rounds + 96) = 0;
-            *(s32 *)((s32)final_rounds + 100) = 0;
+            final_rounds->new_entrant_count = 12;
+            final_rounds->match_rule_flags = 0;
+            final_rounds->first_new_entrant = 0;
+            final_rounds->max_replays = 0;
+            final_rounds->legs_per_tie = 1;
+            final_rounds->replay_delay_days = 0;
+            final_rounds->match_prize_money = 0;
+            final_rounds->winner_prize_money = 0;
+            final_rounds->loser_prize_money = 0;
             set_round_day((s32)final_rounds, 1, 14, 4, 1, 0, this->year);
             set_round_dates_with_time((s32)final_rounds, 1, 20, 4, 1, 6, 2, this->year, 0);
-            *(s16 *)((s32)final_rounds + 111) = 120;
-            *(s16 *)((s32)final_rounds + 113) = 1;
-            *(s16 *)((s32)final_rounds + 115) = 0;
-            *(s16 *)((s32)final_rounds + 117) = 1027;
-            *(s8 *)((s32)final_rounds + 127) = 5;
-            *(s16 *)((s32)final_rounds + 128) = 8;
-            *(s16 *)((s32)final_rounds + 130) = 4;
-            *(s16 *)((s32)final_rounds + 132) = 2;
-            *(s16 *)((s32)final_rounds + 119) = 0;
-            *(s16 *)((s32)final_rounds + 134) = 12;
-            *(s8 *)((s32)final_rounds + 136) = 0;
-            *(s8 *)((s32)final_rounds + 137) = 1;
-            *(s8 *)((s32)final_rounds + 138) = 0;
-            *(s32 *)((s32)final_rounds + 196) = 0;
-            *(s32 *)((s32)final_rounds + 200) = 0;
-            *(s32 *)((s32)final_rounds + 204) = 0;
+            final_rounds[1].round_name_id = 120;
+            final_rounds[1].fixture_round_number = 1;
+            final_rounds[1].draw_rule_flags = 0;
+            final_rounds[1].first_match_rule_flags = 1027;
+            final_rounds[1].fixture_priority = 5;
+            final_rounds[1].team_count = 8;
+            final_rounds[1].tie_count = 4;
+            final_rounds[1].new_entrant_count = 2;
+            final_rounds[1].match_rule_flags = 0;
+            final_rounds[1].first_new_entrant = 12;
+            final_rounds[1].max_replays = 0;
+            final_rounds[1].legs_per_tie = 1;
+            final_rounds[1].replay_delay_days = 0;
+            final_rounds[1].match_prize_money = 0;
+            final_rounds[1].winner_prize_money = 0;
+            final_rounds[1].loser_prize_money = 0;
             set_round_day((s32)final_rounds, 2, 21, 4, 1, 0, this->year);
             set_round_dates_with_time((s32)final_rounds, 2, 27, 4, 1, 6, 2, this->year, 0);
-            *(s16 *)((s32)final_rounds + 215) = 130;
-            *(s16 *)((s32)final_rounds + 217) = 2;
-            *(s16 *)((s32)final_rounds + 219) = 0;
-            *(s16 *)((s32)final_rounds + 221) = 1027;
-            *(s8 *)((s32)final_rounds + 231) = 5;
-            *(s16 *)((s32)final_rounds + 232) = 4;
-            *(s16 *)((s32)final_rounds + 234) = 2;
+            final_rounds[2].round_name_id = 130;
+            final_rounds[2].fixture_round_number = 2;
+            final_rounds[2].draw_rule_flags = 0;
+            final_rounds[2].first_match_rule_flags = 1027;
+            final_rounds[2].fixture_priority = 5;
+            final_rounds[2].team_count = 4;
+            final_rounds[2].tie_count = 2;
         } else {
             return 0;
         }
     }
-    *(s16 *)((s32)final_rounds + 236) = zero_fill;
-    *(s16 *)((s32)final_rounds + 223) = zero_fill;
-    *(s16 *)((s32)final_rounds + 238) = zero_fill;
-    *(s8 *)((s32)final_rounds + 240) = zero_fill;
-    *(s8 *)((s32)final_rounds + 241) = 1;
-    *(s8 *)((s32)final_rounds + 242) = zero_fill;
-    *(s32 *)((s32)final_rounds + 300) = zero_fill;
-    *(s32 *)((s32)final_rounds + 304) = zero_fill;
-    *(s32 *)((s32)final_rounds + 308) = zero_fill;
+    final_rounds[2].new_entrant_count = zero_fill;
+    final_rounds[2].match_rule_flags = zero_fill;
+    final_rounds[2].first_new_entrant = zero_fill;
+    final_rounds[2].max_replays = zero_fill;
+    final_rounds[2].legs_per_tie = 1;
+    final_rounds[2].replay_delay_days = zero_fill;
+    final_rounds[2].match_prize_money = zero_fill;
+    final_rounds[2].winner_prize_money = zero_fill;
+    final_rounds[2].loser_prize_money = zero_fill;
     return final_rounds;
     return 0;
 }
@@ -538,7 +538,7 @@ u32 League::pick_league_clubs_bel_third()
     }
     s8 picked = 0;
     allocate_2 = (char *)allocate(this->team_count * 59);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(bel_third_source, 558);
         return 0;
@@ -604,7 +604,7 @@ u32 T::set_up_rules()  // fn_004226f0
     self[0xbf] = 0;
     self[0xc0] = 1;
     self[0xc1] = 2;
-    u32 global_val = *(u32 *)&BELGIAN_SECOND_DIVISION;
+    u32 global_val = BELGIAN_SECOND_DIVISION;
     self[0x102] = 0;
     self[0x100] = 0;
     self[0xfe] = 0;
@@ -827,11 +827,11 @@ struct T {
 
 s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
 {
-    League *self = (League *)((s32)this);
+    League *self = (League *)this;
     u8 frame[4];
     s32 stage_flags;
     s32 period_series_id;
-    s32 source_table_object;
+    League *source_table_object;
     s32 create_missing_2 = 0;
     *(s8 *)&stage_flags = 0;
     *(s8 *)((u8 *)&stage_flags + 1) = 1;
@@ -875,28 +875,28 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)bel_third_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(bel_third_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 888);
                 here::show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             index = -2;
         } else {
             if (series == 1055) {
-                source_table_object = (s32)self;
+                source_table_object = self;
             } else {
-                source_table_object = *(s32 *)(s32)self->child_stages;
+                source_table_object = (League *)*(s32 *)self->child_stages;
             }
             s16 count = 0;
-            if (*(s16 *)(source_table_object + 62) > 0) {
+            if (source_table_object->team_count > 0) {
                 do {
-                    *(s32 *)(club_list + count * 4) = *(s32 *)(count * 59 + *(s32 *)(source_table_object + 177));
+                    *(s32 *)(club_list + count * 4) = (s32)source_table_object->table_entries[count].club;
                     count++;
-                } while (count < *(s16 *)(source_table_object + 62));
+                } while (count < source_table_object->team_count);
                 create_missing_2 = 0;
             }
-            *(s32 *)((s32)self + 48) += 1;
-            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (u32)&stage_flags, self->year, *(s8 *)((s32)self + 48), period_series_id, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
+            *(s32 *)&self->current_stage += 1;
+            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&stage_flags, self->year, *(s8 *)((s32)self + 48), period_series_id, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
             free_memory(club_list);
             sort_array((s32)self->child_stages + 4, (s32)self->current_stage, 4, (u32)here::compare_period_tables);
             s32 count_2 = 1;
@@ -908,7 +908,7 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
                     renumber_position = (s16)count_2;
                 } while (renumber_position <= (s32)self->current_stage);
             }
-            index = ((T *)(s32)self)->find_period_table(period, series, create_missing_2);
+            index = ((T *)self)->find_period_table(period, series, create_missing_2);
         }
     }
     return index;
@@ -942,11 +942,11 @@ void League::check_period_winners_bel_third()
             }
         }
         s8 period_table = find_period_table(period, series_league->competition_name_id, 0);
-        if (period_table != -2 && ((League *)((s32 *)this->child_stages)[period_table])->table_entries->outcome == 1) {
+        if (period_table != -2 && ((League *)((s32 *)this->child_stages)[period_table])->table_entries->outcome_status == 1) {
             Club *winner = ((League *)((s32 *)this->child_stages)[period_table])->table_entries->club;
             for (s32 i = 0; i < series_league->team_count; i++) {
-                if (series_league->table_entries[i].club == winner && series_league->table_entries[i].outcome == -1) {
-                    series_league->table_entries[i].outcome = 1;
+                if (series_league->table_entries[i].club == winner && series_league->table_entries[i].outcome_status == -1) {
+                    series_league->table_entries[i].outcome_status = 1;
                     post_period_winner_news_belgium_awards((u32 *)series_league->table_entries[i].club, period);
                     ((V68_0 *)this)->call((s32)series_league->table_entries[i].club, this->group_index, 2, 2, 7);
                 }
@@ -1188,8 +1188,8 @@ Cup *BelThird::create_champions_playoff()
     *(u32 *)((u8 *)&work__8 + 4) = *(u32 *)*(u32 *)((u32)self->stages->first_stage + 0xb1u);
     u32 schedule = ((V3c_0 *)self)->call(7, (void *)&work__0, (void *)&work__4, 0);
     Cup *result = (Cup *)new CupStageObject((u32)self, 2, (void *)&work__8, work__0, (u32)self->competition, schedule, (u16)self->year, 7, 1, work__4, 20, 1, 0, 0, 0);
-    self->stages->field_1c = result;
-    object = self->stages->field_1c;
+    self->stages->eighth_stage = result;
+    object = self->stages->eighth_stage;
     if (object == 0) {
         {
             char file_name[256];
@@ -1228,7 +1228,7 @@ void BelThird::create_promotion_playoff()
     StageList *second_series = (StageList *)self->stages->first_stage;
     qualified = 0;
     if (self->team_count > 0) {
-        outcome_pointer = &self->table->outcome;
+        outcome_pointer = &self->table->outcome_status;
         s32 count = self->team_count;
         do {
             if (*outcome_pointer == 1) {
@@ -1242,8 +1242,8 @@ void BelThird::create_promotion_playoff()
         if (qualified >= 3) {
             break;
         }
-        if (self->table[j].outcome == -1) {
-            self->table[j].outcome = 1;
+        if (self->table[j].outcome_status == -1) {
+            self->table[j].outcome_status = 1;
             qualified++;
             ((V40_0 *)self)->call((s32)self->table[j].club, 1, self->group_index, 0, 0);
             ((V68_1 *)self)->call((s32)self->table[j].club, self->group_index, 2, 2, 7);
@@ -1278,7 +1278,7 @@ void BelThird::create_promotion_playoff()
         if (value_index >= 6) {
             break;
         }
-        if (self->table[i].outcome == 1) {
+        if (self->table[i].outcome_status == 1) {
             s16 next_index = value_index + 2;
             values[value_index] = (s32)self->table[i].club;
             value_index = next_index;
@@ -1296,11 +1296,11 @@ void BelThird::create_promotion_playoff()
     }
     values[6] = *(s32 *)(*(s32 *)(((s32 *)competition_objects)[self->field_1c] + 177) + 885);
     s32 temp_buffer = ((V3c_2 *)self)->call(8, (u32)&round_count, (u32)&schedule_id, 0);
-    self->stages->field_20 = (Cup *)new CupStageObject((s32)self, 7, (u32)values, round_count, (s32)self->competition, temp_buffer, self->year, 8, 1, schedule_id, 20, 1, 0, 0, 0);
-    if (self->stages->field_20 == 0) {
+    self->stages->ninth_stage = (Cup *)new CupStageObject((s32)self, 7, (u32)values, round_count, (s32)self->competition, temp_buffer, self->year, 8, 1, schedule_id, 20, 1, 0, 0, 0);
+    if (self->stages->ninth_stage == 0) {
         REPORT_ERROR(bel_third_source, 1553);
     } else {
-        self->stages->field_20->advance_to_round(0);
+        self->stages->ninth_stage->advance_to_round(0);
         free_memory(temp_buffer);
         self->current_stage = 8;
     }
@@ -1375,18 +1375,18 @@ void BelThird::create_final_round()
             s16 team_count = this->team_count;
             s32 zero_constant = 0;
             if (team_count > 0) {
-                LeagueTableEntry2 *table_base = this->table;
+                LeagueTableEntry *table_base = this->table;
                 s32 table_offset = 0;
                 s32 rows_left = team_count;
-                outcome_pointer = &table_base->outcome;
+                outcome_pointer = &table_base->outcome_status;
                 Club *stage_table_club = 0;
                 Club *own_table_club = 0;
                 do {
                     if (*outcome_pointer == 2) {
-                        own_table_club = ((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
+                        own_table_club = ((LeagueTableEntry *)(table_offset + (s32)table_base))->club;
                     }
-                    LeagueTableEntry2 *stage_row_address = (LeagueTableEntry2 *)(*(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset);
-                    if (stage_row_address->outcome == 2) {
+                    LeagueTableEntry *stage_row_address = (LeagueTableEntry *)(*(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset);
+                    if (stage_row_address->outcome_status == 2) {
                         stage_table_club = stage_row_address->club;
                     }
                     table_offset += 59;

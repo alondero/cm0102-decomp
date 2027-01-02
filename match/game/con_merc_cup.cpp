@@ -212,7 +212,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_004c1960 exact
-Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_stage_name, s32 out_is_group)
+CupRound *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s32 out_stage_name, s32 out_is_group)
 {
     char unused[256];
     char unused_2[256];
@@ -224,7 +224,7 @@ Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s
         }
         *(s16 *)out_round_count = 6;
         *(s16 *)out_stage_name = stage_index + 1001;
-        Row65_191 *rounds = (Row65_191 *)allocate(390);
+        LeagueRound *rounds = (LeagueRound *)allocate(390);
         if (rounds == 0) {
             REPORT_ERROR(con_merc_cup_source, 155);
             return 0;
@@ -241,7 +241,7 @@ Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s
         set_round_draw((s32)rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 5, 18, 10, 0, 2, 2, this->year, 0);
         set_round_draw((s32)rounds, 5, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage_index == 3) {
         zero_fill = 0;
@@ -250,47 +250,47 @@ Row65_191 *ConMercCup::get_round_schedule(s8 stage_index, s32 out_round_count, s
         }
         *(s16 *)out_round_count = 2;
         *(s16 *)out_stage_name = 0;
-        Row65_191 *ties = (Row65_191 *)allocate(208);
+        CupRound *ties = (CupRound *)allocate(208);
         if (ties == 0) {
             REPORT_ERROR(con_merc_cup_source, 193);
             return 0;
         }
         set_round_day((s32)ties, 0, 19, 10, 0, 3, this->year);
         set_round_dates_with_time((s32)ties, 0, 25, 10, 0, 2, 2, this->year, 0);
-        ties->field_7 = 130;
-        ties->field_9 = 0;
-        ties->field_b = 0;
-        ties->field_d = 3;
-        ties->field_17 = 8;
-        ties->field_18 = 4;
-        ties->field_1a = 2;
-        ties->field_1c = 4;
-        ties->field_f = 0;
-        ties->field_1e = 0;
-        ties->field_20 = 0;
-        ties->field_21 = 2;
-        ties->field_22 = 7;
-        *(s32 *)((s32)ties + 92) = 0;
-        *(s32 *)((s32)ties + 96) = -1;
-        *(s32 *)((s32)ties + 100) = 0;
+        ties->round_name_id = 130;
+        ties->fixture_round_number = 0;
+        ties->draw_rule_flags = 0;
+        ties->first_match_rule_flags = 3;
+        ties->fixture_priority = 8;
+        ties->team_count = 4;
+        ties->tie_count = 2;
+        ties->new_entrant_count = 4;
+        ties->match_rule_flags = 0;
+        ties->first_new_entrant = 0;
+        ties->max_replays = 0;
+        ties->legs_per_tie = 2;
+        ties->replay_delay_days = 7;
+        ties->match_prize_money = 0;
+        ties->winner_prize_money = -1;
+        ties->loser_prize_money = 0;
         set_round_day((s32)ties, 1, 3, 11, 0, 3, this->year);
         set_round_dates_with_time((s32)ties, 1, 9, 11, 0, 2, 2, this->year, 0);
-        *(s16 *)((s32)ties + 113) = 1;
-        *(s16 *)((s32)ties + 130) = 1;
-        *(s16 *)((s32)ties + 111) = 150;
-        *(s16 *)((s32)ties + 115) = 0;
-        *(s16 *)((s32)ties + 117) = 3;
-        *(s8 *)((s32)ties + 127) = 8;
-        *(s16 *)((s32)ties + 128) = 2;
-        *(s16 *)((s32)ties + 132) = 0;
-        *(s16 *)((s32)ties + 119) = 0;
-        *(s16 *)((s32)ties + 134) = 0;
-        *(s8 *)((s32)ties + 136) = 0;
-        *(s8 *)((s32)ties + 137) = 1;
-        *(s8 *)((s32)ties + 138) = 0;
-        *(s32 *)((s32)ties + 196) = 0;
-        *(s32 *)((s32)ties + 200) = -1;
-        *(s32 *)((s32)ties + 204) = 0;
+        ties[1].fixture_round_number = 1;
+        ties[1].tie_count = 1;
+        ties[1].round_name_id = 150;
+        ties[1].draw_rule_flags = 0;
+        ties[1].first_match_rule_flags = 3;
+        ties[1].fixture_priority = 8;
+        ties[1].team_count = 2;
+        ties[1].new_entrant_count = 0;
+        ties[1].match_rule_flags = 0;
+        ties[1].first_new_entrant = 0;
+        ties[1].max_replays = 0;
+        ties[1].legs_per_tie = 1;
+        ties[1].replay_delay_days = 0;
+        ties[1].match_prize_money = 0;
+        ties[1].winner_prize_money = -1;
+        ties[1].loser_prize_money = 0;
         return ties;
     }
     return 0;
@@ -333,7 +333,7 @@ u32 League::create_table_entries_con_merc_cup()
     char *allocate_2;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(con_merc_cup_source, 0, 0, file_name, file_extension);
         print_to_text(message_text, error_format, version_text(), file_name, file_extension, 325);
@@ -385,7 +385,7 @@ u32 ConMercCup::set_up_rules()
     ((League *)base)->draw_day = *(u16 *)&o_scratch;
     ((League *)base)->draw_year_offset = 0;
     ((League *)base)->prize_pool = (char *)2000000;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
     return 1;
 }
 
@@ -640,7 +640,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 ConMercCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, Row1573_418 *extra)
+s32 ConMercCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, MatchReportSide *extra)
 {
     if (stage_index < 3) {
         if (fate == 6) {

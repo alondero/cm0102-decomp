@@ -205,11 +205,11 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_00856260 exact
-ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count)
+CupRound *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, CupRound *first_round, s32 stage_count)
 {
     char unused[256];
     char unused_2[256];
-    ScheduledRound2 *cup_rounds;
+    CupRound *cup_rounds;
     s32 value;
     s32 value_2;
     if (stage < 3) {
@@ -218,8 +218,8 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
             *(s32 *)stage_count = 1;
         }
         *(s16 *)round_count = 38;
-        first_round->field_0 = stage + 1001;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(2470);
+        first_round->day = stage + 1001;
+        LeagueRound *rounds = (LeagueRound *)allocate(2470);
         if (rounds == 0) {
             REPORT_ERROR(spa_second_b_source, 176);
             return 0;
@@ -300,7 +300,7 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
         set_round_draw((s32)rounds, 36, 0, -1, -1, -1, 0);
         set_round_date((s32)rounds, 37, 14, 4, 1, 6, 1, this->year, 0);
         set_round_draw((s32)rounds, 37, 0, -1, -1, -1, 0);
-        return rounds;
+        return (CupRound *)rounds;
     }
     if (stage < 7) {
         value_2 = 0;
@@ -308,8 +308,8 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
             *(s32 *)stage_count = 1;
         }
         *(s16 *)round_count = 6;
-        first_round->field_0 = stage + 1098;
-        ScheduledRound2 *playoff_rounds = (ScheduledRound2 *)allocate(390);
+        first_round->day = stage + 1098;
+        LeagueRound *playoff_rounds = (LeagueRound *)allocate(390);
         if (playoff_rounds == 0) {
             REPORT_ERROR(spa_second_b_source, 311);
             return 0;
@@ -326,7 +326,7 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
         set_round_draw((s32)playoff_rounds, 4, 0, -1, -1, -1, 0);
         set_round_date((s32)playoff_rounds, 5, 11, 5, 1, 6, 1, this->year, 0);
         set_round_draw((s32)playoff_rounds, 5, 0, -1, -1, -1, 0);
-        return playoff_rounds;
+        return (CupRound *)playoff_rounds;
     }
     if (stage == 7) {
         value = 0;
@@ -335,8 +335,8 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
             *(s32 *)stage_count = 0;
         }
         *(s16 *)round_count = 1;
-        first_round->field_0 = 280;
-        cup_rounds = (ScheduledRound2 *)allocate(104);
+        first_round->day = 280;
+        cup_rounds = (CupRound *)allocate(104);
         if (cup_rounds == 0) {
             REPORT_ERROR(spa_second_b_source, 349);
             return 0;
@@ -359,8 +359,8 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
                 *(s32 *)stage_count = 0;
             }
             *(s16 *)round_count = 1;
-            first_round->field_0 = 290;
-            cup_rounds = (ScheduledRound2 *)allocate(104);
+            first_round->day = 290;
+            cup_rounds = (CupRound *)allocate(104);
             if (cup_rounds == 0) {
                 REPORT_ERROR(spa_second_b_source, 389);
                 return 0;
@@ -420,7 +420,7 @@ u32 League::pick_league_teams_spa_second_b()
     }
     s8 count = 0;
     teams = (char *)allocate(this->team_count * 59);
-    this->table_entries = (LeagueTableEntry4 *)teams;
+    this->table_entries = (LeagueTableEntry *)teams;
     if (teams == 0) {
         REPORT_ERROR(spa_second_b_source, 463);
         return 0;
@@ -470,7 +470,7 @@ u32 SpaSecondB::set_up_rules()
     ((League *)base)->lower_division_id = 0xffffffffu;
     ((League *)base)->table_rule_flags = 0x42;
     base[0x49] = 5;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 
@@ -853,11 +853,11 @@ s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s3
                 if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B1) {
                     league = self;
                 } else if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B2) {
-                    league = self->stages->field_0;
+                    league = self->stages->group_2_league;
                 } else if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B3) {
-                    league = self->stages->field_4;
+                    league = self->stages->group_3_league;
                 } else if (reserve_division_id_2 == SPANISH_SECOND_DIVISION_B4) {
-                    league = self->stages->field_8;
+                    league = self->stages->group_4_league;
                 } else {
                     league = outcome;
                 }
@@ -890,11 +890,11 @@ s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s3
                     reserve_division_id = reserve_division_2->id;
                     if (reserve_division_id != SPANISH_SECOND_DIVISION_B1) {
                         if (reserve_division_id == SPANISH_SECOND_DIVISION_B2) {
-                            self = self->stages->field_0;
+                            self = self->stages->group_2_league;
                         } else if (reserve_division_id == SPANISH_SECOND_DIVISION_B3) {
-                            self = self->stages->field_4;
+                            self = self->stages->group_3_league;
                         } else if (reserve_division_id == SPANISH_SECOND_DIVISION_B4) {
-                            self = self->stages->field_8;
+                            self = self->stages->group_4_league;
                         } else {
                             self = outcome;
                         }
@@ -923,11 +923,11 @@ s32 SpaSecondB::award_club_outcome(Club *club, SpaSecondB *outcome, s8 stage, s3
                 if (division_id == SPANISH_SECOND_DIVISION_B1) {
                     league_2 = self;
                 } else if (division_id == SPANISH_SECOND_DIVISION_B2) {
-                    league_2 = self->stages->field_0;
+                    league_2 = self->stages->group_2_league;
                 } else if (division_id == SPANISH_SECOND_DIVISION_B3) {
-                    league_2 = self->stages->field_4;
+                    league_2 = self->stages->group_3_league;
                 } else if (division_id == SPANISH_SECOND_DIVISION_B4) {
-                    league_2 = self->stages->field_8;
+                    league_2 = self->stages->group_4_league;
                 } else {
                     league_2 = outcome;
                 }

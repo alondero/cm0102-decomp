@@ -212,7 +212,7 @@ fn_0088e820::~fn_0088e820()
 }
 
 // fn_0088e8e0 exact
-ScheduledRound2 *SweFirst::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league)
+CupRound *SweFirst::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -224,7 +224,7 @@ ScheduledRound2 *SweFirst::get_round_schedule(s8 stage, s32 round_count, s32 nam
         }
         *(s16 *)round_count = 30;
         *(s16 *)name_id = 0;
-        ScheduledRound2 *league_rounds = (ScheduledRound2 *)allocate(1950);
+        LeagueRound *league_rounds = (LeagueRound *)allocate(1950);
         if (league_rounds == 0) {
             REPORT_ERROR(swe_first_source, 168);
             return 0;
@@ -289,7 +289,7 @@ ScheduledRound2 *SweFirst::get_round_schedule(s8 stage, s32 round_count, s32 nam
         set_round_draw((s32)league_rounds, 28, 0, -1, -1, -1, 0);
         set_round_date((s32)league_rounds, 29, 8, 10, 0, 6, 1, this->year, 0);
         set_round_draw((s32)league_rounds, 29, 0, -1, -1, -1, 0);
-        return league_rounds;
+        return (CupRound *)league_rounds;
     }
     value = 0;
     if (stage == 0) {
@@ -298,7 +298,7 @@ ScheduledRound2 *SweFirst::get_round_schedule(s8 stage, s32 round_count, s32 nam
         }
         *(s16 *)round_count = 1;
         *(s16 *)name_id = 0;
-        ScheduledRound2 *playoff_round = (ScheduledRound2 *)allocate(104);
+        CupRound *playoff_round = (CupRound *)allocate(104);
         if (playoff_round == 0) {
             REPORT_ERROR(swe_first_source, 278);
             return 0;
@@ -337,7 +337,7 @@ u32 League::fill_entrant_clubs_swe_first()
     s8 count = 0;
     this->team_count = 16;
     entries = (char *)allocate(944);
-    this->table_entries = (LeagueTableEntry4 *)entries;
+    this->table_entries = (LeagueTableEntry *)entries;
     if (entries == 0) {
         REPORT_ERROR(swe_first_source, 324);
         return 0;
@@ -399,7 +399,7 @@ u32 SweFirst::set_up_rules()
     vtable = (u8 *)((League *)p)->vtable;
     p[0x49] = 5;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 60);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
     ((League *)p)->fixture_list = result;
     return 1;
 }
@@ -541,7 +541,7 @@ void SweFirst::build_swe_first_playoff()
 // fn_0088f600 exact
 s32 SweFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s32 value_2, s32 value_3)
 {
-    Block146 *other_league = (Block146 *)((s32 *)competition_objects)[SWEDISH_PREMIER_DIVISION];
+    League *other_league = (League *)((s32 *)competition_objects)[SWEDISH_PREMIER_DIVISION];
     if (stage == -1) {
         if (outcome == 5) {
             staff_records->record_league_title(club, this->competition);
@@ -575,13 +575,13 @@ s32 SweFirst::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, s3
                 }
             } else {
                 for (s32 j = 0; j < other_league->team_count; j++) {
-                    if (*(s32 *)(other_league->table + j * 59) == (s32)club) {
+                    if (other_league->table_entries[j].club == club) {
                         if (outcome == 1) {
-                            *(s8 *)(other_league->table + j * 59 + 55) = -2;
+                            other_league->table_entries[j].outcome_status = -2;
                             return SWEDISH_PREMIER_DIVISION;
                         }
                         staff_records->record_relegation(club, &competitions[SWEDISH_PREMIER_DIVISION]);
-                        *(s8 *)(j * 59 + other_league->table + 55) = 3;
+                        other_league->table_entries[j].outcome_status = 3;
                         return SWEDISH_PREMIER_DIVISION;
                     }
                 }

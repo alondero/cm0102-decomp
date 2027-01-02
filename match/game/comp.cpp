@@ -127,8 +127,8 @@ Comp *Comp::init_competition()
     self->statistics = 0;
     self->stages = 0;
     self->last_stage_index = -1;
-    self->field_2c = 0;
-    self->field_45 = 1;
+    self->stage_count = 0;
+    self->is_scheduled = 1;
     self->team_count = 0;
     self->field_52 = 0;
     self->field_49 = 5;
@@ -136,7 +136,7 @@ Comp *Comp::init_competition()
     self->entry_records = 0;
     self->entry_count = 0;
     self->entrant_record_count = 0;
-    self->field_4b = 0;
+    self->lists_qualifiers = 0;
     self->field_24 = -1;
     self->field_50 = -1;
     return self;
@@ -363,7 +363,7 @@ void Comp::find_club_exit_stage(Club *club, s32 out_stage, s32 out_round, s32 ou
                         team_index++;
                     } while ((s16)team_index < stage->team_count);
                     if ((s16)found_team != -1) {
-                        s16 round_index = stage->field_ab - 1;
+                        s16 round_index = stage->current_round - 1;
                         while (round_index >= 0) {
                             for (s16 tie_index = 0; tie_index < stage->rounds[round_index].tie_count; tie_index++) {
                                 if (*(s16 *)(tie_index * 53 + ((s32 *)stage->round_ties)[round_index]) == (s16)found_team || *(s16 *)(tie_index * 53 + ((s32 *)stage->round_ties)[round_index] + 2) == (s16)found_team) {
@@ -667,7 +667,7 @@ u32 T::is_stage_round_available(s32 stage_index, s32 round_index)
         }
         s8 round_count = *(s8 *)(self + 171);
         s16 schedule_round_total;
-        if (round_index < round_count || (round_index == round_count && (((((((schedule_round_total = *(s16 *)(self + 60))))))), round_count == schedule_round_total - 1) && *(s16 *)(*(s32 *)(self + 163) + schedule_round_total * 104 - 97) == 140)) {
+        if (round_index < round_count || (round_index == round_count && (schedule_round_total = *(s16 *)(self + 60), round_count == schedule_round_total - 1) && *(s16 *)(*(s32 *)(self + 163) + schedule_round_total * 104 - 97) == 140)) {
             return 1;
         }
     }
@@ -738,7 +738,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
         return result;
     }
     stage_index = -1;
-    if (this->field_2c > -1) {
+    if (this->stage_count > -1) {
         do {
             rounds = (ScheduledDate *)((V3c_0 *)this)->call(stage_index, (u32)&frame.round_count, (u32)&frame.schedule_id, (u32)&frame.league_flag);
             if ((s32)rounds != round_index) {
@@ -871,7 +871,7 @@ ScheduledDate *Comp::collect_match_dates(s32 out_count)
                 free_memory((s32)rounds);
             }
             stage_index++;
-        } while (stage_index < this->field_2c);
+        } while (stage_index < this->stage_count);
         if (date_count != round_index) {
             *(s32 *)out_count = date_count;
             result = (ScheduledDate *)resize_memory_block(match_dates_address, date_count * 20);
@@ -1645,7 +1645,7 @@ struct T {
     s32 is_minor_competition(s32);  // fn_007e6f20
 };
 
-u32 Comp2::is_club_still_competing(Club *club)
+u32 CompetitionBase::is_club_still_competing(Club *club)
 {
     s8 *pointer;
     KnockoutStage *stage;
@@ -1654,11 +1654,11 @@ u32 Comp2::is_club_still_competing(Club *club)
     Friendly *friendly;
     RecordUtils *reserve_fixture_manager_2;
     reserve_fixture_manager_2 = reserve_fixture_manager;
-    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->is_minor_competition((s32)this->field_4) == 0) {
+    if (reserve_fixture_manager_2 != 0 && ((T *)reserve_fixture_manager_2)->is_minor_competition(this->competition_id) == 0) {
         friendly = friendly_manager;
-        if (friendly != 0 && friendly->is_any_friendly_competition(this->field_4) == 0) {
-            if (this->field_44 == -1) {
-                comp_stats = this->field_8;
+        if (friendly != 0 && friendly->is_any_friendly_competition((Competition *)this->competition_id) == 0) {
+            if (this->group_index == -1) {
+                comp_stats = this->statistics;
                 if (comp_stats != 0) {
                     club_record = comp_stats->find_club_record(club);
                     if (club_record != 0) {
@@ -1668,12 +1668,12 @@ u32 Comp2::is_club_still_competing(Club *club)
                         }
                     }
                 }
-                s8 stage_index = this->field_30;
+                s8 stage_index = *(s8 *)&this->current_stage;
                 s8 no_stage_index = -1;
                 if (stage_index >= -1) {
                     while (1) {
                         if (stage_index != no_stage_index) {
-                            stage = (KnockoutStage *)((s32 *)this->field_c)[stage_index];
+                            stage = (KnockoutStage *)((s32 *)this->stages)[stage_index];
                         } else {
                             stage = (KnockoutStage *)this;
                         }
@@ -1688,7 +1688,7 @@ u32 Comp2::is_club_still_competing(Club *club)
                             s16 team_total = stage->team_count;
                             s16 team_index = 0;
                             if (team_total > 0) {
-                                Row59_446 *team_rows = stage->stage_teams;
+                                LeagueTableEntry *team_rows = stage->stage_teams;
                                 s8 stage_index_2 = stage_index;
                                 do {
                                     if (team_rows != 0) {
@@ -1772,7 +1772,7 @@ void T::set_substitute_limits(Man *m)  // fn_0048f2d0
 {
     s32 self = (s32)this;
     if (*(s8 *)(self + 68) != -1) {
-        s32 value = *(s32 *)&competition_objects;
+        s32 value = (s32)competition_objects;
         if (value != 0) {
             s32 value_2 = *(s32 *)(value + *(s32 *)*(s32 *)(self + 4) * 4);
             if (value_2 != 0) {
@@ -1824,11 +1824,11 @@ u32 T::get_first_match_date(s32 out)
     s16 schedule_id;
     s16 round_count;
     s32 league_flag;
-    *&league_flag = 0;
+    league_flag = 0;
     DateD date_d;
     s32 rounds = ((V3c_0 *)self)->call(-1, (u32)&round_count, (u32)&schedule_id, (u32)&league_flag);
     if (rounds != 0) {
-        if (*&league_flag != 0) {
+        if (league_flag != 0) {
             ;
             ;
             date_d.copy_date(Date(*(s16 *)rounds, (s16)(*(s16 *)(rounds + 2) + *(s16 *)(self + 64))));

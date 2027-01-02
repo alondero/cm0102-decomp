@@ -135,24 +135,24 @@ u8 Weather::read_climate(char *file, s32 climate)
     if (parse_formatted_string(out_line, read_climate_text_1, climate, climate + 4) != 2) {
         return 0;
     }
-    s8 first_ok = read_season(file, (Block183 *)(climate + 30));
+    s8 first_ok = read_season(file, (SeasonClimate *)(climate + 30));
     if (first_ok == 0) {
         return first_ok;
     }
-    s8 second_ok = read_season(file, (Block183 *)(climate + 49));
+    s8 second_ok = read_season(file, (SeasonClimate *)(climate + 49));
     if (second_ok == 0) {
         return second_ok;
     }
-    s8 third_ok = read_season(file, (Block183 *)(climate + 68));
+    s8 third_ok = read_season(file, (SeasonClimate *)(climate + 68));
     if (third_ok == 0) {
         return third_ok;
     }
-    s8 result = read_season(file, (Block183 *)(climate + 87)) != 0;
+    s8 result = read_season(file, (SeasonClimate *)(climate + 87)) != 0;
     return result;
 }
 
 // fn_00922d20 exact
-s8 Weather::read_season(char *file, Block183 *season)
+s8 Weather::read_season(char *file, SeasonClimate *season)
 {
     s32 nums[18];
     char unused[256];

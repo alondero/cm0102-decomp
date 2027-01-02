@@ -2,7 +2,7 @@
 #include "game.h"
 
 // fn_00804a40 exact
-u32 SearchEng::get_search_results(s32 out_list, s32 out_total, s32 mode)
+u32 SearchEngine::get_search_results(s32 out_list, s32 out_total, s32 mode)
 {
     LinkedList *list;
     list = (LinkedList *)((s32)this + 0x361e);
@@ -16,40 +16,40 @@ u32 SearchEng::get_search_results(s32 out_list, s32 out_total, s32 mode)
 }
 
 // fn_00804ab0 exact
-s32 SearchEng::remove_searched_person(Person *person)
+s32 SearchSlot::remove_searched_person(Person *person)
 {
     SearchSnapshot *backup = (SearchSnapshot *)((s32)this + 0x1b0d);
     s32 distance = (s32)this - (s32)backup;
-    backup->current_search = this->current_search;
+    backup->current_search = this->current_slot_index;
     for (s32 i = 0; i < 10; i++) {
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->is_modified;
-    this->has_undo_backup = 1;
-    ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->remove_result(person);
-    this->modified_searches[this->current_search] = 1;
-    this->is_modified = 1;
-    this->is_result_list_built = 0;
+    ((SearchEngine *)this)->field_3616 = ((SearchEngine *)this)->is_modified;
+    ((SearchEngine *)this)->has_undo_backup = 1;
+    ((PlayerSearch *)&this[this->current_slot_index].player_search)->remove_result(person);
+    ((SearchEngine *)this)->modified_searches[this->current_slot_index] = 1;
+    ((SearchEngine *)this)->is_modified = 1;
+    ((SearchEngine *)this)->is_result_list_built = 0;
     return 1;
 }
 
 // fn_00804b60 exact
-s32 SearchEng::set_search_entry(s32 value)
+s32 SearchSlot::set_search_entry(s32 value)
 {
     SearchSnapshot *backup = (SearchSnapshot *)((s32)this + 0x1b0d);
     s32 distance = (s32)this - (s32)backup;
-    backup->current_search = this->current_search;
+    backup->current_search = this->current_slot_index;
     for (s32 i = 0; i < 10; i++) {
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->is_modified;
-    this->has_undo_backup = 1;
-    ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->clear_results(value);
-    this->modified_searches[this->current_search] = 1;
-    this->is_modified = 1;
-    this->is_result_list_built = 0;
+    ((SearchEngine *)this)->field_3616 = ((SearchEngine *)this)->is_modified;
+    ((SearchEngine *)this)->has_undo_backup = 1;
+    ((PlayerSearch *)&this[this->current_slot_index].player_search)->clear_results(value);
+    ((SearchEngine *)this)->modified_searches[this->current_slot_index] = 1;
+    ((SearchEngine *)this)->is_modified = 1;
+    ((SearchEngine *)this)->is_result_list_built = 0;
     return 1;
 }
 
@@ -103,16 +103,16 @@ struct T {
     void remember_recent_file(s32, s32, s32);  // fn_005fcb60
 };
 
-s32 SearchEng::load_search_file(char *file)
+s32 SearchSlot::load_search_file(char *file)
 {
-    SearchEng *self = this;
+    SearchSlot *self = this;
     s32 *target;
     PlayerSearch *restored;
     s32 *source;
     PlayerSearch *search;
     s32 left = 10;
     SearchSnapshot *backup = (SearchSnapshot *)((s32)self + 0x1b0d);
-    backup->current_search = self->current_search;
+    backup->current_search = self->current_slot_index;
     s32 distance = (s32)self - (s32)backup;
     source = &backup->field_1ae1;
     search = (PlayerSearch *)((s32)backup + 1);
@@ -123,29 +123,29 @@ s32 SearchEng::load_search_file(char *file)
         source++;
         left--;
     } while (left != 0);
-    backup->field_1b09 = self->is_modified;
-    s32 slot = self->current_search;
+    backup->field_1b09 = ((SearchEngine *)self)->is_modified;
+    s32 slot = self->current_slot_index;
     s32 scaled = slot * 8;
-    self->has_undo_backup = 1;
+    ((SearchEngine *)self)->has_undo_backup = 1;
     if (((PlayerSearch *)(scaled * 96 + (s32)self - slot * 80 + 1))->load_search_file(file, 1) == 0) {
         s32 offset = (s32)backup - (s32)self;
-        self->current_search = backup->current_search;
-        target = self->modified_searches;
-        restored = (PlayerSearch *)((s32)self + 1);
+        self->current_slot_index = backup->current_search;
+        target = ((SearchEngine *)self)->modified_searches;
+        restored = (PlayerSearch *)&self->player_search;
         for (s32 i = 10; i != 0; i--) {
             restored->copy_search((PlayerSearch *)(offset + (s32)restored));
             restored = restored + 1;
             *target = *(s32 *)(offset + (s32)target);
             target++;
         }
-        self->is_modified = backup->field_1b09;
-        self->has_undo_backup = 0;
-        self->is_result_list_built = 0;
+        ((SearchEngine *)self)->is_modified = backup->field_1b09;
+        ((SearchEngine *)self)->has_undo_backup = 0;
+        ((SearchEngine *)self)->is_result_list_built = 0;
         return 0;
     }
-    self->modified_searches[self->current_search] = 1;
-    self->is_modified = 1;
-    self->is_result_list_built = 0;
+    ((SearchEngine *)self)->modified_searches[self->current_slot_index] = 1;
+    ((SearchEngine *)self)->is_modified = 1;
+    ((SearchEngine *)self)->is_result_list_built = 0;
     ((T *)human_managers)->remember_recent_file((s32)file, 0, 2);
     return 1;
 }
@@ -155,27 +155,27 @@ struct T {
     u32 remember_recent_file(u32, u32, u32);  // fn_005fcb60
 };
 
-u32 SearchEng::save_search_file(char *item, Person *person_pointer)
+u32 SearchSlot::save_search_file(char *item, Person *person_pointer)
 {
-    SearchEng *self = this;
+    SearchSlot *self = this;
     u32 result;
-    u32 receiver = (u32)self + 1u + (u32)(s32)self->current_search * 0x2b0u;
+    u32 receiver = (u32)&self[(u32)(s32)self->current_slot_index].player_search;
     ((PlayerSearch *)receiver)->set_owner_name(0);
     if (person_pointer != 0) {
-        receiver = (u32)self + 1u + (u32)(s32)self->current_search * 0x2b0u;
+        receiver = (u32)&self[(u32)(s32)self->current_slot_index].player_search;
         ((PlayerSearch *)receiver)->set_manager_name(person_pointer);
-        receiver = (u32)self + 1u + (u32)(s32)self->current_search * 0x2b0u;
+        receiver = (u32)&self[(u32)(s32)self->current_slot_index].player_search;
         result = ((PlayerSearch2 *)receiver)->save_search_file(item, 1);
-        receiver = (u32)self + 1u + (u32)(s32)self->current_search * 0x2b0u;
+        receiver = (u32)&self[(u32)(s32)self->current_slot_index].player_search;
         ((PlayerSearch *)receiver)->set_manager_name(0);
     } else {
-        receiver = (u32)self + 1u + (u32)(s32)self->current_search * 0x2b0u;
+        receiver = (u32)&self[(u32)(s32)self->current_slot_index].player_search;
         result = ((PlayerSearch2 *)receiver)->save_search_file(item, 1);
     }
     if (result == 0) {
         return 0;
     }
-    self->has_undo_backup = 0;
+    ((SearchEngine *)self)->has_undo_backup = 0;
     receiver = (u32)human_managers;
     ((T *)receiver)->remember_recent_file((u32)item, 0, 2);
     return 1;
@@ -190,7 +190,7 @@ void before() {}
 
 SearchEngineObject::SearchEngineObject()
 {
-    SearchEng *self = (SearchEng *)this;
+    SearchEngine *self = (SearchEngine *)this;
     u8 frame[4];
     message_text[0] = 0;
     *(s8 *)((s32)self + 51) = 2;
@@ -203,9 +203,9 @@ SearchEngineObject::SearchEngineObject()
 }
 
 // fn_00804fd0 exact
-void SearchEng::destroy_search_engine()
+void SearchEngine::destroy_search_engine()
 {
-    SearchEng *self = this;
+    SearchEngine *self = this;
     RoundScheduleEntry *result_block = self->results;
     if (result_block) {
         free_memory((u32)result_block);
@@ -219,7 +219,7 @@ namespace here {
     void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
-void SearchEng::find_matching_clubs(char *pattern, s32 human_flag)
+void SearchEngine::find_matching_clubs(char *pattern, s32 human_flag)
 {
     char unused[512];
     s32 i;
@@ -355,7 +355,7 @@ struct Bits0_1 {
     u8 field : 1;
 };
 
-void SearchEng::find_matching_people(char *pattern, s32 wants_players)
+void SearchEngine::find_matching_people(char *pattern, s32 wants_players)
 {
     char unused[512];
     s32 *self = (s32 *)this;

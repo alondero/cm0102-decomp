@@ -152,7 +152,7 @@ u32 draw_sorted_button_grid(s32 left, s32 top, s32 right, s32 bottom, u8 columns
                 if (fill_colour == -1) {
                     fill_colour = default_colour;
                 }
-                ((Display *)page_displays[current_page].display)->draw_text_box(2, button_left, 0, row_index_or_button_right, 0, grid_column, grid_row, box_style_flags, navy_colour, navy_colour, 12, fill_colour, text_colour, (char *)(item_colour_address + 2), 0, *(s32 *)(item_colour_address + 202), *(s32 *)(item_colour_address + 206), grid_widget);
+                page_displays[current_page].display->draw_text_box(2, button_left, 0, row_index_or_button_right, 0, grid_column, grid_row, box_style_flags, navy_colour, navy_colour, 12, fill_colour, text_colour, (char *)(item_colour_address + 2), 0, *(s32 *)(item_colour_address + 202), *(s32 *)(item_colour_address + 206), grid_widget);
                 if (button_left != 0 && row_index_or_button_right != 0) {
                     button_left = button_left + button_width + 2;
                     row_index_or_button_right = button_width + row_index_or_button_right + 2;
@@ -238,13 +238,13 @@ u32 draw_two_row_page_tabs(Row *entries, s32 count, s32 current_id, s32 *top_y, 
     s32 win;
     for (n = 0; n < count; n++) {
         if (n == 0) {
-            ((Display *)page_displays[current_page].display)->create_area(100, *top_y, 790, *top_y + 35, 1, 0, 1, 0, 2, 0, -1);
+            page_displays[current_page].display->create_area(100, *top_y, 790, *top_y + 35, 1, 0, 1, 0, 2, 0, -1);
             row = *top_y + 35;
             win = ((T *)page_displays[current_page].display)->create_area(100, *top_y, 790, row, per, 0, 1, 0, 1, 0, -1);
             *top_y += 45;
             row = 0;
         } else if (n == per) {
-            ((Display *)page_displays[current_page].display)->create_area(100, *bottom_y - 35, 790, *bottom_y, 1, 0, 1, 0, 2, 0, -1);
+            page_displays[current_page].display->create_area(100, *bottom_y - 35, 790, *bottom_y, 1, 0, 1, 0, 2, 0, -1);
             win = ((T *)page_displays[current_page].display)->create_area(100, row = *bottom_y - 35, 790, *bottom_y, (s8)(count - per), 0, 1, 0, 1, 0, -1);
             *bottom_y -= 45;
             row = 0;
@@ -290,16 +290,16 @@ u32 add_back_next_buttons(s32 has_back, s32 has_next)
     u32 h = ((T *)page_displays[(u32)(s32)current_page].display)->create_area(0x64u, 0x22bu, 0x316u, 0x24eu, 2u, (u32)&frame[2], 1u, 0u, 1u, 0u, 0xffffffffu);
     format_text(&frame[4], back_label);
     if (has_back != 0) {
-        ((SearchEditSession *)&screens)->add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, &frame[4], 0xfffffffeu, 0u);
+        screens.add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, &frame[4], 0xfffffffeu, 0u);
     } else {
-        ((SearchEditSession *)&screens)->add_label(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, &frame[4]);
+        screens.add_label(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, &frame[4]);
     }
     format_text(&frame[4], next_label);
     if (has_next != 0) {
-        ((SearchEditSession *)&screens)->add_button(h, 1u, 0u, 0x30u, (u32)has_next & 0xffff0000u | (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, &frame[4], 0xfffffffdu, 0u);
+        screens.add_button(h, 1u, 0u, 0x30u, (u32)has_next & 0xffff0000u | (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, &frame[4], 0xfffffffdu, 0u);
         return 1;
     }
-    ((SearchEditSession *)&screens)->add_label(h, 1u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, &frame[4]);
+    screens.add_label(h, 1u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, &frame[4]);
     return 1;
 }
 
@@ -349,15 +349,15 @@ u32 add_page_buttons(s32 right, s32 top, s16 page, s16 page_count, s32 first_act
 }
 
 // fn_005ee150 plays
-u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, s32 kind, u32 left, u32 top, u32 right, u32 bottom, u32 column, u32 row, u32 style, u32 colour, u32 colour_2, u32 align, u32 font_number, u32 text_colour, char *text, u32 value_17, u32 action, u32 value_19, u32 area_number)
+u32 Widget::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, s32 kind, u32 left, u32 top, u32 right, u32 bottom, u32 column, u32 row, u32 style, u32 colour, u32 colour_2, u32 align, u32 font_number, u32 text_colour, char *text, u32 value_17, u32 action, u32 value_19, u32 area_number)
 {
-    GuiUtils *self = this;
+    Widget *self = this;
     char *text_2;
     s16 widget_area_number;
     s32 final_right;
     s32 row_or_line_count;
     u8 old_line_count;
-    s32 areas_for_lines;
+    Area *areas_for_lines;
     s32 area_offset;
     s16 area_index;
     s32 widget_column;
@@ -376,11 +376,11 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
     char *empty_text_2;
     s32 old_area_height;
     s32 area_address;
-    s32 areas_for_columns;
+    Area *areas_for_columns;
     s32 previous_column;
     s16 widget_index;
     s16 area_widget_position;
-    s32 widgets_base;
+    Widget *widgets_base;
     s32 wanted_width;
     s32 area_width_address;
     s32 areas_for_width;
@@ -392,10 +392,10 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
     s32 given_left;
     given_left = left;
     widget_flags = *(s32 *)(&bottom + 3);
-    self->field_0 = area_table;
+    self->areas = (Area *)area_table;
     given_right = right;
-    self->field_4 = widget_table;
-    self->field_184 = 0;
+    self->widgets = (Widget *)widget_table;
+    self->is_odd_line = 0;
     if (given_left > given_right && ((widget_flags & 1024) == 0 || (widget_flags & 0x4000) != 0)) {
         swap_bytes((u32)&left, (u32)&right, 4);
     }
@@ -412,12 +412,12 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
         bottom = 599;
     }
     area_index = *(s16 *)(&bottom + 13);
-    if (area_index != -1 && *(s16 *)((area_offset = area_index * 3057) + self->field_0 + 526) != -1) {
+    if (area_index != -1 && *(s16 *)((area_offset = area_index * 3057) + (s32)self->areas + 526) != -1) {
         empty_text_3 = (char *)*(s32 *)(&bottom + 9);
         if (empty_text_3 == 0) {
             empty_text_3 = empty_text;
         }
-        out = (char *)((s32)self + 128);
+        out = self->text;
         print_to_text(out, setup_widget_text_1, empty_text_3);
         font = *(s32 *)(&bottom + 7);
         if (get_text_width(font, out) + 15 > 125) {
@@ -425,17 +425,17 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
         } else {
             wanted_width = 125;
         }
-        areas_for_width = self->field_0;
+        areas_for_width = (s32)self->areas;
         area_width_address = area_offset + areas_for_width + 8;
         if (wanted_width > *(s32 *)(area_offset + areas_for_width + 8)) {
             *(s32 *)area_width_address = wanted_width;
         }
-        areas_for_columns = self->field_0;
-        area_address = area_offset + areas_for_columns;
-        if (*(s8 *)(area_offset + areas_for_columns + 2987) == 1) {
+        areas_for_columns = self->areas;
+        area_address = area_offset + (s32)areas_for_columns;
+        if (*(s8 *)(area_offset + (s32)areas_for_columns + 2987) == 1) {
             *(s32 *)(&bottom + 1) = 0;
         } else {
-            widgets_base = self->field_4;
+            widgets_base = self->widgets;
             previous_column = 0;
             *(s16 *)(area_address + 2936) = 0;
             while (1) {
@@ -444,7 +444,7 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
                     widget_index = ((s16 *)area_address)[area_widget_position + 265];
                     *(s16 *)(area_address + 2936) = area_widget_position + 1;
                     if (widget_index != -1) {
-                        previous_column = *(s32 *)(widgets_base + widget_index * 396 + 32);
+                        previous_column = widgets_base[widget_index].column;
                     } else {
                         break;
                     }
@@ -454,15 +454,15 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
             }
             *(s32 *)(&bottom + 1) = (previous_column + 1) % ((Area *)area_address)->column_count;
         }
-        areas_for_lines = self->field_0;
-        old_line_count = *(u8 *)(area_offset + areas_for_lines + 2988);
+        areas_for_lines = self->areas;
+        old_line_count = *(u8 *)(area_offset + (s32)areas_for_lines + 2988);
         row_or_line_count = old_line_count;
-        old_area_height = *(s32 *)(area_offset + areas_for_lines + 12);
-        *(s32 *)(area_offset + self->field_0 + 12) = get_font_height(*(s32 *)(&bottom + 7)) + old_area_height + 6;
+        old_area_height = *(s32 *)(area_offset + (s32)areas_for_lines + 12);
+        *(s32 *)(area_offset + (s32)self->areas + 12) = get_font_height(*(s32 *)(&bottom + 7)) + old_area_height + 6;
         if (row_or_line_count % 2 != 0) {
-            self->field_184 = 1;
+            self->is_odd_line = 1;
         }
-        *(s8 *)(area_offset + self->field_0 + 2988) = old_line_count + 1;
+        *(s8 *)(area_offset + (s32)self->areas + 2988) = old_line_count + 1;
         clipped_top = top;
     } else {
         empty_text_2 = (char *)*(s32 *)(&bottom + 9);
@@ -470,61 +470,61 @@ u32 GuiUtils::setup_widget(s32 area_table, s32 widget_table, s16 widget_number, 
             empty_text_2 = empty_text;
         }
         row_or_line_count = *(s32 *)(&bottom + 2);
-        strcpy((char *)((s32)self + 128), empty_text_2);
+        strcpy(self->text, empty_text_2);
     }
-    self->field_70 = widget_number;
+    self->number = widget_number;
     final_left = left;
-    self->field_14 = clipped_top;
-    self->field_30 = clipped_top;
+    self->top = clipped_top;
+    self->first_top = clipped_top;
     widget_colour = *(s16 *)(&bottom + 4);
-    self->field_c = kind;
+    self->flags = kind;
     final_bottom = bottom;
-    self->field_10 = final_left;
-    self->field_28 = final_left;
+    self->left = final_left;
+    self->first_left = final_left;
     widget_flags_copy = *(s32 *)(&bottom + 3);
-    self->field_72 = widget_colour;
+    self->fill_colour = widget_colour;
     widget_font = *(s16 *)(&bottom + 7);
     final_right = right;
     widget_column = *(s32 *)(&bottom + 1);
-    self->field_1c = final_bottom;
-    self->field_34 = final_bottom;
+    self->bottom = final_bottom;
+    self->first_bottom = final_bottom;
     widget_second_colour = *(s16 *)(&bottom + 5);
-    self->field_38 = widget_flags_copy;
+    self->style = widget_flags_copy;
     widget_align = *(s32 *)(&bottom + 6);
-    self->field_76 = widget_font;
+    self->font = widget_font;
     widget_action = *(s32 *)(&bottom + 11);
-    self->field_74 = widget_second_colour;
+    self->highlight_fill_colour = widget_second_colour;
     widget_text_colour = *(s16 *)(&bottom + 8);
-    self->field_3c = widget_align;
+    self->align = widget_align;
     value_30 = *(s32 *)(&bottom + 10);
-    self->field_8 = widget_action;
+    self->action = widget_action;
     value_29 = *(s32 *)(&bottom + 12);
-    self->field_78 = widget_text_colour;
-    self->field_40 = value_30;
-    self->field_48 = value_29;
+    self->text_colour = widget_text_colour;
+    self->value_a = value_30;
+    self->value_b = value_29;
     widget_area_number = *(s16 *)(&bottom + 13);
-    self->field_18 = final_right;
-    self->field_20 = widget_column;
-    self->field_24 = row_or_line_count;
-    self->field_2c = final_right;
+    self->right = final_right;
+    self->column = widget_column;
+    self->line = row_or_line_count;
+    self->first_right = final_right;
     text_2 = (char *)*(s32 *)(&bottom + 9);
-    self->field_44 = -1;
+    self->cursor = -1;
     self->field_180 = 0;
-    self->field_4c = 0;
-    self->field_7a = widget_area_number;
-    self->field_7c = -1;
-    self->field_188 = 0;
-    self->field_50 = current_tick_count;
-    self->field_7e = -1;
-    self->field_5c = 0;
+    self->saved_image = 0;
+    self->area = widget_area_number;
+    self->popup_area = -1;
+    self->is_highlighted = 0;
+    self->changed_at = current_tick_count;
+    self->linked_row = -1;
+    self->picture = 0;
     if (text_2 != 0 && (s8)(kind & 8) != 0) {
-        self->field_54 = text_2;
+        self->edit_result_buffer = text_2;
     } else {
-        self->field_54 = 0;
+        self->edit_result_buffer = 0;
     }
     if ((s8)(kind & 8) != 0) {
         if ((s8)(kind & 16) != 0) {
-            self->field_44 = strlen((char *)((s32)self + 128));
+            self->cursor = strlen(self->text);
         }
     }
     return 0;

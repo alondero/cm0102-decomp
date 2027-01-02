@@ -13,7 +13,7 @@ struct T {
 
 s32 T::construct()  // fn_0085b670
 {
-    s32 self = (s32)this;
+    StadiumObject *self = (StadiumObject *)this;
     u8 unused[200];
     u8 unused_2[200];
     u8 unused_3[200];
@@ -24,26 +24,26 @@ s32 T::construct()  // fn_0085b670
     check_disc();
 L9_l:;
     ;
-    *(s32 *)self = 0;
-    *(s32 *)(self + 4) = 0;
-    *(s32 *)(self + 8) = 0;
-    *(s32 *)(self + 12) = 0;
-    *(s32 *)(self + 16) = 0;
-    *(s32 *)(self + 20) = 0;
+    self->bookings = 0;
+    self->pending_count = 0;
+    self->field_8 = 0;
+    self->stadium_entries = 0;
+    self->entry_count = 0;
+    self->entry_capacity = 0;
     if (((T *)self)->load() == 0) {
-        club_total = *(s32 *)&club_count;
+        club_total = club_count;
         i = club_total - 1;
-        if (i >= club_total - *(s32 *)&nation_count) {
+        if (i >= club_total - nation_count) {
             do {
-                if (is_youth_national_team((Club *)(i * 581 + *(s32 *)&clubs)) != 0) {
-                    *(s32 *)(i * 581 + *(s32 *)&clubs + 105) = 0;
+                if (is_youth_national_team(&clubs[i]) != 0) {
+                    clubs[i].stadium = 0;
                 }
                 i--;
-            } while (i >= *(s32 *)&club_count - *(s32 *)&nation_count);
+            } while (i >= club_count - nation_count);
         }
         ((T *)self)->build_stadium_list();
     }
-    return self;
+    return (s32)self;
 }
 
 // fn_0085b7f0 exact
@@ -902,7 +902,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         go_on_4:;
         side_fixture_kind = fixture->fixture_category;
         if (side_fixture_kind == 8) {
-            disliked_staff_2 = fixture->field_30;
+            disliked_staff_2 = fixture->round_name_id;
             if (disliked_staff_2 == 150) {
                 if (side == 0 && fixture->home_club->reputation < 0x1676 || side == 1 && fixture->away_club->reputation < 0x1676) {
                     if (*(double *)side_factor_address < 3.5) {
@@ -971,7 +971,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         }
         go_on_5:;
         if (side_fixture_kind == 6) {
-            disliked_staff = fixture->field_30;
+            disliked_staff = fixture->round_name_id;
             if (disliked_staff == 150) {
                 if (side != 0) {
                     if (side == 1 && fixture->away_club->reputation < 0x109a) {
@@ -1000,7 +1000,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                 }
                 continue;
             }
-        } else if (fixture->field_30 == 150 && side_fixture_kind == 5) {
+        } else if (fixture->round_name_id == 150 && side_fixture_kind == 5) {
             if (side != 0) {
                 if (side == 1 && fixture->away_club->reputation < 0x109a) {
                     if (*(double *)side_factor_address < 3.5) {
@@ -1058,8 +1058,8 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         }
         continue;
     }
-    match_stadium = fixture->field_18;
-    if (match_stadium != 0 && fixture->field_3c == 0) {
+    match_stadium = fixture->stadium;
+    if (match_stadium != 0 && fixture->is_neutral_venue == 0) {
         venue_city = match_stadium->field_38;
         if (venue_city == 0) {
             venue_city_index = random_below(city_count);
@@ -1105,7 +1105,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                         if (comp_stats != 0) {
                             club_record = (ClubForm *)comp_stats->find_club_record(home_club_in_competition);
                             if (club_record != 0) {
-                                value_16 = club_record->field_19;
+                                value_16 = club_record->winning_run;
                                 if (value_16 > 1) {
                                     if (value_16 >= 4) {
                                         competition_reputation = fixture->competition->reputation;
@@ -1134,7 +1134,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                                         } else {
                                             home_crowd = fixture->competition->reputation * 25 + home_crowd;
                                         }
-                                    } else if (club_record->field_2d > 2) {
+                                    } else if (club_record->losing_run > 2) {
                                         home_crowd -= fixture->competition->reputation * 25;
                                     } else if (club_record->winless_run > 3) {
                                         home_crowd -= fixture->competition->reputation * 10;
@@ -1225,7 +1225,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     if (away_club_2->rivals[0] == home_club_2 || away_club_2->rivals[1] == home_club_2 || away_club_2->rivals[2] == home_club_2) {
         away_crowd = (s32)((double)away_crowd * 1.35);
     }
-    if (fixture->field_3c == 0 && fixture->field_3b != -1) {
+    if (fixture->is_neutral_venue == 0 && fixture->field_3b != -1) {
         home_crowd = (s32)((double)home_crowd * 1.05);
         away_crowd = (s32)((double)away_crowd * 0.85);
     }
@@ -1262,19 +1262,19 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             }
         }
     }
-    small_stadium = fixture->field_18;
+    small_stadium = fixture->stadium;
     if (small_stadium != 0 && small_stadium->capacity < 1500) {
         small_stadium->capacity = (s8)home_level * 1000;
-        resized_stadium = fixture->field_18;
+        resized_stadium = fixture->stadium;
         if (resized_stadium->capacity < 1500) {
             resized_stadium->capacity = 1500;
         }
     }
     if (away_crowd + home_crowd != 0) {
-        capped_stadium = fixture->field_18;
+        capped_stadium = fixture->stadium;
         if (capped_stadium != 0) {
             stadium_capacity = capped_stadium->capacity;
-            if (fixture->field_3c == 0) {
+            if (fixture->is_neutral_venue == 0) {
                 capacity_real = (double)stadium_capacity;
                 places_beyond_away_demand = capacity_real - (double)fixture->away_club->attendance * *(double *)side_factors;
                 most_away_places = capacity_real * 0.15;
@@ -1335,11 +1335,11 @@ double StadiumObject::get_away_travel_factor(ScheduledMatch *fixture, CityLocati
     Nation *nation = fixture->away_club->nation;
     double travel_modifier = (double)nation->state_of_development;
     double distance = sqrt((home_city->map_x - away_city->map_x) * (home_city->map_x - away_city->map_x) + (home_city->map_y - away_city->map_y) * (home_city->map_y - away_city->map_y));
-    if (fixture->field_30 == 160 && fixture->fixture_category == 5) {
+    if (fixture->round_name_id == 160 && fixture->fixture_category == 5) {
         distance = distance * 0.5;
     }
     double factor = 1.0 - distance / 7.5;
-    if (fixture->field_3c == 0) {
+    if (fixture->is_neutral_venue == 0) {
         factor = factor * factor;
     }
     if (distance > 0.0 && travel_modifier > 0.0) {

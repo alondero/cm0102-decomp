@@ -2,10 +2,10 @@
 #include "game.h"
 
 // fn_0040a240 plays
-s8 ArgentinaAwards2::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, s8 final_place)
+s8 CompetitionBase::record_club_placings(Club *club, s8 stage, u8 group_place, s8 cup_place, s8 final_place)
 {
     char *stats_entry;
-    stats_entry = this->field_8->find_club_record(club);
+    stats_entry = this->statistics->find_club_record(club);
     if (stage >= 0) {
         if (stage < 3) {
             s16 result = final_place * 3;

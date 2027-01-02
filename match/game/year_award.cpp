@@ -32,7 +32,7 @@ YearlyAwardObject::YearlyAwardObject(u32 first_value, u32 second_value, u32 name
     : TeamAwardObject(first_value, second_value, (s32)name_index, (u16)value_a, (u16)value_b, (s32)competition_id, load_file, value)
 {
     u32 *self = (u32 *)this;
-    u32 saved_arg8 = *&database;
+    u32 saved_arg8 = database;
     *(u32 *)((u8 *)self + 0x1f) = 0u;
     *((u8 *)self + 0x1d) = *(u8 *)&year_span;
     *((u8 *)self + 0x1e) = *(u8 *)&award_kind;
@@ -92,16 +92,16 @@ u32 YearAward::load_from_disk(s32 database, char *file)
     u8 whole_frame[1040];
     u8 frame[4];
     s32 result;
-    AwardShortlist2 *shortlist;
-    if (read_buffered((char *)&this->field_23, 4, 1, (ZipArchive *)file) != 1) {
+    AwardVoteShortlist *shortlist;
+    if (read_buffered((char *)&this->first_winner_record_offset, 4, 1, (ZipArchive *)file) != 1) {
         split_path(year_award_source, 0, 0, (char *)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[260]);
         print_to_text(message_text, error_format_2, version_text(), (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), (u32)*(u8 (*)[256])(s32)&whole_frame[260], 112, year_award_load_from_disk_text_1);
-    } else if (read_buffered((char *)&this->field_27, 4, 1, (ZipArchive *)file) != 1) {
+    } else if (read_buffered((char *)&this->last_winner_record_offset, 4, 1, (ZipArchive *)file) != 1) {
         split_path(year_award_source, 0, 0, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[260], (char *)((u8 *)(u8 (*)[260])(s32)whole_frame + 4));
         print_to_text(message_text, error_format_2, version_text(), (u32)*(u8 (*)[256])(s32)&whole_frame[260], (u32)((u8 *)(u8 (*)[260])(s32)whole_frame + 4), 119, year_award_load_from_disk_text_2);
     } else {
         if (database != 0) {
-            shortlist = (AwardShortlist2 *)new AwardShortlistObject(database, (s32)file);
+            shortlist = (AwardVoteShortlist *)new AwardShortlistObject(database, (s32)file);
             this->shortlist = (s32)shortlist;
             if (shortlist == 0) {
                 split_path(year_award_source, (char *)shortlist, (char *)shortlist, (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[772], (char *)(u32)*(u8 (*)[256])(s32)&whole_frame[516]);
@@ -129,11 +129,11 @@ void YearAward::save_to_disk(char *file)
     char unused[256];
     char unused_2[256];
     AwardShortlist *shortlist;
-    if (write_buffered((char *)&this->field_23, 4, 1, (BufferedFile *)file) != 1) {
+    if (write_buffered((char *)&this->first_winner_record_offset, 4, 1, (BufferedFile *)file) != 1) {
         REPORT_ERROR(year_award_source, 148);
         return;
     }
-    if (write_buffered((char *)&this->field_27, 4, 1, (BufferedFile *)file) != 1) {
+    if (write_buffered((char *)&this->last_winner_record_offset, 4, 1, (BufferedFile *)file) != 1) {
         REPORT_ERROR(year_award_source, 155);
         return;
     }
@@ -152,7 +152,7 @@ void YearAward::give_award(AwardWinners *out, s32 send_news)
     Person *second;
     Club *winner_club;
     Person *winner;
-    award_manager->get_year_award((char *)out, (u32)&this->field_23, (u32)&this->field_27);
+    award_manager->get_year_award((char *)out, (u32)&this->first_winner_record_offset, (u32)&this->last_winner_record_offset);
     if (send_news != 0) {
         send_award_news(out);
     }
@@ -166,7 +166,7 @@ void YearAward::give_award(AwardWinners *out, s32 send_news)
             winner_club = 0;
         }
         if (winner != 0) {
-            raise_person_reputation(winner, winner_club, this->field_15, this->field_17, this->field_19);
+            raise_person_reputation(winner, winner_club, this->reputation_level, this->world_reputation_level, this->is_for_player);
         }
         staff_records->record_transfer(winner, winner_club, this->competition, (s16)out->year, this->year_offset, 1);
     }
@@ -180,7 +180,7 @@ void YearAward::give_award(AwardWinners *out, s32 send_news)
             second_club = 0;
         }
         if (second != 0) {
-            raise_person_reputation(second, second_club, (s32)((double)this->field_15 * 0.75), (s32)((double)this->field_17 * 0.75), this->field_19);
+            raise_person_reputation(second, second_club, (s32)((double)this->reputation_level * 0.75), (s32)((double)this->world_reputation_level * 0.75), this->is_for_player);
         }
         staff_records->record_transfer(second, second_club, this->competition, (s16)out->year, this->year_offset, 2);
     }
@@ -194,7 +194,7 @@ void YearAward::give_award(AwardWinners *out, s32 send_news)
             third_club = 0;
         }
         if (third != 0) {
-            raise_person_reputation(third, third_club, (s32)((double)this->field_15 * 0.5), (s32)((double)this->field_17 * 0.5), this->field_19);
+            raise_person_reputation(third, third_club, (s32)((double)this->reputation_level * 0.5), (s32)((double)this->world_reputation_level * 0.5), this->is_for_player);
         }
         staff_records->record_transfer(third, third_club, this->competition, (s16)out->year, this->year_offset, 3);
     }
@@ -207,8 +207,8 @@ void YearAward::register_last_winners()
     Club *high;
     Club *low;
     AwardManager *target;
-    high = self->field_27;
-    low = self->field_23;
+    high = self->last_winner_record_offset;
+    low = self->first_winner_record_offset;
     target = award_manager;
     target->find_year_award(low, high);
 }

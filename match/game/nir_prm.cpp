@@ -227,12 +227,12 @@ SimpleLeagueBase::~SimpleLeagueBase()
 {
     u8 *self = (u8 *)this;
     ((League *)self)->free_table(0);
-    u32 pointer = *(u32 *)(self + 186);
+    CompStats *pointer = (CompStats *)*(u32 *)(self + 186);
     if (pointer != 0) {
-        free_memory(pointer);
+        free_memory((s32)pointer);
         *(u32 *)(self + 186) = 0;
     }
-    pointer = *(u32 *)(self + 8);
+    pointer = (CompStats *)*(u32 *)(self + 8);
     if (pointer != 0) {
         ((T *)pointer)->destroy_competition_stats();
         delete_object((s32)pointer);
@@ -240,7 +240,7 @@ SimpleLeagueBase::~SimpleLeagueBase()
 }
 
 // fn_0078e330 exact
-RoundScheduleTable *NirPrm::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
+CupRound *NirPrm::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
 {
     char text[8];
     char unused[256];
@@ -258,7 +258,7 @@ RoundScheduleTable *NirPrm::get_round_schedule(s8 stage, s32 round_count, s32 st
         }
         *(s16 *)round_count = 36;
         *(s16 *)stage_id = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2340);
+        LeagueRound *rounds = (LeagueRound *)allocate(2340);
         if (rounds == 0) {
             REPORT_ERROR(nir_prm_source, 160);
         } else {
@@ -302,7 +302,7 @@ RoundScheduleTable *NirPrm::get_round_schedule(s8 stage, s32 round_count, s32 st
             set_round_draw((s32)rounds, 18, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 19, 16, 11, 0, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 19, 0, -1, -1, -1, 0);
-            u32 week_offset = (s16)(rounds->field_4d3 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
+            u32 week_offset = (s16)(rounds[19].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
             switch ((s32)week_offset) {
             case 0:
                 set_round_date((s32)rounds, 20, 23, 11, 0, 5, 1, this->year, 0);
@@ -382,7 +382,7 @@ RoundScheduleTable *NirPrm::get_round_schedule(s8 stage, s32 round_count, s32 st
             set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 35, 28, 3, 1, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -400,7 +400,7 @@ u32 League::add_division_teams_nir_prm()
     this->team_count = 10;
     team_table = (char *)allocate(590);
     s16 i = 0;
-    this->table_entries = (LeagueTableEntry4 *)team_table;
+    this->table_entries = (LeagueTableEntry *)team_table;
     if (team_table == 0) {
         REPORT_ERROR(nir_prm_source, 346);
         return 0;
@@ -456,7 +456,7 @@ u32 NirPrm::set_up_rules()
     s[0x49] = 3;
     s[0x4a] = 3;
     ((League *)s)->table_rule_flags = 3;
-    ((League *)s)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
+    ((League *)s)->fixture_list = (LeagueRound *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     return 1;
 }
 

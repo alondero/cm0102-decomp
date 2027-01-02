@@ -161,10 +161,10 @@ void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  
     s32 nation = 0;
     s8 level, points, second, third;
     if ((s32)competition->person_id >= 0) {
-        nation = ((s32 *)(*(s32 *)&competition_objects))[(s32)competition->person_id];
+        nation = ((s32 *)competition_objects)[(s32)competition->person_id];
     }
     s32 id = *(s32 *)played;
-    Person *person = (Person *)((*(s32 *)&persons) + id * 110);
+    Person *person = &persons[id];
     Line *line = list;
     for (s32 i = 0; i < count; i++, line++) {
         if (line->person == id) {
@@ -176,7 +176,7 @@ void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  
             room += 400;
             list = list == 0 ? (Line *)allocate(room * sizeof(Line)) : (Line *)resize_memory_block((s32)list, room * sizeof(Line));
             if (list == 0) {
-                split_path((char *)((s32)source_file_path_8), (char *)0, (char *)0, (char *)((s32)name), (char *)((s32)ending));
+                split_path(source_file_path_8, (char *)0, (char *)0, name, ending);
                 here::print_to_text((s32)message_text, (s32)error_format, (s32)version_text(), (s32)name, (s32)ending, 0x113);
                 here::show_message((s32)error_title, (s32)message_text, 0);
                 left_button_down = 0;
@@ -185,13 +185,13 @@ void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  
         }
         line = &list[count];
         line->person = *(s32 *)played;
-        line->nation = (s32)person->nation != 0 ? **(s32 **)((s32)person + 0x1a) : -1;
+        line->nation = person->nation != 0 ? person->nation->id : -1;
         line->points = line->second = line->third = 0;
         line->f = line->g = line->h = 0;
         line->times = 0;
         count++;
     }
-    Competition *stage = (Competition *)((s32)competition->assist_bonus);
+    Competition *stage = competition->assist_bonus;
     s16 reputation = club->reputation;
     if (stage != 0) {
         level = stage->reputation * (reputation / 500) / 20 + (reputation - 5000) / 1700;
@@ -265,7 +265,7 @@ namespace here {
     void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
-u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nation, s32 excluded_nation, s32 home_nation, s32 club_division, s8 sort_mode, s8 max_age)
+u16 YearRatings::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nation, s32 excluded_nation, s32 home_nation, s32 club_division, s8 sort_mode, s8 max_age)
 {
     s16 result;
     s16 last_count;
@@ -291,35 +291,35 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
     min_games = 25;
     if (game_year == 2001) {
         min_games = 25;
-        if (this->field_c > 360) {
+        if (this->rating_year > 360) {
             min_games = 15;
         }
     }
     games_limit = min_games;
     if (sort_mode == 0) {
-        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_attacking_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_attacking_rating);
     } else if (sort_mode == 1) {
-        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_attacking_rating_zipdir);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_attacking_rating_zipdir);
     } else if (sort_mode == 2) {
-        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_ability_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_ability_rating);
     } else if (sort_mode == 3) {
-        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_reputation_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_reputation_rating);
     } else if (sort_mode == 4) {
-        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_average_ratings_zipdir);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_average_ratings_zipdir);
     } else if (sort_mode == 5) {
-        here::sort_array(this->candidates, this->candidate_count, 21, (u32)compare_character_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_character_rating);
     }
     if ((s16)min_games > 0) {
         count = 0;
         do {
             i = 0;
-            if (this->candidate_count > 0) {
+            if ((s32)this->rating_count > 0) {
                 out_slot = (s32 *)(out + count * 4);
                 offset = 0;
                 while (1) {
                     if (count < wanted) {
-                        if (i < this->candidate_count) {
-                            entries = this->candidates;
+                        if (i < (s32)this->rating_count) {
+                            entries = (s32)this->ratings;
                             entry = (s32 *)(entries + offset);
                             if (*(s8 *)(entries + offset + 14) >= games_limit) {
                                 chosen = (s32 *)out;
@@ -336,7 +336,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                             if (nation_of_club == 0 || nation_of_club->id != club_nation) {
                                                 i++;
                                                 offset += 21;
-                                                if (i >= this->candidate_count) {
+                                                if (i >= (s32)this->rating_count) {
                                                     break;
                                                 }
                                                 continue;
@@ -344,7 +344,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                         } else {
                                             i++;
                                             offset += 21;
-                                            if (i >= this->candidate_count) {
+                                            if (i >= (s32)this->rating_count) {
                                                 break;
                                             }
                                             continue;
@@ -358,7 +358,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                                 if (home_club_nation == 0 || home_club_nation->id != home_nation || entry[1] != home_nation) {
                                                     i++;
                                                     offset += 21;
-                                                    if (i >= this->candidate_count) {
+                                                    if (i >= (s32)this->rating_count) {
                                                         break;
                                                     }
                                                     continue;
@@ -366,7 +366,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                             } else {
                                                 i++;
                                                 offset += 21;
-                                                if (i >= this->candidate_count) {
+                                                if (i >= (s32)this->rating_count) {
                                                     break;
                                                 }
                                                 continue;
@@ -380,7 +380,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                                     if (division == 0 || division->id != club_division) {
                                                         i++;
                                                         offset += 21;
-                                                        if (i >= this->candidate_count) {
+                                                        if (i >= (s32)this->rating_count) {
                                                             break;
                                                         }
                                                         continue;
@@ -388,7 +388,7 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                                                 } else {
                                                     i++;
                                                     offset += 21;
-                                                    if (i >= this->candidate_count) {
+                                                    if (i >= (s32)this->rating_count) {
                                                         break;
                                                     }
                                                     continue;
@@ -404,11 +404,11 @@ u16 YearRatings2::pick_top_players(s32 out, s16 wanted, s32 nation, s32 club_nat
                             go_on:;
                             i++;
                             offset += 21;
-                            if (i >= this->candidate_count) {
+                            if (i >= (s32)this->rating_count) {
                                 break;
                             }
                         } else {
-                            return *(s16 *)&this->candidate_count;
+                            return *(s16 *)&this->rating_count;
                         }
                     } else {
                         break;
@@ -434,7 +434,7 @@ namespace here {
     void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
-u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s32 sort_mode, LinkedList *excluded)
+u16 YearRatings::pick_top_players_by_position(s32 out, s16 wanted, s32 continent, s16 position_mask, s32 sort_mode, LinkedList *excluded)
 {
     s32 count;
     s32 found;
@@ -456,28 +456,28 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
     count = 0;
     min_games = 25;
     if (sort_mode == 0) {
-        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_attacking_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_attacking_rating);
     } else if (sort_mode == 1) {
-        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_attacking_rating_zipdir);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_attacking_rating_zipdir);
     } else if (sort_mode == 2) {
-        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_ability_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_ability_rating);
     } else if (sort_mode == 3) {
-        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_reputation_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_reputation_rating);
     } else if (sort_mode == 4) {
-        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_average_ratings_zipdir);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_average_ratings_zipdir);
     } else if (sort_mode == 5) {
-        here::sort_array(this->rated_players, this->rated_player_count, 21, (u32)compare_character_rating);
+        here::sort_array((s32)this->ratings, (s32)this->rating_count, 21, (u32)compare_character_rating);
     }
     found = 0;
     do {
         i = 0;
-        if (this->rated_player_count > 0) {
+        if ((s32)this->rating_count > 0) {
             offset = 0;
             out_slot = (s32 *)(out + count * 4);
             while (1) {
                 if (found < wanted) {
-                    if (i < this->rated_player_count) {
-                        entry = this->rated_players + offset;
+                    if (i < (s32)this->rating_count) {
+                        entry = (s32)this->ratings + offset;
                         if (*(s8 *)(entry + 14) >= (s16)min_games) {
                             chosen = (s32 *)out;
                             for (j = 0; j < wanted; j = j + 1, chosen = chosen + 1) {
@@ -495,7 +495,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                             if (continent_of_nation == 0 || continent_of_nation->id != continent) {
                                                 i++;
                                                 offset += 21;
-                                                if (i >= this->rated_player_count) {
+                                                if (i >= (s32)this->rating_count) {
                                                     break;
                                                 }
                                                 continue;
@@ -503,7 +503,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                         } else {
                                             i++;
                                             offset += 21;
-                                            if (i >= this->rated_player_count) {
+                                            if (i >= (s32)this->rating_count) {
                                                 break;
                                             }
                                             continue;
@@ -511,7 +511,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                     } else {
                                         i++;
                                         offset += 21;
-                                        if (i >= this->rated_player_count) {
+                                        if (i >= (s32)this->rating_count) {
                                             break;
                                         }
                                         continue;
@@ -521,7 +521,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                 if (nation_index > -1 && nations[nation_index].continent != &continents[continent]) {
                                     i++;
                                     offset += 21;
-                                    if (i >= this->rated_player_count) {
+                                    if (i >= (s32)this->rating_count) {
                                         break;
                                     }
                                     continue;
@@ -534,7 +534,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                 if (person->player != 0 && (s16)(get_position_flags(candidate) & position_mask) == 0) {
                                     i++;
                                     offset += 21;
-                                    if (i >= this->rated_player_count) {
+                                    if (i >= (s32)this->rating_count) {
                                         break;
                                     }
                                     continue;
@@ -545,7 +545,7 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                 item = excluded->next_item();
                                 if (item != 0) {
                                     do {
-                                        if (*(s32 *)*(s32 *)item == *(s32 *)(offset + this->rated_players)) {
+                                        if (*(s32 *)*(s32 *)item == *(s32 *)(offset + (s32)this->ratings)) {
                                             goto go_on_2;
                                         }
                                         item = excluded->next_item();
@@ -553,17 +553,17 @@ u16 YearRatings3::pick_top_players_by_position(s32 out, s16 wanted, s32 continen
                                 }
                             }
                             found++;
-                            *out_slot = offset + this->rated_players;
+                            *out_slot = offset + (s32)this->ratings;
                             out_slot++;
                         }
                         go_on_2:;
                         i++;
                         offset += 21;
-                        if (i >= this->rated_player_count) {
+                        if (i >= (s32)this->rating_count) {
                             break;
                         }
                     } else {
-                        return *(s16 *)&this->rated_player_count;
+                        return *(s16 *)&this->rating_count;
                     }
                 } else {
                     break;

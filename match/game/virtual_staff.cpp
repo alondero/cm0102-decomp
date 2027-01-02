@@ -276,7 +276,7 @@ void T::fill_fixture_squads(MatchFixture *fixture, s32 slot, s8 is_retry)
     LinkedList *list;
     s32 entry;
     list = (LinkedList *)((s32)self + 92);
-    list->current_node = self->field_5e;
+    list->current_node = self->virtual_player_list_head;
     entry = list->next_item();
     if (entry != 0) {
         do {
@@ -358,8 +358,8 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     }
     slot_index = *(s16 *)&out_person_id[4];
     club_address = club;
-    slot = (s32)&this->field_18[slot_index];
-    if (this->field_18[slot_index] == (s32)club_address) {
+    slot = (s32)&this->squad_clubs[slot_index];
+    if (this->squad_clubs[slot_index] == (s32)club_address) {
         has_virtual = 0;
         i = 0;
         while (1) {
@@ -381,7 +381,7 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     }
     if (*(s32 *)slot != 0) {
         list = (LinkedList *)((s32)this + 92);
-        list->current_node = this->field_5e;
+        list->current_node = this->virtual_player_list_head;
         entry = list->next_item();
         if (entry != 0) {
             do {
@@ -398,7 +398,7 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
         if (entry == 0) {
             j = 0;
             while ((s16)j < 16) {
-                if ((s16)j != *(s16 *)&out_person_id[4] && this->field_18[(s16)j] == *(s32 *)slot) {
+                if ((s16)j != *(s16 *)&out_person_id[4] && this->squad_clubs[(s16)j] == *(s32 *)slot) {
                     get_virtual_id_range(j, 0, 0, (u32)out_person_id, (u32)&club);
                     move_virtual_players((Club *)*(s32 *)slot, *(s32 *)out_person_id, (s32)club);
                     break;
@@ -445,7 +445,7 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
     s32 slot_index = 0;
     s32 home_done = 0;
     s32 away_done = 0;
-    slot = this->field_18;
+    slot = this->squad_clubs;
     do {
         if (home_done == 0 && *slot == (s32)match->home_club) {
             get_virtual_id_range(slot_index, 0, 0, (u32)&virtual_id, (u32)&fixture);
@@ -486,7 +486,7 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
         }
     }
     list = (LinkedList *)((s32)this + 92);
-    list->current_node = this->field_5e;
+    list->current_node = this->virtual_player_list_head;
     s32 entry = list->next_item();
     if (entry != 0) {
         while (1) {
@@ -515,8 +515,8 @@ void T::remove_virtual_players(u32 *record, u32 unused_argument)
     u8 *self = (u8 *)this;
     s32 field_index;
     u32 *cursor;
-    u32 index = (u32)(s32)*(s16 *)&current_page;
-    u32 table_address = index * 0x300u + (u32)page_managers;
+    u32 index = (u32)(s32)current_page;
+    u32 table_address = (u32)&page_managers[index];
     u32 table_value = *(u32 *)table_address;
     if (table_value == 0) {
         field_index = 0x10;
@@ -530,16 +530,16 @@ void T::remove_virtual_players(u32 *record, u32 unused_argument)
     cursor = (u32 *)((u32)record + 0xd7u);
     u32 remaining = 0x32u;
     while (remaining != 0) {
-        u32 pointer = *cursor;
+        Person *pointer = (Person *)*cursor;
         if (pointer != 0) {
-            u32 pointed_value = *(u32 *)pointer;
-            u32 current_value = *(u32 *)&person_count;
+            u32 pointed_value = pointer->id;
+            u32 current_value = person_count;
             if ((s32)pointed_value >= (s32)current_value) {
-                u32 receiver = *(u32 *)&tactics_manager;
-                ((T *)receiver)->remove_player_from_tactics((u32)record, pointer, 1, 1);
-                pointer = *cursor;
-                receiver = *(u32 *)&tactics_manager;
-                ((T *)receiver)->remove_player_from_tactics((u32)record, pointer, 0, 1);
+                Tactics *receiver = tactics_manager;
+                ((T *)receiver)->remove_player_from_tactics((u32)record, (u32)pointer, 1, 1);
+                pointer = (Person *)*cursor;
+                receiver = tactics_manager;
+                ((T *)receiver)->remove_player_from_tactics((u32)record, (u32)pointer, 0, 1);
                 *cursor = 0;
             }
         }

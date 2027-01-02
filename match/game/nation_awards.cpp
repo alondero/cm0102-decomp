@@ -106,7 +106,7 @@ void NationAwards::update_month_ratings(Date *argument)
 void FinlandRules::add_match_ratings(MatchFixture *fixture, s32 match)
 {
     MonthRatings *ratings;
-    ratings = (MonthRatings *)this->field_a;
+    ratings = (MonthRatings *)this->month_ratings;
     if (ratings != 0) {
         ratings->add_match_ratings(fixture, match);
     }
@@ -143,7 +143,7 @@ void T::award_top_three_scorers(s32 date, s32 award, s32 ratings, s32 first_filt
     Person *person;
     Person *people;
     Person *winner;
-    AwardShortlist2 *shortlist = (AwardShortlist2 *)((YearAward *)award)->shortlist;
+    AwardVoteShortlist *shortlist = (AwardVoteShortlist *)((YearAward *)award)->shortlist;
     s32 wanted = 3;
     s32 wanted_default = 3;
     if (shortlist != 0) {
@@ -253,7 +253,7 @@ namespace here {
     s32 free_memory(s32) throw();  // fn_009452ca
 }
 
-s32 NationAwards::award_top_three_rated(Date *date, YearAward *award, YearRatings3 *ratings, s32 first_filter, s32 second_filter, s32 third_filter, LinkedList *seen_list)
+s32 NationAwards::award_top_three_rated(Date *date, YearAward *award, YearRatings *ratings, s32 first_filter, s32 second_filter, s32 third_filter, LinkedList *seen_list)
 {
     u8 winners_record[76];
     char unused[256];
@@ -454,8 +454,8 @@ s32 NationAwards::award_from_shortlist(Date *date, YearAward *award)
     s32 nickname_id;
     s32 surname_id;
     s32 forename_id;
-    AwardShortlist2 *shortlist;
-    shortlist = (AwardShortlist2 *)award->shortlist;
+    AwardVoteShortlist *shortlist;
+    shortlist = (AwardVoteShortlist *)award->shortlist;
     if (shortlist == 0) {
         {
             char file_type[256];
@@ -1221,7 +1221,7 @@ void NationAwards::award_league_team(s32 competition_id, Club *team_award)
                     }
                 }
             }
-            *(s8 *)((s32)team_award + 595) = formation;
+            team_award[1].name[10] = formation;
             ((TeamAward *)team_award)->clear_entries();
             match_count = (double)matches;
             do {
@@ -1385,7 +1385,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
     Date start_date = ((T *)&game_date)->subtract_days_from_date(100);
     today_part = game_date_second_word;
     matches_seen = 0;
-    Date end_date = *&game_date;
+    Date end_date = game_date;
     Date earlier_date;
     Date first_date;
     Date last_date;

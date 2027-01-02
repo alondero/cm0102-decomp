@@ -189,8 +189,8 @@ void Plot::draw_plot_lines(s32 left, s32 top, s32 right, s32 bottom, char *x_lab
                     previous_x = screen_x;
                     previous_y = screen_y;
                 }
-                ((Display *)page_displays[current_page].display)->draw_text_box(1, previous_x, previous_y, screen_x, screen_y, 0, 0, 1024, *(s16 *)(series + 12), 0, 0, 0, 0, 0, 0, 0, 0, -1);
-                ((Display *)page_displays[current_page].display)->draw_text_box(1, previous_x, previous_y - 1, screen_x, screen_y - 1, 0, 0, 1024, this->series[i].colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+                page_displays[current_page].display->draw_text_box(1, previous_x, previous_y, screen_x, screen_y, 0, 0, 1024, *(s16 *)(series + 12), 0, 0, 0, 0, 0, 0, 0, 0, -1);
+                page_displays[current_page].display->draw_text_box(1, previous_x, previous_y - 1, screen_x, screen_y - 1, 0, 0, 1024, this->series[i].colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
                 series = (s32)&this->series[i];
                 j++;
                 previous_x = screen_x;
@@ -268,7 +268,7 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
             this->min_y = widen_min_y + 1;
         }
     }
-    ((Display *)page_displays[current_page].display)->create_area(left, top, right, bottom, abs(this->max_x - this->min_x), 0, abs(this->max_y - this->min_y), 0, 0x80000, 0, -1);
+    page_displays[current_page].display->create_area(left, top, right, bottom, abs(this->max_x - this->min_x), 0, abs(this->max_y - this->min_y), 0, 0x80000, 0, -1);
     if (is_bar_chart == 1) {
         restore_min_y = this->min_y;
         this->max_x--;
@@ -283,14 +283,14 @@ void Plot::draw_plot_axes(s32 left, s32 top, s32 right, s32 bottom, s32 is_bar_c
             this->min_y = restore_min_y - 1;
         }
     }
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, left, bottom, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, left - 1, top - 1, left - 1, bottom + 1, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, left, bottom, right, bottom, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, left - 1, bottom + 1, right + 1, bottom + 1, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, right, top, right, bottom, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, right + 1, top - 1, right + 1, bottom + 1, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, right, top, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(1, left - 1, top - 1, right + 1, top - 1, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, left, top, left, bottom, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, left - 1, top - 1, left - 1, bottom + 1, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, left, bottom, right, bottom, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, left - 1, bottom + 1, right + 1, bottom + 1, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, right, top, right, bottom, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, right + 1, top - 1, right + 1, bottom + 1, 0, 0, 1024, black_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, left, top, right, top, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+    page_displays[current_page].display->draw_text_box(1, left - 1, top - 1, right + 1, top - 1, 0, 0, 1024, blue_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
     screens.draw_label(left, bottom + 20, right, bottom + 30, 0, light_grey_colour, 12, 1, light_grey_colour, x_label, 1);
     screens.draw_label(left, top - 20, right, top, 0, light_grey_colour, 1, 1, light_grey_colour, y_label, 1);
     x_range = this->max_x - this->min_x;

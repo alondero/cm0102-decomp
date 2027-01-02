@@ -78,7 +78,7 @@ WorldCupObject::WorldCupObject(s16 year, s32 id)
     self->qualified_count = 0;
     self->qualifier_limit = 32;
     memory = (char *)allocate_zeroed(32, 6);
-    self->qualified = (Row18 *)memory;
+    self->qualified = (QualifiedClub *)memory;
     if (memory == 0) {
         REPORT_ERROR(world_cup_source, 88);
     } else {
@@ -215,7 +215,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_0092c290 exact
-ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
+CupRound *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, s32 out_is_knockout)
 {
     char unused[256];
     char unused_2[256];
@@ -227,7 +227,7 @@ ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
         }
         *(s16 *)out_rounds = 3;
         *(s16 *)out_name_id = stage + 1056;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(195);
+        LeagueRound *rounds = (LeagueRound *)allocate(195);
         if (rounds == 0) {
             REPORT_ERROR(world_cup_source, 204);
             return 0;
@@ -305,7 +305,7 @@ ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
             set_round_draw((s32)rounds, 2, 1, 4, 1, 3, 256);
             break;
         }
-        return rounds;
+        return (CupRound *)rounds;
     } else {
         if (stage == 7) {
             left_button_down_2 = 0;
@@ -314,7 +314,7 @@ ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
             }
             *(s16 *)out_rounds = 5;
             *(s16 *)out_name_id = 0;
-            ScheduledRound2 *knockout = (ScheduledRound2 *)allocate(520);
+            CupRound *knockout = (CupRound *)allocate(520);
             if (knockout == 0) {
                 REPORT_ERROR(world_cup_source, 302);
                 return 0;
@@ -352,79 +352,79 @@ ScheduledRound2 *WorldCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_
             set_round_broadcast_slot(knockout, 1, 2, 5, 2, 3, 64);
             set_round_broadcast_slot(knockout, 1, 3, 5, 1, 3, 256);
             set_round_broadcast_slot(knockout, 1, 4, -1, -1, -1, 0);
-            *(s16 *)((s32)knockout + 111) = 120;
-            *(s16 *)((s32)knockout + 113) = 1;
-            *(s16 *)((s32)knockout + 115) = 0;
-            *(s16 *)((s32)knockout + 117) = 899;
-            *(s8 *)((s32)knockout + 127) = 10;
-            *(s16 *)((s32)knockout + 128) = 8;
-            *(s16 *)((s32)knockout + 130) = 4;
-            *(s16 *)((s32)knockout + 132) = 0;
-            *(s16 *)((s32)knockout + 119) = 0;
-            *(s16 *)((s32)knockout + 134) = 0;
-            *(s8 *)((s32)knockout + 136) = 0;
-            *(s8 *)((s32)knockout + 137) = 1;
-            *(s8 *)((s32)knockout + 138) = 0;
-            *(s32 *)((s32)knockout + 196) = 0;
-            *(s32 *)((s32)knockout + 200) = 0;
-            *(s32 *)((s32)knockout + 204) = 0;
+            knockout[1].round_name_id = 120;
+            knockout[1].fixture_round_number = 1;
+            knockout[1].draw_rule_flags = 0;
+            knockout[1].first_match_rule_flags = 899;
+            knockout[1].fixture_priority = 10;
+            knockout[1].team_count = 8;
+            knockout[1].tie_count = 4;
+            knockout[1].new_entrant_count = 0;
+            knockout[1].match_rule_flags = 0;
+            knockout[1].first_new_entrant = 0;
+            knockout[1].max_replays = 0;
+            knockout[1].legs_per_tie = 1;
+            knockout[1].replay_delay_days = 0;
+            knockout[1].match_prize_money = 0;
+            knockout[1].winner_prize_money = 0;
+            knockout[1].loser_prize_money = 0;
             set_round_day((s32)knockout, 2, 5, 6, 0, 6, this->year);
             set_round_dates_with_time((s32)knockout, 2, 8, 6, 0, 2, 2, this->year, 1);
             set_round_broadcast_slot(knockout, 2, 0, 1, 2, 3, 64);
             set_round_broadcast_slot(knockout, 2, 1, 2, 2, 3, 4);
             set_round_broadcast_slot(knockout, 2, 2, -1, -1, -1, 0);
-            *(s16 *)((s32)knockout + 215) = 130;
-            *(s16 *)((s32)knockout + 217) = 2;
-            *(s16 *)((s32)knockout + 219) = 0;
-            *(s16 *)((s32)knockout + 221) = 899;
-            *(s8 *)((s32)knockout + 231) = 10;
-            *(s16 *)((s32)knockout + 232) = 4;
-            *(s16 *)((s32)knockout + 234) = 2;
-            *(s16 *)((s32)knockout + 236) = 0;
-            *(s16 *)((s32)knockout + 223) = 0;
-            *(s16 *)((s32)knockout + 238) = 0;
-            *(s8 *)((s32)knockout + 240) = 0;
-            *(s8 *)((s32)knockout + 241) = 1;
-            *(s8 *)((s32)knockout + 242) = 0;
-            *(s32 *)((s32)knockout + 300) = 0;
-            *(s32 *)((s32)knockout + 304) = 0;
-            *(s32 *)((s32)knockout + 308) = 0;
+            knockout[2].round_name_id = 130;
+            knockout[2].fixture_round_number = 2;
+            knockout[2].draw_rule_flags = 0;
+            knockout[2].first_match_rule_flags = 899;
+            knockout[2].fixture_priority = 10;
+            knockout[2].team_count = 4;
+            knockout[2].tie_count = 2;
+            knockout[2].new_entrant_count = 0;
+            knockout[2].match_rule_flags = 0;
+            knockout[2].first_new_entrant = 0;
+            knockout[2].max_replays = 0;
+            knockout[2].legs_per_tie = 1;
+            knockout[2].replay_delay_days = 0;
+            knockout[2].match_prize_money = 0;
+            knockout[2].winner_prize_money = 0;
+            knockout[2].loser_prize_money = 0;
             set_round_day((s32)knockout, 3, 9, 6, 0, 3, this->year);
             set_round_dates_with_time((s32)knockout, 3, 12, 6, 0, 6, 1, this->year, 4);
-            *(s16 *)((s32)knockout + 319) = 150;
-            *(s16 *)((s32)knockout + 321) = 3;
-            *(s16 *)((s32)knockout + 323) = 0;
-            *(s16 *)((s32)knockout + 325) = 131;
-            *(s8 *)((s32)knockout + 335) = 10;
-            *(s16 *)((s32)knockout + 336) = 2;
-            *(s16 *)((s32)knockout + 338) = 1;
-            *(s16 *)((s32)knockout + 340) = 0;
-            *(s16 *)((s32)knockout + 327) = 0;
-            *(s16 *)((s32)knockout + 342) = 0;
-            *(s8 *)((s32)knockout + 344) = 0;
-            *(s8 *)((s32)knockout + 345) = 1;
-            *(s8 *)((s32)knockout + 346) = 0;
-            *(s32 *)((s32)knockout + 404) = 0;
-            *(s32 *)((s32)knockout + 408) = 0;
-            *(s32 *)((s32)knockout + 412) = 0;
+            knockout[3].round_name_id = 150;
+            knockout[3].fixture_round_number = 3;
+            knockout[3].draw_rule_flags = 0;
+            knockout[3].first_match_rule_flags = 131;
+            knockout[3].fixture_priority = 10;
+            knockout[3].team_count = 2;
+            knockout[3].tie_count = 1;
+            knockout[3].new_entrant_count = 0;
+            knockout[3].match_rule_flags = 0;
+            knockout[3].first_new_entrant = 0;
+            knockout[3].max_replays = 0;
+            knockout[3].legs_per_tie = 1;
+            knockout[3].replay_delay_days = 0;
+            knockout[3].match_prize_money = 0;
+            knockout[3].winner_prize_money = 0;
+            knockout[3].loser_prize_money = 0;
             set_round_day((s32)knockout, 4, 9, 6, 0, 3, this->year);
             set_round_dates_with_time((s32)knockout, 4, 11, 6, 0, 5, 1, this->year, 128);
-            *(s16 *)((s32)knockout + 423) = 140;
-            *(s16 *)((s32)knockout + 425) = 4;
-            *(s16 *)((s32)knockout + 427) = 0;
-            *(s16 *)((s32)knockout + 429) = 3;
-            *(s8 *)((s32)knockout + 439) = 10;
-            *(s16 *)((s32)knockout + 440) = 2;
-            *(s16 *)((s32)knockout + 442) = 1;
-            *(s16 *)((s32)knockout + 444) = 0;
-            *(s16 *)((s32)knockout + 431) = 0;
-            *(s16 *)((s32)knockout + 446) = 0;
-            *(s8 *)((s32)knockout + 448) = 0;
-            *(s8 *)((s32)knockout + 449) = 1;
-            *(s8 *)((s32)knockout + 450) = 0;
-            *(s32 *)((s32)knockout + 508) = 0;
-            *(s32 *)((s32)knockout + 512) = 0;
-            *(s32 *)((s32)knockout + 516) = 0;
+            knockout[4].round_name_id = 140;
+            knockout[4].fixture_round_number = 4;
+            knockout[4].draw_rule_flags = 0;
+            knockout[4].first_match_rule_flags = 3;
+            knockout[4].fixture_priority = 10;
+            knockout[4].team_count = 2;
+            knockout[4].tie_count = 1;
+            knockout[4].new_entrant_count = 0;
+            knockout[4].match_rule_flags = 0;
+            knockout[4].first_new_entrant = 0;
+            knockout[4].max_replays = 0;
+            knockout[4].legs_per_tie = 1;
+            knockout[4].replay_delay_days = 0;
+            knockout[4].match_prize_money = 0;
+            knockout[4].winner_prize_money = 0;
+            knockout[4].loser_prize_money = 0;
             return knockout;
         }
         return 0;
@@ -438,7 +438,7 @@ namespace here {
     s32 interpolate_percentage(s32, s32, s32, s32);  // fn_004bf850
 }
 
-s32 WorldCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Fixture *tie, Row1573_418 *extra)
+s32 WorldCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Fixture *tie, MatchReportSide *extra)
 {
     if (stage < 7) {
         if (outcome == 6) {
@@ -532,7 +532,7 @@ u32 League::setup_group_table(DrawEntry *draw)
     char *memory;
     this->team_count = 4;
     memory = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)memory;
+    this->table_entries = (LeagueTableEntry *)memory;
     if (memory == 0) {
         REPORT_ERROR(world_cup_source, 689);
         return 0;
@@ -741,10 +741,10 @@ void WcAsiaLeague::build_knockout_stage()
     teams[14] = (s32)this->stages->field_14->get_team_entry(0)->club;
     teams[15] = (s32)this->stages->field_18->get_team_entry(1)->club;
     s32 fixtures = ((V3c_0 *)this)->call(7, (u32)&frame__0, (u32)&frame__4, 0);
-    this->stages->field_1c = (Cup *)new CupStageObject((s32)this, 16, (s32)teams, frame__0, (s32)this->competition, fixtures, this->year, 7, 4, frame__4, 20, 1, 0, 0, 0);
+    this->stages->eighth_stage = (Cup *)new CupStageObject((s32)this, 16, (s32)teams, frame__0, (s32)this->competition, fixtures, this->year, 7, 4, frame__4, 20, 1, 0, 0, 0);
     free_memory((s32)teams);
     free_memory(fixtures);
-    cup = this->stages->field_1c;
+    cup = this->stages->eighth_stage;
     if (cup == 0) {
         REPORT_ERROR(world_cup_source, 964);
         return;
@@ -779,7 +779,7 @@ u32 League::collect_entrants_world_cup()
     Club *national_team_7;
     s16 qualified_count_7;
     s16 count_two;
-    Row18 *list;
+    QualifiedClub *list;
     s8 host_total;
     s16 count;
     this->qualified_count = 0;
@@ -793,7 +793,7 @@ u32 League::collect_entrants_world_cup()
         list = this->qualified;
         this->qualified_count++;
         count = this->qualified_count;
-        if (list->field_0 == list->field_6) {
+        if (list->first_club == list->second_club) {
             this->qualified_count = count - 1;
         }
         if (host_total > 1) {
@@ -801,14 +801,14 @@ u32 League::collect_entrants_world_cup()
             *(s32 *)((s32)this->qualified + this->qualified_count * 6) = (s32)get_national_team(&nations[host_nation_index]);
             this->qualified_count++;
             count_two = this->qualified_count;
-            if (this->qualified->field_0 == this->qualified->third_club) {
+            if (this->qualified->first_club == this->qualified->third_club) {
                 this->qualified_count = count_two - 1;
             }
         } else {
             this->qualified->third_club = get_national_team(&nations[CHINA]);
         }
     } else {
-        this->qualified->field_6 = get_national_team(&nations[ICELAND]);
+        this->qualified->second_club = get_national_team(&nations[ICELAND]);
         this->qualified->third_club = get_national_team(&nations[HUNGARY]);
         this->qualified_count = 3;
     }
@@ -1214,34 +1214,34 @@ DrawEntry *League::draw_group_places()
         draw->field_5 = get_national_team(&nations[SENEGAL])->id;
         draw->field_a = get_national_team(&nations[URUGUAY])->id;
         draw->field_f = get_national_team(&nations[DENMARK])->id;
-        *(s32 *)((s32)draw + 20) = get_national_team(&nations[SPAIN])->id;
-        *(s32 *)((s32)draw + 25) = get_national_team(&nations[SLOVENIA])->id;
-        *(s32 *)((s32)draw + 30) = get_national_team(&nations[PARAGUAY])->id;
-        *(s32 *)((s32)draw + 35) = get_national_team(&nations[SOUTH_AFRICA])->id;
+        draw[1].club_id = (EntrantTrio *)get_national_team(&nations[SPAIN])->id;
+        draw[1].field_5 = get_national_team(&nations[SLOVENIA])->id;
+        draw[1].field_a = get_national_team(&nations[PARAGUAY])->id;
+        draw[1].field_f = get_national_team(&nations[SOUTH_AFRICA])->id;
         *(s32 *)second_pot = get_national_team(&nations[BRAZIL])->id;
-        *(s32 *)((s32)draw + 45) = get_national_team(&nations[TURKEY])->id;
-        *(s32 *)((s32)draw + 50) = get_national_team(&nations[CHINA])->id;
-        *(s32 *)((s32)draw + 55) = get_national_team(&nations[COSTA_RICA])->id;
-        *(s32 *)((s32)draw + 60) = get_national_team(&nations[SOUTH_KOREA])->id;
-        *(s32 *)((s32)draw + 65) = get_national_team(&nations[POLAND])->id;
-        *(s32 *)((s32)draw + 70) = get_national_team(&nations[UNITED_STATES])->id;
-        *(s32 *)((s32)draw + 75) = get_national_team(&nations[PORTUGAL])->id;
-        *(s32 *)((s32)draw + 80) = get_national_team(&nations[GERMANY])->id;
-        *(s32 *)((s32)draw + 85) = get_national_team(&nations[SAUDI_ARABIA])->id;
-        *(s32 *)((s32)draw + 90) = get_national_team(&nations[REPUBLIC_OF_IRELAND])->id;
-        *(s32 *)((s32)draw + 95) = get_national_team(&nations[CAMEROON])->id;
-        *(s32 *)((s32)draw + 100) = get_national_team(&nations[ARGENTINA])->id;
-        *(s32 *)((s32)draw + 105) = get_national_team(&nations[NIGERIA])->id;
-        *(s32 *)((s32)draw + 110) = get_national_team(&nations[ENGLAND])->id;
-        *(s32 *)((s32)draw + 115) = get_national_team(&nations[SWEDEN])->id;
-        *(s32 *)((s32)draw + 120) = get_national_team(&nations[ITALY])->id;
-        *(s32 *)((s32)draw + 125) = get_national_team(&nations[ECUADOR])->id;
-        *(s32 *)((s32)draw + 130) = get_national_team(&nations[CROATIA])->id;
-        *(s32 *)((s32)draw + 135) = get_national_team(&nations[MEXICO])->id;
-        *(s32 *)((s32)draw + 140) = get_national_team(&nations[JAPAN])->id;
-        *(s32 *)((s32)draw + 145) = get_national_team(&nations[BELGIUM])->id;
-        *(s32 *)((s32)draw + 150) = get_national_team(&nations[RUSSIA])->id;
-        *(s32 *)((s32)draw + 155) = get_national_team(&nations[TUNISIA])->id;
+        draw[2].field_5 = get_national_team(&nations[TURKEY])->id;
+        draw[2].field_a = get_national_team(&nations[CHINA])->id;
+        draw[2].field_f = get_national_team(&nations[COSTA_RICA])->id;
+        draw[3].club_id = (EntrantTrio *)get_national_team(&nations[SOUTH_KOREA])->id;
+        draw[3].field_5 = get_national_team(&nations[POLAND])->id;
+        draw[3].field_a = get_national_team(&nations[UNITED_STATES])->id;
+        draw[3].field_f = get_national_team(&nations[PORTUGAL])->id;
+        draw[4].club_id = (EntrantTrio *)get_national_team(&nations[GERMANY])->id;
+        draw[4].field_5 = get_national_team(&nations[SAUDI_ARABIA])->id;
+        draw[4].field_a = get_national_team(&nations[REPUBLIC_OF_IRELAND])->id;
+        draw[4].field_f = get_national_team(&nations[CAMEROON])->id;
+        draw[5].club_id = (EntrantTrio *)get_national_team(&nations[ARGENTINA])->id;
+        draw[5].field_5 = get_national_team(&nations[NIGERIA])->id;
+        draw[5].field_a = get_national_team(&nations[ENGLAND])->id;
+        draw[5].field_f = get_national_team(&nations[SWEDEN])->id;
+        draw[6].club_id = (EntrantTrio *)get_national_team(&nations[ITALY])->id;
+        draw[6].field_5 = get_national_team(&nations[ECUADOR])->id;
+        draw[6].field_a = get_national_team(&nations[CROATIA])->id;
+        draw[6].field_f = get_national_team(&nations[MEXICO])->id;
+        draw[7].club_id = (EntrantTrio *)get_national_team(&nations[JAPAN])->id;
+        draw[7].field_5 = get_national_team(&nations[BELGIUM])->id;
+        draw[7].field_a = get_national_team(&nations[RUSSIA])->id;
+        draw[7].field_f = get_national_team(&nations[TUNISIA])->id;
         s32 place = 0;
         s32 offset = 0;
         s32 count = 32;
@@ -1417,7 +1417,7 @@ void League::seed_qualifiers()
             if (*(s32 *)(offset + list_base) == (s32)holder) {
                 holder_swap_club = (Club *)*(s32 *)holder_slot;
                 holder_swap_pot = *(s16 *)(holder_slot + 4);
-                *(s32 *)holder_slot = (s32)((Row18 *)list_base)->field_0;
+                *(s32 *)holder_slot = (s32)((QualifiedClub *)list_base)->first_club;
                 fixed = fixed_count;
                 *(s16 *)(holder_slot + 4) = *(s16 *)(list_base + 4);
                 list_start = (s32)this->qualified;
@@ -1437,7 +1437,7 @@ void League::seed_qualifiers()
                 *(s32 *)second_check_slot = *(s32 *)second_source_slot;
                 fixed = fixed_count;
                 *(s16 *)(second_check_slot + 4) = *(s16 *)(second_source_slot + 4);
-                second_target_slot = (s32)&this->qualified->field_6;
+                second_target_slot = (s32)&this->qualified->second_club;
                 *(s32 *)second_target_slot = second_swap_club;
                 *(s16 *)(second_target_slot + 4) = second_swap_pot;
                 if (fixed < 2) {

@@ -234,7 +234,7 @@ void draw_ultimatum_screen()
         break;
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
+    s16 panel = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)&row_data, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
     format_text(text_buffer, yes_label);

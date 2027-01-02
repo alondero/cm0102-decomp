@@ -83,7 +83,7 @@ struct T {
 
 s32 T::init(s32 file_name)  // fn_00859aa0
 {
-    s32 self = (s32)this;
+    SquadManager *self = (SquadManager *)this;
     u8 unused[200];
     u8 unused_2[200];
     u8 unused_3[200];
@@ -92,11 +92,11 @@ s32 T::init(s32 file_name)  // fn_00859aa0
     check_disc();
 L9_l:;
     ;
-    *(s16 *)self = 0;
+    self->last_selection_year = 0;
     if (file_name != 0) {
         ((T *)self)->load(file_name);
     }
-    return self;
+    return (s32)self;
 }
 
 // fn_00859bc0 exact

@@ -679,7 +679,7 @@ struct T {
 struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 void before() {}
 
-char *FileLlist2::read_file_records(Club *first_offset, Club *last_offset)
+char *FileLlist::read_file_records(Club *first_offset, Club *last_offset)
 {
     s32 whole_frame[262];
     u8 frame[4];

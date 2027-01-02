@@ -44,22 +44,22 @@ static __forceinline void make__76__0(u32 v7)
 
 u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_third)
 {
-    CompStats *self = (CompStats *)((s32)this);
+    CompStats *self = (CompStats *)this;
     u8 frame[4];
     s32 result;
-    s32 stage;
+    League *stage;
     s8 stage_index = *(s8 *)((s32)self->comp + 48);
     s8 main_stage_index = -1;
     if (stage_index >= -1) {
         do {
             if (stage_index == main_stage_index) {
-                stage = (s32)self->comp;
+                stage = self->comp;
             } else {
-                stage = *(s32 *)((s32)self->comp->child_stages + stage_index * 4);
+                stage = (League *)*(s32 *)((s32)self->comp->child_stages + stage_index * 4);
             }
             if (((V80_0 *)stage)->call(club) != 0) {
                 s32 new_record = (u32)new New0;
-                *(s32 *)((s32)self + 1382) = new_record;
+                self->temporary_club_record = (char *)new_record;
                 if (((V84_1 *)stage)->call(club) != 0) {
                     *(s8 *)out_first = *(s8 *)((s32)self->temporary_club_record + 116);
                     *(s8 *)out_second = *(s8 *)((s32)self->temporary_club_record + 115);
@@ -69,7 +69,7 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                         ((T *)(filled_record + 25))->do_nothing();
                         here::delete_object(filled_record);
                     }
-                    *(s32 *)((s32)self + 1382) = 0;
+                    self->temporary_club_record = 0;
                     result = 1;
                     return result;
                 }
@@ -78,14 +78,14 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                     ((T *)(unused_record + 25))->do_nothing();
                     here::delete_object(unused_record);
                 }
-                *(s32 *)((s32)self + 1382) = 0;
+                self->temporary_club_record = 0;
                 break;
             }
             stage_index--;
             main_stage_index = -1;
         } while (stage_index >= -1);
     }
-    s32 club_record = ((T *)(s32)self)->find_club_record(club);
+    s32 club_record = ((T *)self)->find_club_record(club);
     if (club_record != 0) {
         *(s8 *)out_first = *(s8 *)(club_record + 116);
         *(s8 *)out_second = *(s8 *)(club_record + 115);
@@ -482,7 +482,7 @@ go_on:;
                 frame.line_rights[draw_line_2] = right;
             }
             if (draw_line_2 == 0 || (s8)(flags & 2) == 0) {
-                ((Display *)page_displays[current_page].display)->draw_text_box(1, frame.line_lefts[draw_line_2], 0, frame.line_rights[draw_line_2], 0, 0, *(s32 *)row + draw_line_2, 1, 0, 0, 1, font, colour, (char *)((u32)text_lines + draw_line_2 * 501), 0, 0, 0, list);
+                page_displays[current_page].display->draw_text_box(1, frame.line_lefts[draw_line_2], 0, frame.line_rights[draw_line_2], 0, 0, *(s32 *)row + draw_line_2, 1, 0, 0, 1, font, colour, (char *)((u32)text_lines + draw_line_2 * 501), 0, 0, 0, list);
             }
             draw_line_2++;
         } else {
@@ -538,17 +538,17 @@ go_on:;
                     highlight_right = frame.line_lefts[end_line] + here::get_text_width(font, (u32)&frame.prefix_buffer);
                     if (start_line == end_line) {
                         if (start_line == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)page_displays[current_page].display)->draw_text_box(2, highlight_left, 0, highlight_right, 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                            page_displays[current_page].display->draw_text_box(2, highlight_left, 0, highlight_right, 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                     } else {
                         if (start_line == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)page_displays[current_page].display)->draw_text_box(2, highlight_left, 0, frame.line_rights[start_line], 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                            page_displays[current_page].display->draw_text_box(2, highlight_left, 0, frame.line_rights[start_line], 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                         middle_line = start_line + 1;
                         while (1) {
                             if (middle_line <= end_line - 1) {
                                 if (middle_line == 0 || (s8)(flags & 2) == 0) {
-                                    ((Display *)page_displays[current_page].display)->draw_text_box(2, frame.line_lefts[middle_line], 0, frame.line_rights[middle_line], 0, 0, *(s32 *)row + middle_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                                    page_displays[current_page].display->draw_text_box(2, frame.line_lefts[middle_line], 0, frame.line_rights[middle_line], 0, 0, *(s32 *)row + middle_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                                 }
                                 middle_line++;
                             } else {
@@ -556,7 +556,7 @@ go_on:;
                             }
                         }
                         if (end_line == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)page_displays[current_page].display)->draw_text_box(2, frame.line_lefts[end_line], 0, highlight_right, 0, 0, *(s32 *)row + end_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                            page_displays[current_page].display->draw_text_box(2, frame.line_lefts[end_line], 0, highlight_right, 0, 0, *(s32 *)row + end_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                     }
                 }

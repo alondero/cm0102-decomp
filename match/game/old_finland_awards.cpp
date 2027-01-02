@@ -5,8 +5,8 @@
 s16 OfficialsManager::count_competition_officials(Competition *competition)
 {
     s32 count;
-    Row258 *nation_entry_alias;
-    Row258 *nation_entry;
+    NationOfficialPool *nation_entry_alias;
+    NationOfficialPool *nation_entry;
     s32 nation_id;
     Nation *nation_2;
     char *nation_officials;
@@ -30,7 +30,7 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
                     nation_id = random_below(nation_count);
                 }
                 nation_officials = (char *)this->nation_officials;
-                nation_entry = (Row258 *)(nation_id * 258 + (s32)nation_officials);
+                nation_entry = (NationOfficialPool *)(nation_id * 258 + (s32)nation_officials);
                 nation_entry_alias = nation_entry;
                 count_2 = nation_entry->field_10;
                 if (count_2 > 0) {

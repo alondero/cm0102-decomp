@@ -15,7 +15,7 @@ void NationAwards::give_awards_on_date_ireland_rules(Date *date)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(1, 4, year_of(date), -1);
     if (*(Date *)text == *date) {
-        YearRatings2 *winner_id = (YearRatings2 *)award_manager->recent_ratings;
+        YearRatings *winner_id = (YearRatings *)award_manager->recent_ratings;
         this->award_top_three_scorers(date, (Club *)*(s32 *)this->awards, winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
         this->award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 4), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
         this->award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 8), winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);

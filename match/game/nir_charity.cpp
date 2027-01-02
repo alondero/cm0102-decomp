@@ -197,17 +197,17 @@ void draw_message_page()
         format_text(text_buffer, message_page_text_2);
     }
     screens.draw_heading(text_buffer, 1);
-    ((Display *)page_displays[current_page].display)->draw_text_box(0x10018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, message_text_2, 100, 6, 0, -1);
+    page_displays[current_page].display->draw_text_box(0x10018, 150, 310, 740, 370, 0, 0, 34, navy_colour, 0, 12, 4, light_grey_colour, message_text_2, 100, 6, 0, -1);
     s32 button_area = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&button_style, 1, 0, 1, 0, -1);
     format_text(text_buffer, cancel_label);
-    ((SearchEditSession *)&screens)->add_button(button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 7, 0);
+    screens.add_button(button_area, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 7, 0);
     format_text(text_buffer, message_page_text_3);
     switch (strlen(message_text_2) + 1) {
     default:
-        ((SearchEditSession *)&screens)->add_button(button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 8, 0);
+        screens.add_button(button_area, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 8, 0);
         return;
     case 1:
-        ((SearchEditSession *)&screens)->add_label(button_area, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
+        screens.add_label(button_area, 1, 0, 48, grey_colour, 44, 3, light_grey_colour, text_buffer);
         return;
     }
 }
@@ -338,7 +338,7 @@ NorthernIrishCharityShieldObject::NorthernIrishCharityShieldObject(u16 year, u32
     self->substitutes_allowed = 3;
     self->discipline_rules_id = 0x24;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     if ((s32)((NirCharity *)self)->choose_charity_teams() < 0) {
@@ -354,7 +354,7 @@ NorthernIrishCharityShieldObject::NorthernIrishCharityShieldObject(u16 year, u32
         }
         return;
     }
-    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (s32)&self->stage_name_id, 0);
+    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (s32)&self->field_3c, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         first_buffer = (void *)&scratch[2];
         second_buffer = (void *)&scratch[66];
@@ -480,7 +480,7 @@ fn_00789fd0::~fn_00789fd0()
 }
 
 // fn_0078a0a0 exact
-RoundScheduleTable *NirCharity::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *NirCharity::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[256];
     char unused_2[256];
@@ -490,7 +490,7 @@ RoundScheduleTable *NirCharity::get_round_schedule(s8 stage, s32 team_total, s32
         }
         *(s16 *)team_total = 1;
         *(s16 *)name_id = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(104);
+        CupRound *rounds = (CupRound *)allocate(104);
         if (rounds == 0) {
             REPORT_ERROR(nir_charity_source, 153);
         } else {
@@ -499,19 +499,19 @@ RoundScheduleTable *NirCharity::get_round_schedule(s8 stage, s32 team_total, s32
             rounds->team_count = 2;
             rounds->new_entrant_count = 2;
             rounds->round_name_id = 0;
-            rounds->round_number = 0;
-            rounds->draw_flags = 0;
-            rounds->match_flags = 512;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 0;
+            rounds->first_match_rule_flags = 512;
             rounds->fixture_priority = 6;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
             rounds->first_new_entrant = 0;
             rounds->max_replays = 0;
-            rounds->leg_count = 1;
-            rounds->second_leg_gap_days = 0;
-            rounds->appearance_money = 0;
-            rounds->winner_prize = 0;
-            rounds->loser_prize = 0;
+            rounds->legs_per_tie = 1;
+            rounds->replay_delay_days = 0;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = 0;
+            rounds->loser_prize_money = 0;
             return rounds;
         }
     }

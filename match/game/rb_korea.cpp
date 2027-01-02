@@ -90,7 +90,7 @@ void T::fn_007e0b40(u8 *card, Extra_ *match)
     s8 reason = -1;
     s32 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = get_player_record(*(s32 *)card, 1);
+        u8 *p = (u8 *)get_player_record(*(s32 *)card, 1);
         s16 old = *(u16 *)(p + 8);
         if (card[0x2d] == 1) {
             if (card[0x2c] == 1) {
@@ -138,8 +138,8 @@ void T::fn_007e0b40(u8 *card, Extra_ *match)
             news.fd = -1;
             news.fe = -1;
             news.ff = -1;
-            (*(T * *)&discipline_manager)->add_ban(*(s32 *)card, &news);
-            (*(T * *)&discipline_manager)->send_ban_news(&(*(Row * *)&persons)[*(s32 *)card], &news, (s32)match);
+            ((T *)discipline_manager)->add_ban(*(s32 *)card, &news);
+            ((T *)discipline_manager)->send_ban_news(&((Row *)persons)[*(s32 *)card], &news, (s32)match);
         }
     }
 }

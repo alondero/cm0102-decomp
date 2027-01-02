@@ -202,7 +202,7 @@ SwedishSecondDivisionObject::SwedishSecondDivisionObject(s16 year, s32 competiti
         self->higher_division_id = SWEDISH_FIRST_DIVISION;
         self->lower_division_id = -1;
         self->table_rule_flags = 66;
-        self->fixture_list = (LeagueFixtureDate *)(char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
+        self->fixture_list = (LeagueRound *)(char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
         if (self->build_swe_second_entries() == 0) {
             REPORT_ERROR(swe_second_source, 80);
         } else {
@@ -334,7 +334,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_00891a60 exact
-Row65_130 *SweSecond::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league)
+CupRound *SweSecond::get_round_schedule(s8 stage, s32 round_count, s32 name_id, s32 is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -366,7 +366,7 @@ Row65_130 *SweSecond::get_round_schedule(s8 stage, s32 round_count, s32 name_id,
             break;
         }
         *(s16 *)round_count = 22;
-        Row65_130 *league_rounds = (Row65_130 *)allocate(1430);
+        LeagueRound *league_rounds = (LeagueRound *)allocate(1430);
         if (league_rounds == 0) {
             REPORT_ERROR(swe_second_source, 185);
             return 0;
@@ -415,7 +415,7 @@ Row65_130 *SweSecond::get_round_schedule(s8 stage, s32 round_count, s32 name_id,
         set_round_draw((s32)league_rounds, 20, 0, -1, -1, -1, 0);
         set_round_date((s32)league_rounds, 21, 8, 10, 0, 6, 1, this->year, 0);
         set_round_draw((s32)league_rounds, 21, 0, -1, -1, -1, 0);
-        return league_rounds;
+        return (CupRound *)league_rounds;
     }
     if (stage == 5) {
         value = 0;
@@ -424,29 +424,29 @@ Row65_130 *SweSecond::get_round_schedule(s8 stage, s32 round_count, s32 name_id,
         }
         *(s16 *)round_count = 1;
         *(s16 *)name_id = 1080;
-        Row65_130 *playoff_round = (Row65_130 *)allocate(104);
+        CupRound *playoff_round = (CupRound *)allocate(104);
         if (playoff_round == 0) {
             REPORT_ERROR(swe_second_source, 299);
             return 0;
         }
         set_round_day((s32)playoff_round, 0, 9, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff_round, 0, 15, 10, 0, 6, 1, this->year, 0);
-        playoff_round->field_18 = 6;
-        playoff_round->field_1a = 3;
-        playoff_round->field_1c = 6;
-        playoff_round->field_f = 3;
-        playoff_round->field_7 = 160;
-        playoff_round->field_9 = 0;
-        playoff_round->field_b = 0;
-        playoff_round->field_d = 0;
-        playoff_round->field_17 = 5;
-        playoff_round->field_1e = 0;
-        playoff_round->field_20 = 0;
-        playoff_round->field_21 = 2;
-        playoff_round->field_22 = 7;
-        *(s32 *)((s32)playoff_round + 92) = 0;
-        *(s32 *)((s32)playoff_round + 96) = 0;
-        *(s32 *)((s32)playoff_round + 100) = 0;
+        playoff_round->team_count = 6;
+        playoff_round->tie_count = 3;
+        playoff_round->new_entrant_count = 6;
+        playoff_round->match_rule_flags = 3;
+        playoff_round->round_name_id = 160;
+        playoff_round->fixture_round_number = 0;
+        playoff_round->draw_rule_flags = 0;
+        playoff_round->first_match_rule_flags = 0;
+        playoff_round->fixture_priority = 5;
+        playoff_round->first_new_entrant = 0;
+        playoff_round->max_replays = 0;
+        playoff_round->legs_per_tie = 2;
+        playoff_round->replay_delay_days = 7;
+        playoff_round->match_prize_money = 0;
+        playoff_round->winner_prize_money = 0;
+        playoff_round->loser_prize_money = 0;
         return playoff_round;
     }
     if (stage == 6) {
@@ -456,47 +456,47 @@ Row65_130 *SweSecond::get_round_schedule(s8 stage, s32 round_count, s32 name_id,
         }
         *(s16 *)round_count = 2;
         *(s16 *)name_id = 1106;
-        Row65_130 *cup_rounds = (Row65_130 *)allocate(208);
+        CupRound *cup_rounds = (CupRound *)allocate(208);
         if (cup_rounds == 0) {
             REPORT_ERROR(swe_second_source, 339);
             return 0;
         }
         set_round_day((s32)cup_rounds, 0, 9, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)cup_rounds, 0, 15, 10, 0, 6, 1, this->year, 0);
-        cup_rounds->field_7 = 10;
-        cup_rounds->field_9 = 0;
-        cup_rounds->field_b = 0;
-        cup_rounds->field_d = 0;
-        cup_rounds->field_17 = 5;
-        cup_rounds->field_18 = 12;
-        cup_rounds->field_1a = 6;
-        cup_rounds->field_1c = 12;
-        cup_rounds->field_f = 3;
-        cup_rounds->field_1e = 0;
-        cup_rounds->field_20 = 0;
-        cup_rounds->field_21 = 2;
-        cup_rounds->field_22 = 7;
-        *(s32 *)((s32)cup_rounds + 92) = 0;
-        *(s32 *)((s32)cup_rounds + 96) = 0;
-        *(s32 *)((s32)cup_rounds + 100) = 0;
+        cup_rounds->round_name_id = 10;
+        cup_rounds->fixture_round_number = 0;
+        cup_rounds->draw_rule_flags = 0;
+        cup_rounds->first_match_rule_flags = 0;
+        cup_rounds->fixture_priority = 5;
+        cup_rounds->team_count = 12;
+        cup_rounds->tie_count = 6;
+        cup_rounds->new_entrant_count = 12;
+        cup_rounds->match_rule_flags = 3;
+        cup_rounds->first_new_entrant = 0;
+        cup_rounds->max_replays = 0;
+        cup_rounds->legs_per_tie = 2;
+        cup_rounds->replay_delay_days = 7;
+        cup_rounds->match_prize_money = 0;
+        cup_rounds->winner_prize_money = 0;
+        cup_rounds->loser_prize_money = 0;
         set_round_day((s32)cup_rounds, 1, 23, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)cup_rounds, 1, 29, 10, 0, 6, 1, this->year, 0);
-        *(s16 *)((s32)cup_rounds + 130) = 6;
-        *(s16 *)((s32)cup_rounds + 132) = 6;
-        *(s16 *)((s32)cup_rounds + 111) = 20;
-        *(s16 *)((s32)cup_rounds + 113) = 1;
-        *(s16 *)((s32)cup_rounds + 115) = 0;
-        *(s16 *)((s32)cup_rounds + 117) = 1024;
-        *(s8 *)((s32)cup_rounds + 127) = 5;
-        *(s16 *)((s32)cup_rounds + 128) = 12;
-        *(s16 *)((s32)cup_rounds + 119) = 3;
-        *(s16 *)((s32)cup_rounds + 134) = 12;
-        *(s8 *)((s32)cup_rounds + 136) = 0;
-        *(s8 *)((s32)cup_rounds + 137) = 2;
-        *(s8 *)((s32)cup_rounds + 138) = 7;
-        *(s32 *)((s32)cup_rounds + 196) = 0;
-        *(s32 *)((s32)cup_rounds + 200) = 0;
-        *(s32 *)((s32)cup_rounds + 204) = 0;
+        cup_rounds[1].tie_count = 6;
+        cup_rounds[1].new_entrant_count = 6;
+        cup_rounds[1].round_name_id = 20;
+        cup_rounds[1].fixture_round_number = 1;
+        cup_rounds[1].draw_rule_flags = 0;
+        cup_rounds[1].first_match_rule_flags = 1024;
+        cup_rounds[1].fixture_priority = 5;
+        cup_rounds[1].team_count = 12;
+        cup_rounds[1].match_rule_flags = 3;
+        cup_rounds[1].first_new_entrant = 12;
+        cup_rounds[1].max_replays = 0;
+        cup_rounds[1].legs_per_tie = 2;
+        cup_rounds[1].replay_delay_days = 7;
+        cup_rounds[1].match_prize_money = 0;
+        cup_rounds[1].winner_prize_money = 0;
+        cup_rounds[1].loser_prize_money = 0;
         return cup_rounds;
     }
     return 0;
@@ -516,7 +516,7 @@ u32 League::build_swe_second_entries()
     this->team_count = 12;
     s8 idx = 0;
     table = (char *)allocate(708);
-    this->table_entries = (LeagueTableEntry4 *)table;
+    this->table_entries = (LeagueTableEntry *)table;
     if (table == 0) {
         REPORT_ERROR(swe_second_source, 408);
         return 0;
@@ -534,7 +534,7 @@ u32 League::build_swe_second_entries()
                 }
                 set_table_entry(idx, club, 0, 0);
                 if (get_linked_club(club, (Person *)&out_info, 1) != 0 && out_info == 0) {
-                    this->table_entries[count].outcome = -4;
+                    this->table_entries[count].outcome_status = -4;
                 }
                 count++;
                 idx = count;
@@ -569,7 +569,7 @@ u32 SweSecond::set_up_rules()
     ((League *)base)->higher_division_id = SWEDISH_FIRST_DIVISION;
     ((League *)base)->lower_division_id = 0xffffffffu;
     ((League *)base)->table_rule_flags = 0x42;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 

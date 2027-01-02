@@ -1074,13 +1074,13 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
             second_text_copy = allocate_object(strlen(found_second_text) + 1);
             entry_out->field_4 = (s32)second_text_copy;
             strcpy(second_text_copy, found_second_text);
-            old_third_text = (char *)entry_out->field_8;
+            old_third_text = (char *)entry_out->translated_text;
             found_third_text = pointer[2];
             if (old_third_text != 0) {
                 delete_object((s32)old_third_text);
             }
             third_text_copy = allocate_object(strlen(found_third_text) + 1);
-            entry_out->field_8 = (s32)third_text_copy;
+            entry_out->translated_text = (s32)third_text_copy;
             strcpy(third_text_copy, found_third_text);
             copy_destination = (s32 *)(entry_out + 1);
             s32 source_offset = (s32)pointer - (s32)entry_out;
@@ -1176,12 +1176,12 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                         read_file((u32)translation_buffer, 4, 10, database_file_3);
                     }
                     read_file((u32)translation_buffer, 1, 2048, database_file_3);
-                    previous_third_text = (char *)entry_out->field_8;
+                    previous_third_text = (char *)entry_out->translated_text;
                     if (previous_third_text != 0) {
                         delete_object((s32)previous_third_text);
                     }
                     read_third_copy = allocate_object(strlen(translation_buffer) + 1);
-                    entry_out->field_8 = (s32)read_third_copy;
+                    entry_out->translated_text = (s32)read_third_copy;
                     strcpy(read_third_copy, translation_buffer);
                     read_destination = (char *)(entry_out + 1);
                     for (s32 words_left = 10; words_left != 0; words_left--) {

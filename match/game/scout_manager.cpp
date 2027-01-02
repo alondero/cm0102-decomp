@@ -15,7 +15,7 @@ s8 BrazilRules::is_loan_recall_blocked(Person *person, MatchFixture *preferences
                 PlayerCompetitionTally *stats = ((CompStats *)*(s32 *)(((s32 *)competition_objects)[division_id] + 8))->find_player_record(player);
                 if (stats != 0) {
                     club = person->club;
-                    if (club != 0 && stats->club_id != club->id && preferences_2->round_number < stats->field_1c + 2) {
+                    if (club != 0 && stats->club_id != club->id && preferences_2->round_number < stats->last_round_number + 2) {
                         return 1;
                     }
                 }
@@ -103,7 +103,7 @@ s32 T::construct_scout_manager(s32 file)
         char text_560[276];
         u8 unused_674[12];
     } locals;
-    s32 self = (s32)this;
+    ScoutManager *self = (ScoutManager *)this;
 
 
 
@@ -113,17 +113,17 @@ s32 T::construct_scout_manager(s32 file)
     s32 left;
     s32 flag;
     s8 k;
-    s32 search;
+    PlayerSearch *search;
     s32 zero;
-    s32 person;
+    Person *person;
     s32 j;
-    s32 searches;
+    PlayerSearch *searches;
     s32 drive_offset;
     s8 offset;
     s32 drive;
     s32 i;
     s32 slot;
-    slot = self + 168;
+    slot = (s32)self + 168;
     for (i = 16; i != 0; i--) {
         *(s32 *)(slot - 64) = 0;
         *(s32 *)slot = 0;
@@ -138,38 +138,38 @@ s32 T::construct_scout_manager(s32 file)
                     if (GetDriveTypeA(drive) == 5) {
                         here::print_to_text((u32)locals.text_35c, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
                         zero = 0;
-                        if (find_first_matching_file((char *)((u32)locals.text_35c), (FileSearch *)((u32)locals.text_560), 0) != 0) {
+                        if (find_first_matching_file((char *)(u32)locals.text_35c, (FileSearch *)(u32)locals.text_560, 0) != 0) {
                             here::close_file_search((u32)locals.text_560);
                         } else {
-                            memset((s32 *)(self + 12), 0, 64);
+                            memset(self->search_sessions, 0, 64);
                             if (file == 0 || abs(save_version) < 0x3e025 || ((T *)self)->load_scout_manager(file) == 0) {
-                                *(s32 *)(self + 8) = 160;
-                                *(s32 *)(self + 100) = 0;
-                                *(s32 *)(self + 96) = 0;
-                                *(s32 *)(self + 92) = 0;
-                                searches = (u32)new ScoutSearchEntryObject[160];
+                                self->field_8 = 160;
+                                self->interest_count = 0;
+                                self->field_60 = 0;
+                                self->interests = 0;
+                                searches = (PlayerSearch *)new ScoutSearchEntryObject[160];
                                 zero = 0;
-                                *(s32 *)self = searches;
-                                if (searches == zero) {
+                                self->field_0 = searches;
+                                if ((s32)searches == zero) {
                                     {
                                         u8 file_name[256];
                                         u8 file_type[256];
-                                        split_path((char *)((u32)scout_manager_source), (char *)zero, (char *)zero, (char *)((s32)file_name), (char *)((s32)file_type));
+                                        split_path(scout_manager_source, (char *)zero, (char *)zero, (char *)file_name, (char *)file_type);
                                         here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 101);
                                         here::show_message((u32)error_title, (u32)message_text, zero);
-                                        *(s32 *)&left_button_down = zero;
+                                        left_button_down = zero;
                                     }
                                     here::shut_down_game();
                                     do_nothing_at_all();
                                     here::exit_program(-1);
                                 }
-                                flag = self + 76;
+                                flag = (s32)self + 76;
                                 j = zero;
                                 for (left = 16; left != 0; left--) {
-                                    person = *(s32 *)&persons + j * 110 + *(s32 *)&person_count * 110 - 1760;
+                                    person = (Person *)((s32)&persons[j] + person_count * 110 - 1760);
                                     for (k = 0; k < 10; k++) {
-                                        search = k * 688 + zero * 688 + *(s32 *)self;
-                                        ((T *)search)->set_owner(person);
+                                        search = (PlayerSearch *)(k * 688 + zero * 688 + (s32)self->field_0);
+                                        ((T *)search)->set_owner((s32)person);
                                         ((T *)search)->set_priority(k);
                                         if (k == 0) {
                                             ((T *)search)->set_search_type(1);
@@ -180,7 +180,7 @@ s32 T::construct_scout_manager(s32 file)
                                         } else {
                                             ((T *)search)->set_search_type(4);
                                         }
-                                        here::format_search_name(k, search + 11, 100);
+                                        here::format_search_name(k, (s32)search + 11, 100);
                                     }
                                     j++;
                                     *(s8 *)flag = 1;
@@ -188,7 +188,7 @@ s32 T::construct_scout_manager(s32 file)
                                     flag++;
                                 }
                             }
-                            return self;
+                            return (s32)self;
                         }
                     }
                     offset += 4;
@@ -324,7 +324,7 @@ PlayerSearch *ScoutManager::get_scout_search(s8 slot, Person *manager)
         }
         s32 index = slot + manager->id * 10 - person_count * 10 + 160;
         if (index >= 0 && index <= this->field_8 - 1) {
-            return (PlayerSearch *)&this->field_0[index];
+            return &this->field_0[index];
         }
         {
             char file_name_2[256];
@@ -849,33 +849,33 @@ s32 T::load_scout_manager(s32 path)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 865);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    s32 f = (s32)open_zip_entry((char *)path, (char *)((u32)load_scout_manager_text_1), 0, 22, 4);
+    ZipArchive *f = (ZipArchive *)open_zip_entry((char *)path, load_scout_manager_text_1, 0, 22, 4);
     if (f == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 873);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    if (read_buffered((char *)((s32)&count), 4, 1, (ZipArchive *)f) != 1) {
+    if (read_buffered((char *)(s32)&count, 4, 1, f) != 1) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 880);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         here::close_buffered_file((u32)&f);
         return 0;
@@ -886,22 +886,22 @@ s32 T::load_scout_manager(s32 path)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 891);
                 here::show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             here::shut_down_game(); do_nothing_at_all(); here::exit_program(-1);
         }
         for (s32 i = 0; i < count; i++) {
-            if (items[i].load_search(f) == 0) {
+            if (items[i].load_search((s32)f) == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 899);
                     here::show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 here::close_buffered_file((u32)&f);
                 return 0;
@@ -909,14 +909,14 @@ s32 T::load_scout_manager(s32 path)
         }
     } else
     items = 0;
-    if (read_buffered((char *)((s32)&read), 4, 1, (ZipArchive *)f) != 1) {
+    if (read_buffered((char *)(s32)&read, 4, 1, f) != 1) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 911);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -927,34 +927,34 @@ s32 T::load_scout_manager(s32 path)
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 927);
                 here::show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return 0;
         }
-        if (read_buffered((char *)((s32)rest), 17, read, (ZipArchive *)f) != read) {
+        if (read_buffered((char *)(s32)rest, 17, read, f) != read) {
             {
                 u8 file_name[256];
                 u8 file_type[256];
-                split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 935);
                 here::show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
             return 0;
         }
     } else
     rest = 0;
-    if (read_buffered((char *)((s32)name), 1, 16, (ZipArchive *)f) != 16) {
+    if (read_buffered((char *)(s32)name, 1, 16, f) != 16) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)scout_manager_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(scout_manager_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 947);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         here::close_buffered_file((u32)&f);
         return 0;
@@ -995,7 +995,7 @@ u32 ScoutManager::save_scout_manager(char *path)
     } else {
         if (*(s32 *)search_count > 0) {
             do {
-                if (((PlayerSearch *)&this->field_0[i])->save_search((char *)frame.result) == 0) {
+                if ((&this->field_0[i])->save_search((char *)frame.result) == 0) {
                     REPORT_ERROR(scout_manager_source, 1003);
                     close_buffered_file((u32)&frame.result);
                     return 0;
@@ -2751,20 +2751,20 @@ struct ScreenManagerObject {  // fn_007fc380
 
 ScreenManagerObject::ScreenManagerObject() : m_37fe(0xc350), m_3844(0), m_132ea5(1)
 {
-    Block89 *self = (Block89 *)this;
-    self->field_3840 = 0;
+    Scrman *self = (Scrman *)this;
+    self->connection = 0;
     self->field_383c = 0;
-    self->field_2627a0 = 0;
-    self->field_2627a4 = 0;
+    self->pending_address = 0;
+    self->pending_player_name = 0;
     self->field_3830 = 0;
     self->field_262506 = 0;
-    self->field_26278a = 0;
+    self->progress_slots[160] = 0;
     self->field_37fa = 0;
     self->field_262798 = 0;
     self->field_26279c = 0;
     self->field_26279e = 0;
-    self->field_382a = 0;
-    self->field_382c = -1;
+    self->current_seat = 0;
+    self->joining_seat = -1;
     self->field_3834 = 0;
     self->field_262790 = 0;
     self->field_262794 = 0;
@@ -2773,26 +2773,26 @@ ScreenManagerObject::ScreenManagerObject() : m_37fe(0xc350), m_3844(0), m_132ea5
         m_380a[i] = 0;
         memset(m_26250a[i], 0, 0x28);
     }
-    *(void * *)((s32)self + 2044) = &m_3844;
+    self->seats[0].levels[0].display = (Display *)&m_3844;
     m_380a[0] = 1;
-    self->field_7d4 = 0;
-    self->field_7d6 = 0;
-    self->field_7da = 0;
-    self->field_7de = 0;
-    self->field_7e2 = 0;
-    self->field_7e6 = 0;
-    self->field_7e8 = 0;
-    self->field_7ea = 1;
-    self->field_7f6 = -1;
-    self->field_7f8 = 0;
+    self->seats[0].levels[0].seat_person_id = 0;
+    self->seats[0].levels[0].manager = 0;
+    self->seats[0].levels[0].oldest_page = 0;
+    self->seats[0].levels[0].newest_page = 0;
+    self->seats[0].levels[0].current_page = 0;
+    self->seats[0].levels[0].modal_page_count = 0;
+    self->seats[0].levels[0].stored_page_count = 0;
+    self->seats[0].levels[0].needs_redraw = 1;
+    self->seats[0].levels[0].saved_list = -1;
+    self->seats[0].levels[0].saved_list_line = 0;
     self->field_37ee = 0;
     self->field_37f2 = 0;
     self->field_37f6 = 0;
-    self->field_37d4 = 0;
-    self->field_37d8 = 0;
-    self->field_37dc = 0;
-    self->field_37e0 = 0;
-    self->field_37e4 = 0;
+    self->initial_page_draw = 0;
+    self->initial_page_click = 0;
+    self->initial_page_modal = 0;
+    self->initial_page_leave = 0;
+    self->initial_page_enter = 0;
     self->field_37e8 = 0;
     self->field_37ec = 0;
 }

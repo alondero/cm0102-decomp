@@ -116,7 +116,7 @@ RussianCupObject::RussianCupObject(u16 year, u32 competition)
     self->substitutes_allowed = 3;
     self->discipline_rules_id = 0x27;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     u32 stage_count_2 = self->stage_count;
@@ -162,7 +162,7 @@ RussianCupObject::RussianCupObject(u16 year, u32 competition)
             left_button_down = 0;
         }
     } else {
-        ((Cup2 *)self)->rank_teams();
+        ((Cup *)self)->rank_teams();
     }
 }
 

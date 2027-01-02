@@ -6,11 +6,11 @@ struct T {
     u32 remember_recent_file(u32, u32, u8);  // fn_005fcb60
 };
 
-u32 TrainingManager::save_current_schedule(char *arg)
+u32 TrainingEditSession::save_current_schedule(char *arg)
 {
-    TrainingManager *self = this;
+    TrainingEditSession *self = this;
     HumanManager *receiver;
-    u32 index = (u32)(s32)self->field_7d9;
+    u32 index = (u32)(s32)self->current_schedule;
     u32 result = ((TrainingSchedule *)((u32)self + index * 155u + 0xfau))->save_schedule_file(arg);
     if (result == 0) {
         return 0;
@@ -439,7 +439,7 @@ s32 T::update_player_training(Person *person, s16 force)
     s32 record_weeks_left;
     u16 weeks_copy;
     u16 weeks;
-    Block156 *schedule_state;
+    PlayerTraining *schedule_state;
     Player *player;
     s32 record_cursor;
     s8 lowered_level;
@@ -523,7 +523,7 @@ s32 T::update_player_training(Person *person, s16 force)
         }
         *(s32 *)frame.text_c = 0;
         frame.text_c[4] = 0;
-        schedule_state = (Block156 *)((s32)self->player_schedules + player->id * 6);
+        schedule_state = (PlayerTraining *)((s32)self->player_schedules + player->id * 6);
         schedule = self->get_player_schedule(person);
         if (schedule == 0) {
             {
@@ -844,8 +844,8 @@ void TrainingManager::set_person_schedule(Person *person, s8 schedule)
         player = person->player;
         if (player != 0) {
             player_schedules = this->player_schedules;
-            Block156 *schedule_entry = (Block156 *)(player->id * 6 + (s32)player_schedules);
-            Block156 *state = schedule_entry;
+            PlayerTraining *schedule_entry = (PlayerTraining *)(player->id * 6 + (s32)player_schedules);
+            PlayerTraining *state = schedule_entry;
             if (schedule != schedule_entry->schedule) {
                 update_player_training(person, 0);
                 state->schedule = schedule;
@@ -1061,7 +1061,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
             if (coach_id != -1) {
                 staff_count = coach_id * 55;
                 if (*(s32 *)((s32)persons + staff_count * 2 + 105) == 0) {
-                    staff_count = (s32)&entry->field_4;
+                    staff_count = (s32)&entry->duties;
                     entry->coach_id = -1;
                     *(s32 *)staff_count = 0;
                     *(s8 *)(staff_count + 4) = 0;
@@ -1080,7 +1080,7 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
                         staff_index++;
                         if (staff_index >= 5) {
                             if (is_found == 0) {
-                                s32 stale_duties_address = (s32)&entry->field_4;
+                                s32 stale_duties_address = (s32)&entry->duties;
                                 entry->coach_id = -1;
                                 *(s32 *)stale_duties_address = 0;
                                 *(s8 *)(stale_duties_address + 4) = 0;
@@ -1144,13 +1144,13 @@ u32 TrainingManager::update_coach_assignments(Club *club, Person *manager)
             if (assigned_coach_id != -1) {
                 abilities = persons[assigned_coach_id].non_player;
                 if (abilities == 0) {
-                    s32 cleared_duties_address = (s32)&coaches->field_4;
+                    s32 cleared_duties_address = (s32)&coaches->duties;
                     coaches->coach_id = -1;
                     *(s32 *)cleared_duties_address = 0;
                     *(s8 *)(cleared_duties_address + 4) = 0;
                 } else {
                     s8 duty_count = 0;
-                    duty_cursor = &coaches->field_4;
+                    duty_cursor = &coaches->duties;
                     duty_scan = duty_cursor;
                     for (s32 scan_left = 5; scan_left != 0; scan_left--) {
                         if (*duty_scan != 0) {
@@ -1920,9 +1920,9 @@ __forceinline T *at(T *self, s32 record, s32 column)
     if (row < 0 || row >= 16) {
         u8 file_name[256];
         u8 file_type[256];
-        here::split_path((u32)(((((((u8 *)&training_manager_source)))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::print_to_text((u32)(((((((u8 *)&message_text)))))), (u32)(((((((u8 *)&error_format)))))), here::version_text(), file_name, file_type, 1679);
-        here::show_message((u32)(((((((u8 *)&error_title)))))), (u32)(((((((u8 *)&message_text)))))), 0);
+        here::split_path((u32)((((((((((((u8 *)&training_manager_source))))))))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)((((((((((((u8 *)&message_text))))))))))), (u32)((((((((((((u8 *)&error_format))))))))))), here::version_text(), file_name, file_type, 1679);
+        here::show_message((u32)((((((((((((u8 *)&error_title))))))))))), (u32)((((((((((((u8 *)&message_text))))))))))), 0);
         *(s32 *)&left_button_down = 0;
         return 0;
     }
@@ -2481,7 +2481,7 @@ s32 compare_person_ids(s32 left, s32 right)
 TrainingManager *TrainingManager::construct_training_schedule()
 {
     TrainingManager *self = this;
-    ((TransferManager2 *)((u32)self + 0x18u))->construct_schedule_header();
+    ((TrainingScheduleHeader *)((u32)self + 0x18u))->construct_schedule_header();
     self->field_2e = 0;
     self->position_flags = 0;
     self->field_29 = 0x200cbu;

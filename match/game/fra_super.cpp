@@ -70,7 +70,7 @@ FrenchChampionsTrophyObject::FrenchChampionsTrophyObject(u16 year, u32 competiti
     self->participant_kind = 1;
     self->discipline_rules_id = 0xc;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     if ((s32)((FraSuper *)self)->init_charity_teams() < 0) {
@@ -84,7 +84,7 @@ FrenchChampionsTrophyObject::FrenchChampionsTrophyObject(u16 year, u32 competiti
         }
         return;
     }
-    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (s32)&self->stage_name_id, 0);
+    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (s32)&self->field_3c, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         {
             char file_name_1[256];

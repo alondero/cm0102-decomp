@@ -209,7 +209,7 @@ fn_008511b0::~fn_008511b0()
 }
 
 // fn_00851260 exact
-RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, ScheduledRound2 *first_round, s32 stage_count)
+CupRound *SpaLower::get_round_schedule(s8 stage, s32 round_count, CupRound *first_round, s32 stage_count)
 {
     char unused[256];
     char unused_2[256];
@@ -220,8 +220,8 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
             *(s32 *)stage_count = 1;
         }
         *(s16 *)round_count = 42;
-        first_round->field_0 = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2730);
+        first_round->day = 0;
+        LeagueRound *rounds = (LeagueRound *)allocate(2730);
         if (rounds == 0) {
             REPORT_ERROR(spa_lower_source, 139);
         } else {
@@ -314,7 +314,7 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
                 set_round_draw((s32)rounds, 16, 3, -1, -1, -1, 0);
                 {
                     char text[8];
-                    earlier_date_case = (s16)(rounds->field_410 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
+                    earlier_date_case = (s16)(rounds[16].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 17;
                 }
                 switch ((s32)earlier_date_case) {
                 case 0:
@@ -483,7 +483,7 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
                 set_round_draw((s32)rounds, 40, 3, -1, -1, -1, 0);
                 set_round_date((s32)rounds, 41, 6, 5, 1, 6, 1, this->year, 0);
                 set_round_draw((s32)rounds, 41, 0, -1, -1, -1, 0);
-                return rounds;
+                return (CupRound *)rounds;
             }
             set_round_date((s32)rounds, 0, 16, 7, 0, 6, 1, year, 0);
             set_round_draw((s32)rounds, 0, 0, 5, 1, 1, 0);
@@ -546,7 +546,7 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
             set_round_draw((s32)rounds, 19, 1, -1, -1, -1, 0);
             {
                 char text_2[8];
-                later_date_case = (s16)(rounds->field_4d3 - (*((Date *)text_2)->set_date(1, 11, this->year, -1)).day + 1) - 17;
+                later_date_case = (s16)(rounds[19].day - (*((Date *)text_2)->set_date(1, 11, this->year, -1)).day + 1) - 17;
             }
             switch ((s32)later_date_case) {
             case 0:
@@ -651,7 +651,7 @@ RoundScheduleTable *SpaLower::get_round_schedule(s8 stage, s32 round_count, Sche
             set_round_date((s32)rounds, 41, 16, 4, 1, 6, 1, this->year, 0);
             set_round_draw((s32)rounds, 41, 0, 5, 1, 1, 0);
             set_round_draw((s32)rounds, 41, 1, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     }
     return 0;
@@ -703,7 +703,7 @@ u32 League::pick_league_teams_spa_lower()
     count = 0;
     *(s32 *)&frame.out_info[4] = 0;
     table = (char *)allocate(1298);
-    this->table_entries = (LeagueTableEntry4 *)table;
+    this->table_entries = (LeagueTableEntry *)table;
     if (table == 0) {
         REPORT_ERROR(spa_lower_source, 684);
         return 0;
@@ -833,7 +833,7 @@ u32 SpaLower::set_up_rules()
     ((League *)base)->lower_division_id = 0xffffffffu;
     ((League *)base)->table_rule_flags = 0x43;
     base[0x49] = 7;
-    LeagueFixtureDate *call_result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    LeagueRound *call_result = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = call_result;
     return 1;
 }

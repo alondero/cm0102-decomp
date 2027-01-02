@@ -282,7 +282,7 @@ void draw_physio_request_page()
             ((CompText *)&intro_text)->set_text(text_buffer);
             ((CompText *)&intro_text)->add_replacement(frame.out, 2007, (s32)player);
             ((CompText *)&intro_text)->draw_wrapped_text(result, 110, 780, (u32)frame.row, 3, light_grey_colour, 0, 0);
-            display = (Display *)page_displays[current_page].display;
+            display = page_displays[current_page].display;
             *(s32 *)frame.row += 2;
             s16 list_area = display->create_area(110, 140, 780, 545, 3, (char *)frame.part_c, columns, 0, 1, 0, -1);
             s32 count = physio_count;
@@ -292,9 +292,9 @@ void draw_physio_request_page()
                     physio = *entry;
                     format_person_name(physio, frame.out, 150, 1);
                     if (chosen_physio != physio) {
-                        ((SearchEditSession *)&screens)->add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, frame.out, 1, physio->id);
+                        screens.add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, grey_colour, frame.out, 1, physio->id);
                     } else {
-                        ((SearchEditSession *)&screens)->add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, frame.out, 1, physio->id);
+                        screens.add_button(list_area, 1, *(s32 *)frame.row, 1, 0, 1, 3, yellow_colour, frame.out, 1, physio->id);
                     }
                     entry++;
                     count--;
@@ -304,11 +304,11 @@ void draw_physio_request_page()
             row_2 = 0;
         }
         draw_menubar(4, row_2);
-        s16 button_area = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&frame.part_a, 1, row_2, 1, frame.colour, -1);
+        s16 button_area = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)&frame.part_a, 1, row_2, 1, frame.colour, -1);
         format_text(text_buffer, cancel_label);
-        ((SearchEditSession *)&screens)->add_button(button_area, (s32)row_2, (s32)row_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, (s32)row_2);
+        screens.add_button(button_area, (s32)row_2, (s32)row_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, (s32)row_2);
         format_text(text_buffer, confirm_label);
-        ((SearchEditSession *)&screens)->add_button(button_area, 1, (s32)row_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, (s32)row_2);
+        screens.add_button(button_area, 1, (s32)row_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 3, (s32)row_2);
     }
 }
 

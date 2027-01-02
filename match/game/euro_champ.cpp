@@ -206,7 +206,7 @@ AfricanNationsBase::~AfricanNationsBase()
 }
 
 // fn_0057ab90 exact
-ScheduledRound2 *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
+CupRound *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
     char unused[256];
     char unused_2[256];
@@ -218,7 +218,7 @@ ScheduledRound2 *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 ex
         }
         *(s16 *)round_count = 3;
         *(s16 *)extra_days = stage + 1001;
-        ScheduledRound2 *group_rounds = (ScheduledRound2 *)allocate(195);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(195);
         if (group_rounds == 0) {
             REPORT_ERROR(euro_champ_source, 180);
             return 0;
@@ -264,7 +264,7 @@ ScheduledRound2 *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_draw((s32)group_rounds, 2, 1, 2, 1, 3, 2048);
             break;
         }
-        return group_rounds;
+        return (CupRound *)group_rounds;
     } else {
         if (stage == 3) {
             left_button_down_2 = 0;
@@ -273,7 +273,7 @@ ScheduledRound2 *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 ex
             }
             *(s16 *)round_count = 3;
             *(s16 *)extra_days = 0;
-            ScheduledRound2 *final_rounds = (ScheduledRound2 *)allocate(312);
+            CupRound *final_rounds = (CupRound *)allocate(312);
             if (final_rounds == 0) {
                 REPORT_ERROR(euro_champ_source, 246);
                 return 0;
@@ -306,40 +306,40 @@ ScheduledRound2 *EuroChamp::get_round_schedule(s8 stage, s32 round_count, s32 ex
             set_round_broadcast_slot(final_rounds, 1, 0, 2, 2, 3, 64);
             set_round_broadcast_slot(final_rounds, 1, 1, 2, 1, 3, 128);
             set_round_broadcast_slot(final_rounds, 1, 2, -1, -1, -1, 0);
-            *(s16 *)((s32)final_rounds + 111) = 130;
-            *(s16 *)((s32)final_rounds + 113) = 1;
-            *(s16 *)((s32)final_rounds + 115) = 0;
-            *(s16 *)((s32)final_rounds + 117) = 899;
-            *(s8 *)((s32)final_rounds + 127) = 10;
-            *(s16 *)((s32)final_rounds + 128) = 4;
-            *(s16 *)((s32)final_rounds + 130) = 2;
-            *(s16 *)((s32)final_rounds + 132) = 0;
-            *(s16 *)((s32)final_rounds + 119) = 0;
-            *(s16 *)((s32)final_rounds + 134) = 0;
-            *(s8 *)((s32)final_rounds + 136) = 0;
-            *(s8 *)((s32)final_rounds + 137) = 1;
-            *(s8 *)((s32)final_rounds + 138) = 0;
-            *(s32 *)((s32)final_rounds + 196) = 0;
-            *(s32 *)((s32)final_rounds + 200) = 0;
-            *(s32 *)((s32)final_rounds + 204) = 0;
+            final_rounds[1].round_name_id = 130;
+            final_rounds[1].fixture_round_number = 1;
+            final_rounds[1].draw_rule_flags = 0;
+            final_rounds[1].first_match_rule_flags = 899;
+            final_rounds[1].fixture_priority = 10;
+            final_rounds[1].team_count = 4;
+            final_rounds[1].tie_count = 2;
+            final_rounds[1].new_entrant_count = 0;
+            final_rounds[1].match_rule_flags = 0;
+            final_rounds[1].first_new_entrant = 0;
+            final_rounds[1].max_replays = 0;
+            final_rounds[1].legs_per_tie = 1;
+            final_rounds[1].replay_delay_days = 0;
+            final_rounds[1].match_prize_money = 0;
+            final_rounds[1].winner_prize_money = 0;
+            final_rounds[1].loser_prize_money = 0;
             set_round_day((s32)final_rounds, 2, 27, 5, 0, 3, this->year);
             set_round_dates_with_time((s32)final_rounds, 2, 30, 5, 0, 6, 1, this->year, 4);
-            *(s16 *)((s32)final_rounds + 215) = 150;
-            *(s16 *)((s32)final_rounds + 217) = 2;
-            *(s16 *)((s32)final_rounds + 219) = 0;
-            *(s16 *)((s32)final_rounds + 221) = 643;
-            *(s8 *)((s32)final_rounds + 231) = 10;
-            *(s16 *)((s32)final_rounds + 232) = 2;
-            *(s16 *)((s32)final_rounds + 234) = 1;
-            *(s16 *)((s32)final_rounds + 236) = 0;
-            *(s16 *)((s32)final_rounds + 223) = 0;
-            *(s16 *)((s32)final_rounds + 238) = 0;
-            *(s8 *)((s32)final_rounds + 240) = 0;
-            *(s8 *)((s32)final_rounds + 241) = 1;
-            *(s8 *)((s32)final_rounds + 242) = 0;
-            *(s32 *)((s32)final_rounds + 300) = 0;
-            *(s32 *)((s32)final_rounds + 304) = 0;
-            *(s32 *)((s32)final_rounds + 308) = 0;
+            final_rounds[2].round_name_id = 150;
+            final_rounds[2].fixture_round_number = 2;
+            final_rounds[2].draw_rule_flags = 0;
+            final_rounds[2].first_match_rule_flags = 643;
+            final_rounds[2].fixture_priority = 10;
+            final_rounds[2].team_count = 2;
+            final_rounds[2].tie_count = 1;
+            final_rounds[2].new_entrant_count = 0;
+            final_rounds[2].match_rule_flags = 0;
+            final_rounds[2].first_new_entrant = 0;
+            final_rounds[2].max_replays = 0;
+            final_rounds[2].legs_per_tie = 1;
+            final_rounds[2].replay_delay_days = 0;
+            final_rounds[2].match_prize_money = 0;
+            final_rounds[2].winner_prize_money = 0;
+            final_rounds[2].loser_prize_money = 0;
             return final_rounds;
         }
         return 0;
@@ -353,7 +353,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 EuroChamp::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b)
+s32 EuroChamp::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, MatchReportSide *param_b)
 {
     if (event < 3) {
         if (stage == 6) {
@@ -427,14 +427,14 @@ void EuroChamp::write_outcome_news(Club *club, s32 round, s8 stage, s32 leg, Fix
 }
 
 // fn_0057b530 exact
-u32 League::init_group_from_table(Block226 *entries)
+u32 League::init_group_from_table(FinalsGroupDraw *entries)
 {
     char unused[256];
     char unused_2[256];
     char *allocate_2;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(euro_champ_source, 520);
         return 0;
@@ -484,12 +484,12 @@ u32 EuroChamp::set_up_rules()
     object->competition_name_id = 1000;
     object->substitutes_named = 7;
     Date o_local_area_0(10, 0, (u16)object->year, 5);
-    object->field_13e = *(u16 *)&o_local_area_0;
+    object->finals_draw_day = *(u16 *)&o_local_area_0;
     *(u16 *)((s32)object + 320) = 0;
     Date o_local_area_8(10, 1, (u16)object->year, 5);
     object->draw_day = *(u16 *)&o_local_area_8;
     object->draw_year_offset = 0;
-    object->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&object->round_count, (void *)&object->competition_name_id, 0);
+    object->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (void *)&object->round_count, (void *)&object->competition_name_id, 0);
     return 1;
 }
 
@@ -573,7 +573,7 @@ void WcAsiaLeague::advance_stage_euro_champ()
 struct LeagueStageObject { u8 body[0xee]; LeagueStageObject(s32, u16, s32, u16, s32, s32, s32, u8, u8, u8, s32, s32, u16, s32, s32, u8, u8, u16, u16, s16, s32, u8); };  // fn_0068b100
 SLOT(15, V3c_0, s32, (s32, s32, s32, s32));
 
-u32 League::create_finals_group(s32 group_index, Block226 *entries)
+u32 League::create_finals_group(s32 group_index, FinalsGroupDraw *entries)
 {
     u8 frame[4];
     s32 start_round;
@@ -698,7 +698,7 @@ u32 League::init_qualified_clubs()
     this->qualified_count = 0;
     this->qualifier_limit = 16;
     result = (char *)allocate_zeroed(16, 6);
-    this->qualified = (Row18 *)result;
+    this->qualified = (QualifiedClub *)result;
     if (result == 0) {
         {
             char file_type[256];
@@ -765,8 +765,8 @@ void EuroChamp::add_qualified_club(Club *club)
         left_button_down = 0;
         return;
     }
-    *(s8 *)(this->field_14 + qualified_count * 6 + 4) = 6;
-    *(s32 *)(this->field_14 + this->qualified_count * 6) = (s32)club;
+    *(s8 *)(this->qualified_entries + qualified_count * 6 + 4) = 6;
+    *(s32 *)(this->qualified_entries + this->qualified_count * 6) = (s32)club;
     this->qualified_count++;
 }
 
@@ -776,7 +776,7 @@ SLOT(35, V8c_1, s32, ());
 
 u32 League::create_finals_groups()
 {
-    Block226 *entries = draw_finals_groups();
+    FinalsGroupDraw *entries = draw_finals_groups();
     if (init_group_from_table(entries) == 0) {
         {
             char file_type[256];
@@ -829,7 +829,7 @@ u32 League::create_finals_groups()
 }
 
 // fn_0057c320 exact
-Block226 *League::draw_finals_groups()
+FinalsGroupDraw *League::draw_finals_groups()
 {
     s32 group_counts;
     char unused[256];
@@ -839,7 +839,7 @@ Block226 *League::draw_finals_groups()
     *(s8 *)((u8 *)&group_counts + 1) = 1;
     *(s8 *)((u8 *)&group_counts + 2) = 1;
     *(s8 *)((u8 *)&group_counts + 3) = 1;
-    Block226 *entries = (Block226 *)allocate_zeroed(16, 5);
+    FinalsGroupDraw *entries = (FinalsGroupDraw *)allocate_zeroed(16, 5);
     if (entries == 0) {
         REPORT_ERROR(euro_champ_source, 958);
         return 0;
@@ -914,7 +914,7 @@ void League::update_for_date_euro_champ(Date *date, NewsObject2 *allow_setup)
     }
     s16 day_2 = (*date).day;
     s32 unused = (s32)this + 320;
-    if (this->field_13e == day_2 && ((Day *)&this->field_13e)->y + this->year == ((Day *)date)->year()) {
+    if (this->finals_draw_day == day_2 && ((Day *)&this->finals_draw_day)->y + this->year == ((Day *)date)->year()) {
         seed_finals_draw();
     }
     Date date_2(this->draw_day, (s16)(this->draw_year_offset + this->year));
@@ -1050,7 +1050,7 @@ void EuroChamp::rank_entrants()
     if (this->qualified_count > 0) {
         do {
             next_index = entry_index + 1;
-            clubs_list[entry_index] = (Club *)*(s32 *)(this->field_14 + entry_index * 6);
+            clubs_list[entry_index] = (Club *)*(s32 *)(this->qualified_entries + entry_index * 6);
             entry_index = next_index;
         } while (next_index < this->qualified_count);
     }

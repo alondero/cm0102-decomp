@@ -40,7 +40,7 @@ void SearchFilters::construct_search_filters()
     }
     self->staff_filter_count = 0;
     self->staff_required_count = 0;
-    self->field_7f = 0;
+    self->search_text = 0;
 }
 
 // fn_008064d0 exact
@@ -74,7 +74,7 @@ void SearchFilters::reset_general_filters()
     this->work_region_id = -1;
     this->status_filter = 0;
     this->level_filter = 5;
-    this->field_7f = 0;
+    this->search_text = 0;
 }
 
 // fn_008065d0 exact
@@ -158,8 +158,8 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                                     new_high = old_high;
                                     goto go_on_12;
                                 } else {
-                                    low_bits = self->field_10;
-                                    high_bits = self->field_14;
+                                    low_bits = self->club_location_bits_low;
+                                    high_bits = self->club_location_bits_high;
                                 }
                             } else {
                                 goto go_on_5;
@@ -201,12 +201,12 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                             }
                             if (low_bits != 0x2000000 || high_bits != 0) {
                                 if (!((low_bits != 0x800000 || high_bits != 0) && (low_bits != 0x1000000 || high_bits != 0))) {
-                                    self->field_10 = low_bits;
-                                    self->field_14 = high_bits;
+                                    self->club_location_bits_low = low_bits;
+                                    self->club_location_bits_high = high_bits;
                                 }
                             } else {
-                                low_bits = self->field_10;
-                                high_bits = self->field_14;
+                                low_bits = self->club_location_bits_low;
+                                high_bits = self->club_location_bits_high;
                             }
                         }
                         self->filter_bits_low = old_low & 0xfe0fffffu;
@@ -906,9 +906,9 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             }
             if ((initial_flags & 16) != 0) {
                 nation_7 = person->nation;
-                if (nation_7 == 0 || nation_7->id != self->field_18) {
+                if (nation_7 == 0 || nation_7->id != self->nation_id) {
                     chosen_second_nation = person->second_nation;
-                    if (chosen_second_nation == 0 || chosen_second_nation->id != self->field_18) {
+                    if (chosen_second_nation == 0 || chosen_second_nation->id != self->nation_id) {
                         {
                             passes = 0;
                             return passes;
@@ -929,7 +929,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                 }
             }
             managed_nation_address = (s32)page_person->national_job_nation;
-            if (managed_nation_address != 0 && person->player != 0 && (own_nationality_flag != 0 && *(s32 *)&o_frame_0 == *(s32 *)(managed_nation_address + 83) && ((T *)competition_manager)->can_manager_select_for_team((s32)person, (s32)page_person) == 0 || (self->filter_flags & 16) != 0 && self->field_18 == ((Nation *)*(s32 *)page_person->national_job_nation->code)->id && ((T *)competition_manager)->can_manager_select_for_team((s32)person, (s32)page_person) == 0)) {
+            if (managed_nation_address != 0 && person->player != 0 && (own_nationality_flag != 0 && *(s32 *)&o_frame_0 == *(s32 *)(managed_nation_address + 83) && ((T *)competition_manager)->can_manager_select_for_team((s32)person, (s32)page_person) == 0 || (self->filter_flags & 16) != 0 && self->nation_id == ((Nation *)*(s32 *)page_person->national_job_nation->code)->id && ((T *)competition_manager)->can_manager_select_for_team((s32)person, (s32)page_person) == 0)) {
                 {
                     passes = 0;
                     return passes;
@@ -947,7 +947,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             }
         }
         if ((age_flags & 0x40000) == 0) {
-            if (self->field_1d == 1) {
+            if (self->required_language_choice == 1) {
                 viewer_nation = (Nation *)*(s32 *)&o_frame_0;
                 if (((T *)player_stats)->get_language_level((s32)person, 0, viewer_nation->first_language, 1) < 4) {
                     passes = 0;
@@ -956,7 +956,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             } else {
                 viewer_nation = (Nation *)*(s32 *)&o_frame_0;
             }
-            if (self->field_1d == 2) {
+            if (self->required_language_choice == 2) {
                 wanted_second_language = viewer_nation->second_language;
                 if (wanted_second_language >= 1 && wanted_second_language <= 64 && ((T *)player_stats)->get_language_level((s32)person, 0, wanted_second_language, 1) < 4) {
                     {
@@ -965,7 +965,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     }
                 }
             }
-            if (self->field_1d == 3) {
+            if (self->required_language_choice == 3) {
                 wanted_third_language = viewer_nation->third_language;
                 if (wanted_third_language >= 1 && wanted_third_language <= 64 && ((T *)player_stats)->get_language_level((s32)person, 0, wanted_third_language, 1) < 4) {
                     passes = 0;
@@ -995,14 +995,14 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
         }
         if ((based_flags & 0x4000000) == 0) {
             contract = contract_manager_2->find_contract(person);
-            if ((self->filter_flags & 0x8000000) != 0 && self->field_23 == -1 && contract != 0 && (contract->is_rolling() == 0 || is_special_rules_nation(clubs[(s32)contract->club_index].nation) == 0)) {
+            if ((self->filter_flags & 0x8000000) != 0 && self->value_limit_choice == -1 && contract != 0 && (contract->is_rolling() == 0 || is_special_rules_nation(clubs[(s32)contract->club_index].nation) == 0)) {
                 {
                     passes = 0;
                     return passes;
                 }
             }
             if ((self->filter_flags & 0x8000000) != 0) {
-                value_preset = self->field_23;
+                value_preset = self->value_limit_choice;
                 if (value_preset >= 0 && value_preset < 7) {
                     Money maximum_value(0);
                     if (person->value > ((T *)&maximum_value)->set_from_preset(value_preset)) {
@@ -1013,7 +1013,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
                     }
                 }
             }
-            if ((self->filter_flags & 0x8000000) != 0 && self->field_23 == 7) {
+            if ((self->filter_flags & 0x8000000) != 0 && self->value_limit_choice == 7) {
                 Money minimum_value(0);
                 if (person->value < ((T *)&minimum_value)->set_from_preset(6)) {
                     passes = 0;

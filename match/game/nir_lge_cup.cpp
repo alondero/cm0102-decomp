@@ -273,7 +273,7 @@ GroupCupBase::~GroupCupBase()
     CompStats *fixture_ref = (CompStats *)self->fixture_list;
     if (fixture_ref) {
         free_memory((u32)fixture_ref);
-        self->fixture_list = (LeagueFixtureDate *)0u;
+        self->fixture_list = (LeagueRound *)0u;
     }
     fixture_ref = (CompStats *)self->entry_list;
     if (fixture_ref) {
@@ -304,7 +304,7 @@ GroupCupBase::~GroupCupBase()
 }
 
 // fn_0078cad0 exact
-Row65_129 *NirLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
+CupRound *NirLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -316,7 +316,7 @@ Row65_129 *NirLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id
         }
         *(s16 *)round_count = 5;
         *(s16 *)stage_id = stage + 1001;
-        Row65_129 *group_rounds = (Row65_129 *)allocate(325);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(325);
         if (group_rounds == 0) {
             REPORT_ERROR(nir_lge_cup_source, 188);
             return 0;
@@ -331,7 +331,7 @@ Row65_129 *NirLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id
         set_round_draw((s32)group_rounds, 3, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 4, 24, 9, 0, 2, 2, this->year, 0);
         set_round_draw((s32)group_rounds, 4, 0, -1, -1, -1, 0);
-        return group_rounds;
+        return (CupRound *)group_rounds;
     }
     if (stage == 3) {
         value = 0;
@@ -340,65 +340,65 @@ Row65_129 *NirLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id
         }
         *(s16 *)round_count = 3;
         *(s16 *)stage_id = 0;
-        Row65_129 *knockout_rounds = (Row65_129 *)allocate(312);
+        CupRound *knockout_rounds = (CupRound *)allocate(312);
         if (knockout_rounds == 0) {
             REPORT_ERROR(nir_lge_cup_source, 227);
             return 0;
         }
         set_round_day((s32)knockout_rounds, 0, 25, 9, 0, 3, this->year);
         set_round_dates_with_time((s32)knockout_rounds, 0, 31, 9, 0, 2, 2, this->year, 0);
-        knockout_rounds->field_7 = 120;
-        knockout_rounds->field_9 = 0;
-        knockout_rounds->field_b = 0;
-        knockout_rounds->field_d = 515;
-        *(s8 *)((s32)knockout_rounds + 23) = 6;
-        knockout_rounds->field_18 = 8;
-        knockout_rounds->field_1a = 4;
-        knockout_rounds->field_1c = 8;
-        knockout_rounds->field_f = 0;
-        knockout_rounds->field_1e = 0;
-        knockout_rounds->field_20 = 0;
-        knockout_rounds->field_21 = 1;
-        knockout_rounds->field_22 = 0;
-        *(s32 *)((s32)knockout_rounds + 92) = 0;
-        *(s32 *)((s32)knockout_rounds + 96) = -1;
-        *(s32 *)((s32)knockout_rounds + 100) = 0;
+        knockout_rounds->round_name_id = 120;
+        knockout_rounds->fixture_round_number = 0;
+        knockout_rounds->draw_rule_flags = 0;
+        knockout_rounds->first_match_rule_flags = 515;
+        knockout_rounds->fixture_priority = 6;
+        knockout_rounds->team_count = 8;
+        knockout_rounds->tie_count = 4;
+        knockout_rounds->new_entrant_count = 8;
+        knockout_rounds->match_rule_flags = 0;
+        knockout_rounds->first_new_entrant = 0;
+        knockout_rounds->max_replays = 0;
+        knockout_rounds->legs_per_tie = 1;
+        knockout_rounds->replay_delay_days = 0;
+        knockout_rounds->match_prize_money = 0;
+        knockout_rounds->winner_prize_money = -1;
+        knockout_rounds->loser_prize_money = 0;
         set_round_day((s32)knockout_rounds, 1, 1, 10, 0, 3, this->year);
         set_round_dates_with_time((s32)knockout_rounds, 1, 14, 10, 0, 2, 2, this->year, 0);
-        *(s16 *)((s32)knockout_rounds + 111) = 130;
-        *(s16 *)((s32)knockout_rounds + 113) = 1;
-        *(s16 *)((s32)knockout_rounds + 115) = 0;
-        *(s16 *)((s32)knockout_rounds + 117) = 4;
-        *(s8 *)((s32)knockout_rounds + 127) = 6;
-        *(s16 *)((s32)knockout_rounds + 128) = 4;
-        *(s16 *)((s32)knockout_rounds + 130) = 2;
-        *(s16 *)((s32)knockout_rounds + 132) = 0;
-        *(s16 *)((s32)knockout_rounds + 119) = 7;
-        *(s16 *)((s32)knockout_rounds + 134) = 0;
-        *(s8 *)((s32)knockout_rounds + 136) = 0;
-        *(s8 *)((s32)knockout_rounds + 137) = 2;
-        *(s8 *)((s32)knockout_rounds + 138) = 7;
-        *(s32 *)((s32)knockout_rounds + 196) = 0;
-        *(s32 *)((s32)knockout_rounds + 200) = -1;
-        *(s32 *)((s32)knockout_rounds + 204) = 0;
+        knockout_rounds[1].round_name_id = 130;
+        knockout_rounds[1].fixture_round_number = 1;
+        knockout_rounds[1].draw_rule_flags = 0;
+        knockout_rounds[1].first_match_rule_flags = 4;
+        knockout_rounds[1].fixture_priority = 6;
+        knockout_rounds[1].team_count = 4;
+        knockout_rounds[1].tie_count = 2;
+        knockout_rounds[1].new_entrant_count = 0;
+        knockout_rounds[1].match_rule_flags = 7;
+        knockout_rounds[1].first_new_entrant = 0;
+        knockout_rounds[1].max_replays = 0;
+        knockout_rounds[1].legs_per_tie = 2;
+        knockout_rounds[1].replay_delay_days = 7;
+        knockout_rounds[1].match_prize_money = 0;
+        knockout_rounds[1].winner_prize_money = -1;
+        knockout_rounds[1].loser_prize_money = 0;
         set_round_day((s32)knockout_rounds, 2, 22, 10, 0, 3, this->year);
         set_round_dates_with_time((s32)knockout_rounds, 2, 28, 10, 0, 2, 2, this->year, 4);
-        *(s16 *)((s32)knockout_rounds + 217) = 2;
-        *(s16 *)((s32)knockout_rounds + 232) = 2;
-        *(s16 *)((s32)knockout_rounds + 215) = 150;
-        *(s16 *)((s32)knockout_rounds + 219) = 0;
-        *(s16 *)((s32)knockout_rounds + 221) = 3;
-        *(s8 *)((s32)knockout_rounds + 231) = 6;
-        *(s16 *)((s32)knockout_rounds + 234) = 1;
-        *(s16 *)((s32)knockout_rounds + 236) = 0;
-        *(s16 *)((s32)knockout_rounds + 223) = 0;
-        *(s16 *)((s32)knockout_rounds + 238) = 0;
-        *(s8 *)((s32)knockout_rounds + 240) = 0;
-        *(s8 *)((s32)knockout_rounds + 241) = 1;
-        *(s8 *)((s32)knockout_rounds + 242) = 0;
-        *(s32 *)((s32)knockout_rounds + 300) = 0;
-        *(s32 *)((s32)knockout_rounds + 304) = -1;
-        *(s32 *)((s32)knockout_rounds + 308) = 0;
+        knockout_rounds[2].fixture_round_number = 2;
+        knockout_rounds[2].team_count = 2;
+        knockout_rounds[2].round_name_id = 150;
+        knockout_rounds[2].draw_rule_flags = 0;
+        knockout_rounds[2].first_match_rule_flags = 3;
+        knockout_rounds[2].fixture_priority = 6;
+        knockout_rounds[2].tie_count = 1;
+        knockout_rounds[2].new_entrant_count = 0;
+        knockout_rounds[2].match_rule_flags = 0;
+        knockout_rounds[2].first_new_entrant = 0;
+        knockout_rounds[2].max_replays = 0;
+        knockout_rounds[2].legs_per_tie = 1;
+        knockout_rounds[2].replay_delay_days = 0;
+        knockout_rounds[2].match_prize_money = 0;
+        knockout_rounds[2].winner_prize_money = -1;
+        knockout_rounds[2].loser_prize_money = 0;
         return knockout_rounds;
     }
     return 0;
@@ -441,7 +441,7 @@ u32 League::add_listed_teams_nir_lge_cup()
     char *allocate_2;
     this->team_count = 5;
     allocate_2 = (char *)allocate(295);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(nir_lge_cup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 378);
@@ -488,8 +488,8 @@ u32 NirLgeCup::set_up_rules()
     base->team_label_kind = 1;
     base->prize_pool = (char *)100000;
     VirtualTable *vtable = base->vtable;
-    slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->field_3c;
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&base->round_count, (void *)&base->competition_name_id, 0);
+    slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->round_schedule_function;
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (void *)&base->round_count, (void *)&base->competition_name_id, 0);
     base->fixture_list = result;
     return 1;
 }
@@ -760,7 +760,7 @@ namespace here {
     s32 interpolate_percentage(s8, s8, s16, s16);  // fn_004bf850
 }
 
-s32 NirLgeCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, Row1573_418 *extra)
+s32 NirLgeCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, Fixture *match, MatchReportSide *extra)
 {
     if (stage_index < 3) {
         if (fate == 6) {

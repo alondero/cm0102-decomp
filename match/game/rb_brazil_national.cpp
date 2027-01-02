@@ -72,7 +72,7 @@ s8 RuleBook::record_brazil_regional_cards(PlayerCardTally *card, MatchFixture *m
         if (reds > 1) {
             Held4n14t70 regional_ban;
             person = game_date_second_word;
-            Date game_date_2 = *&game_date;
+            Date game_date_2 = game_date;
             if (build_ban_from_card((BanRecord *)&regional_ban, card, 1) != 0) {
                 ((ClubRecords2 *)((u8 *)&regional_ban + 20))->copy_date(&((T *)&game_date_2)->add_days_to_date(7));
                 *(s8 *)((u8 *)&regional_ban + 12) = -1;

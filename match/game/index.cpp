@@ -50,7 +50,7 @@ u32 find_named_record_indexes()  // fn_00601a40
     s32 count_5;
     s32 file;
     s32 memory;
-    s32 i;
+    MatchFixture *i;
     s32 name;
     s32 memory_2;
     s32 j;
@@ -457,19 +457,19 @@ u32 find_named_record_indexes()  // fn_00601a40
     SCOTTISH_LEAGUE_CUP = -1;
     A_LOWER_DIVISION = -1;
     JAPANESE_J_LEAGUE_2 = -1;
-    *(s32 *)&WORLD_CUP_OCEANIA_QUALIFYING_SECTION = -1;
-    *(s32 *)&WORLD_CUP_CONCACAF_QUALIFYING_SECTION = -1;
-    *(s32 *)&WORLD_CUP_ASIAN_QUALIFYING_SECTION = -1;
-    *(s32 *)&WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION = -1;
-    *(s32 *)&WORLD_CUP_AFRICAN_QUALIFYING_SECTION = -1;
-    *(s32 *)&WORLD_CUP_EUROPEAN_QUALIFYING_SECTION = -1;
+    WORLD_CUP_OCEANIA_QUALIFYING_SECTION = (MatchFixture *)-1;
+    WORLD_CUP_CONCACAF_QUALIFYING_SECTION = (MatchFixture *)-1;
+    WORLD_CUP_ASIAN_QUALIFYING_SECTION = (MatchFixture *)-1;
+    WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION = -1;
+    WORLD_CUP_AFRICAN_QUALIFYING_SECTION = (MatchFixture *)-1;
+    WORLD_CUP_EUROPEAN_QUALIFYING_SECTION = (MatchFixture *)-1;
     EUROPEAN_CHAMPIONSHIP_QUALIFYING = -1;
     ASIAN_CUP_QUALIFYING = -1;
     FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES = -1;
     ASIAN_CUP = -1;
     _B_INTERNATIONAL = -1;
     UNDER_21_INTERNATIONAL = -1;
-    *(s32 *)&FIFA_WORLD_CUP = -1;
+    FIFA_WORLD_CUP = -1;
     FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES = -1;
     EUROPEAN_FOOTBALL_CHAMPIONSHIP = -1;
     COPA_AMERICA = -1;
@@ -1362,74 +1362,74 @@ u32 find_named_record_indexes()  // fn_00601a40
     STUTTGARTER_KICKERS_II = -1;
     if (colour_count > 0) {
         do {
-            value_9 = (*(s32 *)&colours) + count_7 * 58 + 4;
-            if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_1)) == 0) {
+            value_9 = (s32)colours + count_7 * 58 + 4;
+            if (string_length_checked((char *)value_9, find_named_record_indexes_text_1) == 0) {
                 COLOUR_BLACK = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_2)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_2) == 0) {
                 COLOUR_WHITE = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_3)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_3) == 0) {
                 COLOUR_GREY_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_4)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_4) == 0) {
                 COLOUR_GREY_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_5)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_5) == 0) {
                 COLOUR_GREY_3 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_6)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_6) == 0) {
                 COLOUR_RED_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_7)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_7) == 0) {
                 COLOUR_RED_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_8)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_8) == 0) {
                 COLOUR_RED_3 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_9)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_9) == 0) {
                 COLOUR_RED_4 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_10)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_10) == 0) {
                 COLOUR_ORANGE_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_11)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_11) == 0) {
                 COLOUR_ORANGE_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_12)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_12) == 0) {
                 COLOUR_YELLOW_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_13)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_13) == 0) {
                 COLOUR_YELLOW_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_14)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_14) == 0) {
                 COLOUR_GREEN_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_15)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_15) == 0) {
                 COLOUR_GREEN_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_16)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_16) == 0) {
                 COLOUR_GREEN_3 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_17)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_17) == 0) {
                 COLOUR_GREEN_4 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_18)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_18) == 0) {
                 COLOUR_GREEN_5 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_19)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_19) == 0) {
                 COLOUR_BLUE_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_20)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_20) == 0) {
                 COLOUR_BLUE_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_21)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_21) == 0) {
                 COLOUR_BLUE_3 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_22)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_22) == 0) {
                 COLOUR_BLUE_4 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_23)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_23) == 0) {
                 COLOUR_BLUE_5 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_24)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_24) == 0) {
                 COLOUR_PURPLE_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_25)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_25) == 0) {
                 COLOUR_PURPLE_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_26)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_26) == 0) {
                 COLOUR_PURPLE_3 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_27)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_27) == 0) {
                 COLOUR_PURPLE_4 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_28)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_28) == 0) {
                 COLOUR_BROWN_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_29)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_29) == 0) {
                 COLOUR_BROWN_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_30)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_30) == 0) {
                 COLOUR_PINK = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_31)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_31) == 0) {
                 COLOUR_GOLD = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_32)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_32) == 0) {
                 COLOUR_CYAN_1 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_33)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_33) == 0) {
                 COLOUR_CYAN_2 = count_7;
-            } else if (string_length_checked((char *)value_9, (char *)((u32)find_named_record_indexes_text_34)) == 0) {
+            } else if (string_length_checked((char *)value_9, find_named_record_indexes_text_34) == 0) {
                 COLOUR_AMBER = count_7;
             }
             count_7++;
@@ -1437,7 +1437,7 @@ u32 find_named_record_indexes()  // fn_00601a40
         value = -1;
     }
     if (current_language != 0) {
-        file = (s32)open_file((char *)((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)language_names_file))), (char *)((u32)binary_read_mode));
+        file = (s32)open_file(build_file_path(data_folder, language_names_file), binary_read_mode);
         if (file != 0) {
             file_signature = read_file_signature((char *)file);
             here::read_file((u32)frame.text_0, 32, 1, file);
@@ -1460,8 +1460,8 @@ u32 find_named_record_indexes()  // fn_00601a40
                 count_6 = 0;
                 name_5 = memory_6;
                 while (1) {
-                    value_4 = (*(s32 *)&club_original_indexes);
-                    value_5 = *(s32 *)&club_count;
+                    value_4 = (s32)club_original_indexes;
+                    value_5 = club_count;
                     if (value_4 == 0) {
                         value_5 = *(s32 *)frame.text_0;
                     }
@@ -1488,17 +1488,17 @@ u32 find_named_record_indexes()  // fn_00601a40
                 here::read_file(memory_5, 186, *(s32 *)(frame.text_0 + 4), file);
                 value_3 = memory_5;
                 for (n = 0; n < *(s32 *)(frame.text_0 + 4); n = n + 1, value_3 = value_3 + 186) {
-                    if (string_length_checked((char *)value_3, (char *)((u32)africa_region_name)) == 0) {
+                    if (string_length_checked((char *)value_3, africa_region_name) == 0) {
                         AFRICA = n;
-                    } else if (string_length_checked((char *)value_3, (char *)((u32)asia_region_name)) == 0) {
+                    } else if (string_length_checked((char *)value_3, asia_region_name) == 0) {
                         ASIA = n;
-                    } else if (string_length_checked((char *)value_3, (char *)((u32)find_named_record_indexes_text_35)) == 0) {
+                    } else if (string_length_checked((char *)value_3, find_named_record_indexes_text_35) == 0) {
                         EUROPE = n;
-                    } else if (string_length_checked((char *)value_3, (char *)((u32)north_america_region_name)) == 0) {
+                    } else if (string_length_checked((char *)value_3, north_america_region_name) == 0) {
                         NORTH_AMERICA = n;
-                    } else if (string_length_checked((char *)value_3, (char *)((u32)oceania_region_name)) == 0) {
+                    } else if (string_length_checked((char *)value_3, oceania_region_name) == 0) {
                         OCEANIA = n;
-                    } else if (string_length_checked((char *)value_3, (char *)((u32)south_america_region_name)) == 0) {
+                    } else if (string_length_checked((char *)value_3, south_america_region_name) == 0) {
                         SOUTH_AMERICA = n;
                     }
                 }
@@ -1547,8 +1547,8 @@ u32 find_named_record_indexes()  // fn_00601a40
             if (memory != 0) {
                 here::read_file(memory, 83, *(s32 *)(frame.text_0 + 20), file);
                 name = memory;
-                for (i = 0; i < *(s32 *)(frame.text_0 + 20); i = i + 1, name = name + 83) {
-                    here::set_competition_index(name, i);
+                for (i = 0; (s32)i < *(s32 *)(frame.text_0 + 20); i = (MatchFixture *)((s32)i + 1), name = name + 83) {
+                    here::set_competition_index(name, (s32)i);
                 }
                 free_memory(memory);
                 here::close_file(file);
@@ -1562,17 +1562,17 @@ u32 find_named_record_indexes()  // fn_00601a40
         }
     }
     count_5 = 0;
-    if (*(s32 *)&nation_count > 0) {
+    if (nation_count > 0) {
         do {
-            set_nation_index((char *)((*(s32 *)&nations) + count_5 * 290 + 4), count_5);
+            set_nation_index(nations[count_5].name, count_5);
             count_5++;
-        } while (count_5 < *(s32 *)&nation_count);
+        } while (count_5 < nation_count);
         value = -1;
     }
     count_4 = 0;
     if (competition_count_2 - 127 > 0) {
         do {
-            here::set_competition_index((*(s32 *)&competitions) + count_4 * 107 + 4, count_4);
+            here::set_competition_index((s32)competitions[count_4].name, count_4);
             count_4++;
         } while (count_4 < competition_count_2 - 127);
         value = -1;
@@ -1580,18 +1580,18 @@ u32 find_named_record_indexes()  // fn_00601a40
     count_3 = 0;
     if (continent_count > 0) {
         do {
-            value_2 = (*(s32 *)&continents) + count_3 * 198 + 4;
-            if (string_length_checked((char *)value_2, (char *)((u32)africa_region_name)) == 0) {
+            value_2 = (s32)continents[count_3].name;
+            if (string_length_checked((char *)value_2, africa_region_name) == 0) {
                 AFRICA = count_3;
-            } else if (string_length_checked((char *)value_2, (char *)((u32)asia_region_name)) == 0) {
+            } else if (string_length_checked((char *)value_2, asia_region_name) == 0) {
                 ASIA = count_3;
-            } else if (string_length_checked((char *)value_2, (char *)((u32)find_named_record_indexes_text_35)) == 0) {
+            } else if (string_length_checked((char *)value_2, find_named_record_indexes_text_35) == 0) {
                 EUROPE = count_3;
-            } else if (string_length_checked((char *)value_2, (char *)((u32)north_america_region_name)) == 0) {
+            } else if (string_length_checked((char *)value_2, north_america_region_name) == 0) {
                 NORTH_AMERICA = count_3;
-            } else if (string_length_checked((char *)value_2, (char *)((u32)oceania_region_name)) == 0) {
+            } else if (string_length_checked((char *)value_2, oceania_region_name) == 0) {
                 OCEANIA = count_3;
-            } else if (string_length_checked((char *)value_2, (char *)((u32)south_america_region_name)) == 0) {
+            } else if (string_length_checked((char *)value_2, south_america_region_name) == 0) {
                 SOUTH_AMERICA = count_3;
             }
             count_3++;
@@ -1601,17 +1601,17 @@ u32 find_named_record_indexes()  // fn_00601a40
     count_2 = 0;
     if (total_awards > 0) {
         do {
-            here::set_award_index((*(s32 *)&all_awards) + count_2 * 101 + 4, count_2);
+            here::set_award_index((s32)all_awards + count_2 * 101 + 4, count_2);
             count_2++;
         } while (count_2 < total_awards);
         value = -1;
     }
     count = 0;
-    if (*(s32 *)&club_count > 0) {
+    if (club_count > 0) {
         do {
-            here::set_club_index(count * 581 + *(s32 *)&clubs + 4, count);
+            here::set_club_index((s32)clubs[count].name, count);
             count++;
-        } while (count < *(s32 *)&club_count);
+        } while (count < club_count);
         go_on:;
         value = -1;
     }
@@ -1620,10 +1620,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_WHITE == value) {
@@ -1631,10 +1631,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREY_1 == value) {
@@ -1642,10 +1642,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_3[256];
             u8 file_type_4[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_3, (char *)file_type_4);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_4, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREY_2 == value) {
@@ -1653,10 +1653,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_5[256];
             u8 file_type_6[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_5), (char *)((s32)file_type_6));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_5, (char *)file_type_6);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_5, file_type_6, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREY_3 == value) {
@@ -1664,10 +1664,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_7[256];
             u8 file_type_8[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_7), (char *)((s32)file_type_8));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_7, (char *)file_type_8);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_7, file_type_8, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_RED_1 == value) {
@@ -1675,10 +1675,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_9[256];
             u8 file_type_10[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_9), (char *)((s32)file_type_10));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_9, (char *)file_type_10);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_9, file_type_10, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_RED_2 == value) {
@@ -1686,10 +1686,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_11[256];
             u8 file_type_12[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_11), (char *)((s32)file_type_12));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_11, (char *)file_type_12);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_11, file_type_12, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_RED_3 == value) {
@@ -1697,10 +1697,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_13[256];
             u8 file_type_14[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_13), (char *)((s32)file_type_14));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_13, (char *)file_type_14);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_13, file_type_14, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_ORANGE_1 == value) {
@@ -1708,10 +1708,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_15[256];
             u8 file_type_16[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_15), (char *)((s32)file_type_16));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_15, (char *)file_type_16);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_15, file_type_16, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_ORANGE_2 == value) {
@@ -1719,10 +1719,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_17[256];
             u8 file_type_18[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_17), (char *)((s32)file_type_18));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_17, (char *)file_type_18);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_17, file_type_18, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_YELLOW_1 == value) {
@@ -1730,10 +1730,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_19[256];
             u8 file_type_20[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_19), (char *)((s32)file_type_20));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_19, (char *)file_type_20);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_19, file_type_20, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_YELLOW_2 == value) {
@@ -1741,10 +1741,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_21[256];
             u8 file_type_22[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_21), (char *)((s32)file_type_22));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_21, (char *)file_type_22);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_21, file_type_22, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREEN_1 == value) {
@@ -1752,10 +1752,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_23[256];
             u8 file_type_24[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_23), (char *)((s32)file_type_24));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_23, (char *)file_type_24);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_23, file_type_24, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREEN_2 == value) {
@@ -1763,10 +1763,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_25[256];
             u8 file_type_26[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_25), (char *)((s32)file_type_26));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_25, (char *)file_type_26);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_25, file_type_26, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREEN_3 == value) {
@@ -1774,10 +1774,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_27[256];
             u8 file_type_28[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_27), (char *)((s32)file_type_28));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_27, (char *)file_type_28);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_27, file_type_28, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GREEN_4 == value) {
@@ -1785,10 +1785,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_29[256];
             u8 file_type_30[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_29), (char *)((s32)file_type_30));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_29, (char *)file_type_30);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_29, file_type_30, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BLUE_1 == value) {
@@ -1796,10 +1796,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_31[256];
             u8 file_type_32[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_31), (char *)((s32)file_type_32));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_31, (char *)file_type_32);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_31, file_type_32, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BLUE_2 == value) {
@@ -1807,10 +1807,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_33[256];
             u8 file_type_34[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_33), (char *)((s32)file_type_34));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_33, (char *)file_type_34);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_33, file_type_34, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BLUE_3 == value) {
@@ -1818,10 +1818,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_35[256];
             u8 file_type_36[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_35), (char *)((s32)file_type_36));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_35, (char *)file_type_36);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_35, file_type_36, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BLUE_4 == value) {
@@ -1829,10 +1829,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_37[256];
             u8 file_type_38[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_37), (char *)((s32)file_type_38));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_37, (char *)file_type_38);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_37, file_type_38, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BLUE_5 == value) {
@@ -1840,10 +1840,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_39[256];
             u8 file_type_40[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_39), (char *)((s32)file_type_40));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_39, (char *)file_type_40);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_39, file_type_40, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_PURPLE_1 == value) {
@@ -1851,10 +1851,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_41[256];
             u8 file_type_42[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_41), (char *)((s32)file_type_42));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_41, (char *)file_type_42);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_41, file_type_42, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_PURPLE_2 == value) {
@@ -1862,10 +1862,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_43[256];
             u8 file_type_44[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_43), (char *)((s32)file_type_44));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_43, (char *)file_type_44);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_43, file_type_44, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_PURPLE_3 == value) {
@@ -1873,10 +1873,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_45[256];
             u8 file_type_46[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_45), (char *)((s32)file_type_46));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_45, (char *)file_type_46);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_45, file_type_46, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_PURPLE_4 == value) {
@@ -1884,10 +1884,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_47[256];
             u8 file_type_48[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_47), (char *)((s32)file_type_48));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_47, (char *)file_type_48);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_47, file_type_48, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BROWN_1 == value) {
@@ -1895,10 +1895,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_49[256];
             u8 file_type_50[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_49), (char *)((s32)file_type_50));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_49, (char *)file_type_50);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_49, file_type_50, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_BROWN_2 == value) {
@@ -1906,10 +1906,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_51[256];
             u8 file_type_52[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_51), (char *)((s32)file_type_52));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_51, (char *)file_type_52);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_51, file_type_52, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_PINK == value) {
@@ -1917,10 +1917,10 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_53[256];
             u8 file_type_54[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_53), (char *)((s32)file_type_54));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_53, (char *)file_type_54);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_53, file_type_54, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (COLOUR_GOLD == value) {
@@ -1928,3807 +1928,3807 @@ u32 find_named_record_indexes()  // fn_00601a40
         {
             u8 file_name_55[256];
             u8 file_type_56[256];
-            split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_55), (char *)((s32)file_type_56));
+            split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_55, (char *)file_type_56);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_55, file_type_56, 0x16b1);
             here::show_message((u32)error_title, (u32)message_text, drive);
-            *(s32 *)&left_button_down = drive;
+            left_button_down = drive;
         }
     }
     if (AFGHANISTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_65));
+        report_missing_index(find_named_record_indexes_text_65);
     }
     if (ALBANIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_66));
+        report_missing_index(find_named_record_indexes_text_66);
     }
     if (ALGERIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_67));
+        report_missing_index(find_named_record_indexes_text_67);
     }
     if (ANDORRA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_68));
+        report_missing_index(find_named_record_indexes_text_68);
     }
     if (ANGOLA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_69));
+        report_missing_index(find_named_record_indexes_text_69);
     }
     if (ANTIGUA_BARBUDA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_70));
+        report_missing_index(find_named_record_indexes_text_70);
     }
     if (ARGENTINA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_71));
+        report_missing_index(find_named_record_indexes_text_71);
     }
     if (ARMENIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_72));
+        report_missing_index(find_named_record_indexes_text_72);
     }
     if (ARUBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_73));
+        report_missing_index(find_named_record_indexes_text_73);
     }
     if (AUSTRALIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_74));
+        report_missing_index(find_named_record_indexes_text_74);
     }
     if (AUSTRIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_75));
+        report_missing_index(find_named_record_indexes_text_75);
     }
     if (AZERBAIJAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_76));
+        report_missing_index(find_named_record_indexes_text_76);
     }
     if (THE_BAHAMAS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_77));
+        report_missing_index(find_named_record_indexes_text_77);
     }
     if (BAHRAIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_78));
+        report_missing_index(find_named_record_indexes_text_78);
     }
     if (BANGLADESH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_79));
+        report_missing_index(find_named_record_indexes_text_79);
     }
     if (BARBADOS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_80));
+        report_missing_index(find_named_record_indexes_text_80);
     }
     if (BELARUS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_81));
+        report_missing_index(find_named_record_indexes_text_81);
     }
     if (BELGIUM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_82));
+        report_missing_index(find_named_record_indexes_text_82);
     }
     if (BELIZE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_83));
+        report_missing_index(find_named_record_indexes_text_83);
     }
     if (BENIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_84));
+        report_missing_index(find_named_record_indexes_text_84);
     }
     if (BERMUDA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_85));
+        report_missing_index(find_named_record_indexes_text_85);
     }
     if (BOLIVIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_86));
+        report_missing_index(find_named_record_indexes_text_86);
     }
     if (BOSNIA_HERZEGOVINA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_87));
+        report_missing_index(find_named_record_indexes_text_87);
     }
     if (BOTSWANA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_88));
+        report_missing_index(find_named_record_indexes_text_88);
     }
     if (BRAZIL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_89));
+        report_missing_index(find_named_record_indexes_text_89);
     }
     if (BRUNEI_DARUSSALAM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_90));
+        report_missing_index(find_named_record_indexes_text_90);
     }
     if (BULGARIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_91));
+        report_missing_index(find_named_record_indexes_text_91);
     }
     if (BURKINO_FASO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_92));
+        report_missing_index(find_named_record_indexes_text_92);
     }
     if (BURUNDI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_93));
+        report_missing_index(find_named_record_indexes_text_93);
     }
     if (COMMONWEALTH_OF_SOVIET_STATES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_94));
+        report_missing_index(find_named_record_indexes_text_94);
     }
     if (CAMEROON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_95));
+        report_missing_index(find_named_record_indexes_text_95);
     }
     if (CANADA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_96));
+        report_missing_index(find_named_record_indexes_text_96);
     }
     if (CAPE_VERDE_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_97));
+        report_missing_index(find_named_record_indexes_text_97);
     }
     if (CAYMAN_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_98));
+        report_missing_index(find_named_record_indexes_text_98);
     }
     if (CENTRAL_AFRICAN_REPUBLIC == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_99));
+        report_missing_index(find_named_record_indexes_text_99);
     }
     if (CHAD == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_100));
+        report_missing_index(find_named_record_indexes_text_100);
     }
     if (CHILE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_101));
+        report_missing_index(find_named_record_indexes_text_101);
     }
     if (CHINA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_102));
+        report_missing_index(find_named_record_indexes_text_102);
     }
     if (COLOMBIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_103));
+        report_missing_index(find_named_record_indexes_text_103);
     }
     if (THE_CONGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_104));
+        report_missing_index(find_named_record_indexes_text_104);
     }
     if (COOK_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_105));
+        report_missing_index(find_named_record_indexes_text_105);
     }
     if (COSTA_RICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_106));
+        report_missing_index(find_named_record_indexes_text_106);
     }
     if (CROATIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_107));
+        report_missing_index(find_named_record_indexes_text_107);
     }
     if (CUBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_108));
+        report_missing_index(find_named_record_indexes_text_108);
     }
     if (CYPRUS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_109));
+        report_missing_index(find_named_record_indexes_text_109);
     }
     if (CZECH_REPUBLIC == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_110));
+        report_missing_index(find_named_record_indexes_text_110);
     }
     if (CZECHOSLOVAKIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_111));
+        report_missing_index(find_named_record_indexes_text_111);
     }
     if (DENMARK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_112));
+        report_missing_index(find_named_record_indexes_text_112);
     }
     if (DJIBOUTI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_113));
+        report_missing_index(find_named_record_indexes_text_113);
     }
     if (DOMINICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_114));
+        report_missing_index(find_named_record_indexes_text_114);
     }
     if (DOMINICAN_REPUBLIC == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_115));
+        report_missing_index(find_named_record_indexes_text_115);
     }
     if (EAST_GERMANY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_116));
+        report_missing_index(find_named_record_indexes_text_116);
     }
     if (ECUADOR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_117));
+        report_missing_index(find_named_record_indexes_text_117);
     }
     if (EGYPT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_118));
+        report_missing_index(find_named_record_indexes_text_118);
     }
     if (REPUBLIC_OF_IRELAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_119));
+        report_missing_index(find_named_record_indexes_text_119);
     }
     if (EL_SALVADOR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_120));
+        report_missing_index(find_named_record_indexes_text_120);
     }
     if (ENGLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_121));
+        report_missing_index(find_named_record_indexes_text_121);
     }
     if (EQUATORIAL_GUINEA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_122));
+        report_missing_index(find_named_record_indexes_text_122);
     }
     if (ESTONIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_123));
+        report_missing_index(find_named_record_indexes_text_123);
     }
     if (ETHIOPIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_124));
+        report_missing_index(find_named_record_indexes_text_124);
     }
     if (FAROE_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_125));
+        report_missing_index(find_named_record_indexes_text_125);
     }
     if (FIJI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_126));
+        report_missing_index(find_named_record_indexes_text_126);
     }
     if (FINLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_127));
+        report_missing_index(find_named_record_indexes_text_127);
     }
     if (FRANCE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_128));
+        report_missing_index(find_named_record_indexes_text_128);
     }
     if (FYR_OF_MACEDONIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_129));
+        report_missing_index(find_named_record_indexes_text_129);
     }
     if (GABON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_130));
+        report_missing_index(find_named_record_indexes_text_130);
     }
     if (THE_GAMBIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_131));
+        report_missing_index(find_named_record_indexes_text_131);
     }
     if (GEORGIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_132));
+        report_missing_index(find_named_record_indexes_text_132);
     }
     if (GERMANY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_133));
+        report_missing_index(find_named_record_indexes_text_133);
     }
     if (GHANA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_134));
+        report_missing_index(find_named_record_indexes_text_134);
     }
     if (GREECE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_135));
+        report_missing_index(find_named_record_indexes_text_135);
     }
     if (GRENADA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_136));
+        report_missing_index(find_named_record_indexes_text_136);
     }
     if (GUATEMALA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_137));
+        report_missing_index(find_named_record_indexes_text_137);
     }
     if (GUINEA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_138));
+        report_missing_index(find_named_record_indexes_text_138);
     }
     if (GUINEA_BISSAU == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_139));
+        report_missing_index(find_named_record_indexes_text_139);
     }
     if (GUYANA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_140));
+        report_missing_index(find_named_record_indexes_text_140);
     }
     if (HAITI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_141));
+        report_missing_index(find_named_record_indexes_text_141);
     }
     if (HOLLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_142));
+        report_missing_index(find_named_record_indexes_text_142);
     }
     if (HONDURAS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_143));
+        report_missing_index(find_named_record_indexes_text_143);
     }
     if (HONG_KONG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_144));
+        report_missing_index(find_named_record_indexes_text_144);
     }
     if (HUNGARY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_145));
+        report_missing_index(find_named_record_indexes_text_145);
     }
     if (ICELAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_146));
+        report_missing_index(find_named_record_indexes_text_146);
     }
     if (INDIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_147));
+        report_missing_index(find_named_record_indexes_text_147);
     }
     if (INDONESIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_148));
+        report_missing_index(find_named_record_indexes_text_148);
     }
     if (IRAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_149));
+        report_missing_index(find_named_record_indexes_text_149);
     }
     if (IRAQ == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_150));
+        report_missing_index(find_named_record_indexes_text_150);
     }
     if (ISRAEL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_151));
+        report_missing_index(find_named_record_indexes_text_151);
     }
     if (ITALY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_152));
+        report_missing_index(find_named_record_indexes_text_152);
     }
     if (IVORY_COAST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_153));
+        report_missing_index(find_named_record_indexes_text_153);
     }
     if (JAMAICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_154));
+        report_missing_index(find_named_record_indexes_text_154);
     }
     if (JAPAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_155));
+        report_missing_index(find_named_record_indexes_text_155);
     }
     if (JORDAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_156));
+        report_missing_index(find_named_record_indexes_text_156);
     }
     if (KAMPUCHEA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_157));
+        report_missing_index(find_named_record_indexes_text_157);
     }
     if (KAZAKHSTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_158));
+        report_missing_index(find_named_record_indexes_text_158);
     }
     if (KENYA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_159));
+        report_missing_index(find_named_record_indexes_text_159);
     }
     if (KUWAIT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_160));
+        report_missing_index(find_named_record_indexes_text_160);
     }
     if (KYRGYZSTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_161));
+        report_missing_index(find_named_record_indexes_text_161);
     }
     if (LAOS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_162));
+        report_missing_index(find_named_record_indexes_text_162);
     }
     if (LATVIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_163));
+        report_missing_index(find_named_record_indexes_text_163);
     }
     if (LEBANON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_164));
+        report_missing_index(find_named_record_indexes_text_164);
     }
     if (LESOTHO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_165));
+        report_missing_index(find_named_record_indexes_text_165);
     }
     if (LIBERIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_166));
+        report_missing_index(find_named_record_indexes_text_166);
     }
     if (LIBYA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_167));
+        report_missing_index(find_named_record_indexes_text_167);
     }
     if (LIECHTENSTEIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_168));
+        report_missing_index(find_named_record_indexes_text_168);
     }
     if (LITHUANIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_169));
+        report_missing_index(find_named_record_indexes_text_169);
     }
     if (LUXEMBOURG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_170));
+        report_missing_index(find_named_record_indexes_text_170);
     }
     if (MACAU == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_171));
+        report_missing_index(find_named_record_indexes_text_171);
     }
     if (MADAGASCAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_172));
+        report_missing_index(find_named_record_indexes_text_172);
     }
     if (MALAWI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_173));
+        report_missing_index(find_named_record_indexes_text_173);
     }
     if (MALAYSIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_174));
+        report_missing_index(find_named_record_indexes_text_174);
     }
     if (MALDIVES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_175));
+        report_missing_index(find_named_record_indexes_text_175);
     }
     if (MALI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_176));
+        report_missing_index(find_named_record_indexes_text_176);
     }
     if (MALTA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_177));
+        report_missing_index(find_named_record_indexes_text_177);
     }
     if (MAURITANIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_178));
+        report_missing_index(find_named_record_indexes_text_178);
     }
     if (MAURITIUS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_179));
+        report_missing_index(find_named_record_indexes_text_179);
     }
     if (MEXICO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_180));
+        report_missing_index(find_named_record_indexes_text_180);
     }
     if (MOLDOVA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_181));
+        report_missing_index(find_named_record_indexes_text_181);
     }
     if (MOROCCO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_182));
+        report_missing_index(find_named_record_indexes_text_182);
     }
     if (MOZAMBIQUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_183));
+        report_missing_index(find_named_record_indexes_text_183);
     }
     if (MYANMAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_184));
+        report_missing_index(find_named_record_indexes_text_184);
     }
     if (NORTHERN_IRELAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_185));
+        report_missing_index(find_named_record_indexes_text_185);
     }
     if (NAMIBIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_186));
+        report_missing_index(find_named_record_indexes_text_186);
     }
     if (NEPAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_187));
+        report_missing_index(find_named_record_indexes_text_187);
     }
     if (NETHERLANDS_ANTILLES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_188));
+        report_missing_index(find_named_record_indexes_text_188);
     }
     if (NEW_ZEALAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_189));
+        report_missing_index(find_named_record_indexes_text_189);
     }
     if (NICARAGUA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_190));
+        report_missing_index(find_named_record_indexes_text_190);
     }
     if (NIGER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_191));
+        report_missing_index(find_named_record_indexes_text_191);
     }
     if (NIGERIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_192));
+        report_missing_index(find_named_record_indexes_text_192);
     }
     if (NORTH_KOREA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_193));
+        report_missing_index(find_named_record_indexes_text_193);
     }
     if (NORWAY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_194));
+        report_missing_index(find_named_record_indexes_text_194);
     }
     if (OMAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_195));
+        report_missing_index(find_named_record_indexes_text_195);
     }
     if (PAKISTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_196));
+        report_missing_index(find_named_record_indexes_text_196);
     }
     if (PALESTINE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_197));
+        report_missing_index(find_named_record_indexes_text_197);
     }
     if (PANAMA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_198));
+        report_missing_index(find_named_record_indexes_text_198);
     }
     if (PAPUA_NEW_GUINEA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_199));
+        report_missing_index(find_named_record_indexes_text_199);
     }
     if (PARAGUAY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_200));
+        report_missing_index(find_named_record_indexes_text_200);
     }
     if (PAYS_BASQUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_201));
+        report_missing_index(find_named_record_indexes_text_201);
     }
     if (PERU == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_202));
+        report_missing_index(find_named_record_indexes_text_202);
     }
     if (THE_PHILIPPINES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_203));
+        report_missing_index(find_named_record_indexes_text_203);
     }
     if (POLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_204));
+        report_missing_index(find_named_record_indexes_text_204);
     }
     if (PORTUGAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_205));
+        report_missing_index(find_named_record_indexes_text_205);
     }
     if (PUERTO_RICO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_206));
+        report_missing_index(find_named_record_indexes_text_206);
     }
     if (QATAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_207));
+        report_missing_index(find_named_record_indexes_text_207);
     }
     if (DEMOCRATIC_REPUBLIC_OF_CONGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_208));
+        report_missing_index(find_named_record_indexes_text_208);
     }
     if (ROMANIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_209));
+        report_missing_index(find_named_record_indexes_text_209);
     }
     if (RUSSIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_210));
+        report_missing_index(find_named_record_indexes_text_210);
     }
     if (RWANDA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_211));
+        report_missing_index(find_named_record_indexes_text_211);
     }
     if (SAN_MARINO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_212));
+        report_missing_index(find_named_record_indexes_text_212);
     }
     if (SAO_TOME_PRINCIPE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_213));
+        report_missing_index(find_named_record_indexes_text_213);
     }
     if (SAUDI_ARABIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_214));
+        report_missing_index(find_named_record_indexes_text_214);
     }
     if (SCOTLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_215));
+        report_missing_index(find_named_record_indexes_text_215);
     }
     if (SENEGAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_216));
+        report_missing_index(find_named_record_indexes_text_216);
     }
     if (SEYCHELLES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_217));
+        report_missing_index(find_named_record_indexes_text_217);
     }
     if (SIERRA_LEONE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_218));
+        report_missing_index(find_named_record_indexes_text_218);
     }
     if (SINGAPORE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_219));
+        report_missing_index(find_named_record_indexes_text_219);
     }
     if (SLOVAKIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_220));
+        report_missing_index(find_named_record_indexes_text_220);
     }
     if (SLOVENIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_221));
+        report_missing_index(find_named_record_indexes_text_221);
     }
     if (SOLOMON_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_222));
+        report_missing_index(find_named_record_indexes_text_222);
     }
     if (SOMALIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_223));
+        report_missing_index(find_named_record_indexes_text_223);
     }
     if (SOUTH_AFRICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_224));
+        report_missing_index(find_named_record_indexes_text_224);
     }
     if (SOUTH_KOREA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_225));
+        report_missing_index(find_named_record_indexes_text_225);
     }
     if (SPAIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_226));
+        report_missing_index(find_named_record_indexes_text_226);
     }
     if (SRI_LANKA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_227));
+        report_missing_index(find_named_record_indexes_text_227);
     }
     if (ST_KITTS_NEVIS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_228));
+        report_missing_index(find_named_record_indexes_text_228);
     }
     if (SAINT_LUCIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_229));
+        report_missing_index(find_named_record_indexes_text_229);
     }
     if (ST_VINCENT_THE_GRENADINES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_230));
+        report_missing_index(find_named_record_indexes_text_230);
     }
     if (SUDAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_231));
+        report_missing_index(find_named_record_indexes_text_231);
     }
     if (SURINAM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_232));
+        report_missing_index(find_named_record_indexes_text_232);
     }
     if (SWAZILAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_233));
+        report_missing_index(find_named_record_indexes_text_233);
     }
     if (SWEDEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_234));
+        report_missing_index(find_named_record_indexes_text_234);
     }
     if (SWITZERLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_235));
+        report_missing_index(find_named_record_indexes_text_235);
     }
     if (SYRIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_236));
+        report_missing_index(find_named_record_indexes_text_236);
     }
     if (TAHITI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_237));
+        report_missing_index(find_named_record_indexes_text_237);
     }
     if (TAIWAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_238));
+        report_missing_index(find_named_record_indexes_text_238);
     }
     if (TAJIKISTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_239));
+        report_missing_index(find_named_record_indexes_text_239);
     }
     if (TANZANIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_240));
+        report_missing_index(find_named_record_indexes_text_240);
     }
     if (THAILAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_241));
+        report_missing_index(find_named_record_indexes_text_241);
     }
     if (TIMOR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_242));
+        report_missing_index(find_named_record_indexes_text_242);
     }
     if (TOGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_243));
+        report_missing_index(find_named_record_indexes_text_243);
     }
     if (TONGA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_244));
+        report_missing_index(find_named_record_indexes_text_244);
     }
     if (TRINIDAD_TOBAGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_245));
+        report_missing_index(find_named_record_indexes_text_245);
     }
     if (TUNISIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_246));
+        report_missing_index(find_named_record_indexes_text_246);
     }
     if (TURKEY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_247));
+        report_missing_index(find_named_record_indexes_text_247);
     }
     if (TURKMENISTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_248));
+        report_missing_index(find_named_record_indexes_text_248);
     }
     if (UNITED_ARAB_EMIRATES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_249));
+        report_missing_index(find_named_record_indexes_text_249);
     }
     if (SOVIET_UNION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_250));
+        report_missing_index(find_named_record_indexes_text_250);
     }
     if (UGANDA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_251));
+        report_missing_index(find_named_record_indexes_text_251);
     }
     if (UKRAINE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_252));
+        report_missing_index(find_named_record_indexes_text_252);
     }
     if (URUGUAY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_253));
+        report_missing_index(find_named_record_indexes_text_253);
     }
     if (UNITED_STATES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_254));
+        report_missing_index(find_named_record_indexes_text_254);
     }
     if (UZBEKISTAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_255));
+        report_missing_index(find_named_record_indexes_text_255);
     }
     if (VANUATU == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_256));
+        report_missing_index(find_named_record_indexes_text_256);
     }
     if (VENEZUELA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_257));
+        report_missing_index(find_named_record_indexes_text_257);
     }
     if (VIETNAM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_258));
+        report_missing_index(find_named_record_indexes_text_258);
     }
     if (WEST_GERMANY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_259));
+        report_missing_index(find_named_record_indexes_text_259);
     }
     if (WALES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_260));
+        report_missing_index(find_named_record_indexes_text_260);
     }
     if (WESTERN_SAMOA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_261));
+        report_missing_index(find_named_record_indexes_text_261);
     }
     if (YEMEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_262));
+        report_missing_index(find_named_record_indexes_text_262);
     }
     if (YUGOSLAVIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_263));
+        report_missing_index(find_named_record_indexes_text_263);
     }
     if (ZAIRE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_264));
+        report_missing_index(find_named_record_indexes_text_264);
     }
     if (ZAMBIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_265));
+        report_missing_index(find_named_record_indexes_text_265);
     }
     if (ZIMBABWE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_266));
+        report_missing_index(find_named_record_indexes_text_266);
     }
     if (AMERICAN_SAMOA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_267));
+        report_missing_index(find_named_record_indexes_text_267);
     }
     if (NEW_CALEDONIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_268));
+        report_missing_index(find_named_record_indexes_text_268);
     }
     if (BRITISH_VIRGIN_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_269));
+        report_missing_index(find_named_record_indexes_text_269);
     }
     if (TURKS_AND_CAICOS_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_270));
+        report_missing_index(find_named_record_indexes_text_270);
     }
     if (US_VIRGIN_ISLANDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_271));
+        report_missing_index(find_named_record_indexes_text_271);
     }
     if (ANGUILLA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_272));
+        report_missing_index(find_named_record_indexes_text_272);
     }
     if (MONTSERRAT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_273));
+        report_missing_index(find_named_record_indexes_text_273);
     }
     if (FRENCH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_274));
+        report_missing_index(find_named_record_indexes_text_274);
     }
     if (GERMAN_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_275));
+        report_missing_index(find_named_record_indexes_text_275);
     }
     if (GERMAN_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_276));
+        report_missing_index(find_named_record_indexes_text_276);
     }
     if (GERMAN_REGIONAL_DIVISION_WEST_SOUTHWEST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_277));
+        report_missing_index(find_named_record_indexes_text_277);
     }
     if (GERMAN_REGIONAL_DIVISION_EAST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_278));
+        report_missing_index(find_named_record_indexes_text_278);
     }
     if (GERMAN_REGIONAL_DIVISION_NORTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_279));
+        report_missing_index(find_named_record_indexes_text_279);
     }
     if (GERMAN_REGIONAL_DIVISION_SOUTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_280));
+        report_missing_index(find_named_record_indexes_text_280);
     }
     if (GERMAN_REGIONAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_281));
+        report_missing_index(find_named_record_indexes_text_281);
     }
     if (DUTCH_KPN_TELECOMPETITION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_282));
+        report_missing_index(find_named_record_indexes_text_282);
     }
     if (DUTCH_TOTO_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_283));
+        report_missing_index(find_named_record_indexes_text_283);
     }
     if (ITALIAN_SERIE_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_284));
+        report_missing_index(find_named_record_indexes_text_284);
     }
     if (ITALIAN_SERIE_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_285));
+        report_missing_index(find_named_record_indexes_text_285);
     }
     if (ITALIAN_SERIE_C1_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_286));
+        report_missing_index(find_named_record_indexes_text_286);
     }
     if (ITALIAN_SERIE_C1_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_287));
+        report_missing_index(find_named_record_indexes_text_287);
     }
     if (ITALIAN_SERIE_C2_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_288));
+        report_missing_index(find_named_record_indexes_text_288);
     }
     if (ITALIAN_SERIE_C2_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_289));
+        report_missing_index(find_named_record_indexes_text_289);
     }
     if (ITALIAN_SERIE_C2_C == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_290));
+        report_missing_index(find_named_record_indexes_text_290);
     }
     if (ITALIAN_SERIE_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_291));
+        report_missing_index(find_named_record_indexes_text_291);
     }
     if (AMERICAN_MAJOR_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_292));
+        report_missing_index(find_named_record_indexes_text_292);
     }
     if (AMERICAN_A_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_293));
+        report_missing_index(find_named_record_indexes_text_293);
     }
     if (AMERICAN_USISL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_294));
+        report_missing_index(find_named_record_indexes_text_294);
     }
     if (BELGIAN_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_295));
+        report_missing_index(find_named_record_indexes_text_295);
     }
     if (BELGIAN_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_296));
+        report_missing_index(find_named_record_indexes_text_296);
     }
     if (BELGIAN_THIRD_DIVISION_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_297));
+        report_missing_index(find_named_record_indexes_text_297);
     }
     if (BELGIAN_THIRD_DIVISION_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_298));
+        report_missing_index(find_named_record_indexes_text_298);
     }
     if (DANISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_299));
+        report_missing_index(find_named_record_indexes_text_299);
     }
     if (DANISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_300));
+        report_missing_index(find_named_record_indexes_text_300);
     }
     if (DANISH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_301));
+        report_missing_index(find_named_record_indexes_text_301);
     }
     if (DANISH_KVALIFIKATIONSRAKKEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_302));
+        report_missing_index(find_named_record_indexes_text_302);
     }
     if (ENGLISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_303));
+        report_missing_index(find_named_record_indexes_text_303);
     }
     if (ENGLISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_304));
+        report_missing_index(find_named_record_indexes_text_304);
     }
     if (ENGLISH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_305));
+        report_missing_index(find_named_record_indexes_text_305);
     }
     if (ENGLISH_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_306));
+        report_missing_index(find_named_record_indexes_text_306);
     }
     if (FRENCH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_307));
+        report_missing_index(find_named_record_indexes_text_307);
     }
     if (FRENCH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_308));
+        report_missing_index(find_named_record_indexes_text_308);
     }
     if (FRENCH_NATIONAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_309));
+        report_missing_index(find_named_record_indexes_text_309);
     }
     if (FRENCH_CFA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_310));
+        report_missing_index(find_named_record_indexes_text_310);
     }
     if (SCOTTISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_311));
+        report_missing_index(find_named_record_indexes_text_311);
     }
     if (SCOTTISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_312));
+        report_missing_index(find_named_record_indexes_text_312);
     }
     if (SCOTTISH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_313));
+        report_missing_index(find_named_record_indexes_text_313);
     }
     if (SCOTTISH_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_314));
+        report_missing_index(find_named_record_indexes_text_314);
     }
     if (SWEDISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_315));
+        report_missing_index(find_named_record_indexes_text_315);
     }
     if (SWEDISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_316));
+        report_missing_index(find_named_record_indexes_text_316);
     }
     if (SWEDISH_SECOND_DIVISION_SOUTH_GOTALAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_317));
+        report_missing_index(find_named_record_indexes_text_317);
     }
     if (SWEDISH_SECOND_DIVISION_NORTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_318));
+        report_missing_index(find_named_record_indexes_text_318);
     }
     if (SWEDISH_SECOND_DIVISION_EAST_SVEALAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_319));
+        report_missing_index(find_named_record_indexes_text_319);
     }
     if (SWEDISH_SECOND_DIVISION_EAST_GOTALAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_320));
+        report_missing_index(find_named_record_indexes_text_320);
     }
     if (SWEDISH_SECOND_DIVISION_WEST_SVEALAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_321));
+        report_missing_index(find_named_record_indexes_text_321);
     }
     if (SWEDISH_SECOND_DIVISION_WEST_GOTALAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_322));
+        report_missing_index(find_named_record_indexes_text_322);
     }
     if (PORTUGUESE_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_323));
+        report_missing_index(find_named_record_indexes_text_323);
     }
     if (PORTUGUESE_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_324));
+        report_missing_index(find_named_record_indexes_text_324);
     }
     if (PORTUGUESE_SECOND_DIVISION_B_NORTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_325));
+        report_missing_index(find_named_record_indexes_text_325);
     }
     if (PORTUGUESE_SECOND_DIVISION_B_CENTRAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_326));
+        report_missing_index(find_named_record_indexes_text_326);
     }
     if (PORTUGUESE_SECOND_DIVISION_B_SOUTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_327));
+        report_missing_index(find_named_record_indexes_text_327);
     }
     if (PORTUGUESE_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_328));
+        report_missing_index(find_named_record_indexes_text_328);
     }
     if (SPANISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_329));
+        report_missing_index(find_named_record_indexes_text_329);
     }
     if (SPANISH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_330));
+        report_missing_index(find_named_record_indexes_text_330);
     }
     if (SPANISH_SECOND_DIVISION_B1 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_331));
+        report_missing_index(find_named_record_indexes_text_331);
     }
     if (SPANISH_SECOND_DIVISION_B2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_332));
+        report_missing_index(find_named_record_indexes_text_332);
     }
     if (SPANISH_SECOND_DIVISION_B3 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_333));
+        report_missing_index(find_named_record_indexes_text_333);
     }
     if (SPANISH_SECOND_DIVISION_B4 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_334));
+        report_missing_index(find_named_record_indexes_text_334);
     }
     if (SOUTH_AMERICAN_COPA_LIBERTADORES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_335));
+        report_missing_index(find_named_record_indexes_text_335);
     }
     if (SOUTH_AMERICAN_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_336));
+        report_missing_index(find_named_record_indexes_text_336);
     }
     if (SOUTH_AMERICAN_CONMEBOL_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_337));
+        report_missing_index(find_named_record_indexes_text_337);
     }
     if (SOUTH_AMERICAN_RECOPA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_338));
+        report_missing_index(find_named_record_indexes_text_338);
     }
     if (ASIAN_CHAMPIONS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_339));
+        report_missing_index(find_named_record_indexes_text_339);
     }
     if (ASIAN_CUP_WINNERS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_340));
+        report_missing_index(find_named_record_indexes_text_340);
     }
     if (ARGENTINE_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_341));
+        report_missing_index(find_named_record_indexes_text_341);
     }
     if (ARGENTINE_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_342));
+        report_missing_index(find_named_record_indexes_text_342);
     }
     if (JAPANESE_J_LEAGUE_1 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_343));
+        report_missing_index(find_named_record_indexes_text_343);
     }
     if (JAPANESE_EMPEROR_S_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_344));
+        report_missing_index(find_named_record_indexes_text_344);
     }
     if (JAPANESE_YAMAZAKI_NABISCO_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_345));
+        report_missing_index(find_named_record_indexes_text_345);
     }
     if (FRIENDLY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_346));
+        report_missing_index(find_named_record_indexes_text_346);
     }
     if (JAPANESE_XEROX_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_347));
+        report_missing_index(find_named_record_indexes_text_347);
     }
     if (JAPANESE_FOOTBALL_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_348));
+        report_missing_index(find_named_record_indexes_text_348);
     }
     if (JAPANESE_UNIVERSITY_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_349));
+        report_missing_index(find_named_record_indexes_text_349);
     }
     if (JAPANESE_ADMINISTRATIVE_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_350));
+        report_missing_index(find_named_record_indexes_text_350);
     }
     if (ARGENTINE_METROPOLITAN_ZONE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_351));
+        report_missing_index(find_named_record_indexes_text_351);
     }
     if (ARGENTINE_INTERIOR_ZONE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_352));
+        report_missing_index(find_named_record_indexes_text_352);
     }
     if (RESERVE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_353));
+        report_missing_index(find_named_record_indexes_text_353);
     }
     if (ARGENTINE_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_354));
+        report_missing_index(find_named_record_indexes_text_354);
     }
     if (CONCACAF_MERCONORTE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_355));
+        report_missing_index(find_named_record_indexes_text_355);
     }
     if (AMERICAN_MLS_ALL_STARS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_356));
+        report_missing_index(find_named_record_indexes_text_356);
     }
     if (GERMAN_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_357));
+        report_missing_index(find_named_record_indexes_text_357);
     }
     if (SOUTH_AMERICAN_COPA_MERCOSUR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_358));
+        report_missing_index(find_named_record_indexes_text_358);
     }
     if (ENGLISH_CONFERENCE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_359));
+        report_missing_index(find_named_record_indexes_text_359);
     }
     if (ENGLISH_FA_TROPHY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_360));
+        report_missing_index(find_named_record_indexes_text_360);
     }
     if (ENGLISH_CONFERENCE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_361));
+        report_missing_index(find_named_record_indexes_text_361);
     }
     if (FRENCH_CHAMPIONS_TROPHY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_362));
+        report_missing_index(find_named_record_indexes_text_362);
     }
     if (SWEDISH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_363));
+        report_missing_index(find_named_record_indexes_text_363);
     }
     if (SPANISH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_364));
+        report_missing_index(find_named_record_indexes_text_364);
     }
     if (PORTUGUESE_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_365));
+        report_missing_index(find_named_record_indexes_text_365);
     }
     if (A_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_366));
+        report_missing_index(find_named_record_indexes_text_366);
     }
     if (NORWEGIAN_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_367));
+        report_missing_index(find_named_record_indexes_text_367);
     }
     if (NORWEGIAN_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_368));
+        report_missing_index(find_named_record_indexes_text_368);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_1 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_369));
+        report_missing_index(find_named_record_indexes_text_369);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_370));
+        report_missing_index(find_named_record_indexes_text_370);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_3 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_371));
+        report_missing_index(find_named_record_indexes_text_371);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_4 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_372));
+        report_missing_index(find_named_record_indexes_text_372);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_5 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_373));
+        report_missing_index(find_named_record_indexes_text_373);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_6 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_374));
+        report_missing_index(find_named_record_indexes_text_374);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_7 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_375));
+        report_missing_index(find_named_record_indexes_text_375);
     }
     if (NORWEGIAN_SECOND_DIVISION_GROUP_8 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_376));
+        report_missing_index(find_named_record_indexes_text_376);
     }
     if (WORLD_CLUB_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_377));
+        report_missing_index(find_named_record_indexes_text_377);
     }
     if (EUROPEAN_CHAMPIONS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_378));
+        report_missing_index(find_named_record_indexes_text_378);
     }
     if (EUROPEAN_CUP_WINNERS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_379));
+        report_missing_index(find_named_record_indexes_text_379);
     }
     if (UEFA_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_380));
+        report_missing_index(find_named_record_indexes_text_380);
     }
     if (EUROPEAN_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_381));
+        report_missing_index(find_named_record_indexes_text_381);
     }
     if (INTER_TOTO_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_382));
+        report_missing_index(find_named_record_indexes_text_382);
     }
     if (BELGIAN_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_383));
+        report_missing_index(find_named_record_indexes_text_383);
     }
     if (BELGIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_384));
+        report_missing_index(find_named_record_indexes_text_384);
     }
     if (BELGIAN_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_385));
+        report_missing_index(find_named_record_indexes_text_385);
     }
     if (DANISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_386));
+        report_missing_index(find_named_record_indexes_text_386);
     }
     if (FRENCH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_387));
+        report_missing_index(find_named_record_indexes_text_387);
     }
     if (FRENCH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_388));
+        report_missing_index(find_named_record_indexes_text_388);
     }
     if (GERMAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_389));
+        report_missing_index(find_named_record_indexes_text_389);
     }
     if (DUTCH_AMSTEL_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_390));
+        report_missing_index(find_named_record_indexes_text_390);
     }
     if (ITALIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_391));
+        report_missing_index(find_named_record_indexes_text_391);
     }
     if (ITALIAN_SERIE_C_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_392));
+        report_missing_index(find_named_record_indexes_text_392);
     }
     if (ITALIAN_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_393));
+        report_missing_index(find_named_record_indexes_text_393);
     }
     if (US_OPEN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_394));
+        report_missing_index(find_named_record_indexes_text_394);
     }
     if (CONCACAF_CHAMPIONS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_395));
+        report_missing_index(find_named_record_indexes_text_395);
     }
     if (CONCACAF_CUP_WINNERS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_396));
+        report_missing_index(find_named_record_indexes_text_396);
     }
     if (NORWEGIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_397));
+        report_missing_index(find_named_record_indexes_text_397);
     }
     if (NORWEGIAN_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_398));
+        report_missing_index(find_named_record_indexes_text_398);
     }
     if (PORTUGUESE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_399));
+        report_missing_index(find_named_record_indexes_text_399);
     }
     if (SPANISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_400));
+        report_missing_index(find_named_record_indexes_text_400);
     }
     if (SPANISH_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_401));
+        report_missing_index(find_named_record_indexes_text_401);
     }
     if (SWEDISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_402));
+        report_missing_index(find_named_record_indexes_text_402);
     }
     if (ENGLISH_FA_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_403));
+        report_missing_index(find_named_record_indexes_text_403);
     }
     if (ENGLISH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_404));
+        report_missing_index(find_named_record_indexes_text_404);
     }
     if (ENGLISH_CHARITY_SHIELD == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_405));
+        report_missing_index(find_named_record_indexes_text_405);
     }
     if (ENGLISH_AUTOGLASS_TROPHY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_406));
+        report_missing_index(find_named_record_indexes_text_406);
     }
     if (SCOTTISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_407));
+        report_missing_index(find_named_record_indexes_text_407);
     }
     if (SCOTTISH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_408));
+        report_missing_index(find_named_record_indexes_text_408);
     }
     if (A_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_409));
+        report_missing_index(find_named_record_indexes_text_409);
     }
     if (JAPANESE_J_LEAGUE_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_410));
+        report_missing_index(find_named_record_indexes_text_410);
     }
-    if (*(s32 *)&WORLD_CUP_OCEANIA_QUALIFYING_SECTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_411));
+    if ((s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION == value) {
+        report_missing_index(find_named_record_indexes_text_411);
     }
-    if (*(s32 *)&WORLD_CUP_CONCACAF_QUALIFYING_SECTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_412));
+    if ((s32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION == value) {
+        report_missing_index(find_named_record_indexes_text_412);
     }
-    if (*(s32 *)&WORLD_CUP_ASIAN_QUALIFYING_SECTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_413));
+    if ((s32)WORLD_CUP_ASIAN_QUALIFYING_SECTION == value) {
+        report_missing_index(find_named_record_indexes_text_413);
     }
-    if (*(s32 *)&WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_414));
+    if (WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION == value) {
+        report_missing_index(find_named_record_indexes_text_414);
     }
-    if (*(s32 *)&WORLD_CUP_AFRICAN_QUALIFYING_SECTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_415));
+    if ((s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION == value) {
+        report_missing_index(find_named_record_indexes_text_415);
     }
-    if (*(s32 *)&WORLD_CUP_EUROPEAN_QUALIFYING_SECTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_416));
+    if ((s32)WORLD_CUP_EUROPEAN_QUALIFYING_SECTION == value) {
+        report_missing_index(find_named_record_indexes_text_416);
     }
     if (EUROPEAN_CHAMPIONSHIP_QUALIFYING == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_417));
+        report_missing_index(find_named_record_indexes_text_417);
     }
     if (ASIAN_CUP_QUALIFYING == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_418));
+        report_missing_index(find_named_record_indexes_text_418);
     }
     if (FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_419));
+        report_missing_index(find_named_record_indexes_text_419);
     }
     if (ASIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_420));
+        report_missing_index(find_named_record_indexes_text_420);
     }
     if (_B_INTERNATIONAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_421));
+        report_missing_index(find_named_record_indexes_text_421);
     }
     if (UNDER_21_INTERNATIONAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_422));
+        report_missing_index(find_named_record_indexes_text_422);
     }
-    if (*(s32 *)&FIFA_WORLD_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_423));
+    if (FIFA_WORLD_CUP == value) {
+        report_missing_index(find_named_record_indexes_text_423);
     }
     if (FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_424));
+        report_missing_index(find_named_record_indexes_text_424);
     }
     if (EUROPEAN_FOOTBALL_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_425));
+        report_missing_index(find_named_record_indexes_text_425);
     }
     if (COPA_AMERICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_426));
+        report_missing_index(find_named_record_indexes_text_426);
     }
     if (AFRICAN_CUP_OF_NATIONS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_427));
+        report_missing_index(find_named_record_indexes_text_427);
     }
     if (DUTCH_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_428));
+        report_missing_index(find_named_record_indexes_text_428);
     }
     if (SCOTTISH_LEAGUE_CHALLENGE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_429));
+        report_missing_index(find_named_record_indexes_text_429);
     }
     if (SPANISH_SECOND_DIVISION_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_430));
+        report_missing_index(find_named_record_indexes_text_430);
     }
     if (FIFA_CLUB_WORLD_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_431));
+        report_missing_index(find_named_record_indexes_text_431);
     }
     if (PORTUGUESE_SECOND_DIVISION_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_432));
+        report_missing_index(find_named_record_indexes_text_432);
     }
     if (BELGIAN_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_433));
+        report_missing_index(find_named_record_indexes_text_433);
     }
     if (SWEDISH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_434));
+        report_missing_index(find_named_record_indexes_text_434);
     }
     if (OCEANIA_CLUB_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_435));
+        report_missing_index(find_named_record_indexes_text_435);
     }
     if (ASIAN_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_436));
+        report_missing_index(find_named_record_indexes_text_436);
     }
     if (BELGIAN_FOURTH_DIVISION_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_437));
+        report_missing_index(find_named_record_indexes_text_437);
     }
     if (BELGIAN_FOURTH_DIVISION_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_438));
+        report_missing_index(find_named_record_indexes_text_438);
     }
     if (BELGIAN_FOURTH_DIVISION_C == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_439));
+        report_missing_index(find_named_record_indexes_text_439);
     }
     if (BELGIAN_FOURTH_DIVISION_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_440));
+        report_missing_index(find_named_record_indexes_text_440);
     }
     if (FINNISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_441));
+        report_missing_index(find_named_record_indexes_text_441);
     }
     if (FINNISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_442));
+        report_missing_index(find_named_record_indexes_text_442);
     }
     if (FINNISH_FIRST_DIVISION_NORTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_443));
+        report_missing_index(find_named_record_indexes_text_443);
     }
     if (FINNISH_FIRST_DIVISION_SOUTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_444));
+        report_missing_index(find_named_record_indexes_text_444);
     }
     if (FINNISH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_445));
+        report_missing_index(find_named_record_indexes_text_445);
     }
     if (FINNISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_446));
+        report_missing_index(find_named_record_indexes_text_446);
     }
     if (FINNISH_SECOND_DIVISION_NORTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_447));
+        report_missing_index(find_named_record_indexes_text_447);
     }
     if (FINNISH_SECOND_DIVISION_WEST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_448));
+        report_missing_index(find_named_record_indexes_text_448);
     }
     if (FINNISH_SECOND_DIVISION_SOUTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_449));
+        report_missing_index(find_named_record_indexes_text_449);
     }
     if (FINNISH_SECOND_DIVISION_EAST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_450));
+        report_missing_index(find_named_record_indexes_text_450);
     }
     if (IRISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_451));
+        report_missing_index(find_named_record_indexes_text_451);
     }
     if (IRISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_452));
+        report_missing_index(find_named_record_indexes_text_452);
     }
     if (IRISH_GROUP_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_453));
+        report_missing_index(find_named_record_indexes_text_453);
     }
     if (IRISH_GROUP_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_454));
+        report_missing_index(find_named_record_indexes_text_454);
     }
     if (IRISH_GROUP_C == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_455));
+        report_missing_index(find_named_record_indexes_text_455);
     }
     if (IRISH_GROUP_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_456));
+        report_missing_index(find_named_record_indexes_text_456);
     }
     if (IRISH_GROUP_E == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_457));
+        report_missing_index(find_named_record_indexes_text_457);
     }
     if (IRISH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_458));
+        report_missing_index(find_named_record_indexes_text_458);
     }
     if (IRISH_SENIOR_CHALLENGE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_459));
+        report_missing_index(find_named_record_indexes_text_459);
     }
     if (IRISH_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_460));
+        report_missing_index(find_named_record_indexes_text_460);
     }
     if (IRISH_CONNACHT_SENIOR_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_461));
+        report_missing_index(find_named_record_indexes_text_461);
     }
     if (IRISH_ULSTER_SENIOR_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_462));
+        report_missing_index(find_named_record_indexes_text_462);
     }
     if (IRISH_MUNSTER_SENIOR_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_463));
+        report_missing_index(find_named_record_indexes_text_463);
     }
     if (IRISH_LEINSTER_SENIOR_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_464));
+        report_missing_index(find_named_record_indexes_text_464);
     }
     if (POLISH_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_465));
+        report_missing_index(find_named_record_indexes_text_465);
     }
     if (POLISH_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_466));
+        report_missing_index(find_named_record_indexes_text_466);
     }
     if (POLISH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_467));
+        report_missing_index(find_named_record_indexes_text_467);
     }
     if (POLISH_FA_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_468));
+        report_missing_index(find_named_record_indexes_text_468);
     }
     if (POLISH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_469));
+        report_missing_index(find_named_record_indexes_text_469);
     }
     if (GREEK_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_470));
+        report_missing_index(find_named_record_indexes_text_470);
     }
     if (GREEK_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_471));
+        report_missing_index(find_named_record_indexes_text_471);
     }
     if (GREEK_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_472));
+        report_missing_index(find_named_record_indexes_text_472);
     }
     if (GREEK_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_473));
+        report_missing_index(find_named_record_indexes_text_473);
     }
     if (CROATIAN_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_474));
+        report_missing_index(find_named_record_indexes_text_474);
     }
     if (CROATIAN_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_475));
+        report_missing_index(find_named_record_indexes_text_475);
     }
     if (CROATIAN_THIRD_DIVISION_CENTRAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_476));
+        report_missing_index(find_named_record_indexes_text_476);
     }
     if (CROATIAN_THIRD_DIVISION_NORTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_477));
+        report_missing_index(find_named_record_indexes_text_477);
     }
     if (CROATIAN_THIRD_DIVISION_SOUTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_478));
+        report_missing_index(find_named_record_indexes_text_478);
     }
     if (CROATIAN_THIRD_DIVISION_EAST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_479));
+        report_missing_index(find_named_record_indexes_text_479);
     }
     if (CROATIAN_THIRD_DIVISION_WEST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_480));
+        report_missing_index(find_named_record_indexes_text_480);
     }
     if (CROATIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_481));
+        report_missing_index(find_named_record_indexes_text_481);
     }
     if (AUSTRALIAN_NATIONAL_SOCCER_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_482));
+        report_missing_index(find_named_record_indexes_text_482);
     }
     if (OCEANIA_NATIONS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_483));
+        report_missing_index(find_named_record_indexes_text_483);
     }
     if (CROATIAN_A1_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_484));
+        report_missing_index(find_named_record_indexes_text_484);
     }
     if (CROATIAN_A2_A_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_485));
+        report_missing_index(find_named_record_indexes_text_485);
     }
     if (CROATIAN_A2_B_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_486));
+        report_missing_index(find_named_record_indexes_text_486);
     }
     if (NORTHERN_IRELAND_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_487));
+        report_missing_index(find_named_record_indexes_text_487);
     }
     if (NORTHERN_IRELAND_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_488));
+        report_missing_index(find_named_record_indexes_text_488);
     }
     if (NORTHERN_IRELAND_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_489));
+        report_missing_index(find_named_record_indexes_text_489);
     }
     if (NORTHERN_IRISH_CHARITY_SHIELD == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_490));
+        report_missing_index(find_named_record_indexes_text_490);
     }
     if (NORTHERN_IRISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_491));
+        report_missing_index(find_named_record_indexes_text_491);
     }
     if (NORTHERN_IRISH_GOLD_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_492));
+        report_missing_index(find_named_record_indexes_text_492);
     }
     if (NORTHERN_IRISH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_493));
+        report_missing_index(find_named_record_indexes_text_493);
     }
     if (TURKISH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_494));
+        report_missing_index(find_named_record_indexes_text_494);
     }
     if (TURKISH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_495));
+        report_missing_index(find_named_record_indexes_text_495);
     }
     if (TURKISH_2_DIVISION_CATEGORY_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_496));
+        report_missing_index(find_named_record_indexes_text_496);
     }
     if (TURKISH_2_DIVISION_CATEGORY_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_497));
+        report_missing_index(find_named_record_indexes_text_497);
     }
     if (TURKISH_2_DIVISION_CATEGORY_B_G1 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_498));
+        report_missing_index(find_named_record_indexes_text_498);
     }
     if (TURKISH_2_DIVISION_CATEGORY_B_G2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_499));
+        report_missing_index(find_named_record_indexes_text_499);
     }
     if (TURKISH_2_DIVISION_CATEGORY_B_G3 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_500));
+        report_missing_index(find_named_record_indexes_text_500);
     }
     if (TURKISH_2_DIVISION_CATEGORY_B_G4 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_501));
+        report_missing_index(find_named_record_indexes_text_501);
     }
     if (TURKISH_2_DIVISION_CATEGORY_B_G5 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_502));
+        report_missing_index(find_named_record_indexes_text_502);
     }
     if (TURKISH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_503));
+        report_missing_index(find_named_record_indexes_text_503);
     }
     if (TURKISH_SECOND_DIVISION_GROUP_1 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_504));
+        report_missing_index(find_named_record_indexes_text_504);
     }
     if (TURKISH_SECOND_DIVISION_GROUP_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_505));
+        report_missing_index(find_named_record_indexes_text_505);
     }
     if (TURKISH_SECOND_DIVISION_GROUP_3 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_506));
+        report_missing_index(find_named_record_indexes_text_506);
     }
     if (TURKISH_SECOND_DIVISION_GROUP_4 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_507));
+        report_missing_index(find_named_record_indexes_text_507);
     }
     if (TURKISH_SECOND_DIVISION_GROUP_5 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_508));
+        report_missing_index(find_named_record_indexes_text_508);
     }
     if (RUSSIAN_SECOND_DIVISION_WEST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_509));
+        report_missing_index(find_named_record_indexes_text_509);
     }
     if (RUSSIAN_SECOND_DIVISION_CENTRAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_510));
+        report_missing_index(find_named_record_indexes_text_510);
     }
     if (RUSSIAN_SECOND_DIVISION_SOUTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_511));
+        report_missing_index(find_named_record_indexes_text_511);
     }
     if (RUSSIAN_SECOND_DIVISION_VOLGA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_512));
+        report_missing_index(find_named_record_indexes_text_512);
     }
     if (RUSSIAN_SECOND_DIVISION_URAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_513));
+        report_missing_index(find_named_record_indexes_text_513);
     }
     if (RUSSIAN_SECOND_DIVISION_EAST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_514));
+        report_missing_index(find_named_record_indexes_text_514);
     }
     if (RUSSIAN_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_515));
+        report_missing_index(find_named_record_indexes_text_515);
     }
     if (RUSSIAN_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_516));
+        report_missing_index(find_named_record_indexes_text_516);
     }
     if (RUSSIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_517));
+        report_missing_index(find_named_record_indexes_text_517);
     }
     if (ITALIAN_SERIE_C1_SUPER_CUP == value) {
-        if (((Nation *)((*(s32 *)&nations) + ITALY * 290))->league_selected != 0) {
+        if ((&nations[ITALY])->league_selected != 0) {
             {
                 u8 file_name_57[256];
                 u8 file_type_58[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_57), (char *)((s32)file_type_58));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_57, (char *)file_type_58);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_57, file_type_58, 2505);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_518));
+        report_missing_index(find_named_record_indexes_text_518);
     }
     if (GREEK_SUPER_CUP == value) {
-        if (((Nation *)((*(s32 *)&nations) + GREECE * 290))->league_selected != 0) {
+        if ((&nations[GREECE])->league_selected != 0) {
             {
                 u8 file_name_59[256];
                 u8 file_type_60[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_59), (char *)((s32)file_type_60));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_59, (char *)file_type_60);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_59, file_type_60, 2512);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_519));
+        report_missing_index(find_named_record_indexes_text_519);
     }
     if (CROATIAN_SUPER_CUP == value) {
-        if (((Nation *)((*(s32 *)&nations) + CROATIA * 290))->league_selected != 0) {
+        if ((&nations[CROATIA])->league_selected != 0) {
             {
                 u8 file_name_61[256];
                 u8 file_type_62[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_61), (char *)((s32)file_type_62));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_61, (char *)file_type_62);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_61, file_type_62, 2519);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_520));
+        report_missing_index(find_named_record_indexes_text_520);
     }
     if (POLISH_SUPER_CUP == value) {
-        if (((Nation *)((*(s32 *)&nations) + POLAND * 290))->league_selected != 0) {
+        if ((&nations[POLAND])->league_selected != 0) {
             {
                 u8 file_name_63[256];
                 u8 file_type_64[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_63), (char *)((s32)file_type_64));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_63, (char *)file_type_64);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_63, file_type_64, 2526);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_521));
+        report_missing_index(find_named_record_indexes_text_521);
     }
     if (IRISH_PRESIDENTS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_522));
+        report_missing_index(find_named_record_indexes_text_522);
     }
     if (WELSH_PREMIER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_523));
+        report_missing_index(find_named_record_indexes_text_523);
     }
     if (WELSH_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_524));
+        report_missing_index(find_named_record_indexes_text_524);
     }
     if (WELSH_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_525));
+        report_missing_index(find_named_record_indexes_text_525);
     }
     if (WELSH_PREMIER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_526));
+        report_missing_index(find_named_record_indexes_text_526);
     }
     if (INTER_AMERICAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_527));
+        report_missing_index(find_named_record_indexes_text_527);
     }
     if (WELSH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_528));
+        report_missing_index(find_named_record_indexes_text_528);
     }
     if (CONFEDERATIONS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_529));
+        report_missing_index(find_named_record_indexes_text_529);
     }
     if (BRAZILIAN_BAHIA_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_530));
+        report_missing_index(find_named_record_indexes_text_530);
     }
     if (BRAZILIAN_CENTRAL_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_531));
+        report_missing_index(find_named_record_indexes_text_531);
     }
     if (BRAZILIAN_SANTA_CATARINA_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_532));
+        report_missing_index(find_named_record_indexes_text_532);
     }
     if (BRAZILIAN_PERNAMBUCO_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_533));
+        report_missing_index(find_named_record_indexes_text_533);
     }
     if (BRAZILIAN_NORTH_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_534));
+        report_missing_index(find_named_record_indexes_text_534);
     }
     if (BRAZILIAN_RIO_DE_JANEIRO_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_535));
+        report_missing_index(find_named_record_indexes_text_535);
     }
     if (BRAZILIAN_NORTHEAST_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_536));
+        report_missing_index(find_named_record_indexes_text_536);
     }
     if (BRAZILIAN_GOIAS_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_537));
+        report_missing_index(find_named_record_indexes_text_537);
     }
     if (BRAZILIAN_MINAS_GERAIS_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_538));
+        report_missing_index(find_named_record_indexes_text_538);
     }
     if (BRAZILIAN_PARANA_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_539));
+        report_missing_index(find_named_record_indexes_text_539);
     }
     if (BRAZILIAN_GAUCHO_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_540));
+        report_missing_index(find_named_record_indexes_text_540);
     }
     if (BRAZILIAN_NORTH_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_541));
+        report_missing_index(find_named_record_indexes_text_541);
     }
     if (BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_542));
+        report_missing_index(find_named_record_indexes_text_542);
     }
     if (BRAZILIAN_SAO_PAULO_LOWER_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_543));
+        report_missing_index(find_named_record_indexes_text_543);
     }
     if (BRAZILIAN_CENTRAL_REGIONAL_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_544));
+        report_missing_index(find_named_record_indexes_text_544);
     }
     if (BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_545));
+        report_missing_index(find_named_record_indexes_text_545);
     }
     if (BRAZILIAN_NORTH_REGIONAL_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_546));
+        report_missing_index(find_named_record_indexes_text_546);
     }
     if (BRAZILIAN_NATIONAL_THIRD_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_547));
+        report_missing_index(find_named_record_indexes_text_547);
     }
     if (BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_548));
+        report_missing_index(find_named_record_indexes_text_548);
     }
     if (BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_549));
+        report_missing_index(find_named_record_indexes_text_549);
     }
     if (BRAZILIAN_CHAMPIONS_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_550));
+        report_missing_index(find_named_record_indexes_text_550);
     }
     if (BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_551));
+        report_missing_index(find_named_record_indexes_text_551);
     }
     if (BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_552));
+        report_missing_index(find_named_record_indexes_text_552);
     }
     if (BRAZILIAN_NORTHEAST_REGIONAL_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_553));
+        report_missing_index(find_named_record_indexes_text_553);
     }
     if (BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_554));
+        report_missing_index(find_named_record_indexes_text_554);
     }
     if (BRAZILIAN_SOUTH_MINAS_REGIONAL_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_555));
+        report_missing_index(find_named_record_indexes_text_555);
     }
     if (BRAZILIAN_PARANA_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_556));
+        report_missing_index(find_named_record_indexes_text_556);
     }
     if (BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_557));
+        report_missing_index(find_named_record_indexes_text_557);
     }
     if (BRAZILIAN_RIO_SAO_PAULO_TOURNEMENT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_558));
+        report_missing_index(find_named_record_indexes_text_558);
     }
     if (BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_559));
+        report_missing_index(find_named_record_indexes_text_559);
     }
     if (BRAZILIAN_NATIONAL_SECOND_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_560));
+        report_missing_index(find_named_record_indexes_text_560);
     }
     if (BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_561));
+        report_missing_index(find_named_record_indexes_text_561);
     }
     if (BRAZILIAN_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_562));
+        report_missing_index(find_named_record_indexes_text_562);
     }
     if (BRAZILIAN_NATIONAL_FIRST_DIVISION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_563));
+        report_missing_index(find_named_record_indexes_text_563);
     }
     if (IRISH_MUNSTER_SENIOR_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_564));
+        report_missing_index(find_named_record_indexes_text_564);
     }
     if (IRISH_LEINSTER_SENIOR_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_565));
+        report_missing_index(find_named_record_indexes_text_565);
     }
     if (SOUTH_KOREA_SUPER_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_566));
+        report_missing_index(find_named_record_indexes_text_566);
     }
     if (SOUTH_KOREA_LEAGUE_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_567));
+        report_missing_index(find_named_record_indexes_text_567);
     }
     if (SOUTH_KOREA_LEAGUE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_568));
+        report_missing_index(find_named_record_indexes_text_568);
     }
     if (SOUTH_KOREA_FA_CUP == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_569));
+        report_missing_index(find_named_record_indexes_text_569);
     }
     if (AFRICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_570));
+        report_missing_index(find_named_record_indexes_text_570);
     }
     if (ASIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_571));
+        report_missing_index(find_named_record_indexes_text_571);
     }
     if (EUROPE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_572));
+        report_missing_index(find_named_record_indexes_text_572);
     }
     if (NORTH_AMERICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_573));
+        report_missing_index(find_named_record_indexes_text_573);
     }
     if (OCEANIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_574));
+        report_missing_index(find_named_record_indexes_text_574);
     }
     if (SOUTH_AMERICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_575));
+        report_missing_index(find_named_record_indexes_text_575);
     }
     if (FIFA_WORLD_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_576));
+        report_missing_index(find_named_record_indexes_text_576);
     }
     if (WORLD_FOOTBALLER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_577));
+        report_missing_index(find_named_record_indexes_text_577);
     }
     if (EUROPEAN_FOOTBALLER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_578));
+        report_missing_index(find_named_record_indexes_text_578);
     }
     if (SOUTH_AMERICAN_FOOTBALLER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_579));
+        report_missing_index(find_named_record_indexes_text_579);
     }
     if (AFRICAN_FOOTBALLER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_580));
+        report_missing_index(find_named_record_indexes_text_580);
     }
     if (ENGLISH_PLAYERS_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_581));
+        report_missing_index(find_named_record_indexes_text_581);
     }
     if (ENGLISH_PLAYERS_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_582));
+        report_missing_index(find_named_record_indexes_text_582);
     }
     if (ENGLISH_PLAYERS_PREMIER_DIVISION_SELECT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_583));
+        report_missing_index(find_named_record_indexes_text_583);
     }
     if (ENGLISH_PLAYERS_FIRST_DIVISION_SELECT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_584));
+        report_missing_index(find_named_record_indexes_text_584);
     }
     if (ENGLISH_PLAYERS_SECOND_DIVISION_SELECT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_585));
+        report_missing_index(find_named_record_indexes_text_585);
     }
     if (ENGLISH_PLAYERS_THIRD_DIVISION_SELECT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_586));
+        report_missing_index(find_named_record_indexes_text_586);
     }
     if (ENGLISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_587));
+        report_missing_index(find_named_record_indexes_text_587);
     }
     if (ENGLISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_588));
+        report_missing_index(find_named_record_indexes_text_588);
     }
     if (ENGLISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_589));
+        report_missing_index(find_named_record_indexes_text_589);
     }
     if (ENGLISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_590));
+        report_missing_index(find_named_record_indexes_text_590);
     }
     if (ENGLISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_591));
+        report_missing_index(find_named_record_indexes_text_591);
     }
     if (ENGLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_592));
+        report_missing_index(find_named_record_indexes_text_592);
     }
     if (ENGLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_593));
+        report_missing_index(find_named_record_indexes_text_593);
     }
     if (ENGLISH_THIRD_DIVISION_YOUNG_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_594));
+        report_missing_index(find_named_record_indexes_text_594);
     }
     if (ENGLISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_595));
+        report_missing_index(find_named_record_indexes_text_595);
     }
     if (ENGLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_596));
+        report_missing_index(find_named_record_indexes_text_596);
     }
     if (ENGLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_597));
+        report_missing_index(find_named_record_indexes_text_597);
     }
     if (ENGLISH_THIRD_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_598));
+        report_missing_index(find_named_record_indexes_text_598);
     }
     if (SCOTTISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_599));
+        report_missing_index(find_named_record_indexes_text_599);
     }
     if (SCOTTISH_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_600));
+        report_missing_index(find_named_record_indexes_text_600);
     }
     if (SCOTTISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_601));
+        report_missing_index(find_named_record_indexes_text_601);
     }
     if (SCOTTISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_602));
+        report_missing_index(find_named_record_indexes_text_602);
     }
     if (SCOTTISH_SECOND_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_603));
+        report_missing_index(find_named_record_indexes_text_603);
     }
     if (SCOTTISH_THIRD_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_604));
+        report_missing_index(find_named_record_indexes_text_604);
     }
     if (SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_605));
+        report_missing_index(find_named_record_indexes_text_605);
     }
     if (SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_606));
+        report_missing_index(find_named_record_indexes_text_606);
     }
     if (SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_607));
+        report_missing_index(find_named_record_indexes_text_607);
     }
     if (SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_608));
+        report_missing_index(find_named_record_indexes_text_608);
     }
     if (BELGIAN_GOLDEN_BOOT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_609));
+        report_missing_index(find_named_record_indexes_text_609);
     }
     if (BELGIAN_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_610));
+        report_missing_index(find_named_record_indexes_text_610);
     }
     if (DANISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_611));
+        report_missing_index(find_named_record_indexes_text_611);
     }
     if (DANISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_612));
+        report_missing_index(find_named_record_indexes_text_612);
     }
     if (DANISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_613));
+        report_missing_index(find_named_record_indexes_text_613);
     }
     if (DANISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_614));
+        report_missing_index(find_named_record_indexes_text_614);
     }
     if (DANISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_615));
+        report_missing_index(find_named_record_indexes_text_615);
     }
     if (DANISH_KVALIFIKATIONSRAKKEN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_616));
+        report_missing_index(find_named_record_indexes_text_616);
     }
     if (DANISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_617));
+        report_missing_index(find_named_record_indexes_text_617);
     }
     if (DANISH_KVALIFIKATIONSRAKKEN_YOUNG_PLAYER_OF_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_618));
+        report_missing_index(find_named_record_indexes_text_618);
     }
     if (DANISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_619));
+        report_missing_index(find_named_record_indexes_text_619);
     }
     if (FRENCH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_620));
+        report_missing_index(find_named_record_indexes_text_620);
     }
     if (FRENCH_FOREIGN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_621));
+        report_missing_index(find_named_record_indexes_text_621);
     }
     if (FRENCH_UNDER_23_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_622));
+        report_missing_index(find_named_record_indexes_text_622);
     }
     if (FRENCH_MOST_POPULAR_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_623));
+        report_missing_index(find_named_record_indexes_text_623);
     }
     if (FRENCH_MOST_UNPOPULAR_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_624));
+        report_missing_index(find_named_record_indexes_text_624);
     }
     if (FRENCH_PLAYERS_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_625));
+        report_missing_index(find_named_record_indexes_text_625);
     }
     if (FRENCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_626));
+        report_missing_index(find_named_record_indexes_text_626);
     }
     if (FRENCH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_627));
+        report_missing_index(find_named_record_indexes_text_627);
     }
     if (FRENCH_PLAYERS_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_628));
+        report_missing_index(find_named_record_indexes_text_628);
     }
     if (FRENCH_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_629));
+        report_missing_index(find_named_record_indexes_text_629);
     }
     if (FRENCH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_630));
+        report_missing_index(find_named_record_indexes_text_630);
     }
     if (GERMAN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_631));
+        report_missing_index(find_named_record_indexes_text_631);
     }
     if (GERMAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_632));
+        report_missing_index(find_named_record_indexes_text_632);
     }
     if (GERMAN_SECOND_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_633));
+        report_missing_index(find_named_record_indexes_text_633);
     }
     if (DUTCH_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_634));
+        report_missing_index(find_named_record_indexes_text_634);
     }
     if (DUTCH_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_635));
+        report_missing_index(find_named_record_indexes_text_635);
     }
     if (DUTCH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_636));
+        report_missing_index(find_named_record_indexes_text_636);
     }
     if (DUTCH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_637));
+        report_missing_index(find_named_record_indexes_text_637);
     }
     if (DUTCH_PREMIER_DIVISION_GOLDEN_BOOT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_638));
+        report_missing_index(find_named_record_indexes_text_638);
     }
     if (DUTCH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_639));
+        report_missing_index(find_named_record_indexes_text_639);
     }
     if (DUTCH_FIRST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_640));
+        report_missing_index(find_named_record_indexes_text_640);
     }
     if (DUTCH_FIRST_DIVISION_GOLDEN_BOOT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_641));
+        report_missing_index(find_named_record_indexes_text_641);
     }
     if (ITALIAN_SERIE_A_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_642));
+        report_missing_index(find_named_record_indexes_text_642);
     }
     if (ITALIAN_SERIE_A_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_643));
+        report_missing_index(find_named_record_indexes_text_643);
     }
     if (ITALIAN_SERIE_A_ITALIAN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_644));
+        report_missing_index(find_named_record_indexes_text_644);
     }
     if (ITALIAN_SERIE_A_FOREIGN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_645));
+        report_missing_index(find_named_record_indexes_text_645);
     }
     if (ITALIAN_SERIE_A_DEFENDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_646));
+        report_missing_index(find_named_record_indexes_text_646);
     }
     if (ITALIAN_SERIE_A_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_647));
+        report_missing_index(find_named_record_indexes_text_647);
     }
     if (ITALIAN_SERIE_B_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_648));
+        report_missing_index(find_named_record_indexes_text_648);
     }
     if (ITALIAN_SERIE_C1_A_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_649));
+        report_missing_index(find_named_record_indexes_text_649);
     }
     if (ITALIAN_SERIE_C1_B_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_650));
+        report_missing_index(find_named_record_indexes_text_650);
     }
     if (NORWEGIAN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_651));
+        report_missing_index(find_named_record_indexes_text_651);
     }
     if (NORWEGIAN_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_652));
+        report_missing_index(find_named_record_indexes_text_652);
     }
     if (NORWEGIAN_DEFENDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_653));
+        report_missing_index(find_named_record_indexes_text_653);
     }
     if (NORWEGIAN_MIDFIELDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_654));
+        report_missing_index(find_named_record_indexes_text_654);
     }
     if (NORWEGIAN_ATTACKER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_655));
+        report_missing_index(find_named_record_indexes_text_655);
     }
     if (NORWEGIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_656));
+        report_missing_index(find_named_record_indexes_text_656);
     }
     if (NORWEGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_657));
+        report_missing_index(find_named_record_indexes_text_657);
     }
     if (PORTUGUESE_PREMIER_DIVISION_MOST_MAN_OF_THE_MATCH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_658));
+        report_missing_index(find_named_record_indexes_text_658);
     }
     if (PORTUGUESE_PREMIER_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_659));
+        report_missing_index(find_named_record_indexes_text_659);
     }
     if (PORTUGUESE_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_660));
+        report_missing_index(find_named_record_indexes_text_660);
     }
     if (SPANISH_FIRST_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_661));
+        report_missing_index(find_named_record_indexes_text_661);
     }
     if (SPANISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_662));
+        report_missing_index(find_named_record_indexes_text_662);
     }
     if (SPANISH_FIRST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_663));
+        report_missing_index(find_named_record_indexes_text_663);
     }
     if (SWEDISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_664));
+        report_missing_index(find_named_record_indexes_text_664);
     }
     if (SWEDISH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_665));
+        report_missing_index(find_named_record_indexes_text_665);
     }
     if (SWEDISH_FANS_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_666));
+        report_missing_index(find_named_record_indexes_text_666);
     }
     if (MLS_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_667));
+        report_missing_index(find_named_record_indexes_text_667);
     }
     if (MLS_DEFENDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_668));
+        report_missing_index(find_named_record_indexes_text_668);
     }
     if (MLS_ROOKIE_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_669));
+        report_missing_index(find_named_record_indexes_text_669);
     }
     if (MLS_SCORING_CHAMPION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_670));
+        report_missing_index(find_named_record_indexes_text_670);
     }
     if (MLS_ALL_PRO_TEAM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_671));
+        report_missing_index(find_named_record_indexes_text_671);
     }
     if (MLS_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_672));
+        report_missing_index(find_named_record_indexes_text_672);
     }
     if (SCOTTISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_673));
+        report_missing_index(find_named_record_indexes_text_673);
     }
     if (SCOTTISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_674));
+        report_missing_index(find_named_record_indexes_text_674);
     }
     if (SCOTTISH_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_675));
+        report_missing_index(find_named_record_indexes_text_675);
     }
     if (SCOTTISH_THIRD_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_676));
+        report_missing_index(find_named_record_indexes_text_676);
     }
     if (SCOTTISH_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_677));
+        report_missing_index(find_named_record_indexes_text_677);
     }
     if (SCOTTISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_678));
+        report_missing_index(find_named_record_indexes_text_678);
     }
     if (SCOTTISH_FIRST_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_679));
+        report_missing_index(find_named_record_indexes_text_679);
     }
     if (SCOTTISH_SECOND_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_680));
+        report_missing_index(find_named_record_indexes_text_680);
     }
     if (SCOTTISH_THIRD_DIVISION_YOUNG_PLAYER_OF_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_681));
+        report_missing_index(find_named_record_indexes_text_681);
     }
     if (BELGIAN_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_682));
+        report_missing_index(find_named_record_indexes_text_682);
     }
     if (ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_683));
+        report_missing_index(find_named_record_indexes_text_683);
     }
     if (ENGLISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_684));
+        report_missing_index(find_named_record_indexes_text_684);
     }
     if (ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_685));
+        report_missing_index(find_named_record_indexes_text_685);
     }
     if (ENGLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_686));
+        report_missing_index(find_named_record_indexes_text_686);
     }
     if (ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_687));
+        report_missing_index(find_named_record_indexes_text_687);
     }
     if (ENGLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_688));
+        report_missing_index(find_named_record_indexes_text_688);
     }
     if (ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_689));
+        report_missing_index(find_named_record_indexes_text_689);
     }
     if (ENGLISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_690));
+        report_missing_index(find_named_record_indexes_text_690);
     }
     if (FRENCH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_691));
+        report_missing_index(find_named_record_indexes_text_691);
     }
     if (GERMAN_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_692));
+        report_missing_index(find_named_record_indexes_text_692);
     }
     if (GERMAN_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_693));
+        report_missing_index(find_named_record_indexes_text_693);
     }
     if (DUTCH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_694));
+        report_missing_index(find_named_record_indexes_text_694);
     }
     if (ITALIAN_SERIE_A_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_695));
+        report_missing_index(find_named_record_indexes_text_695);
     }
     if (ITALIAN_SERIE_B_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_696));
+        report_missing_index(find_named_record_indexes_text_696);
     }
     if (ITALIAN_SERIE_C1_A_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_697));
+        report_missing_index(find_named_record_indexes_text_697);
     }
     if (ITALIAN_SERIE_C1_B_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_698));
+        report_missing_index(find_named_record_indexes_text_698);
     }
     if (SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_699));
+        report_missing_index(find_named_record_indexes_text_699);
     }
     if (SCOTTISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_700));
+        report_missing_index(find_named_record_indexes_text_700);
     }
     if (SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_701));
+        report_missing_index(find_named_record_indexes_text_701);
     }
     if (SCOTTISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_702));
+        report_missing_index(find_named_record_indexes_text_702);
     }
     if (SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_703));
+        report_missing_index(find_named_record_indexes_text_703);
     }
     if (SCOTTISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_704));
+        report_missing_index(find_named_record_indexes_text_704);
     }
     if (SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_705));
+        report_missing_index(find_named_record_indexes_text_705);
     }
     if (SCOTTISH_THIRD_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_706));
+        report_missing_index(find_named_record_indexes_text_706);
     }
     if (SPANISH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_707));
+        report_missing_index(find_named_record_indexes_text_707);
     }
     if (SWEDISH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_708));
+        report_missing_index(find_named_record_indexes_text_708);
     }
     if (MLS_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_709));
+        report_missing_index(find_named_record_indexes_text_709);
     }
     if (BELGIAN_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_710));
+        report_missing_index(find_named_record_indexes_text_710);
     }
     if (ARGENTINIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_711));
+        report_missing_index(find_named_record_indexes_text_711);
     }
     if (ARGENTINIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_712));
+        report_missing_index(find_named_record_indexes_text_712);
     }
     if (JAPANESE_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_713));
+        report_missing_index(find_named_record_indexes_text_713);
     }
     if (JAPANESE_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_714));
+        report_missing_index(find_named_record_indexes_text_714);
     }
     if (JAPANESE_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_715));
+        report_missing_index(find_named_record_indexes_text_715);
     }
     if (JAPANESE_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_716));
+        report_missing_index(find_named_record_indexes_text_716);
     }
     if (JAPANESE_J_LEAGUE_1_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_717));
+        report_missing_index(find_named_record_indexes_text_717);
     }
     if (WORLD_CUP_GOLDEN_BOOT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_718));
+        report_missing_index(find_named_record_indexes_text_718);
     }
     if (WORLD_CUP_DREAM_TEAM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_719));
+        report_missing_index(find_named_record_indexes_text_719);
     }
     if (GERMAN_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_720));
+        report_missing_index(find_named_record_indexes_text_720);
     }
     if (GERMAN_SWEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_721));
+        report_missing_index(find_named_record_indexes_text_721);
     }
     if (GERMAN_DEFENDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_722));
+        report_missing_index(find_named_record_indexes_text_722);
     }
     if (GERMAN_MIDFIELDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_723));
+        report_missing_index(find_named_record_indexes_text_723);
     }
     if (GERMAN_STRIKER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_724));
+        report_missing_index(find_named_record_indexes_text_724);
     }
     if (GERMAN_FIRST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_725));
+        report_missing_index(find_named_record_indexes_text_725);
     }
     if (ENGLISH_FOOTBALLER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_726));
+        report_missing_index(find_named_record_indexes_text_726);
     }
     if (ENGLISH_CONFERENCE_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_727));
+        report_missing_index(find_named_record_indexes_text_727);
     }
     if (ENGLISH_PLAYERS_CONFERENCE_SELECT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_728));
+        report_missing_index(find_named_record_indexes_text_728);
     }
     if (ENGLISH_CONFERENCE_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_729));
+        report_missing_index(find_named_record_indexes_text_729);
     }
     if (ENGLISH_CONFERENCE_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_730));
+        report_missing_index(find_named_record_indexes_text_730);
     }
     if (ENGLISH_CONFERENCE_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_731));
+        report_missing_index(find_named_record_indexes_text_731);
     }
     if (ENGLISH_CONFERENCE_YOUNG_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_732));
+        report_missing_index(find_named_record_indexes_text_732);
     }
     if (PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_733));
+        report_missing_index(find_named_record_indexes_text_733);
     }
     if (PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_734));
+        report_missing_index(find_named_record_indexes_text_734);
     }
     if (PORTUGUESE_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_735));
+        report_missing_index(find_named_record_indexes_text_735);
     }
     if (PORTUGUESE_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_736));
+        report_missing_index(find_named_record_indexes_text_736);
     }
     if (JAPANESE_J_LEAGUE_1_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_737));
+        report_missing_index(find_named_record_indexes_text_737);
     }
     if (JAPANESE_J_LEAGUE_2_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_738));
+        report_missing_index(find_named_record_indexes_text_738);
     }
     if (SWEDISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_739));
+        report_missing_index(find_named_record_indexes_text_739);
     }
     if (SWEDISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_740));
+        report_missing_index(find_named_record_indexes_text_740);
     }
     if (SPANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_741));
+        report_missing_index(find_named_record_indexes_text_741);
     }
     if (SPANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_742));
+        report_missing_index(find_named_record_indexes_text_742);
     }
     if (ITALIAN_SERIE_A_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_743));
+        report_missing_index(find_named_record_indexes_text_743);
     }
     if (ITALIAN_SERIE_B_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_744));
+        report_missing_index(find_named_record_indexes_text_744);
     }
     if (ITALIAN_SERIE_C1_A_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_745));
+        report_missing_index(find_named_record_indexes_text_745);
     }
     if (ITALIAN_SERIE_C1_B_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_746));
+        report_missing_index(find_named_record_indexes_text_746);
     }
     if (DUTCH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_747));
+        report_missing_index(find_named_record_indexes_text_747);
     }
     if (DUTCH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_748));
+        report_missing_index(find_named_record_indexes_text_748);
     }
     if (GERMAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_749));
+        report_missing_index(find_named_record_indexes_text_749);
     }
     if (GERMAN_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_750));
+        report_missing_index(find_named_record_indexes_text_750);
     }
     if (FRENCH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_751));
+        report_missing_index(find_named_record_indexes_text_751);
     }
     if (FRENCH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_752));
+        report_missing_index(find_named_record_indexes_text_752);
     }
     if (DANISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_753));
+        report_missing_index(find_named_record_indexes_text_753);
     }
     if (DANISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_754));
+        report_missing_index(find_named_record_indexes_text_754);
     }
     if (DANISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_755));
+        report_missing_index(find_named_record_indexes_text_755);
     }
     if (BELGIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_756));
+        report_missing_index(find_named_record_indexes_text_756);
     }
     if (BELGIAN_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_757));
+        report_missing_index(find_named_record_indexes_text_757);
     }
     if (PORTUGUESE_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_758));
+        report_missing_index(find_named_record_indexes_text_758);
     }
     if (PORTUGUESE_SECOND_DIVISION_MOST_MAN_OF_THE_MATCH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_759));
+        report_missing_index(find_named_record_indexes_text_759);
     }
     if (PORTUGUESE_SECOND_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_760));
+        report_missing_index(find_named_record_indexes_text_760);
     }
     if (GERMAN_SECOND_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_761));
+        report_missing_index(find_named_record_indexes_text_761);
     }
     if (SWEDISH_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_762));
+        report_missing_index(find_named_record_indexes_text_762);
     }
     if (SWEDISH_DEFENDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_763));
+        report_missing_index(find_named_record_indexes_text_763);
     }
     if (SWEDISH_FORWARD_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_764));
+        report_missing_index(find_named_record_indexes_text_764);
     }
     if (SWEDISH_ROOKIE_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_765));
+        report_missing_index(find_named_record_indexes_text_765);
     }
     if (SWEDISH_MIDFIELDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_766));
+        report_missing_index(find_named_record_indexes_text_766);
     }
     if (ITALIAN_SERIE_C2_A_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_767));
+        report_missing_index(find_named_record_indexes_text_767);
     }
     if (ITALIAN_SERIE_C2_A_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_768));
+        report_missing_index(find_named_record_indexes_text_768);
     }
     if (ITALIAN_SERIE_C2_A_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_769));
+        report_missing_index(find_named_record_indexes_text_769);
     }
     if (ITALIAN_SERIE_C2_B_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_770));
+        report_missing_index(find_named_record_indexes_text_770);
     }
     if (ITALIAN_SERIE_C2_B_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_771));
+        report_missing_index(find_named_record_indexes_text_771);
     }
     if (JAPANESE_J_LEAGUE_2_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_772));
+        report_missing_index(find_named_record_indexes_text_772);
     }
     if (SPANISH_SECOND_DIVISION_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_773));
+        report_missing_index(find_named_record_indexes_text_773);
     }
     if (SPANISH_SECOND_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_774));
+        report_missing_index(find_named_record_indexes_text_774);
     }
     if (ITALIAN_SERIE_C2_B_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_775));
+        report_missing_index(find_named_record_indexes_text_775);
     }
     if (ITALIAN_SERIE_C2_C_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_776));
+        report_missing_index(find_named_record_indexes_text_776);
     }
     if (ITALIAN_SERIE_C2_C_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_777));
+        report_missing_index(find_named_record_indexes_text_777);
     }
     if (ITALIAN_SERIE_C2_C_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_778));
+        report_missing_index(find_named_record_indexes_text_778);
     }
     if (BELGIAN_FIRST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_779));
+        report_missing_index(find_named_record_indexes_text_779);
     }
     if (BELGIAN_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_780));
+        report_missing_index(find_named_record_indexes_text_780);
     }
     if (BELGIAN_SECOND_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_781));
+        report_missing_index(find_named_record_indexes_text_781);
     }
     if (BELGIAN_THIRD_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_782));
+        report_missing_index(find_named_record_indexes_text_782);
     }
     if (BELGIAN_THIRD_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_783));
+        report_missing_index(find_named_record_indexes_text_783);
     }
     if (BELGIAN_THIRD_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_784));
+        report_missing_index(find_named_record_indexes_text_784);
     }
     if (EUROPEAN_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_785));
+        report_missing_index(find_named_record_indexes_text_785);
     }
     if (EUROPEAN_DEFENDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_786));
+        report_missing_index(find_named_record_indexes_text_786);
     }
     if (EUROPEAN_MIDFIELDER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_787));
+        report_missing_index(find_named_record_indexes_text_787);
     }
     if (EUROPEAN_STRIKER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_788));
+        report_missing_index(find_named_record_indexes_text_788);
     }
     if (ITALIAN_SERIE_A_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_789));
+        report_missing_index(find_named_record_indexes_text_789);
     }
     if (ITALIAN_SERIE_B_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_790));
+        report_missing_index(find_named_record_indexes_text_790);
     }
     if (ITALIAN_SERIE_C1_A_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_791));
+        report_missing_index(find_named_record_indexes_text_791);
     }
     if (ITALIAN_SERIE_C1_B_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_792));
+        report_missing_index(find_named_record_indexes_text_792);
     }
     if (ITALIAN_SERIE_C2_A_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_793));
+        report_missing_index(find_named_record_indexes_text_793);
     }
     if (ITALIAN_SERIE_C2_B_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_794));
+        report_missing_index(find_named_record_indexes_text_794);
     }
     if (ITALIAN_SERIE_C2_C_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_795));
+        report_missing_index(find_named_record_indexes_text_795);
     }
     if (ITALIAN_SERIE_A_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_796));
+        report_missing_index(find_named_record_indexes_text_796);
     }
     if (ITALIAN_SERIE_B_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_797));
+        report_missing_index(find_named_record_indexes_text_797);
     }
     if (ITALIAN_SERIE_C1_A_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_798));
+        report_missing_index(find_named_record_indexes_text_798);
     }
     if (ITALIAN_SERIE_C1_B_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_799));
+        report_missing_index(find_named_record_indexes_text_799);
     }
     if (ITALIAN_SERIE_C2_A_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_800));
+        report_missing_index(find_named_record_indexes_text_800);
     }
     if (ITALIAN_SERIE_C2_B_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_801));
+        report_missing_index(find_named_record_indexes_text_801);
     }
     if (ITALIAN_SERIE_C2_C_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_802));
+        report_missing_index(find_named_record_indexes_text_802);
     }
     if (NORWEGIAN_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_803));
+        report_missing_index(find_named_record_indexes_text_803);
     }
     if (NORWEGIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_804));
+        report_missing_index(find_named_record_indexes_text_804);
     }
     if (NORWEGIAN_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_805));
+        report_missing_index(find_named_record_indexes_text_805);
     }
     if (NORWEGIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_806));
+        report_missing_index(find_named_record_indexes_text_806);
     }
     if (PORTUGUESE_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_807));
+        report_missing_index(find_named_record_indexes_text_807);
     }
     if (PORTUGUESE_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_808));
+        report_missing_index(find_named_record_indexes_text_808);
     }
     if (FINNISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_809));
+        report_missing_index(find_named_record_indexes_text_809);
     }
     if (FINNISH_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_810));
+        report_missing_index(find_named_record_indexes_text_810);
     }
     if (FINNISH_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_811));
+        report_missing_index(find_named_record_indexes_text_811);
     }
     if (FINNISH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_812));
+        report_missing_index(find_named_record_indexes_text_812);
     }
     if (FINNISH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_813));
+        report_missing_index(find_named_record_indexes_text_813);
     }
     if (FINNISH_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_814));
+        report_missing_index(find_named_record_indexes_text_814);
     }
     if (FINNISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_815));
+        report_missing_index(find_named_record_indexes_text_815);
     }
     if (FINNISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_816));
+        report_missing_index(find_named_record_indexes_text_816);
     }
     if (FINNISH_FIRST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_817));
+        report_missing_index(find_named_record_indexes_text_817);
     }
     if (FINNISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_818));
+        report_missing_index(find_named_record_indexes_text_818);
     }
     if (FINNISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_819));
+        report_missing_index(find_named_record_indexes_text_819);
     }
     if (IRISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_820));
+        report_missing_index(find_named_record_indexes_text_820);
     }
     if (IRISH_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_821));
+        report_missing_index(find_named_record_indexes_text_821);
     }
     if (IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_822));
+        report_missing_index(find_named_record_indexes_text_822);
     }
     if (IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_823));
+        report_missing_index(find_named_record_indexes_text_823);
     }
     if (IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_824));
+        report_missing_index(find_named_record_indexes_text_824);
     }
     if (IRISH_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_825));
+        report_missing_index(find_named_record_indexes_text_825);
     }
     if (IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_826));
+        report_missing_index(find_named_record_indexes_text_826);
     }
     if (IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_827));
+        report_missing_index(find_named_record_indexes_text_827);
     }
     if (IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_828));
+        report_missing_index(find_named_record_indexes_text_828);
     }
     if (IRISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_829));
+        report_missing_index(find_named_record_indexes_text_829);
     }
     if (IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_830));
+        report_missing_index(find_named_record_indexes_text_830);
     }
     if (IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_831));
+        report_missing_index(find_named_record_indexes_text_831);
     }
     if (IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_832));
+        report_missing_index(find_named_record_indexes_text_832);
     }
     if (IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_833));
+        report_missing_index(find_named_record_indexes_text_833);
     }
     if (POLISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_834));
+        report_missing_index(find_named_record_indexes_text_834);
     }
     if (POLISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_835));
+        report_missing_index(find_named_record_indexes_text_835);
     }
     if (POLISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_836));
+        report_missing_index(find_named_record_indexes_text_836);
     }
     if (POLISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_837));
+        report_missing_index(find_named_record_indexes_text_837);
     }
     if (POLISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_838));
+        report_missing_index(find_named_record_indexes_text_838);
     }
     if (POLISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_839));
+        report_missing_index(find_named_record_indexes_text_839);
     }
     if (POLISH_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_840));
+        report_missing_index(find_named_record_indexes_text_840);
     }
     if (POLISH_SECOND_DIVISION_YOUNG_PLAYER_OF_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_841));
+        report_missing_index(find_named_record_indexes_text_841);
     }
     if (POLISH_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_842));
+        report_missing_index(find_named_record_indexes_text_842);
     }
     if (POLISH_SECOND_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_843));
+        report_missing_index(find_named_record_indexes_text_843);
     }
     if (CROATIAN_A1_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_844));
+        report_missing_index(find_named_record_indexes_text_844);
     }
     if (CROATIAN_A1_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_845));
+        report_missing_index(find_named_record_indexes_text_845);
     }
     if (CROATIAN_A1_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_846));
+        report_missing_index(find_named_record_indexes_text_846);
     }
     if (CROATIAN_A2A_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_847));
+        report_missing_index(find_named_record_indexes_text_847);
     }
     if (CROATIAN_A2A_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_848));
+        report_missing_index(find_named_record_indexes_text_848);
     }
     if (CROATIAN_A2A_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_849));
+        report_missing_index(find_named_record_indexes_text_849);
     }
     if (CROATIAN_A2B_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_850));
+        report_missing_index(find_named_record_indexes_text_850);
     }
     if (CROATIAN_A2B_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_851));
+        report_missing_index(find_named_record_indexes_text_851);
     }
     if (CROATIAN_A2B_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_852));
+        report_missing_index(find_named_record_indexes_text_852);
     }
     if (AUSTRALIAN_NSL_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_853));
+        report_missing_index(find_named_record_indexes_text_853);
     }
     if (AUSTRALIAN_NSL_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_854));
+        report_missing_index(find_named_record_indexes_text_854);
     }
     if (AUSTRALIAN_NSL_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_855));
+        report_missing_index(find_named_record_indexes_text_855);
     }
     if (AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_856));
+        report_missing_index(find_named_record_indexes_text_856);
     }
     if (AUSTRALIAN_NSL_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_857));
+        report_missing_index(find_named_record_indexes_text_857);
     }
     if (AUSTRALIAN_NSL_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_858));
+        report_missing_index(find_named_record_indexes_text_858);
     }
     if (AUSTRALIAN_NSL_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_859));
+        report_missing_index(find_named_record_indexes_text_859);
     }
     if (AUSTRALIAN_NSL_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_860));
+        report_missing_index(find_named_record_indexes_text_860);
     }
     if (AUSTRALIAN_NSL_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_861));
+        report_missing_index(find_named_record_indexes_text_861);
     }
     if (GREEK_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_862));
+        report_missing_index(find_named_record_indexes_text_862);
     }
     if (GREEK_FOREIGN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_863));
+        report_missing_index(find_named_record_indexes_text_863);
     }
     if (GREEK_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_864));
+        report_missing_index(find_named_record_indexes_text_864);
     }
     if (GREEK_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_865));
+        report_missing_index(find_named_record_indexes_text_865);
     }
     if (GREEK_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_866));
+        report_missing_index(find_named_record_indexes_text_866);
     }
     if (GREEK_PREMIER_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_867));
+        report_missing_index(find_named_record_indexes_text_867);
     }
     if (GREEK_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_868));
+        report_missing_index(find_named_record_indexes_text_868);
     }
     if (GREEK_SECOND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_869));
+        report_missing_index(find_named_record_indexes_text_869);
     }
     if (GREEK_SECOND_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_870));
+        report_missing_index(find_named_record_indexes_text_870);
     }
     if (GREEK_SECOND_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_871));
+        report_missing_index(find_named_record_indexes_text_871);
     }
     if (TURKISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_872));
+        report_missing_index(find_named_record_indexes_text_872);
     }
     if (TURKISH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_873));
+        report_missing_index(find_named_record_indexes_text_873);
     }
     if (TURKISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_874));
+        report_missing_index(find_named_record_indexes_text_874);
     }
     if (TURKISH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_875));
+        report_missing_index(find_named_record_indexes_text_875);
     }
     if (TURKISH_SECOND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_876));
+        report_missing_index(find_named_record_indexes_text_876);
     }
     if (TURKISH_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_877));
+        report_missing_index(find_named_record_indexes_text_877);
     }
     if (RUSSIAN_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_878));
+        report_missing_index(find_named_record_indexes_text_878);
     }
     if (RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_879));
+        report_missing_index(find_named_record_indexes_text_879);
     }
     if (RUSSIAN_PREMIER_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_880));
+        report_missing_index(find_named_record_indexes_text_880);
     }
     if (RUSSIAN_PREMIER_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_881));
+        report_missing_index(find_named_record_indexes_text_881);
     }
     if (RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_882));
+        report_missing_index(find_named_record_indexes_text_882);
     }
     if (RUSSIAN_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_883));
+        report_missing_index(find_named_record_indexes_text_883);
     }
     if (RUSSIAN_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_884));
+        report_missing_index(find_named_record_indexes_text_884);
     }
     if (IRISH_PERSONALITY_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_885));
+        report_missing_index(find_named_record_indexes_text_885);
     }
     if (NORTHERN_IRISH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_886));
+        report_missing_index(find_named_record_indexes_text_886);
     }
     if (NORTHERN_IRISH_PREMIER_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_887));
+        report_missing_index(find_named_record_indexes_text_887);
     }
     if (NORTHERN_IRISH_PREMIER_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_888));
+        report_missing_index(find_named_record_indexes_text_888);
     }
     if (NORTHERN_IRISH_PREMIER_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_889));
+        report_missing_index(find_named_record_indexes_text_889);
     }
     if (NORTHERN_IRISH_PREMIER_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_890));
+        report_missing_index(find_named_record_indexes_text_890);
     }
     if (NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_891));
+        report_missing_index(find_named_record_indexes_text_891);
     }
     if (NORTHERN_IRISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_892));
+        report_missing_index(find_named_record_indexes_text_892);
     }
     if (NORTHERN_IRISH_FIRST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_893));
+        report_missing_index(find_named_record_indexes_text_893);
     }
     if (NORTHERN_IRISH_FIRST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_894));
+        report_missing_index(find_named_record_indexes_text_894);
     }
     if (NORTHERN_IRISH_FIRST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_895));
+        report_missing_index(find_named_record_indexes_text_895);
     }
     if (NORTHERN_IRISH_FIRST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_896));
+        report_missing_index(find_named_record_indexes_text_896);
     }
     if (NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_897));
+        report_missing_index(find_named_record_indexes_text_897);
     }
     if (NORTHERN_IRISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_898));
+        report_missing_index(find_named_record_indexes_text_898);
     }
     if (IRISH_LEAGUE_GOLDEN_BOOT == value) {
-        if (((Nation *)((*(s32 *)&nations) + REPUBLIC_OF_IRELAND * 290))->league_selected != 0) {
+        if ((&nations[REPUBLIC_OF_IRELAND])->league_selected != 0) {
             {
                 u8 file_name_65[256];
                 u8 file_type_66[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_65), (char *)((s32)file_type_66));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_65, (char *)file_type_66);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_65, file_type_66, 3295);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_899));
+        report_missing_index(find_named_record_indexes_text_899);
     }
     if (IRISH_LEAGUE_BRONZE_BOOT == value) {
-        if (((Nation *)((*(s32 *)&nations) + REPUBLIC_OF_IRELAND * 290))->league_selected != 0) {
+        if ((&nations[REPUBLIC_OF_IRELAND])->league_selected != 0) {
             {
                 u8 file_name_67[256];
                 u8 file_type_68[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_67), (char *)((s32)file_type_68));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_67, (char *)file_type_68);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_67, file_type_68, 3302);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_900));
+        report_missing_index(find_named_record_indexes_text_900);
     }
     if (BELGIAN_SECOND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        if (((Nation *)((*(s32 *)&nations) + BELGIUM * 290))->league_selected != 0) {
+        if ((&nations[BELGIUM])->league_selected != 0) {
             {
                 u8 file_name_69[256];
                 u8 file_type_70[256];
-                split_path((char *)((u32)index_source), (char *)drive, (char *)drive, (char *)((s32)file_name_69), (char *)((s32)file_type_70));
+                split_path(index_source, (char *)drive, (char *)drive, (char *)file_name_69, (char *)file_type_70);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_69, file_type_70, 3309);
                 here::show_message((u32)error_title, (u32)message_text, drive);
-                *(s32 *)&left_button_down = drive;
+                left_button_down = drive;
             }
             here::shut_down_game();
             do_nothing_at_all();
             here::exit_program(value);
         }
-        report_missing_index((char *)((u32)find_named_record_indexes_text_901));
+        report_missing_index(find_named_record_indexes_text_901);
     }
     if (WELSH_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_902));
+        report_missing_index(find_named_record_indexes_text_902);
     }
     if (WELSH_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_903));
+        report_missing_index(find_named_record_indexes_text_903);
     }
     if (WELSH_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_904));
+        report_missing_index(find_named_record_indexes_text_904);
     }
     if (WELSH_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_905));
+        report_missing_index(find_named_record_indexes_text_905);
     }
     if (WELSH_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_906));
+        report_missing_index(find_named_record_indexes_text_906);
     }
     if (WELSH_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_907));
+        report_missing_index(find_named_record_indexes_text_907);
     }
     if (FRENCH_FIRST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_908));
+        report_missing_index(find_named_record_indexes_text_908);
     }
     if (FRENCH_SECOND_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_909));
+        report_missing_index(find_named_record_indexes_text_909);
     }
     if (FRENCH_NATIONAL_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_910));
+        report_missing_index(find_named_record_indexes_text_910);
     }
     if (FRENCH_NATIONAL_GOALKEEPER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_911));
+        report_missing_index(find_named_record_indexes_text_911);
     }
     if (FRENCH_NATIONAL_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_912));
+        report_missing_index(find_named_record_indexes_text_912);
     }
     if (FRENCH_NATIONAL_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_913));
+        report_missing_index(find_named_record_indexes_text_913);
     }
     if (IRISH_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_914));
+        report_missing_index(find_named_record_indexes_text_914);
     }
     if (FRENCH_PLAYERS_NATIONAL_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_915));
+        report_missing_index(find_named_record_indexes_text_915);
     }
     if (OCEANIA_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_916));
+        report_missing_index(find_named_record_indexes_text_916);
     }
     if (FINNISH_FIRST_DIVISION_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_917));
+        report_missing_index(find_named_record_indexes_text_917);
     }
     if (FINNISH_PREMIER_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_918));
+        report_missing_index(find_named_record_indexes_text_918);
     }
     if (FINNISH_FIRST_DIVISION_MANAGER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_919));
+        report_missing_index(find_named_record_indexes_text_919);
     }
     if (BRAZILIAN_1ST_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_920));
+        report_missing_index(find_named_record_indexes_text_920);
     }
     if (BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_921));
+        report_missing_index(find_named_record_indexes_text_921);
     }
     if (BRAZILIAN_1ST_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_922));
+        report_missing_index(find_named_record_indexes_text_922);
     }
     if (BRAZILIAN_1ST_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_923));
+        report_missing_index(find_named_record_indexes_text_923);
     }
     if (BRAZILIAN_1ST_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_924));
+        report_missing_index(find_named_record_indexes_text_924);
     }
     if (BRAZILIAN_2ND_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_925));
+        report_missing_index(find_named_record_indexes_text_925);
     }
     if (BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_926));
+        report_missing_index(find_named_record_indexes_text_926);
     }
     if (BRAZILIAN_2ND_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_927));
+        report_missing_index(find_named_record_indexes_text_927);
     }
     if (BRAZILIAN_2ND_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_928));
+        report_missing_index(find_named_record_indexes_text_928);
     }
     if (BRAZILIAN_2ND_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_929));
+        report_missing_index(find_named_record_indexes_text_929);
     }
     if (BRAZILIAN_3RD_DIVISION_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_930));
+        report_missing_index(find_named_record_indexes_text_930);
     }
     if (BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_931));
+        report_missing_index(find_named_record_indexes_text_931);
     }
     if (BRAZILIAN_3RD_DIVISION_TEAM_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_932));
+        report_missing_index(find_named_record_indexes_text_932);
     }
     if (BRAZILIAN_3RD_DIVISION_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_933));
+        report_missing_index(find_named_record_indexes_text_933);
     }
     if (BRAZILIAN_3RD_DIVISION_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_934));
+        report_missing_index(find_named_record_indexes_text_934);
     }
     if (BRAZILIAN_BAHIA_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_935));
+        report_missing_index(find_named_record_indexes_text_935);
     }
     if (BRAZILIAN_BAHIA_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_936));
+        report_missing_index(find_named_record_indexes_text_936);
     }
     if (BRAZILIAN_BAHIA_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_937));
+        report_missing_index(find_named_record_indexes_text_937);
     }
     if (BRAZILIAN_BAHIA_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_938));
+        report_missing_index(find_named_record_indexes_text_938);
     }
     if (BRAZILIAN_CENTRAL_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_939));
+        report_missing_index(find_named_record_indexes_text_939);
     }
     if (BRAZILIAN_CENTRAL_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_940));
+        report_missing_index(find_named_record_indexes_text_940);
     }
     if (BRAZILIAN_CENTRAL_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_941));
+        report_missing_index(find_named_record_indexes_text_941);
     }
     if (BRAZILIAN_CENTRAL_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_942));
+        report_missing_index(find_named_record_indexes_text_942);
     }
     if (BRAZILIAN_GAUCHO_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_943));
+        report_missing_index(find_named_record_indexes_text_943);
     }
     if (BRAZILIAN_GAUCHO_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_944));
+        report_missing_index(find_named_record_indexes_text_944);
     }
     if (BRAZILIAN_GAUCHO_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_945));
+        report_missing_index(find_named_record_indexes_text_945);
     }
     if (BRAZILIAN_GAUCHO_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_946));
+        report_missing_index(find_named_record_indexes_text_946);
     }
     if (BRAZILIAN_GOIAS_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_947));
+        report_missing_index(find_named_record_indexes_text_947);
     }
     if (BRAZILIAN_GOIAS_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_948));
+        report_missing_index(find_named_record_indexes_text_948);
     }
     if (BRAZILIAN_GOIAS_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_949));
+        report_missing_index(find_named_record_indexes_text_949);
     }
     if (BRAZILIAN_GOIAS_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_950));
+        report_missing_index(find_named_record_indexes_text_950);
     }
     if (BRAZILIAN_MINAS_GERAIS_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_951));
+        report_missing_index(find_named_record_indexes_text_951);
     }
     if (BRAZILIAN_MINAS_GERAIS_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_952));
+        report_missing_index(find_named_record_indexes_text_952);
     }
     if (BRAZILIAN_MINAS_GERAIS_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_953));
+        report_missing_index(find_named_record_indexes_text_953);
     }
     if (BRAZILIAN_MINAS_GERAIS_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_954));
+        report_missing_index(find_named_record_indexes_text_954);
     }
     if (BRAZILIAN_NORTH_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_955));
+        report_missing_index(find_named_record_indexes_text_955);
     }
     if (BRAZILIAN_NORTH_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_956));
+        report_missing_index(find_named_record_indexes_text_956);
     }
     if (BRAZILIAN_NORTH_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_957));
+        report_missing_index(find_named_record_indexes_text_957);
     }
     if (BRAZILIAN_NORTH_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_958));
+        report_missing_index(find_named_record_indexes_text_958);
     }
     if (BRAZILIAN_NORTHEAST_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_959));
+        report_missing_index(find_named_record_indexes_text_959);
     }
     if (BRAZILIAN_NORTHEAST_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_960));
+        report_missing_index(find_named_record_indexes_text_960);
     }
     if (BRAZILIAN_NORTHEAST_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_961));
+        report_missing_index(find_named_record_indexes_text_961);
     }
     if (BRAZILIAN_NORTHEAST_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_962));
+        report_missing_index(find_named_record_indexes_text_962);
     }
     if (BRAZILIAN_PARANA_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_963));
+        report_missing_index(find_named_record_indexes_text_963);
     }
     if (BRAZILIAN_PARANA_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_964));
+        report_missing_index(find_named_record_indexes_text_964);
     }
     if (BRAZILIAN_PARANA_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_965));
+        report_missing_index(find_named_record_indexes_text_965);
     }
     if (BRAZILIAN_PARANA_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_966));
+        report_missing_index(find_named_record_indexes_text_966);
     }
     if (BRAZILIAN_PERNAMBUCO_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_967));
+        report_missing_index(find_named_record_indexes_text_967);
     }
     if (BRAZILIAN_PERNAMBUCO_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_968));
+        report_missing_index(find_named_record_indexes_text_968);
     }
     if (BRAZILIAN_PERNAMBUCO_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_969));
+        report_missing_index(find_named_record_indexes_text_969);
     }
     if (BRAZILIAN_PERNAMBUCO_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_970));
+        report_missing_index(find_named_record_indexes_text_970);
     }
     if (BRAZILIAN_RIO_DE_JANEIRO_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_971));
+        report_missing_index(find_named_record_indexes_text_971);
     }
     if (BRAZILIAN_RIO_DE_JANEIRO_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_972));
+        report_missing_index(find_named_record_indexes_text_972);
     }
     if (BRAZILIAN_RIO_DE_JANEIRO_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_973));
+        report_missing_index(find_named_record_indexes_text_973);
     }
     if (BRAZILIAN_RIO_DE_JANEIRO_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_974));
+        report_missing_index(find_named_record_indexes_text_974);
     }
     if (BRAZILIAN_SANTA_CATARINA_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_975));
+        report_missing_index(find_named_record_indexes_text_975);
     }
     if (BRAZILIAN_SANTA_CATARINA_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_976));
+        report_missing_index(find_named_record_indexes_text_976);
     }
     if (BRAZILIAN_SANTA_CATARINA_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_977));
+        report_missing_index(find_named_record_indexes_text_977);
     }
     if (BRAZILIAN_SANTA_CATARINA_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_978));
+        report_missing_index(find_named_record_indexes_text_978);
     }
     if (BRAZILIAN_SAO_PAULO_BEST_GOALKEEPER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_979));
+        report_missing_index(find_named_record_indexes_text_979);
     }
     if (BRAZILIAN_SAO_PAULO_BEST_PLAYER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_980));
+        report_missing_index(find_named_record_indexes_text_980);
     }
     if (BRAZILIAN_SAO_PAULO_TEAM_OF_THE_WEEK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_981));
+        report_missing_index(find_named_record_indexes_text_981);
     }
     if (BRAZILIAN_SAO_PAULO_TOP_GOALSCORER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_982));
+        report_missing_index(find_named_record_indexes_text_982);
     }
     if (SOUTH_KOREA_BEST_11_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_983));
+        report_missing_index(find_named_record_indexes_text_983);
     }
     if (SOUTH_KOREA_GOALKEEPER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_984));
+        report_missing_index(find_named_record_indexes_text_984);
     }
     if (SOUTH_KOREA_MANAGER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_985));
+        report_missing_index(find_named_record_indexes_text_985);
     }
     if (SOUTH_KOREA_MOST_ASSISTED_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_986));
+        report_missing_index(find_named_record_indexes_text_986);
     }
     if (SOUTH_KOREA_PLAYER_OF_THE_MONTH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_987));
+        report_missing_index(find_named_record_indexes_text_987);
     }
     if (SOUTH_KOREA_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_988));
+        report_missing_index(find_named_record_indexes_text_988);
     }
     if (SOUTH_KOREA_TOP_GOAL_SCORER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_989));
+        report_missing_index(find_named_record_indexes_text_989);
     }
     if (SOUTH_KOREA_YOUNG_PLAYER_OF_THE_YEAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_990));
+        report_missing_index(find_named_record_indexes_text_990);
     }
     if (MLS_ALL_STARS_EAST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_991));
+        report_missing_index(find_named_record_indexes_text_991);
     }
     if (MLS_ALL_STARS_WEST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_992));
+        report_missing_index(find_named_record_indexes_text_992);
     }
     if (RIVER_PLATE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_993));
+        report_missing_index(find_named_record_indexes_text_993);
     }
     if (VELEZ_SARSFIELD == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_994));
+        report_missing_index(find_named_record_indexes_text_994);
     }
     if (INDEPENDIENTE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_995));
+        report_missing_index(find_named_record_indexes_text_995);
     }
     if (INDEPENDIENTE_RIVADAVIA_DE_MENDOZA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_996));
+        report_missing_index(find_named_record_indexes_text_996);
     }
     if (RACING_DE_CORDOBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_997));
+        report_missing_index(find_named_record_indexes_text_997);
     }
     if (VILLA_MITRE_DE_BAHIA_BLANCA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_998));
+        report_missing_index(find_named_record_indexes_text_998);
     }
     if (ARGENTINO_DE_ROSARIO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_999));
+        report_missing_index(find_named_record_indexes_text_999);
     }
     if (TEMPERLEY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1000));
+        report_missing_index(find_named_record_indexes_text_1000);
     }
     if (LANUS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1001));
+        report_missing_index(find_named_record_indexes_text_1001);
     }
     if (BOCA_JUNIORS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1002));
+        report_missing_index(find_named_record_indexes_text_1002);
     }
     if (GIMNASIA_Y_ESGRIMA_DE_LA_PLATA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1003));
+        report_missing_index(find_named_record_indexes_text_1003);
     }
     if (SAN_LORENZO_DE_ALMAGRO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1004));
+        report_missing_index(find_named_record_indexes_text_1004);
     }
     if (ARGENTINOS_JUNIORS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1005));
+        report_missing_index(find_named_record_indexes_text_1005);
     }
     if (ROSARIO_CENTRAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1006));
+        report_missing_index(find_named_record_indexes_text_1006);
     }
     if (NEWELL_S_OLD_BOYS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1007));
+        report_missing_index(find_named_record_indexes_text_1007);
     }
     if (RACING_CLUB == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1008));
+        report_missing_index(find_named_record_indexes_text_1008);
     }
     if (COLON_DE_SANTA_FE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1009));
+        report_missing_index(find_named_record_indexes_text_1009);
     }
     if (PLATENSE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1010));
+        report_missing_index(find_named_record_indexes_text_1010);
     }
     if (FERRO_CARRIL_OESTE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1011));
+        report_missing_index(find_named_record_indexes_text_1011);
     }
     if (ESTUDIANTES_DE_LA_PLATA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1012));
+        report_missing_index(find_named_record_indexes_text_1012);
     }
     if (GIMNASIA_Y_ESGRIMA_DE_JUJUY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1013));
+        report_missing_index(find_named_record_indexes_text_1013);
     }
     if (UNION_DE_SANTA_FE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1014));
+        report_missing_index(find_named_record_indexes_text_1014);
     }
     if (HURACAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1015));
+        report_missing_index(find_named_record_indexes_text_1015);
     }
     if (TALLERES_DE_CORDOBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1016));
+        report_missing_index(find_named_record_indexes_text_1016);
     }
     if (BELGRANO_DE_CORDOBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1017));
+        report_missing_index(find_named_record_indexes_text_1017);
     }
     if (ARSENAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1018));
+        report_missing_index(find_named_record_indexes_text_1018);
     }
     if (CRYSTAL_PALACE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1019));
+        report_missing_index(find_named_record_indexes_text_1019);
     }
     if (GLASGOW_CELTIC == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1020));
+        report_missing_index(find_named_record_indexes_text_1020);
     }
     if (GLASGOW_RANGERS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1021));
+        report_missing_index(find_named_record_indexes_text_1021);
     }
     if (ATHLETIC_CLUB_DE_BILBAO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1022));
+        report_missing_index(find_named_record_indexes_text_1022);
     }
     if (C_D_ALAVES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1023));
+        report_missing_index(find_named_record_indexes_text_1023);
     }
     if (REAL_SOCIEDAD_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1024));
+        report_missing_index(find_named_record_indexes_text_1024);
     }
     if (ATLETICO_DE_MADRID == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1025));
+        report_missing_index(find_named_record_indexes_text_1025);
     }
     if (ATLETICO_DE_MADRID_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1026));
+        report_missing_index(find_named_record_indexes_text_1026);
     }
     if (ATHLETIC_CLUB_DE_BILBAO_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1027));
+        report_missing_index(find_named_record_indexes_text_1027);
     }
     if (F_C_BARCELONA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1028));
+        report_missing_index(find_named_record_indexes_text_1028);
     }
     if (F_C_BARCELONA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1029));
+        report_missing_index(find_named_record_indexes_text_1029);
     }
     if (REAL_VALLADOLID == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1030));
+        report_missing_index(find_named_record_indexes_text_1030);
     }
     if (REAL_VALLADOLID_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1031));
+        report_missing_index(find_named_record_indexes_text_1031);
     }
     if (MALAGA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1032));
+        report_missing_index(find_named_record_indexes_text_1032);
     }
     if (MALAGA_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1033));
+        report_missing_index(find_named_record_indexes_text_1033);
     }
     if (REAL_BETIS_BALOMPIE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1034));
+        report_missing_index(find_named_record_indexes_text_1034);
     }
     if (REAL_BETIS_BALOMPIE_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1035));
+        report_missing_index(find_named_record_indexes_text_1035);
     }
     if (REAL_CLUB_CELTA_DE_VIGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1036));
+        report_missing_index(find_named_record_indexes_text_1036);
     }
     if (REAL_CLUB_CELTA_DE_VIGO_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1037));
+        report_missing_index(find_named_record_indexes_text_1037);
     }
     if (DEPORTIVO_DE_LA_CORUNA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1038));
+        report_missing_index(find_named_record_indexes_text_1038);
     }
     if (DEPORTIVO_DE_LA_CORUNA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1039));
+        report_missing_index(find_named_record_indexes_text_1039);
     }
     if (R_C_D_ESPANYOL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1040));
+        report_missing_index(find_named_record_indexes_text_1040);
     }
     if (R_C_D_ESPANYOL_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1041));
+        report_missing_index(find_named_record_indexes_text_1041);
     }
     if (C_D_LOGRONES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1042));
+        report_missing_index(find_named_record_indexes_text_1042);
     }
     if (C_D_LOGRONES_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1043));
+        report_missing_index(find_named_record_indexes_text_1043);
     }
     if (R_C_D_MALLORCA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1044));
+        report_missing_index(find_named_record_indexes_text_1044);
     }
     if (R_C_D_MALLORCA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1045));
+        report_missing_index(find_named_record_indexes_text_1045);
     }
     if (CLUB_ATLETICO_OSASUNA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1046));
+        report_missing_index(find_named_record_indexes_text_1046);
     }
     if (CLUB_ATLETICO_OSASUNA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1047));
+        report_missing_index(find_named_record_indexes_text_1047);
     }
     if (REAL_OVIEDO_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1048));
+        report_missing_index(find_named_record_indexes_text_1048);
     }
     if (REAL_OVIEDO_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1049));
+        report_missing_index(find_named_record_indexes_text_1049);
     }
     if (REAL_MADRID_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1050));
+        report_missing_index(find_named_record_indexes_text_1050);
     }
     if (REAL_MADRID_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1051));
+        report_missing_index(find_named_record_indexes_text_1051);
     }
     if (SEVILLA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1052));
+        report_missing_index(find_named_record_indexes_text_1052);
     }
     if (SEVILLA_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1053));
+        report_missing_index(find_named_record_indexes_text_1053);
     }
     if (REAL_SOCIEDAD_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1054));
+        report_missing_index(find_named_record_indexes_text_1054);
     }
     if (INSTITUTO_DE_CORDOBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1055));
+        report_missing_index(find_named_record_indexes_text_1055);
     }
     if (SAN_MARTIN_DE_SAN_JUAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1056));
+        report_missing_index(find_named_record_indexes_text_1056);
     }
     if (GIMNASIA_Y_TIRO_DE_SALTA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1057));
+        report_missing_index(find_named_record_indexes_text_1057);
     }
     if (ATLETICO_RAFAELA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1058));
+        report_missing_index(find_named_record_indexes_text_1058);
     }
     if (SAN_MARTIN_DE_TUCUMAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1059));
+        report_missing_index(find_named_record_indexes_text_1059);
     }
     if (ALMIRANTE_BROWN_DE_ARRECIFES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1060));
+        report_missing_index(find_named_record_indexes_text_1060);
     }
     if (ATLETICO_TUCUMAN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1061));
+        report_missing_index(find_named_record_indexes_text_1061);
     }
     if (OLIMPO_DE_BAHIA_BLANCA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1062));
+        report_missing_index(find_named_record_indexes_text_1062);
     }
     if (HURACAN_DE_CORRIENTES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1063));
+        report_missing_index(find_named_record_indexes_text_1063);
     }
     if (ALDOSIVI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1064));
+        report_missing_index(find_named_record_indexes_text_1064);
     }
     if (CIPOLLETTI_DE_RIO_NEGRO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1065));
+        report_missing_index(find_named_record_indexes_text_1065);
     }
     if (SAN_MARTIN_DE_MENDOZA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1066));
+        report_missing_index(find_named_record_indexes_text_1066);
     }
     if (DOUGLAS_HAIG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1067));
+        report_missing_index(find_named_record_indexes_text_1067);
     }
     if (GIMNASIA_Y_ESGRIMA_DE_CONCEPCION_DEL_URUGUAY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1068));
+        report_missing_index(find_named_record_indexes_text_1068);
     }
     if (JUVENTUD_ANTONIANA_DE_SALTA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1069));
+        report_missing_index(find_named_record_indexes_text_1069);
     }
     if (BANFIELD == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1070));
+        report_missing_index(find_named_record_indexes_text_1070);
     }
     if (LOS_ANDES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1071));
+        report_missing_index(find_named_record_indexes_text_1071);
     }
     if (QUILMES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1072));
+        report_missing_index(find_named_record_indexes_text_1072);
     }
     if (CENTRAL_CORDOBA_DE_ROSARIO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1073));
+        report_missing_index(find_named_record_indexes_text_1073);
     }
     if (CHACARITA_JUNIORS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1074));
+        report_missing_index(find_named_record_indexes_text_1074);
     }
     if (ALL_BOYS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1075));
+        report_missing_index(find_named_record_indexes_text_1075);
     }
     if (SAN_MIGUEL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1076));
+        report_missing_index(find_named_record_indexes_text_1076);
     }
     if (NUEVA_CHICAGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1077));
+        report_missing_index(find_named_record_indexes_text_1077);
     }
     if (DEFENSA_Y_JUSTICIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1078));
+        report_missing_index(find_named_record_indexes_text_1078);
     }
     if (ARSENAL_DE_SARANDI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1079));
+        report_missing_index(find_named_record_indexes_text_1079);
     }
     if (HURACAN_DE_TRES_ARROYOS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1080));
+        report_missing_index(find_named_record_indexes_text_1080);
     }
     if (DEFENSORES_DE_BELGRANO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1081));
+        report_missing_index(find_named_record_indexes_text_1081);
     }
     if (DEPORTIVO_MORON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1082));
+        report_missing_index(find_named_record_indexes_text_1082);
     }
     if (ESTUDIANTES_DE_BUENOS_AIRES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1083));
+        report_missing_index(find_named_record_indexes_text_1083);
     }
     if (ALMAGRO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1084));
+        report_missing_index(find_named_record_indexes_text_1084);
     }
     if (ATLANTA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1085));
+        report_missing_index(find_named_record_indexes_text_1085);
     }
     if (DEPORTIVO_ESPANOL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1086));
+        report_missing_index(find_named_record_indexes_text_1086);
     }
     if (EL_PORVENIR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1087));
+        report_missing_index(find_named_record_indexes_text_1087);
     }
     if (TIGRE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1088));
+        report_missing_index(find_named_record_indexes_text_1088);
     }
     if (MIDDLESBROUGH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1089));
+        report_missing_index(find_named_record_indexes_text_1089);
     }
     if (NEWCASTLE_UNITED == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1090));
+        report_missing_index(find_named_record_indexes_text_1090);
     }
     if (SUNDERLAND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1091));
+        report_missing_index(find_named_record_indexes_text_1091);
     }
     if (ASTON_VILLA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1092));
+        report_missing_index(find_named_record_indexes_text_1092);
     }
     if (MANCHESTER_UNITED == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1093));
+        report_missing_index(find_named_record_indexes_text_1093);
     }
     if (LIVERPOOL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1094));
+        report_missing_index(find_named_record_indexes_text_1094);
     }
     if (EVERTON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1095));
+        report_missing_index(find_named_record_indexes_text_1095);
     }
     if (TOTTENHAM_HOTSPUR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1096));
+        report_missing_index(find_named_record_indexes_text_1096);
     }
     if (CHELSEA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1097));
+        report_missing_index(find_named_record_indexes_text_1097);
     }
     if (VALENCIA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1098));
+        report_missing_index(find_named_record_indexes_text_1098);
     }
     if (VALENCIA_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1099));
+        report_missing_index(find_named_record_indexes_text_1099);
     }
     if (BRIGHTON_AND_HOVE_ALBION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1100));
+        report_missing_index(find_named_record_indexes_text_1100);
     }
     if (SOUTHAMPTON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1101));
+        report_missing_index(find_named_record_indexes_text_1101);
     }
     if (AS_MONACO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1102));
+        report_missing_index(find_named_record_indexes_text_1102);
     }
     if (METZ == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1103));
+        report_missing_index(find_named_record_indexes_text_1103);
     }
     if (CRUZEIRO_ESPORTE_CLUBE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1104));
+        report_missing_index(find_named_record_indexes_text_1104);
     }
     if (SAO_PAULO_FUTEBOL_CLUBE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1105));
+        report_missing_index(find_named_record_indexes_text_1105);
     }
     if (SOCIEDADE_ESPORTIVA_PALMEIRAS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1106));
+        report_missing_index(find_named_record_indexes_text_1106);
     }
     if (SPORT_CLUB_CORINTHIANS_PAULISTA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1107));
+        report_missing_index(find_named_record_indexes_text_1107);
     }
     if (GREMIO_FOOT_BALL_PORTO_ALEGRE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1108));
+        report_missing_index(find_named_record_indexes_text_1108);
     }
     if (CLUBE_DE_REGATAS_VASCO_DA_GAMA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1109));
+        report_missing_index(find_named_record_indexes_text_1109);
     }
     if (COLO_COLO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1110));
+        report_missing_index(find_named_record_indexes_text_1110);
     }
     if (UNIV_DE_CHILE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1111));
+        report_missing_index(find_named_record_indexes_text_1111);
     }
     if (UNIV_CATOLICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1112));
+        report_missing_index(find_named_record_indexes_text_1112);
     }
     if (NACIONAL_MONTEVIDEO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1113));
+        report_missing_index(find_named_record_indexes_text_1113);
     }
     if (OLIMPIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1114));
+        report_missing_index(find_named_record_indexes_text_1114);
     }
     if (CERRO_PORTENO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1115));
+        report_missing_index(find_named_record_indexes_text_1115);
     }
     if (PENAROL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1116));
+        report_missing_index(find_named_record_indexes_text_1116);
     }
     if (_1_FC_KAISERLAUTERN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1117));
+        report_missing_index(find_named_record_indexes_text_1117);
     }
     if (_1_FC_KAISERLAUTERN_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1118));
+        report_missing_index(find_named_record_indexes_text_1118);
     }
     if (BAYER_04_LEVERKUSEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1119));
+        report_missing_index(find_named_record_indexes_text_1119);
     }
     if (BAYER_04_LEVERKUSEN_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1120));
+        report_missing_index(find_named_record_indexes_text_1120);
     }
     if (BORUSSIA_DORTMUND == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1121));
+        report_missing_index(find_named_record_indexes_text_1121);
     }
     if (BORUSSIA_DORTMUND_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1122));
+        report_missing_index(find_named_record_indexes_text_1122);
     }
     if (FC_BAYERN_MUNCHEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1123));
+        report_missing_index(find_named_record_indexes_text_1123);
     }
     if (FC_BAYERN_MUNCHEN_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1124));
+        report_missing_index(find_named_record_indexes_text_1124);
     }
     if (FC_ST_PAULI == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1125));
+        report_missing_index(find_named_record_indexes_text_1125);
     }
     if (FC_ST_PAULI_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1126));
+        report_missing_index(find_named_record_indexes_text_1126);
     }
     if (HAMBURGER_SV_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1127));
+        report_missing_index(find_named_record_indexes_text_1127);
     }
     if (HAMBURGER_SV == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1128));
+        report_missing_index(find_named_record_indexes_text_1128);
     }
     if (HERTHA_BSC_BERLIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1129));
+        report_missing_index(find_named_record_indexes_text_1129);
     }
     if (HERTHA_BSC_BERLIN_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1130));
+        report_missing_index(find_named_record_indexes_text_1130);
     }
     if (KARLSRUHER_SC == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1131));
+        report_missing_index(find_named_record_indexes_text_1131);
     }
     if (KARLSRUHER_SC_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1132));
+        report_missing_index(find_named_record_indexes_text_1132);
     }
     if (SV_WERDER_BREMEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1133));
+        report_missing_index(find_named_record_indexes_text_1133);
     }
     if (SV_WERDER_BREMEN_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1134));
+        report_missing_index(find_named_record_indexes_text_1134);
     }
     if (TSV_MUNCHEN_1860 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1135));
+        report_missing_index(find_named_record_indexes_text_1135);
     }
     if (TSV_MUNCHEN_1860_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1136));
+        report_missing_index(find_named_record_indexes_text_1136);
     }
     if (TENNIS_BORUSSIA_BERLIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1137));
+        report_missing_index(find_named_record_indexes_text_1137);
     }
     if (TENNIS_BORUSSIA_BERLIN_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1138));
+        report_missing_index(find_named_record_indexes_text_1138);
     }
     if (VFB_STUTTGART == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1139));
+        report_missing_index(find_named_record_indexes_text_1139);
     }
     if (VFB_STUTTGART_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1140));
+        report_missing_index(find_named_record_indexes_text_1140);
     }
     if (VFL_BOCHUM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1141));
+        report_missing_index(find_named_record_indexes_text_1141);
     }
     if (VFL_BOCHUM_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1142));
+        report_missing_index(find_named_record_indexes_text_1142);
     }
     if (EINTRACHT_FRANKFURT == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1143));
+        report_missing_index(find_named_record_indexes_text_1143);
     }
     if (EINTRACHT_FRANKFURT_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1144));
+        report_missing_index(find_named_record_indexes_text_1144);
     }
     if (FC_HANSA_ROSTOCK == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1145));
+        report_missing_index(find_named_record_indexes_text_1145);
     }
     if (FC_HANSA_ROSTOCK_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1146));
+        report_missing_index(find_named_record_indexes_text_1146);
     }
     if (FC_SCHALKE_04 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1147));
+        report_missing_index(find_named_record_indexes_text_1147);
     }
     if (FC_SCHALKE_04_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1148));
+        report_missing_index(find_named_record_indexes_text_1148);
     }
     if (SG_WATTENSCHEID_09 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1149));
+        report_missing_index(find_named_record_indexes_text_1149);
     }
     if (SG_WATTENSCHEID_09_A == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1150));
+        report_missing_index(find_named_record_indexes_text_1150);
     }
     if (SPORT_LISBOA_E_BENFICA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1151));
+        report_missing_index(find_named_record_indexes_text_1151);
     }
     if (SPORT_LISBOA_E_BENFICA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1152));
+        report_missing_index(find_named_record_indexes_text_1152);
     }
     if (SPORTING_CLUBE_DE_BRAGE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1153));
+        report_missing_index(find_named_record_indexes_text_1153);
     }
     if (SPORTING_CLUBE_DE_BRAGE_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1154));
+        report_missing_index(find_named_record_indexes_text_1154);
     }
     if (CLUBE_SPORT_MARITIMO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1155));
+        report_missing_index(find_named_record_indexes_text_1155);
     }
     if (CLUBE_SPORT_MARITIMO_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1156));
+        report_missing_index(find_named_record_indexes_text_1156);
     }
     if (FUTEBOL_CLUBE_DO_PORTO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1157));
+        report_missing_index(find_named_record_indexes_text_1157);
     }
     if (FUTEBOL_CLUBE_DO_PORTO_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1158));
+        report_missing_index(find_named_record_indexes_text_1158);
     }
     if (S_D_EIBAR == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1159));
+        report_missing_index(find_named_record_indexes_text_1159);
     }
     if (AMURRIO_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1160));
+        report_missing_index(find_named_record_indexes_text_1160);
     }
     if (C_D_AURRERA_VITORIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1161));
+        report_missing_index(find_named_record_indexes_text_1161);
     }
     if (BARAKALDO_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1162));
+        report_missing_index(find_named_record_indexes_text_1162);
     }
     if (S_D_BEASAIN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1163));
+        report_missing_index(find_named_record_indexes_text_1163);
     }
     if (BERMEO_CLUB == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1164));
+        report_missing_index(find_named_record_indexes_text_1164);
     }
     if (GERNIKA_CLUB == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1165));
+        report_missing_index(find_named_record_indexes_text_1165);
     }
     if (S_D_LEMONA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1166));
+        report_missing_index(find_named_record_indexes_text_1166);
     }
     if (ELGOIBAR_C_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1167));
+        report_missing_index(find_named_record_indexes_text_1167);
     }
     if (HERNANI_C_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1168));
+        report_missing_index(find_named_record_indexes_text_1168);
     }
     if (ZALLA_U_C == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1169));
+        report_missing_index(find_named_record_indexes_text_1169);
     }
     if (CULTURAL_DURANGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1170));
+        report_missing_index(find_named_record_indexes_text_1170);
     }
     if (S_D_AMOREBIETA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1171));
+        report_missing_index(find_named_record_indexes_text_1171);
     }
     if (ARENAS_GETXO_BILBAO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1172));
+        report_missing_index(find_named_record_indexes_text_1172);
     }
     if (AURRERA_ONDARROA_C_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1173));
+        report_missing_index(find_named_record_indexes_text_1173);
     }
     if (BASKONIA_C_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1174));
+        report_missing_index(find_named_record_indexes_text_1174);
     }
     if (S_D_EIBAR_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1175));
+        report_missing_index(find_named_record_indexes_text_1175);
     }
     if (SAN_PEDRO_U_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1176));
+        report_missing_index(find_named_record_indexes_text_1176);
     }
     if (SANTURTZI_C_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1177));
+        report_missing_index(find_named_record_indexes_text_1177);
     }
     if (SESTAO_RIVER_CLUB == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1178));
+        report_missing_index(find_named_record_indexes_text_1178);
     }
     if (TOLOSA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1179));
+        report_missing_index(find_named_record_indexes_text_1179);
     }
     if (CORITIBA_FOOTBALL_CLUB == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1180));
+        report_missing_index(find_named_record_indexes_text_1180);
     }
     if (SANTOS_FUTEBOL_CLUBE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1181));
+        report_missing_index(find_named_record_indexes_text_1181);
     }
     if (SPORT_CLUB_DO_RECIFE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1182));
+        report_missing_index(find_named_record_indexes_text_1182);
     }
     if (ASSOCIACAO_PORTUGESA_DE_DESPORTOS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1183));
+        report_missing_index(find_named_record_indexes_text_1183);
     }
     if (CLUBE_ATLETICO_MINEIRO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1184));
+        report_missing_index(find_named_record_indexes_text_1184);
     }
     if (CLUBE_DE_REGATAS_VASCO_DA_GAMA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1109));
+        report_missing_index(find_named_record_indexes_text_1109);
     }
     if (CLUBE_DE_REGATAS_FLAMENGO == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1185));
+        report_missing_index(find_named_record_indexes_text_1185);
     }
     if (SPORT_CLUB_INTERNACIONAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1186));
+        report_missing_index(find_named_record_indexes_text_1186);
     }
     if (ESPORTE_CLUBE_VITORIA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1187));
+        report_missing_index(find_named_record_indexes_text_1187);
     }
     if (BOTAFOGO_FUTEBOL_CLUBE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1188));
+        report_missing_index(find_named_record_indexes_text_1188);
     }
     if (CLUBE_ATLETICO_PARANAENSE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1189));
+        report_missing_index(find_named_record_indexes_text_1189);
     }
     if (ASSOCIACAO_ATLETICA_PONTE_PRETA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1190));
+        report_missing_index(find_named_record_indexes_text_1190);
     }
     if (ESPORTE_CLUBE_JUVENTUDE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1191));
+        report_missing_index(find_named_record_indexes_text_1191);
     }
     if (GUARANI_FUTEBOL_CLUBE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1192));
+        report_missing_index(find_named_record_indexes_text_1192);
     }
     if (PARANA_CLUBE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1193));
+        report_missing_index(find_named_record_indexes_text_1193);
     }
     if (CHICAGO_FIRE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1194));
+        report_missing_index(find_named_record_indexes_text_1194);
     }
     if (MIAMI_FUSION_FC == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1195));
+        report_missing_index(find_named_record_indexes_text_1195);
     }
     if (WASHINGTON_DC_UNITED == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1196));
+        report_missing_index(find_named_record_indexes_text_1196);
     }
     if (TAMPA_BAY_MUTINY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1197));
+        report_missing_index(find_named_record_indexes_text_1197);
     }
     if (SAN_JOSE_CLASH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1198));
+        report_missing_index(find_named_record_indexes_text_1198);
     }
     if (NEW_ENGLAND_REVOLUTION == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1199));
+        report_missing_index(find_named_record_indexes_text_1199);
     }
     if (NY_NJ_METROSTARS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1200));
+        report_missing_index(find_named_record_indexes_text_1200);
     }
     if (LOS_ANGELES_GALAXY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1201));
+        report_missing_index(find_named_record_indexes_text_1201);
     }
     if (KANSAS_CITY_WIZARDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1202));
+        report_missing_index(find_named_record_indexes_text_1202);
     }
     if (DALLAS_BURN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1203));
+        report_missing_index(find_named_record_indexes_text_1203);
     }
     if (COLUMBUS_CREW == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1204));
+        report_missing_index(find_named_record_indexes_text_1204);
     }
     if (COLORADO_RAPIDS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1205));
+        report_missing_index(find_named_record_indexes_text_1205);
     }
     if (ALBACETE_BALOMPIE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1206));
+        report_missing_index(find_named_record_indexes_text_1206);
     }
     if (ALBACETE_BALOMPIE_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1207));
+        report_missing_index(find_named_record_indexes_text_1207);
     }
     if (C_D_BADAJOZ == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1208));
+        report_missing_index(find_named_record_indexes_text_1208);
     }
     if (C_D_BADAJOZ_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1209));
+        report_missing_index(find_named_record_indexes_text_1209);
     }
     if (C_D_LEGANES == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1210));
+        report_missing_index(find_named_record_indexes_text_1210);
     }
     if (C_D_LEGANES_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1211));
+        report_missing_index(find_named_record_indexes_text_1211);
     }
     if (C_D_TENERIFE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1212));
+        report_missing_index(find_named_record_indexes_text_1212);
     }
     if (C_D_TENERIFE_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1213));
+        report_missing_index(find_named_record_indexes_text_1213);
     }
     if (DEPORTIVO_ALAVES_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1214));
+        report_missing_index(find_named_record_indexes_text_1214);
     }
     if (EXTREMADURA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1215));
+        report_missing_index(find_named_record_indexes_text_1215);
     }
     if (EXTREMADURA_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1216));
+        report_missing_index(find_named_record_indexes_text_1216);
     }
     if (RACING_CLUB_DE_SANTANDER == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1217));
+        report_missing_index(find_named_record_indexes_text_1217);
     }
     if (RACING_CLUB_DE_SANTANDER_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1218));
+        report_missing_index(find_named_record_indexes_text_1218);
     }
     if (RAYO_VALLECANO_DE_MADRID == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1219));
+        report_missing_index(find_named_record_indexes_text_1219);
     }
     if (RAYO_VALLECANO_DE_MADRID_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1220));
+        report_missing_index(find_named_record_indexes_text_1220);
     }
     if (REAL_MURCIA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1221));
+        report_missing_index(find_named_record_indexes_text_1221);
     }
     if (REAL_MURCIA_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1222));
+        report_missing_index(find_named_record_indexes_text_1222);
     }
     if (REAL_SPORTING_DE_GIJON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1223));
+        report_missing_index(find_named_record_indexes_text_1223);
     }
     if (REAL_SPORTING_DE_GIJON_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1224));
+        report_missing_index(find_named_record_indexes_text_1224);
     }
     if (REAL_ZARAGOZA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1225));
+        report_missing_index(find_named_record_indexes_text_1225);
     }
     if (REAL_ZARAGOZA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1226));
+        report_missing_index(find_named_record_indexes_text_1226);
     }
     if (S_D_COMPOSTELA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1227));
+        report_missing_index(find_named_record_indexes_text_1227);
     }
     if (S_D_COMPOSTELA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1228));
+        report_missing_index(find_named_record_indexes_text_1228);
     }
     if (U_D_LAS_PALMAS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1229));
+        report_missing_index(find_named_record_indexes_text_1229);
     }
     if (U_D_LAS_PALMAS_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1230));
+        report_missing_index(find_named_record_indexes_text_1230);
     }
     if (U_D_SALAMANCA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1231));
+        report_missing_index(find_named_record_indexes_text_1231);
     }
     if (U_D_SALAMANCA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1232));
+        report_missing_index(find_named_record_indexes_text_1232);
     }
     if (GALATASARAY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1233));
+        report_missing_index(find_named_record_indexes_text_1233);
     }
     if (BESIKTAS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1234));
+        report_missing_index(find_named_record_indexes_text_1234);
     }
     if (FENERBAHCE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1235));
+        report_missing_index(find_named_record_indexes_text_1235);
     }
     if (GENERAL_PAZ_JUNIORS_DE_CORDOBA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1236));
+        report_missing_index(find_named_record_indexes_text_1236);
     }
     if (SWANSEA_CITY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1237));
+        report_missing_index(find_named_record_indexes_text_1237);
     }
     if (CARDIFF_CITY == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1238));
+        report_missing_index(find_named_record_indexes_text_1238);
     }
     if (MERTHYR_TYDFIL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1239));
+        report_missing_index(find_named_record_indexes_text_1239);
     }
     if (WREXHAM == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1240));
+        report_missing_index(find_named_record_indexes_text_1240);
     }
     if (SPORTING_CLUBE_DE_PORTUGAL == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1241));
+        report_missing_index(find_named_record_indexes_text_1241);
     }
     if (SPORTING_CLUBE_DE_PORTUGAL_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1242));
+        report_missing_index(find_named_record_indexes_text_1242);
     }
     if (ARMINIA_BIELEFELD == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1243));
+        report_missing_index(find_named_record_indexes_text_1243);
     }
     if (ARMINIA_BIELEFELD_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1244));
+        report_missing_index(find_named_record_indexes_text_1244);
     }
     if (FC_ENERGIE_COTTBUS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1245));
+        report_missing_index(find_named_record_indexes_text_1245);
     }
     if (FC_ENERGIE_COTTBUS_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1246));
+        report_missing_index(find_named_record_indexes_text_1246);
     }
     if (MSV_DUISBURG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1247));
+        report_missing_index(find_named_record_indexes_text_1247);
     }
     if (MSV_DUISBURG_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1248));
+        report_missing_index(find_named_record_indexes_text_1248);
     }
     if (HANNOVER_96 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1249));
+        report_missing_index(find_named_record_indexes_text_1249);
     }
     if (HANNOVER_96_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1250));
+        report_missing_index(find_named_record_indexes_text_1250);
     }
     if (_1_FC_KOLN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1251));
+        report_missing_index(find_named_record_indexes_text_1251);
     }
     if (_1_FC_KOLN_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1252));
+        report_missing_index(find_named_record_indexes_text_1252);
     }
     if (BORUSSIA_M_GLADBACH == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1253));
+        report_missing_index(find_named_record_indexes_text_1253);
     }
     if (BOR_M_GLADBACH_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1254));
+        report_missing_index(find_named_record_indexes_text_1254);
     }
     if (_1_FC_NURNBERG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1255));
+        report_missing_index(find_named_record_indexes_text_1255);
     }
     if (_1_FC_NURNBERG_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1256));
+        report_missing_index(find_named_record_indexes_text_1256);
     }
     if (ROT_WEISS_OBERHAUSEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1257));
+        report_missing_index(find_named_record_indexes_text_1257);
     }
     if (RW_OBERHAUSEN_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1258));
+        report_missing_index(find_named_record_indexes_text_1258);
     }
     if (SC_FREIBURG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1259));
+        report_missing_index(find_named_record_indexes_text_1259);
     }
     if (SC_FREIBURG_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1260));
+        report_missing_index(find_named_record_indexes_text_1260);
     }
     if (_1_FC_SAARBRUCKEN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1261));
+        report_missing_index(find_named_record_indexes_text_1261);
     }
     if (_1_FC_SAARBRUCKEN_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1262));
+        report_missing_index(find_named_record_indexes_text_1262);
     }
     if (SSV_ULM_1846 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1263));
+        report_missing_index(find_named_record_indexes_text_1263);
     }
     if (SSV_ULM_1846_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1264));
+        report_missing_index(find_named_record_indexes_text_1264);
     }
     if (SPVGG_UNTERHACHING == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1265));
+        report_missing_index(find_named_record_indexes_text_1265);
     }
     if (SPVGG_UNTERHACHING_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1266));
+        report_missing_index(find_named_record_indexes_text_1266);
     }
     if (VFB_LEIPZIG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1267));
+        report_missing_index(find_named_record_indexes_text_1267);
     }
     if (VFB_LEIPZIG_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1268));
+        report_missing_index(find_named_record_indexes_text_1268);
     }
     if (VFL_WOLFSBURG == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1269));
+        report_missing_index(find_named_record_indexes_text_1269);
     }
     if (VFL_WOLFSBURG_AMATEURE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1270));
+        report_missing_index(find_named_record_indexes_text_1270);
     }
     if (C_D_CASTELLON == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1271));
+        report_missing_index(find_named_record_indexes_text_1271);
     }
     if (C_D_CASTELLON_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1272));
+        report_missing_index(find_named_record_indexes_text_1272);
     }
     if (C_D_BADAJOZ_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1273));
+        report_missing_index(find_named_record_indexes_text_1273);
     }
     if (C_D_BADAJOZ_B_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1274));
+        report_missing_index(find_named_record_indexes_text_1274);
     }
     if (C_D_LOGRONES_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1275));
+        report_missing_index(find_named_record_indexes_text_1275);
     }
     if (C_D_LOGRONES_B_2 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1276));
+        report_missing_index(find_named_record_indexes_text_1276);
     }
     if (C_D_OURENSE == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1277));
+        report_missing_index(find_named_record_indexes_text_1277);
     }
     if (C_D_OURENSE_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1278));
+        report_missing_index(find_named_record_indexes_text_1278);
     }
     if (CORDOBA_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1279));
+        report_missing_index(find_named_record_indexes_text_1279);
     }
     if (CORDOBA_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1280));
+        report_missing_index(find_named_record_indexes_text_1280);
     }
     if (CULTURAL_LEONESA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1281));
+        report_missing_index(find_named_record_indexes_text_1281);
     }
     if (CULTURAL_LEONESA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1282));
+        report_missing_index(find_named_record_indexes_text_1282);
     }
     if (ELCHE_C_F == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1283));
+        report_missing_index(find_named_record_indexes_text_1283);
     }
     if (ELCHE_C_F_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1284));
+        report_missing_index(find_named_record_indexes_text_1284);
     }
     if (LEVANTE_U_D == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1285));
+        report_missing_index(find_named_record_indexes_text_1285);
     }
     if (LEVANTE_U_D_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1286));
+        report_missing_index(find_named_record_indexes_text_1286);
     }
     if (REAL_UNION_DE_IRUN == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1287));
+        report_missing_index(find_named_record_indexes_text_1287);
     }
     if (REAL_UNION_DE_IRUN_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1288));
+        report_missing_index(find_named_record_indexes_text_1288);
     }
     if (RECREATIVO_DE_HUELVA == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1289));
+        report_missing_index(find_named_record_indexes_text_1289);
     }
     if (RECREATIVO_DE_HUELVA_B == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1290));
+        report_missing_index(find_named_record_indexes_text_1290);
     }
     if (FORTUNA_DUSSELDORF == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1291));
+        report_missing_index(find_named_record_indexes_text_1291);
     }
     if (FORTUNA_DUSSELDORF_II == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1292));
+        report_missing_index(find_named_record_indexes_text_1292);
     }
     if (SG_HOECHST == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1293));
+        report_missing_index(find_named_record_indexes_text_1293);
     }
     if (SG_HOECHST_II == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1294));
+        report_missing_index(find_named_record_indexes_text_1294);
     }
     if (FSV_MAINZ_05 == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1295));
+        report_missing_index(find_named_record_indexes_text_1295);
     }
     if (FSV_MAINZ_05_II == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1296));
+        report_missing_index(find_named_record_indexes_text_1296);
     }
     if (STUTTGARTER_KICKERS == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1297));
+        report_missing_index(find_named_record_indexes_text_1297);
     }
     if (STUTTGARTER_KICKERS_II == value) {
-        report_missing_index((char *)((u32)find_named_record_indexes_text_1298));
+        report_missing_index(find_named_record_indexes_text_1298);
     }
     return 1;
 }

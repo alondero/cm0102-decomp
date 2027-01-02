@@ -208,9 +208,9 @@ L9_l:;
                     self->officials[i].field_0 = i;
                     self->officials[i].field_4 = 0;
                     self->officials[i].match_count = 0;
-                    self->officials[i].field_f = 0;
+                    self->officials[i].yellow_card_count = 0;
                     self->officials[i].mark_total = 0;
-                    self->officials[i].field_8 = 0;
+                    self->officials[i].foul_count = 0;
                     strictness = *(s8 *)(i * 43 + (s32)officials + 37);
                     if (strictness > 18) {
                         self->officials[i].strictness_band = 1;
@@ -237,9 +237,9 @@ L9_l:;
             self->officials[j].field_0 = j;
             self->officials[j].field_4 = 0;
             self->officials[j].match_count = 0;
-            self->officials[j].field_f = 0;
+            self->officials[j].yellow_card_count = 0;
             self->officials[j].mark_total = 0;
-            self->officials[j].field_8 = 0;
+            self->officials[j].foul_count = 0;
             self->officials[j].last_mark = -1;
             other_strictness = *(s8 *)(j * 43 + (s32)officials + 37);
             if (other_strictness > 18) {
@@ -760,7 +760,7 @@ u8 *T::copy_official_record(u8 *src)
     *(u32 *)(dst + 0x00) = ((OfficialListEntry *)src)->official_id;
     *(u32 *)(dst + 0x04) = ((OfficialListEntry *)src)->field_4;
     *(u32 *)(dst + 0x08) = ((OfficialListEntry *)src)->field_8;
-    ((T *)(u32 *)(dst + 0x0c))->copy_date(local, (u16 *)(src + 0x0c));
+    ((T *)(dst + 0x0c))->copy_date(local, (u16 *)(src + 0x0c));
     *(u16 *)(dst + 0x14) = ((OfficialListEntry *)src)->field_14;
     *(u32 *)(dst + 0x16) = ((OfficialListEntry *)src)->nation;
     *(u32 *)(dst + 0x1a) = ((OfficialListEntry *)src)->field_1a;
@@ -1116,16 +1116,16 @@ void repair_official_records()
                 official->potential_ability = official->current_ability;
             }
         }
-        attribute = official->field_24;
+        attribute = official->play_on_tendency;
         if (attribute <= 0 || attribute > 20) {
             if (official->current_ability > 100) {
                 first_attribute_roll = random_below(12) + 7;
             } else {
                 first_attribute_roll = random_below(10) + 5;
             }
-            official->field_24 = first_attribute_roll;
+            official->play_on_tendency = first_attribute_roll;
         }
-        second_attribute = official->field_25;
+        second_attribute = official->strictness;
         if (second_attribute <= 0 || second_attribute > 20) {
             second_attribute_ability = official->current_ability;
             if (second_attribute_ability > 120) {
@@ -1138,7 +1138,7 @@ void repair_official_records()
                 }
                 second_attribute_roll = second_attribute_base_roll + 5;
             }
-            official->field_25 = second_attribute_roll;
+            official->strictness = second_attribute_roll;
         }
         third_attribute = official->field_26;
         if (third_attribute <= 0 || third_attribute > 20) {
@@ -1209,8 +1209,8 @@ void repair_official_records()
 void OfficialsManager::record_official_match(OfficialMatchReport *match_report)
 {
     if (this->officials != 0 && match_report != 0 && match_report->official_index >= 0 && match_report->official_index < official_count) {
-        this->officials[match_report->official_index].field_f += match_report->field_4;
-        this->officials[match_report->official_index].field_8 += match_report->field_5;
+        this->officials[match_report->official_index].yellow_card_count += match_report->field_4;
+        this->officials[match_report->official_index].foul_count += match_report->field_5;
         this->officials[match_report->official_index].mark_total += match_report->field_6;
         this->officials[match_report->official_index].last_mark = match_report->field_6;
         this->officials[match_report->official_index].match_count += 1;
@@ -1227,7 +1227,7 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
     s32 range_count;
     s32 *pointer;
     s32 *range_entry;
-    Row258 *nation_block;
+    NationOfficialPool *nation_block;
     s32 nation_id;
     Nation *nation;
     char *nation_officials;
@@ -1261,7 +1261,7 @@ u8 OfficialsManager::refresh_competition_officials(Competition *competition)
                     nation_id = random_below(nation_count);
                 }
                 nation_officials = (char *)this->nation_officials;
-                nation_block = (Row258 *)(nation_id * 258 + (s32)nation_officials);
+                nation_block = (NationOfficialPool *)(nation_id * 258 + (s32)nation_officials);
                 count = nation_block->field_10;
                 range_entry = (s32 *)nation_block;
                 if (count > 0) {
@@ -1351,10 +1351,10 @@ void OfficialsManager::clear_official_stats(OfficialProfile *official)
     }
     u32 index = official->id;
     base = (char *)self->officials;
-    ((OfficialStats *)base)[index].field_f = 0;
+    ((OfficialStats *)base)[index].yellow_card_count = 0;
     index = official->id;
     base = (char *)self->officials;
-    ((OfficialStats *)base)[index].field_8 = 0;
+    ((OfficialStats *)base)[index].foul_count = 0;
     index = official->id;
     base = (char *)self->officials;
     ((OfficialStats *)base)[index].mark_total = 0;

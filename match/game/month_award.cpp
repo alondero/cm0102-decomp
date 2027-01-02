@@ -17,7 +17,7 @@ void MonthAward::destroy_month_award()
 {
     u32 *dst = (u32 *)this;
     *dst = (u32)destroy_month_award_text_1;
-    ((AwardManager2 *)dst)->reset_vtable();
+    ((AwardManager *)dst)->reset_vtable();
 }
 
 // fn_00766f50 exact

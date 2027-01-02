@@ -75,7 +75,7 @@ NorthernIrishCupObject::NorthernIrishCupObject(u32 year, u32 competition)
     self->substitutes_allowed = 3;
     self->discipline_rules_id = 0x24;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         if (((NirCup *)self)->choose_nir_cup_entrants() == 0) {
             {
                 char file_name[256];
@@ -114,7 +114,7 @@ NorthernIrishCupObject::NorthernIrishCupObject(u32 year, u32 competition)
                     }
                     return;
                 } else {
-                    ((Cup2 *)self)->rank_teams();
+                    ((Cup *)self)->rank_teams();
                 }
             }
         }
@@ -217,7 +217,7 @@ fn_0078a7a0::~fn_0078a7a0()
 }
 
 // fn_0078a870 exact
-ScheduledRound2 *NirCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
+CupRound *NirCup::get_round_schedule(s8 stage, s32 round_count, s32 stage_id, s32 is_league)
 {
     char unused[256];
     char unused_2[256];
@@ -227,7 +227,7 @@ ScheduledRound2 *NirCup::get_round_schedule(s8 stage, s32 round_count, s32 stage
         }
         *(s16 *)round_count = 5;
         *(s16 *)stage_id = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(520);
+        CupRound *rounds = (CupRound *)allocate(520);
         if (rounds == 0) {
             REPORT_ERROR(nir_cup_source, 156);
         } else {
@@ -251,79 +251,79 @@ ScheduledRound2 *NirCup::get_round_schedule(s8 stage, s32 round_count, s32 stage
             rounds->loser_prize_money = 0;
             set_round_day((s32)rounds, 1, 21, 0, 1, 6, this->year);
             set_round_dates_with_time((s32)rounds, 1, 17, 1, 1, 5, 1, this->year, 0);
-            *(s16 *)((s32)rounds + 111) = 60;
-            *(s16 *)((s32)rounds + 113) = 1;
-            *(s16 *)((s32)rounds + 115) = 8;
-            *(s16 *)((s32)rounds + 117) = 0;
-            *(s8 *)((s32)rounds + 127) = 4;
-            *(s16 *)((s32)rounds + 128) = 16;
-            *(s16 *)((s32)rounds + 130) = 8;
-            *(s16 *)((s32)rounds + 132) = 0;
-            *(s16 *)((s32)rounds + 119) = 3;
-            *(s16 *)((s32)rounds + 134) = 0;
-            *(s8 *)((s32)rounds + 136) = 1;
-            *(s8 *)((s32)rounds + 137) = 1;
-            *(s8 *)((s32)rounds + 138) = 0;
-            *(s32 *)((s32)rounds + 196) = 0;
-            *(s32 *)((s32)rounds + 200) = 0;
-            *(s32 *)((s32)rounds + 204) = 250;
+            rounds[1].round_name_id = 60;
+            rounds[1].fixture_round_number = 1;
+            rounds[1].draw_rule_flags = 8;
+            rounds[1].first_match_rule_flags = 0;
+            rounds[1].fixture_priority = 4;
+            rounds[1].team_count = 16;
+            rounds[1].tie_count = 8;
+            rounds[1].new_entrant_count = 0;
+            rounds[1].match_rule_flags = 3;
+            rounds[1].first_new_entrant = 0;
+            rounds[1].max_replays = 1;
+            rounds[1].legs_per_tie = 1;
+            rounds[1].replay_delay_days = 0;
+            rounds[1].match_prize_money = 0;
+            rounds[1].winner_prize_money = 0;
+            rounds[1].loser_prize_money = 250;
             set_round_day((s32)rounds, 2, 18, 1, 1, 6, this->year);
             set_round_dates_with_time((s32)rounds, 2, 10, 2, 1, 5, 1, this->year, 0);
-            *(s16 *)((s32)rounds + 215) = 120;
-            *(s16 *)((s32)rounds + 217) = 2;
-            *(s16 *)((s32)rounds + 219) = 8;
-            *(s16 *)((s32)rounds + 221) = 0;
-            *(s16 *)((s32)rounds + 223) = 3;
-            *(s8 *)((s32)rounds + 231) = 4;
-            *(s16 *)((s32)rounds + 232) = 8;
-            *(s16 *)((s32)rounds + 234) = 4;
-            *(s16 *)((s32)rounds + 236) = 0;
-            *(s16 *)((s32)rounds + 238) = 0;
-            *(s8 *)((s32)rounds + 240) = 1;
-            *(s8 *)((s32)rounds + 241) = 1;
-            *(s8 *)((s32)rounds + 242) = 0;
-            *(s32 *)((s32)rounds + 300) = 0;
-            *(s32 *)((s32)rounds + 304) = 0;
-            *(s32 *)((s32)rounds + 308) = 1500;
+            rounds[2].round_name_id = 120;
+            rounds[2].fixture_round_number = 2;
+            rounds[2].draw_rule_flags = 8;
+            rounds[2].first_match_rule_flags = 0;
+            rounds[2].match_rule_flags = 3;
+            rounds[2].fixture_priority = 4;
+            rounds[2].team_count = 8;
+            rounds[2].tie_count = 4;
+            rounds[2].new_entrant_count = 0;
+            rounds[2].first_new_entrant = 0;
+            rounds[2].max_replays = 1;
+            rounds[2].legs_per_tie = 1;
+            rounds[2].replay_delay_days = 0;
+            rounds[2].match_prize_money = 0;
+            rounds[2].winner_prize_money = 0;
+            rounds[2].loser_prize_money = 1500;
             set_round_day((s32)rounds, 3, 11, 2, 1, 6, this->year);
             set_round_dates_with_time((s32)rounds, 3, 7, 3, 1, 5, 1, this->year, 1);
             set_round_broadcast_slot(rounds, 3, 0, 4, 2, 1, 64);
             set_round_broadcast_slot(rounds, 3, 1, 5, 1, 1, 128);
             set_round_broadcast_slot(rounds, 3, 2, -1, -1, -1, 0);
-            *(s16 *)((s32)rounds + 319) = 130;
-            *(s16 *)((s32)rounds + 321) = 3;
-            *(s16 *)((s32)rounds + 323) = 0;
-            *(s16 *)((s32)rounds + 325) = 256;
-            *(s16 *)((s32)rounds + 327) = 3;
-            *(s8 *)((s32)rounds + 335) = 4;
-            *(s16 *)((s32)rounds + 336) = 4;
-            *(s16 *)((s32)rounds + 338) = 2;
-            *(s16 *)((s32)rounds + 340) = 0;
-            *(s16 *)((s32)rounds + 342) = 0;
-            *(s8 *)((s32)rounds + 344) = 1;
-            *(s8 *)((s32)rounds + 345) = 1;
-            *(s8 *)((s32)rounds + 346) = 0;
-            *(s32 *)((s32)rounds + 404) = 0;
-            *(s32 *)((s32)rounds + 408) = 0;
-            *(s32 *)((s32)rounds + 412) = 3000;
+            rounds[3].round_name_id = 130;
+            rounds[3].fixture_round_number = 3;
+            rounds[3].draw_rule_flags = 0;
+            rounds[3].first_match_rule_flags = 256;
+            rounds[3].match_rule_flags = 3;
+            rounds[3].fixture_priority = 4;
+            rounds[3].team_count = 4;
+            rounds[3].tie_count = 2;
+            rounds[3].new_entrant_count = 0;
+            rounds[3].first_new_entrant = 0;
+            rounds[3].max_replays = 1;
+            rounds[3].legs_per_tie = 1;
+            rounds[3].replay_delay_days = 0;
+            rounds[3].match_prize_money = 0;
+            rounds[3].winner_prize_money = 0;
+            rounds[3].loser_prize_money = 3000;
             set_round_day((s32)rounds, 4, 8, 3, 1, 6, this->year);
             set_round_dates_with_time((s32)rounds, 4, 5, 4, 1, 5, 1, this->year, 4);
-            *(s16 *)((s32)rounds + 431) = 3;
-            *(s16 *)((s32)rounds + 429) = 2;
-            *(s16 *)((s32)rounds + 440) = 2;
-            *(s16 *)((s32)rounds + 423) = 150;
-            *(s16 *)((s32)rounds + 425) = 4;
-            *(s16 *)((s32)rounds + 427) = 0;
-            *(s8 *)((s32)rounds + 439) = 4;
-            *(s16 *)((s32)rounds + 442) = 1;
-            *(s16 *)((s32)rounds + 444) = 0;
-            *(s16 *)((s32)rounds + 446) = 0;
-            *(s8 *)((s32)rounds + 448) = 1;
-            *(s8 *)((s32)rounds + 449) = 1;
-            *(s8 *)((s32)rounds + 450) = 0;
-            *(s32 *)((s32)rounds + 508) = 0;
-            *(s32 *)((s32)rounds + 512) = 0x2710;
-            *(s32 *)((s32)rounds + 516) = 0x157c;
+            rounds[4].match_rule_flags = 3;
+            rounds[4].first_match_rule_flags = 2;
+            rounds[4].team_count = 2;
+            rounds[4].round_name_id = 150;
+            rounds[4].fixture_round_number = 4;
+            rounds[4].draw_rule_flags = 0;
+            rounds[4].fixture_priority = 4;
+            rounds[4].tie_count = 1;
+            rounds[4].new_entrant_count = 0;
+            rounds[4].first_new_entrant = 0;
+            rounds[4].max_replays = 1;
+            rounds[4].legs_per_tie = 1;
+            rounds[4].replay_delay_days = 0;
+            rounds[4].match_prize_money = 0;
+            rounds[4].winner_prize_money = 0x2710;
+            rounds[4].loser_prize_money = 0x157c;
             return rounds;
         }
     }

@@ -5,7 +5,7 @@
 void NationAwards::update_awards_for_date_european_cup(Date *date)
 {
     struct D { s16 day; s16 year; s32 x; } d;
-    YearRatings3 *ratings;
+    YearRatings *ratings;
     s16 year_2 = date->year;
     if (year_2 != 2001) {
         ;
@@ -13,7 +13,7 @@ void NationAwards::update_awards_for_date_european_cup(Date *date)
         d = *(D *)&Date(16, 5, year_2, -1);
         if (d.year == date->year && d.day == (*date).day) {
             List seen_list;
-            ratings = (YearRatings3 *)award_manager->recent_ratings;
+            ratings = (YearRatings *)award_manager->recent_ratings;
             award_top_three_rated(date, (YearAward *)*(s32 *)this->awards, ratings, EUROPE, 1, 1, (LinkedList *)&seen_list);
             award_top_three_rated(date, (YearAward *)*(s32 *)(this->awards + 4), ratings, EUROPE, 6, 1, (LinkedList *)&seen_list);
             award_top_three_rated(date, (YearAward *)*(s32 *)(this->awards + 8), ratings, EUROPE, 56, 1, (LinkedList *)&seen_list);
@@ -100,7 +100,7 @@ EuropeanChampionsCupObject::EuropeanChampionsCupObject(u16 arg, u32 value)
     self->field_c = p;
     self->stage_name_id = 0;
     self->field_b1 = 0;
-    if (!((Cup2 *)self)->load_from_disk(1)) {
+    if (!((Cup *)self)->load_from_disk(1)) {
         p = uefa_seeding_2;
         if (p) {
             p->update_uefa_seeding(0);
@@ -298,11 +298,11 @@ void Cup::record_match_result(Fixture *match, s32 flags)
     s8 group = match->stage_index;
     if (group > -1 && group < 12) {
         if (winner != 0) {
-            ((Finance2 *)finance_manager->get_club_finances(winner))->add_other_income(0x30d40);
+            ((ClubAccounts *)finance_manager->get_club_finances(winner))->add_other_income(0x30d40);
             ((T *)this)->send_prize_money_news((s32)winner, 0x30d40, 0, -1, 0, (s32)match, -2);
         } else {
-            ((Finance2 *)finance_manager->get_club_finances(match->home_club))->add_other_income(0x186a0);
-            ((Finance2 *)finance_manager->get_club_finances(match->away_club))->add_other_income(0x186a0);
+            ((ClubAccounts *)finance_manager->get_club_finances(match->home_club))->add_other_income(0x186a0);
+            ((ClubAccounts *)finance_manager->get_club_finances(match->away_club))->add_other_income(0x186a0);
             ((T *)this)->send_prize_money_news((s32)match->home_club, 0x186a0, 0, -1, 0, (s32)match, -2);
             club = match->away_club;
             ((T *)this)->send_prize_money_news((s32)club, 0x186a0, 0, -1, 0, (s32)match, -2);
@@ -316,9 +316,9 @@ struct T {
     Date subtract_days_from_date(s32);  // fn_0054c8e0
 };
 
-ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
+CupRound *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
-    ScheduledRound2 *rounds;
+    CupRound *rounds;
     s32 value;
     if (stage == -1) {
         value = 0;
@@ -327,7 +327,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         *(s16 *)round_count = 3;
         *(s16 *)extra_days = 0;
-        rounds = (ScheduledRound2 *)allocate(312);
+        rounds = (CupRound *)allocate(312);
         if (rounds == 0) {
             REPORT_ERROR(european_cup_source, 300);
             rounds = 0;
@@ -353,40 +353,40 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         rounds->loser_prize_money = 0;
         set_round_day((s32)rounds, 1, 28, 5, 0, 2, this->year);
         set_round_dates_with_time((s32)rounds, 1, 26, 6, 0, 2, 2, this->year, 0);
-        *(s16 *)((s32)rounds + 111) = 260;
-        *(s16 *)((s32)rounds + 113) = 1;
-        *(s16 *)((s32)rounds + 115) = 4;
-        *(s16 *)((s32)rounds + 117) = 1024;
-        *(s8 *)((s32)rounds + 127) = 8;
-        *(s16 *)((s32)rounds + 128) = 28;
-        *(s16 *)((s32)rounds + 130) = 14;
-        *(s16 *)((s32)rounds + 132) = 19;
-        *(s16 *)((s32)rounds + 119) = 3;
-        *(s16 *)((s32)rounds + 134) = 18;
-        *(s8 *)((s32)rounds + 136) = 0;
-        *(s8 *)((s32)rounds + 137) = 2;
-        *(s8 *)((s32)rounds + 138) = 7;
-        *(s32 *)((s32)rounds + 196) = 0;
-        *(s32 *)((s32)rounds + 200) = 0;
-        *(s32 *)((s32)rounds + 204) = 0;
+        rounds[1].round_name_id = 260;
+        rounds[1].fixture_round_number = 1;
+        rounds[1].draw_rule_flags = 4;
+        rounds[1].first_match_rule_flags = 1024;
+        rounds[1].fixture_priority = 8;
+        rounds[1].team_count = 28;
+        rounds[1].tie_count = 14;
+        rounds[1].new_entrant_count = 19;
+        rounds[1].match_rule_flags = 3;
+        rounds[1].first_new_entrant = 18;
+        rounds[1].max_replays = 0;
+        rounds[1].legs_per_tie = 2;
+        rounds[1].replay_delay_days = 7;
+        rounds[1].match_prize_money = 0;
+        rounds[1].winner_prize_money = 0;
+        rounds[1].loser_prize_money = 0;
         set_round_day((s32)rounds, 2, 21, 6, 0, 4, this->year);
         set_round_dates_with_time((s32)rounds, 2, 9, 7, 0, 2, 2, this->year, 0);
-        *(s16 *)((s32)rounds + 215) = 270;
-        *(s16 *)((s32)rounds + 217) = 2;
-        *(s16 *)((s32)rounds + 219) = 4;
-        *(s16 *)((s32)rounds + 221) = 1024;
-        *(s8 *)((s32)rounds + 231) = 8;
-        *(s16 *)((s32)rounds + 232) = 32;
-        *(s16 *)((s32)rounds + 234) = 16;
-        *(s16 *)((s32)rounds + 236) = 18;
-        *(s16 *)((s32)rounds + 223) = 3;
-        *(s16 *)((s32)rounds + 238) = 37;
-        *(s8 *)((s32)rounds + 240) = 0;
-        *(s8 *)((s32)rounds + 241) = 2;
-        *(s8 *)((s32)rounds + 242) = 14;
-        *(s32 *)((s32)rounds + 300) = 0;
-        *(s32 *)((s32)rounds + 304) = 0;
-        *(s32 *)((s32)rounds + 308) = 0;
+        rounds[2].round_name_id = 270;
+        rounds[2].fixture_round_number = 2;
+        rounds[2].draw_rule_flags = 4;
+        rounds[2].first_match_rule_flags = 1024;
+        rounds[2].fixture_priority = 8;
+        rounds[2].team_count = 32;
+        rounds[2].tie_count = 16;
+        rounds[2].new_entrant_count = 18;
+        rounds[2].match_rule_flags = 3;
+        rounds[2].first_new_entrant = 37;
+        rounds[2].max_replays = 0;
+        rounds[2].legs_per_tie = 2;
+        rounds[2].replay_delay_days = 14;
+        rounds[2].match_prize_money = 0;
+        rounds[2].winner_prize_money = 0;
+        rounds[2].loser_prize_money = 0;
         return rounds;
     }
     if (stage < 8) {
@@ -396,7 +396,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         *(s16 *)round_count = 6;
         *(s16 *)extra_days = stage + 1085;
-        rounds = (ScheduledRound2 *)allocate(390);
+        rounds = (CupRound *)allocate(390);
         if (rounds == 0) {
             REPORT_ERROR(european_cup_source, 378);
             rounds = 0;
@@ -429,7 +429,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         *(s16 *)round_count = 6;
         *(s16 *)extra_days = stage + 1085;
-        rounds = (ScheduledRound2 *)allocate(390);
+        rounds = (CupRound *)allocate(390);
         if (rounds == 0) {
             REPORT_ERROR(european_cup_source, 426);
             rounds = 0;
@@ -464,7 +464,7 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         *(s16 *)round_count = 3;
         *(s16 *)extra_days = 0;
-        rounds = (ScheduledRound2 *)allocate(312);
+        rounds = (CupRound *)allocate(312);
         if (rounds == 0) {
             REPORT_ERROR(european_cup_source, 475);
             rounds = 0;
@@ -492,22 +492,22 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         set_round_day((s32)rounds, 1, 20, 3, 1, 4, this->year);
         set_round_dates_with_time((s32)rounds, 1, 2, 4, 1, 2, 2, this->year, 0);
         set_round_broadcast_slot(rounds, 1, 0, -1, -1, -1, 0);
-        *(s16 *)((s32)rounds + 111) = 130;
-        *(s16 *)((s32)rounds + 113) = 1;
-        *(s16 *)((s32)rounds + 115) = 0;
-        *(s16 *)((s32)rounds + 117) = 0;
-        *(s8 *)((s32)rounds + 127) = 8;
-        *(s16 *)((s32)rounds + 128) = 4;
-        *(s16 *)((s32)rounds + 130) = 2;
-        *(s16 *)((s32)rounds + 132) = 0;
-        *(s16 *)((s32)rounds + 119) = 3;
-        *(s16 *)((s32)rounds + 134) = 0;
-        *(s8 *)((s32)rounds + 136) = 0;
-        *(s8 *)((s32)rounds + 137) = 2;
-        *(s8 *)((s32)rounds + 138) = 7;
-        *(s32 *)((s32)rounds + 196) = 0x1e8480;
-        *(s32 *)((s32)rounds + 200) = 0;
-        *(s32 *)((s32)rounds + 204) = 0;
+        rounds[1].round_name_id = 130;
+        rounds[1].fixture_round_number = 1;
+        rounds[1].draw_rule_flags = 0;
+        rounds[1].first_match_rule_flags = 0;
+        rounds[1].fixture_priority = 8;
+        rounds[1].team_count = 4;
+        rounds[1].tie_count = 2;
+        rounds[1].new_entrant_count = 0;
+        rounds[1].match_rule_flags = 3;
+        rounds[1].first_new_entrant = 0;
+        rounds[1].max_replays = 0;
+        rounds[1].legs_per_tie = 2;
+        rounds[1].replay_delay_days = 7;
+        rounds[1].match_prize_money = 0x1e8480;
+        rounds[1].winner_prize_money = 0;
+        rounds[1].loser_prize_money = 0;
         set_round_day((s32)rounds, 2, 3, 4, 1, 3, this->year);
         if (this->year == 2000) {
             set_round_dates_with_time((s32)rounds, 2, 23, 4, 1, 2, 2, 2000, 128);
@@ -515,22 +515,22 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_dates_with_time((s32)rounds, 2, 23, 4, 1, 2, 2, this->year, 4);
         }
         set_round_broadcast_slot(rounds, 2, 0, -1, -1, -1, 0);
-        *(s16 *)((s32)rounds + 215) = 150;
-        *(s16 *)((s32)rounds + 217) = 2;
-        *(s16 *)((s32)rounds + 219) = 0;
-        *(s16 *)((s32)rounds + 221) = 131;
-        *(s8 *)((s32)rounds + 231) = 8;
-        *(s16 *)((s32)rounds + 232) = 2;
-        *(s16 *)((s32)rounds + 234) = 1;
-        *(s16 *)((s32)rounds + 236) = 0;
-        *(s16 *)((s32)rounds + 223) = 0;
-        *(s16 *)((s32)rounds + 238) = 0;
-        *(s8 *)((s32)rounds + 240) = 0;
-        *(s8 *)((s32)rounds + 241) = 1;
-        *(s8 *)((s32)rounds + 242) = 0;
-        *(s32 *)((s32)rounds + 300) = 0;
-        *(s32 *)((s32)rounds + 304) = 0x3d0900;
-        *(s32 *)((s32)rounds + 308) = 0x30d400;
+        rounds[2].round_name_id = 150;
+        rounds[2].fixture_round_number = 2;
+        rounds[2].draw_rule_flags = 0;
+        rounds[2].first_match_rule_flags = 131;
+        rounds[2].fixture_priority = 8;
+        rounds[2].team_count = 2;
+        rounds[2].tie_count = 1;
+        rounds[2].new_entrant_count = 0;
+        rounds[2].match_rule_flags = 0;
+        rounds[2].first_new_entrant = 0;
+        rounds[2].max_replays = 0;
+        rounds[2].legs_per_tie = 1;
+        rounds[2].replay_delay_days = 0;
+        rounds[2].match_prize_money = 0;
+        rounds[2].winner_prize_money = 0x3d0900;
+        rounds[2].loser_prize_money = 0x30d400;
         return rounds;
     }
     rounds = 0;
@@ -692,7 +692,7 @@ namespace here {
     s32 interpolate_percentage(s32, s32, s32, s32);  // fn_004bf850
 }
 
-s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, Row1573_418 *param_b)
+s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, Fixture *match_info, MatchReportSide *param_b)
 {
     s16 round_index_2;
     if (event == -1) {
@@ -1289,7 +1289,7 @@ void Cup::draw_first_group_stage()
                 do {
                     club = (Club *)*club_cursor;
                     uefa_seeding_2->add_nation_points(club->nation, 1);
-                    ((Finance2 *)finance_manager->get_club_finances(club))->add_other_income(0x1b7740);
+                    ((ClubAccounts *)finance_manager->get_club_finances(club))->add_other_income(0x1b7740);
                     ((T *)self)->send_prize_money_news((s32)club, 0x1b7740, 0, -1, 1097, 0, -2);
                     club_cursor = club_cursor + 1;
                     clubs_left = clubs_left - 1;
@@ -1588,7 +1588,7 @@ void T::draw_second_group_stage(s8 flag)
         do {
             club = (Club *)*(s32 *)group_entry;
             uefa_seeding_2->add_nation_points(club->nation, 1);
-            ((Finance2 *)finance_manager->get_club_finances(club))->add_other_income(0x124f80);
+            ((ClubAccounts *)finance_manager->get_club_finances(club))->add_other_income(0x124f80);
             ((T *)self)->send_prize_money_news((s32)club, 0x124f80, 0, -1, 1098, 0, -2);
             group_entry += 7;
             clubs_left--;
@@ -2670,25 +2670,25 @@ struct T {
 
 void post_staff_unhappiness_news(Person *input)
 {
-    u32 result;
+    Club *result;
     NewsObject *receiver;
     Club *club;
     if (input == 0) {
         result;
         return;
     }
-    result = (u32)input->player;
+    result = (Club *)input->player;
     if (result == 0) {
         result;
         return;
     }
-    result = (u32)input->club;
+    result = input->club;
     if (result == 0) {
         result;
         return;
     }
     receiver = news_manager;
-    result = ((T *)receiver)->does_club_have_human_manager(result);
+    result = (Club *)((T *)receiver)->does_club_have_human_manager((u32)result);
     if (result == 0) {
         result;
         return;
@@ -2712,7 +2712,7 @@ void post_staff_unhappiness_news(Person *input)
     ((NewsObject *)&o_work)->set_value(5, person_id);
     club = input->club;
     receiver = news_manager;
-    result = (u32)receiver->send_to_club((char *)&o_work, club);
+    result = receiver->send_to_club((char *)&o_work, club);
     result;
 }
 

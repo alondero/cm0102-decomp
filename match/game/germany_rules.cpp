@@ -133,7 +133,7 @@ s32 ItalyRules::check_transfer_allowed_germany_rules(Club *club, Person *person,
         if (is_date_in_window(date, this->transfer_windows) != 0) {
             return can_register_signing(club, person, other_club, date, reason_out);
         }
-        if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) != 0) {
+        if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) != 0) {
             if (club != 0 && club->nation == this->nation) {
                 division_3 = club->division;
                 if (division_3 != 0) {
@@ -207,7 +207,7 @@ void GermanyRules::set_squad_limits(Competition *competition, SquadLimits *limit
 }
 
 // fn_005e0310 exact
-void GermanyRules::post_window_news(Block223 *window, s8 kind, s32 year)
+void GermanyRules::post_window_news(TransferWindow *window, s8 kind, s32 year)
 {
     if (window->window_number == 0 || kind != 3) {
         Date date = ((ArgentinaRules *)window)->get_date_in_year(year);

@@ -590,7 +590,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
         return 3;
     }
     if (club_3 != 0 && target != 0) {
-        years_since_club_3 = ((PlayerStats *)player_stats)->get_years_since_club(target, club_3);
+        years_since_club_3 = player_stats->get_years_since_club(target, club_3);
         if (years_since_club_3 != -1 && years_since_club_3 < 2) {
             return 3;
         }
@@ -612,7 +612,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
         }
         club_2 = viewer->club;
         if (club_2 != 0 && target != 0) {
-            years_since_club_2 = ((PlayerStats *)player_stats)->get_years_since_club(target, club_2);
+            years_since_club_2 = player_stats->get_years_since_club(target, club_2);
             if (years_since_club_2 != -1 && years_since_club_2 < 3) {
                 return 2;
             }
@@ -636,7 +636,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
         }
         club_2 = viewer->club;
         if (club_2 != 0 && target != 0) {
-            years_since_club_2 = ((PlayerStats *)player_stats)->get_years_since_club(target, club_2);
+            years_since_club_2 = player_stats->get_years_since_club(target, club_2);
             if (years_since_club_2 != -1 && years_since_club_2 < 3) {
                 return 2;
             }
@@ -669,7 +669,7 @@ u8 FogOfWar::compute_fog_level(Person *viewer, Person *target)
     }
     club = viewer->club;
     if (club != 0 && target != 0) {
-        years_since_club = ((PlayerStats *)player_stats)->get_years_since_club(target, club);
+        years_since_club = player_stats->get_years_since_club(target, club);
         if (years_since_club != -1 && years_since_club < 3) {
             return 2;
         }
@@ -687,15 +687,15 @@ struct T {
 u8 T::fog_level_for_pair(u32 viewer, u32 target)
 {
     s32 visiting_non_player;
-    Block197 *target_person;
-    s32 visiting_player;
+    Person *target_person;
+    Player *visiting_player;
     s32 target_club_in_viewer_nation;
     s32 home_nation_non_player;
-    s32 home_nation_player;
+    Player *home_nation_player;
     s32 viewer_club_in_target_nation;
     s32 same_nation;
     s32 club_nation_non_player;
-    s32 club_nation_player;
+    Player *club_nation_player;
     s8 shares_club_nation;
     s8 match_if_in_target_nation;
     s32 club_nations_match;
@@ -709,16 +709,16 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     s32 famous_non_player;
     Club *viewer_club;
     Club *target_employer;
-    s32 famous_player;
+    Player *famous_player;
     s32 reputation_tenth;
     Nation *target_nation;
     Nation *viewer_nation;
     Club *target_club;
     viewer_person = (Person *)viewer;
-    target_person = (Block197 *)*(s32 *)(&viewer + 1);
+    target_person = (Person *)*(s32 *)(&viewer + 1);
     viewer_nation = viewer_person->nation;
     same_nation = 0;
-    target_nation = target_person->field_1a;
+    target_nation = target_person->nation;
     shares_club_nation = 0;
     if (viewer_nation == target_nation) {
         same_nation = 1;
@@ -768,15 +768,15 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     if (target_person != 0 && target_nation != 0) {
         viewer = target_nation->reputation / 10;
         reputation_tenth = viewer;
-        viewer = target_person->field_22;
+        viewer = (u8)target_person->international_caps;
         if ((double)reputation_tenth * (double)(s32)viewer <= 8.5) {
-            famous_player = target_person->field_61;
+            famous_player = target_person->player;
             if (famous_player != 0) {
-                if (*(s16 *)(famous_player + 13) > 0x1482) {
+                if (famous_player->world_reputation > 0x1482) {
                     return 3;
                 }
             } else {
-                famous_non_player = target_person->field_69;
+                famous_non_player = (s32)target_person->non_player;
                 if (famous_non_player != 0 && *(s16 *)(famous_non_player + 12) > 0x1482) {
                     return 3;
                 }
@@ -788,11 +788,11 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     if (target_employer != 0 && target_employer == viewer_club) {
         return 3;
     }
-    target_job_nation = target_person->field_24;
+    target_job_nation = target_person->national_job_nation;
     if (target_job_nation != 0 && target_job_nation == viewer_person->national_job_nation) {
         return 3;
     }
-    target_current_club = club_of((Person *)target_person);
+    target_current_club = club_of(target_person);
     if (target_current_club == viewer_person->club) {
         return 3;
     }
@@ -800,8 +800,8 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
     if (target_contract_club != 0 && get_linked_club(target_contract_club, (Person *)&viewer, 1) == viewer_person->club) {
         return 3;
     }
-    if (club_of((Person *)target_person) != 0) {
-        target_playing_club = club_of((Person *)target_person);
+    if (club_of(target_person) != 0) {
+        target_playing_club = club_of(target_person);
         if (get_linked_club(target_playing_club, (Person *)&viewer, 1) == viewer_person->club) {
             return 3;
         }
@@ -810,45 +810,45 @@ u8 T::fog_level_for_pair(u32 viewer, u32 target)
         return 2;
     }
     if (shares_club_nation != 0) {
-        club_nation_player = target_person->field_61;
+        club_nation_player = target_person->player;
         if (club_nation_player != 0) {
-            if (*(s16 *)(club_nation_player + 11) > 0x109a) {
+            if (club_nation_player->current_reputation > 0x109a) {
                 return 2;
             }
         } else {
-            club_nation_non_player = target_person->field_69;
+            club_nation_non_player = (s32)target_person->non_player;
             if (club_nation_non_player != 0 && *(s16 *)(club_nation_non_player + 10) > 0x109a) {
                 return 2;
             }
         }
-        if (target_person->field_18 > 21) {
+        if (*(s8 *)&target_person->age > 21) {
             return 1;
         }
     }
     if ((s8)same_nation != 0 || (s8)viewer_club_in_target_nation != 0) {
-        home_nation_player = target_person->field_61;
+        home_nation_player = target_person->player;
         if (home_nation_player != 0) {
-            if (*(s16 *)(home_nation_player + 11) > 0x109a) {
+            if (home_nation_player->current_reputation > 0x109a) {
                 return 2;
             }
         } else {
-            home_nation_non_player = target_person->field_69;
+            home_nation_non_player = (s32)target_person->non_player;
             if (home_nation_non_player != 0 && *(s16 *)(home_nation_non_player + 10) > 0x109a) {
                 return 2;
             }
         }
-        if (target_person->field_18 > 21) {
+        if (*(s8 *)&target_person->age > 21) {
             return 1;
         }
     }
     if ((s8)target_club_in_viewer_nation != 0) {
-        visiting_player = target_person->field_61;
+        visiting_player = target_person->player;
         if (visiting_player != 0) {
-            if (*(s16 *)(visiting_player + 11) > 0x109a) {
+            if (visiting_player->current_reputation > 0x109a) {
                 return 1;
             }
         } else {
-            visiting_non_player = target_person->field_69;
+            visiting_non_player = (s32)target_person->non_player;
             if (visiting_non_player != 0 && *(s16 *)(visiting_non_player + 10) > 0x109a) {
                 return 1;
             }
@@ -898,10 +898,10 @@ namespace here {
     void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::build_file_path((u32)(((((((u8 *)&video_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
-    if (v == 0) v = here::build_file_path((u32)(((((((u8 *)&extra_data_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
+    s32 v = here::build_file_path((u32)(((((((((((u8 *)&video_folder)))))))))), (u32)(((((((((((u8 *)&fonts_folder_name)))))))))));
+    if (v == 0) v = here::build_file_path((u32)(((((((((((u8 *)&extra_data_folder)))))))))), (u32)(((((((((((u8 *)&fonts_folder_name)))))))))));
     if (v != 0) {
-        here::copy_text_padded((u32)(((((((u8 *)&font_folder)))))), v, 260);
+        here::copy_text_padded((u32)(((((((((((u8 *)&font_folder)))))))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -939,7 +939,7 @@ namespace here {
     s32 get_file_offset(s32) throw();  // fn_00946aae
 }
 
-u32 FogOfWar::load_font_for_size(s32 size)
+u32 Formation::load_font_for_size(s32 size)
 {
     struct Frame {
         s32 out_error;
@@ -955,8 +955,8 @@ u32 FogOfWar::load_font_for_size(s32 size)
     char *font_list;
     char *font_file_path;
     char *font_file_name;
-    font_handle = (s32 *)this->fog_table;
-    free_font_tables();
+    font_handle = (s32 *)this->font_cache;
+    ((FogOfWar *)this)->free_font_tables();
     s32 current_font_2 = current_font;
     font_file_name = 0;
     switch (size) {
@@ -1107,7 +1107,7 @@ u32 Formation::draw_text_line(s32 bounds, VirtualTable *x_position, s32 y_positi
                     s16 surface_width = *(s16 *)(bounds + 8);
                     s16 glyph_top = baseline_fixed - (s32)glyph->ban_records * 1024 + 0x8000 >> 16;
                     s16 glyph_right = glyph->ban_capacity + glyph_left - 1;
-                    s16 glyph_bottom = glyph->field_10 + glyph_top - 1;
+                    s16 glyph_bottom = glyph->ban_key_capacity + glyph_top - 1;
                     if (glyph_left < surface_width && glyph_right >= 0) {
                         s16 surface_height = *(s16 *)(bounds + 10);
                         if (glyph_top < surface_height && glyph_bottom >= 0) {

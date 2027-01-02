@@ -317,7 +317,7 @@ SpanishCupObject::SpanishCupObject(u16 year, u32 competition)
     self->field_50 = 0x1b;
     self->field_b1 = 0;
     self->field_45 = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     self->field_3e = 0x53;
@@ -481,19 +481,19 @@ void *SpaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *first_round, u
         } else {
             set_round_day((u32)pvVar1, 0, 0x12, 7, 0, 4, (s32)self_cup->year);
             set_round_dates_with_time((u32)pvVar1, 0, 0x1e, 7, 0, 2, 2, (s32)self_cup->year, 0);
-            ((RoundSchedule2 *)pvVar1)->round_name_id = 0xe6;
-            ((RoundSchedule2 *)pvVar1)->round_number = 0;
-            ((RoundSchedule2 *)pvVar1)->field_b = 3;
-            ((RoundSchedule2 *)pvVar1)->match_rule_flags = 3;
-            ((RoundSchedule2 *)pvVar1)->fixture_priority = 4;
-            ((RoundSchedule2 *)pvVar1)->team_count = 0x26;
-            ((RoundSchedule2 *)pvVar1)->tie_count = 0x13;
-            ((RoundSchedule2 *)pvVar1)->new_entrant_count = 0x26;
-            ((RoundSchedule2 *)pvVar1)->replay_rule_flags = 0;
-            ((RoundSchedule2 *)pvVar1)->first_entrant_index = 0;
-            ((RoundSchedule2 *)pvVar1)->max_replays = 0;
-            ((RoundSchedule2 *)pvVar1)->leg_count = 1;
-            ((RoundSchedule2 *)pvVar1)->replay_delay_days = 7;
+            ((CupRound *)pvVar1)->round_name_id = (s16)0xe6;
+            ((CupRound *)pvVar1)->fixture_round_number = 0;
+            ((CupRound *)pvVar1)->draw_rule_flags = (s16)3;
+            ((CupRound *)pvVar1)->first_match_rule_flags = (s16)3;
+            ((CupRound *)pvVar1)->fixture_priority = (s8)4;
+            ((CupRound *)pvVar1)->team_count = (s16)0x26;
+            ((CupRound *)pvVar1)->tie_count = (s16)0x13;
+            ((CupRound *)pvVar1)->new_entrant_count = (s16)0x26;
+            ((CupRound *)pvVar1)->match_rule_flags = 0;
+            ((CupRound *)pvVar1)->first_new_entrant = 0;
+            ((CupRound *)pvVar1)->max_replays = 0;
+            ((CupRound *)pvVar1)->legs_per_tie = (s8)1;
+            ((CupRound *)pvVar1)->replay_delay_days = (s8)7;
             *(u32 *)((s32)pvVar1 + 0x5c) = 0;
             *(u32 *)((s32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((s32)pvVar1 + 100) = 0;

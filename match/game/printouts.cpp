@@ -358,7 +358,7 @@ s32 print_club_stats(Club *club, s32 value, char *file)
     list_squad_players(club, (LinkedList *)&list);
     s8 scope = is_national_team(club) != 0 ? 5 : 6;
     here::format_club_season(print_year, (s32)club, (u32)out_text, 200);
-    ((PlayerStats *)player_stats)->get_stats_area_name(scope, text_buffer, 2000);
+    player_stats->get_stats_area_name(scope, text_buffer, 2000);
     format_text(print_line, club_stats_text_1, out_text, text_buffer);
     print_to_file((s32)file, equals_separator_line);
     print_to_file((s32)file, line_break);
@@ -1713,7 +1713,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, position_column);
                     strcat(print_line, single_space_text);
-                    outcome_code = *(s8 *)((s32)entry + 55);
+                    outcome_code = entry[3].field_d;
                     if (outcome_code == 5) {
                         format_text(frame.out, league_tables_text_7, empty_text);
                     } else if (outcome_code != 8 && outcome_code != 6 && outcome_code != 7) {
@@ -1822,7 +1822,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, played_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s8 *)((s32)entry + 32));
+                    print_to_text(frame.out, number_format, entry[2].position);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         home_wins_column = 0;
@@ -1842,7 +1842,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, home_wins_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s8 *)((s32)entry + 33));
+                    print_to_text(frame.out, number_format, entry[2].field_5);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         home_draws_column = 0;
@@ -1862,7 +1862,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, home_draws_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s8 *)((s32)entry + 34));
+                    print_to_text(frame.out, number_format, entry[2].field_6);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         home_losses_column = 0;
@@ -1882,7 +1882,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, home_losses_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s16 *)((s32)entry + 35));
+                    print_to_text(frame.out, number_format, entry[2].field_7);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         home_for_column = 0;
@@ -1902,7 +1902,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, home_for_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s16 *)((s32)entry + 37));
+                    print_to_text(frame.out, number_format, entry[2].field_9);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         home_against_column = 0;
@@ -1922,7 +1922,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, home_against_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s8 *)((s32)entry + 46));
+                    print_to_text(frame.out, number_format, entry[3].position);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         away_wins_column = 0;
@@ -1942,7 +1942,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, away_wins_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s8 *)((s32)entry + 47));
+                    print_to_text(frame.out, number_format, entry[3].field_5);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         away_draws_column = 0;
@@ -1962,7 +1962,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, away_draws_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s8 *)((s32)entry + 48));
+                    print_to_text(frame.out, number_format, entry[3].field_6);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         away_losses_column = 0;
@@ -1982,7 +1982,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, away_losses_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s16 *)((s32)entry + 49));
+                    print_to_text(frame.out, number_format, entry[3].field_7);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         away_for_column = 0;
@@ -2002,7 +2002,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, away_for_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s16 *)((s32)entry + 51));
+                    print_to_text(frame.out, number_format, entry[3].field_9);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         away_against_column = 0;
@@ -2022,7 +2022,7 @@ u32 print_league_tables(Competition *competition, char *file)
                     }
                     strcat(print_line, away_against_column);
                     strcat(print_line, dashed_separator_line);
-                    print_to_text(frame.out, number_format, *(s16 *)((s32)entry + 25));
+                    print_to_text(frame.out, number_format, entry[1].field_b);
                     if ((u32)frame.out == 0) {
                         REPORT_ERROR(printouts_source, 1600);
                         points_column = 0;
@@ -2096,50 +2096,50 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
 
 
 
-    s32 list;
+    PlayerCompetitionTally *list;
     s32 i;
     s32 stat_column;
     u32 stat_length;
-    s32 comp_stats;
+    CompStats *comp_stats;
     s32 competition_object;
     s32 person_index_address;
     s32 first_stat_column;
     u32 first_stat_length;
     s32 team_column;
     u32 team_length;
-    s32 person_club;
+    Club *person_club;
     Person *person;
     s32 person_row_units;
     s32 person_index;
     s8 competition_kind;
-    s32 person_nation;
+    Nation *person_nation;
     s32 name_column;
     u32 name_length;
     s32 rank_column;
     u32 rank_length;
     s32 ordinal_text;
     s32 record_count;
-    competition_object = *(s32 *)((*(s32 *)&competition_objects) + ((Competition *)(s32)competition)->id * 4);
+    competition_object = *(s32 *)((s32)competition_objects + competition->id * 4);
     if (competition_object == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 1462);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
-    comp_stats = *(s32 *)(competition_object + 8);
+    comp_stats = (CompStats *)*(s32 *)(competition_object + 8);
     if (comp_stats == 0) {
         {
             u8 file_name_1[256];
             u8 file_type_2[256];
-            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 1470);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
         return 0;
     }
@@ -2164,7 +2164,7 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
             } else if ((s8)statistic == 12) {
                 here::format_text((u32)frame.text_18, (u32)get_stat_column_name_text_6);
             } else {
-                strcpy((char *)((s8 *)frame.text_18), (char *)((s8 *)player_placeholder_text));
+                strcpy((char *)(s8 *)frame.text_18, player_placeholder_text);
             }
         }
     }
@@ -2177,32 +2177,32 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
     here::print_to_file((s32)file, (u32)line_break);
     here::print_to_file((s32)file, (u32)player_ranking_text_4);
     here::print_to_file((s32)file, (u32)line_break);
-    list = ((T *)comp_stats)->get_sorted_player_records(statistic, (u32)&frame.part_4, 30, -1);
+    list = (PlayerCompetitionTally *)((T *)comp_stats)->get_sorted_player_records(statistic, (u32)&frame.part_4, 30, -1);
     record_count = *&frame.part_4;
     if (record_count != 0) {
         i = 0;
         if (record_count > 0) {
-            person_index_address = list + 4;
+            person_index_address = (s32)&list->person_id;
             do {
                 person_index = *(s32 *)person_index_address;
                 if (person_index != -1) {
                     person_row_units = person_index * 11;
                     *(s8 *)print_line = 0;
-                    person = (Person *)(*(s32 *)&persons + person_row_units * 10);
+                    person = (Person *)((s32)persons + person_row_units * 10);
                     ordinal_text = (s32)format_ordinal(i + 1, -1);
-                    strcpy((char *)((s8 *)frame.text_18), (char *)((s8 *)ordinal_text));
+                    strcpy((char *)(s8 *)frame.text_18, (char *)ordinal_text);
                     if ((u32)frame.text_18 == 0) {
                         {
                             u8 file_name_3[256];
                             u8 file_type_4[256];
-                            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+                            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name_3, (char *)file_type_4);
                             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_4, 1600);
                             here::show_message((u32)error_title, (u32)message_text, 0);
-                            *(s32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         rank_column = 0;
                     } else {
-                        rank_length = strlen((char *)((s8 *)frame.text_18));
+                        rank_length = strlen((char *)(s8 *)frame.text_18);
                         if (rank_length < 4) {
                             do {
                                 *(s8 *)((u32)frame.text_18 + rank_length) = 32;
@@ -2215,21 +2215,21 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
                             rank_column = (u32)frame.text_18;
                         }
                     }
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)rank_column));
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)dashed_separator_line));
+                    strcat(print_line, (char *)rank_column);
+                    strcat(print_line, dashed_separator_line);
                     here::format_person_name((s32)person, (u32)frame.text_18, 200, 1);
                     if ((u32)frame.text_18 == 0) {
                         {
                             u8 file_name_5[256];
                             u8 file_type_6[256];
-                            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name_5), (char *)((s32)file_type_6));
+                            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name_5, (char *)file_type_6);
                             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_5, file_type_6, 1600);
                             here::show_message((u32)error_title, (u32)message_text, 0);
-                            *(s32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         name_column = 0;
                     } else {
-                        name_length = strlen((char *)((s8 *)frame.text_18));
+                        name_length = strlen((char *)(s8 *)frame.text_18);
                         if (name_length < 25) {
                             do {
                                 *(s8 *)((u32)frame.text_18 + name_length) = 32;
@@ -2242,14 +2242,14 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
                             name_column = (u32)frame.text_18;
                         }
                     }
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)name_column));
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)dashed_separator_line));
+                    strcat(print_line, (char *)name_column);
+                    strcat(print_line, dashed_separator_line);
                     competition_kind = *(s8 *)(competition_object + 66);
-                    if (competition_kind == 4 && (((((((((((((((((((person_nation = (s32)person->nation)))))))))))))))))), person_nation != 0)) {
-                        strcpy((char *)((s8 *)frame.text_18), (char *)((s8 *)(person_nation + 56)));
+                    if (competition_kind == 4 && (person_nation = person->nation, person_nation != 0)) {
+                        strcpy((char *)(s8 *)frame.text_18, person_nation->short_name);
                     } else {
-                        if (competition_kind != 4 && (person_club = (s32)person->club) != 0) {
-                            strcpy((char *)((s8 *)frame.text_18), (char *)((s8 *)(person_club + 56)));
+                        if (competition_kind != 4 && (person_club = person->club) != 0) {
+                            strcpy((char *)(s8 *)frame.text_18, person_club->short_name);
                         } else {
                             *(s8 *)frame.text_18 = 0;
                         }
@@ -2258,14 +2258,14 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
                         {
                             u8 file_name_7[256];
                             u8 file_type_8[256];
-                            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name_7), (char *)((s32)file_type_8));
+                            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name_7, (char *)file_type_8);
                             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_7, file_type_8, 1600);
                             here::show_message((u32)error_title, (u32)message_text, 0);
-                            *(s32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         team_column = 0;
                     } else {
-                        team_length = strlen((char *)((s8 *)frame.text_18));
+                        team_length = strlen((char *)(s8 *)frame.text_18);
                         if (team_length < 25) {
                             do {
                                 *(s8 *)((u32)frame.text_18 + team_length) = 32;
@@ -2278,21 +2278,21 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
                             team_column = (u32)frame.text_18;
                         }
                     }
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)team_column));
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)dashed_separator_line));
+                    strcat(print_line, (char *)team_column);
+                    strcat(print_line, dashed_separator_line);
                     ((T *)comp_stats)->format_player_record_stat(person_index_address - 4, 1, (u32)frame.text_18, 200, 1);
                     if ((u32)frame.text_18 == 0) {
                         {
                             u8 file_name_9[256];
                             u8 file_type_10[256];
-                            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name_9), (char *)((s32)file_type_10));
+                            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name_9, (char *)file_type_10);
                             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_9, file_type_10, 1600);
                             here::show_message((u32)error_title, (u32)message_text, 0);
-                            *(s32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         first_stat_column = 0;
                     } else {
-                        first_stat_length = strlen((char *)((s8 *)frame.text_18));
+                        first_stat_length = strlen((char *)(s8 *)frame.text_18);
                         if (first_stat_length < 7) {
                             do {
                                 *(s8 *)((u32)frame.text_18 + first_stat_length) = 32;
@@ -2305,21 +2305,21 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
                             first_stat_column = (u32)frame.text_18;
                         }
                     }
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)first_stat_column));
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)dashed_separator_line));
+                    strcat(print_line, (char *)first_stat_column);
+                    strcat(print_line, dashed_separator_line);
                     ((T *)comp_stats)->format_player_record_stat(person_index_address - 4, statistic, (u32)frame.text_18, 200, 1);
                     if ((u32)frame.text_18 == 0) {
                         {
                             u8 file_name_11[256];
                             u8 file_type_12[256];
-                            split_path((char *)((u32)printouts_source), (char *)0, (char *)0, (char *)((s32)file_name_11), (char *)((s32)file_type_12));
+                            split_path(printouts_source, (char *)0, (char *)0, (char *)file_name_11, (char *)file_type_12);
                             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_11, file_type_12, 1600);
                             here::show_message((u32)error_title, (u32)message_text, 0);
-                            *(s32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         stat_column = 0;
                     } else {
-                        stat_length = strlen((char *)((s8 *)frame.text_18));
+                        stat_length = strlen((char *)(s8 *)frame.text_18);
                         if (stat_length < 5) {
                             do {
                                 *(s8 *)((u32)frame.text_18 + stat_length) = 32;
@@ -2332,8 +2332,8 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
                             stat_column = (u32)frame.text_18;
                         }
                     }
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)stat_column));
-                    strcat((char *)((s8 *)print_line), (char *)((s8 *)dashed_separator_line));
+                    strcat(print_line, (char *)stat_column);
+                    strcat(print_line, dashed_separator_line);
                     here::print_to_file((s32)file, (u32)print_line);
                     here::print_to_file((s32)file, (u32)line_break);
                 }
@@ -2347,7 +2347,7 @@ u32 print_player_ranking(Competition *competition, s32 statistic, char *file)  /
         here::print_to_file((s32)file, (u32)line_break);
     }
     if (list != 0) {
-        free_memory(list);
+        free_memory((s32)list);
     }
     here::print_to_file((s32)file, (u32)line_break);
     here::print_to_file((s32)file, (u32)line_break);

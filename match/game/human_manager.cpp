@@ -215,7 +215,7 @@ s32 HumanManager::reset_manager_record(Person *person)
     create_user_folder(reset_manager_record_text_4, frame.out_path_4);
     s32 block_offset = record_index * 5;
     s32 slots_left = 5;
-    Block141 *record_block = (Block141 *)(block_offset * 0x21c0 + (s32)this->manager_records - record_index * 465);
+    ManagerSlot *record_block = (ManagerSlot *)(block_offset * 0x21c0 + (s32)this->manager_records - record_index * 465);
     s32 tactic_cursor = (s32)record_block + 0x18e5;
     do {
         memcpy((s32 *)(tactic_cursor - 0x18e5), (s32 *)tactics_manager->get_formation(0, 0), 0x18e3);
@@ -234,31 +234,31 @@ s32 HumanManager::reset_manager_record(Person *person)
         slots_remaining = slots_left -= 1;
     } while (slots_remaining != 0);
     pointer = (s32 *)manager;
-    if (record_block->field_9ace != 0) {
+    if (record_block->absence_value != 0) {
         pointer[2]--;
     }
-    if (record_block->field_9a01 != 0) {
+    if (record_block->holiday_setting != 0) {
         pointer[3]--;
     }
-    s32 first_object_slot = record_block->field_9a59;
+    s32 first_object_slot = record_block->draft_transfer_offer;
     if (first_object_slot != 0) {
         *(s32 *)first_object_slot = 0;
-        first_object = (char *)record_block->field_9a59;
+        first_object = (char *)record_block->draft_transfer_offer;
         if (first_object != 0) {
             ((T *)first_object)->destroy_transfer_offer();
             delete_object((s32)first_object);
         }
     }
-    s32 second_object_slot = record_block->field_9a5d;
+    s32 second_object_slot = record_block->draft_submit_offer;
     if (second_object_slot != 0) {
         *(s32 *)second_object_slot = 0;
-        second_object = (char *)record_block->field_9a5d;
+        second_object = (char *)record_block->draft_submit_offer;
         if (second_object != 0) {
             ((T *)second_object)->destroy_transfer_offer();
             delete_object((s32)second_object);
         }
     }
-    record_block->field_9a01 = 0;
+    record_block->holiday_setting = 0;
     record_block->field_9a05 = 0;
     staff_contracts = (StaffContracts *)((s32)record_block + 0x9a09);
     staff_contracts->person_id = (Person *)*(s32 *)&search;
@@ -305,16 +305,16 @@ s32 HumanManager::reset_manager_record(Person *person)
     s8 squad_bits = (squad_status ^ unset8) & 15;
     ((Bits0_4 *)&staff_contracts->squad_status)->field = unset8;
     staff_contracts->squad_status = (squad_bits ^ squad_status ^ *(u16 *)((u8 *)&search + 78) >> 8) & 15 ^ *(u16 *)((u8 *)&search + 78) >> 8;
-    record_block->field_9a59 = 0;
-    record_block->field_9a5d = 0;
+    record_block->draft_transfer_offer = 0;
+    record_block->draft_submit_offer = 0;
     record_block->field_9a61 = 0;
     record_block->field_9a65 = 0;
-    record_block->field_9a69 = 0;
+    record_block->current_tactics_index = 0;
     record_block->field_9a6a = 0;
     record_block->field_9a9c = 0;
-    record_block->field_9ace = 0;
+    record_block->absence_value = 0;
     record_block->field_9ad2 = 125;
-    memset((s32 *)((s32)record_block + 0x9ad4), 0, 79);
+    memset(&record_block->pending_fixture, 0, 79);
     copy_text_padded((char *)((s32)record_block + 0x9ba8), frame.out_path, 260);
     s32 first_cleared_address = (s32)record_block + 0x9cac;
     record_block->field_9cab = 0;
@@ -1231,7 +1231,7 @@ s32 HumanManager::get_negotiation_pointers(Person *person)
     }
     s32 manager_index = person->id - person_count + 16;
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
-        return (s32)&this->manager_records[manager_index] + 0x9a59;
+        return (s32)&this->manager_records[manager_index].draft_transfer_offer;
     }
     {
         char file_name_2[256];
@@ -1267,7 +1267,7 @@ s32 HumanManager::get_negotiation_pointers_2(Person *person)
     }
     s32 manager_index = person->id - person_count + 16;
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
-        return (s32)&this->manager_records[manager_index] + 0x9a5d;
+        return (s32)&this->manager_records[manager_index].draft_submit_offer;
     }
     {
         char file_name_2[256];
@@ -1376,7 +1376,7 @@ char *HumanManager::get_manager_text_buffer(Person *person)
     }
     s32 manager_slot = person->id - person_count + 16;
     if (manager_slot >= 0 && manager_slot <= this->manager_count - 1) {
-        return (char *)((s32)&this->manager_records[manager_slot] + 0x9a6a);
+        return (char *)&this->manager_records[manager_slot].field_9a6a;
     }
     {
         char file_name_2[256];
@@ -1412,7 +1412,7 @@ char *HumanManager::get_manager_password_buffer(Person *person)
     }
     s32 manager_index = person->id - person_count + 16;
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
-        return (char *)((s32)&this->manager_records[manager_index] + 0x9a9c);
+        return (char *)&this->manager_records[manager_index].field_9a9c;
     }
     {
         char file_name_2[256];
@@ -1448,7 +1448,7 @@ s32 HumanManager::get_absence_value(Person *person)
     }
     s32 manager_index = person->id - person_count + 16;
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
-        return this->manager_records[manager_index].field_9ace;
+        return this->manager_records[manager_index].absence_value;
     }
     {
         char file_name_2[256];
@@ -1498,12 +1498,12 @@ u32 HumanManager::set_absence_value(s32 absence_value, Person *person)
         return result;
     }
     if (absence_value != 0) {
-        result_2 = (s32)&this->manager_records[i].field_9ace;
+        result_2 = (s32)&this->manager_records[i].absence_value;
         if (*(s32 *)result_2 == 0) {
             this->absence_count = this->absence_count + 1;
         }
     } else {
-        result_2 = (s32)&this->manager_records[i].field_9ace;
+        result_2 = (s32)&this->manager_records[i].absence_value;
         if (*(s32 *)result_2 != 0) {
             this->absence_count = this->absence_count - 1;
         }
@@ -1678,23 +1678,23 @@ struct T {
 
 u32 T::clear_stale_pending_fixtures()
 {
-    HumanManager *self = (HumanManager *)((s32)this);
+    HumanManager *self = (HumanManager *)this;
     s32 *to;
     s16 *to_1;
     s32 count = 0;
     for (s32 left = 16; left != 0; left--) {
-        Person *person_table = (Person *)(*(s32 *)&persons);
-        Person *manager_person = (Person *)((count + *(s32 *)&person_count - 16) * 110 + (s32)person_table);
+        Person *person_table = persons;
+        Person *manager_person = &person_table[count + person_count - 16];
         Person *person = manager_person;
         if (manager_person->classification != 0) {
-            s32 fixture_valid_to_pend = ((T *)(s32)self)->is_fixture_valid_to_pend(count * 42735 + (s32)self->manager_records + 0x9ad4, (s32)person);
+            s32 fixture_valid_to_pend = ((T *)self)->is_fixture_valid_to_pend((s32)&self->manager_records[count].pending_fixture, (s32)person);
             if (fixture_valid_to_pend == 0) {
-                to = (s32 *)(count * 42735 + (s32)self->manager_records + 0x9ad4);
+                to = &self->manager_records[count].pending_fixture;
                 s32 n = 19;
                 for (; n > 0; n--) {
                     *to++ = fixture_valid_to_pend;
                 }
-                s32 to_1_2 = count * 42735 + (s32)self->manager_records + 0x9b20;
+                s32 to_1_2 = (s32)&self->manager_records[count] + 0x9b20;
                 to_1 = (s16 *)to_1_2;
                 s32 n_2 = 1;
                 for (; n_2 > 0; n_2--) {

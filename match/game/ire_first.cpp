@@ -112,9 +112,9 @@ struct Words2 {
 };
 inline s16 year_of(s32 self) { return *(s16 *)(self + 64); }
 
-RoundScheduleTable *IreFirst::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
+CupRound *IreFirst::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 flag_out)
 {
-    RoundScheduleTable *rounds;
+    CupRound *rounds;
     if (stage == -1) {
         s16 round_count = (s16)(this->field_3c - 3) != 0 ? 36 : 34;
         if (flag_out != 0) {
@@ -122,7 +122,7 @@ RoundScheduleTable *IreFirst::get_round_schedule(s8 stage, s32 count_out, s32 ex
         }
         *(s16 *)count_out = round_count;
         *(s16 *)extra_out = 0;
-        rounds = (RoundScheduleTable *)allocate(round_count * 65);
+        rounds = (CupRound *)allocate(round_count * 65);
         if (rounds == 0) {
             REPORT_ERROR(ire_first_source, 181);
         } else {
@@ -255,7 +255,7 @@ RoundScheduleTable *IreFirst::get_round_schedule(s8 stage, s32 count_out, s32 ex
             }
             *(s16 *)count_out = 1;
             *(s16 *)extra_out = 0;
-            rounds = (RoundScheduleTable *)allocate(104);
+            rounds = (CupRound *)allocate(104);
             if (rounds == 0) {
                 REPORT_ERROR(ire_first_source, 369);
             } else {
@@ -263,20 +263,20 @@ RoundScheduleTable *IreFirst::get_round_schedule(s8 stage, s32 count_out, s32 ex
                 set_round_dates_with_time((s32)rounds, 0, 27, 3, 1, 3, 1, this->year, 0);
                 rounds->team_count = 2;
                 rounds->new_entrant_count = 2;
-                rounds->leg_count = 2;
-                rounds->second_leg_gap_days = 2;
+                rounds->legs_per_tie = 2;
+                rounds->replay_delay_days = 2;
                 rounds->round_name_id = 160;
-                rounds->round_number = 0;
-                rounds->draw_flags = 0;
-                rounds->match_flags = 4;
+                rounds->fixture_round_number = 0;
+                rounds->draw_rule_flags = 0;
+                rounds->first_match_rule_flags = 4;
                 rounds->fixture_priority = 5;
                 rounds->tie_count = 1;
                 rounds->match_rule_flags = 7;
                 rounds->first_new_entrant = 0;
                 rounds->max_replays = 0;
-                rounds->appearance_money = 0;
-                rounds->winner_prize = 0;
-                rounds->loser_prize = 0;
+                rounds->match_prize_money = 0;
+                rounds->winner_prize_money = 0;
+                rounds->loser_prize_money = 0;
                 return rounds;
             }
         }
@@ -316,7 +316,7 @@ u32 League::collect_division_clubs()
             this->times_played = 4;
         }
         allocate_2 = (char *)allocate(team_count * 59);
-        this->table_entries = (LeagueTableEntry4 *)allocate_2;
+        this->table_entries = (LeagueTableEntry *)allocate_2;
         if (allocate_2 == 0) {
             REPORT_ERROR(ire_first_source, 438);
         } else {
@@ -367,7 +367,7 @@ u32 IreFirst::set_up_rules()
     base[0x52] = 2;
     ((League *)base)->lower_division_id = 0xffffffffu;
     base[0x49] = 5;
-    ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    ((League *)base)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
 
@@ -475,7 +475,7 @@ void IreFirst::start_promotion_playoff()
     u32 found_2 = 0;
     for (i = 0; i < self->team_count; i++) {
         p = (TeamEntry *)((u32)self->table + i * 0x3b);
-        if (*(u8 *)((u32)p + 0x37) == 1) {
+        if ((u8)p[3].field_d == 1) {
             found_2 = 1;
             *clubs = (u32)p->club;
         }
@@ -499,7 +499,7 @@ void IreFirst::start_promotion_playoff()
     }
     do {
         p = other->get_team_entry(i);
-        if (*(u8 *)((u32)p + 0x37) == 2) {
+        if ((u8)p[3].field_d == 2) {
             p = other->get_team_entry(i);
             found = 1;
             clubs[1] = (u32)p->club;

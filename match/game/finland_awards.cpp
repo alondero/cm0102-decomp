@@ -591,7 +591,7 @@ void draw_discipline_page()
         s32 rows = 2;
         row += 2;
         format_text(text_buffer, discipline_page_text_3);
-        ((SearchEditSession *)&screens)->add_button(list_id, 1, row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
+        screens.add_button(list_id, 1, row, 1, 0, 1, 3, light_grey_colour, text_buffer, 0, 0);
         if (level <= 1) {
             result = ((T *)&screens)->add_label(list_id, 2, row, 48, navy_colour, 12, 3, grey_colour, (u32)dash_text);
         } else {
@@ -613,15 +613,15 @@ void draw_discipline_page()
                 format_text(text_buffer, weekly_fine_format, level - 1);
             }
         }
-        ((SearchEditSession *)&screens)->add_label(list_id, 3, row, 1, black_colour, 12, 3, light_grey_colour, text_buffer);
+        screens.add_label(list_id, 3, row, 1, black_colour, 12, 3, light_grey_colour, text_buffer);
         if (level >= 3) {
-            ((SearchEditSession *)&screens)->add_label(list_id, 4, row, 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
+            screens.add_label(list_id, 4, row, 48, navy_colour, 12, 3, grey_colour, plus_sign_text);
         } else {
-            ((SearchEditSession *)&screens)->add_button(list_id, 4, row, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 1, (s32)colour_2);
+            screens.add_button(list_id, 4, row, 48, navy_colour, 12, 3, light_grey_colour, plus_sign_text, 1, (s32)colour_2);
         }
         row += rows;
         format_text(text_buffer, discipline_page_text_6);
-        ((SearchEditSession *)&screens)->add_button(list_id, 1, row, 1, (s32)colour_2, 1, 3, light_grey_colour, text_buffer, (s32)colour_2, (s32)colour_2);
+        screens.add_button(list_id, 1, row, 1, (s32)colour_2, 1, 3, light_grey_colour, text_buffer, (s32)colour_2, (s32)colour_2);
         row += rows;
         s32 list_b = ((T *)page_displays[current_page].display)->create_area(110, 140, 780, 545, rows, (u32)&list_style, columns, (s32)colour_2, 1, (s32)colour_2, -1);
         s8 row_index = 0;
@@ -630,9 +630,9 @@ void draw_discipline_page()
         do {
             ((T *)fine_manager)->format_fine_reason(columns, (u32)text_buffer, 2000, (s32)colour_2);
             if (page_value != row_index) {
-                ((SearchEditSession *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, grey_colour, text_buffer, 3, kind_index);
+                screens.add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, grey_colour, text_buffer, 3, kind_index);
             } else {
-                ((SearchEditSession *)&screens)->add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, yellow_colour, text_buffer, 3, kind_index);
+                screens.add_button(list_b, 1, row, 1, (s32)colour_2, 1, 3, yellow_colour, text_buffer, 3, kind_index);
             }
             row++;
             row_index++;
@@ -642,9 +642,9 @@ void draw_discipline_page()
         draw_menubar(4, colour_2);
         s32 button_list = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&text_style, 1, (s32)colour_2, 1, colour, -1);
         format_text(text_buffer, cancel_label);
-        ((SearchEditSession *)&screens)->add_button(button_list, (s32)colour_2, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, (s32)colour_2);
+        screens.add_button(button_list, (s32)colour_2, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 4, (s32)colour_2);
         format_text(text_buffer, confirm_label);
-        ((SearchEditSession *)&screens)->add_button(button_list, 1, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, (s32)colour_2);
+        screens.add_button(button_list, 1, (s32)colour_2, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 5, (s32)colour_2);
     }
 }
 

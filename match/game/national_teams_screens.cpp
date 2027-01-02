@@ -182,7 +182,7 @@ void draw_squad_change_screen()
             }
         }
         draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
-        button_box = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)layout, 1, 0, 1, 0, -1);
+        button_box = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
         ((T *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 1, 0);
         format_text(text_buffer, yes_label);
@@ -346,9 +346,9 @@ void draw_squad_confirm_screen()
             draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
             s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
             format_text(text_buffer, no_label);
-            ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
+            screens.add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
             format_text(text_buffer, yes_label);
-            ((SearchEditSession *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
+            screens.add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
             return;
         }
         format_text(text_buffer, squad_confirm_screen_text_3);
@@ -489,9 +489,9 @@ void draw_squad_update_screen()
         draw_formatted_cell(110, 145, 780, 535, 2, 0, 15, 4, light_grey_colour, text_buffer, 0);
         s32 button_box = ((T *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (u32)&layout, 1, 0, 1, 0, -1);
         format_text(text_buffer, no_label);
-        ((SearchEditSession *)&screens)->add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
+        screens.add_button(button_box, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 1, 0);
         format_text(text_buffer, yes_label);
-        ((SearchEditSession *)&screens)->add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
+        screens.add_button(button_box, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
         return;
     }
     format_text(text_buffer, squad_confirm_screen_text_3);

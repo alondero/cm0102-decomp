@@ -77,7 +77,7 @@ void T::init_all_staff_contracts()
 {
     u8 whole_frame[720];
     u8 text[16];
-    s32 self = (s32)this;
+    ContractManager *self = (ContractManager *)this;
 
 
 
@@ -86,74 +86,74 @@ void T::init_all_staff_contracts()
     s32 person_contract;
     s8 expiry_month;
     Search unused;
-    s32 staff_count = *(s32 *)&person_count;
-    *(s32 *)(self + 4) = staff_count;
-    s32 contract_pool = allocate(staff_count * 80);
-    *(s32 *)self = contract_pool;
+    s32 staff_count = person_count;
+    self->field_4 = staff_count;
+    SquadContract *contract_pool = (SquadContract *)allocate(staff_count * 80);
+    self->contracts = contract_pool;
     if (contract_pool == 0) {
-        split_path((char *)((u32)contract_manager_source), (char *)0, (char *)0, (char *)((u32)(*(u8 (*)[256])(whole_frame + 452))), (char *)((u32)(*(u8 (*)[256])(whole_frame + 196))));
-        here::print_to_text((u32)message_text, (u32)error_format_2, (s32)version_text(), (u32)(*(u8 (*)[256])(whole_frame + 452)), (u32)(*(u8 (*)[256])(whole_frame + 196)), 215, (u32)init_all_staff_contracts_text_1);
+        split_path(contract_manager_source, (char *)0, (char *)0, (char *)(u32)*(u8 (*)[256])(whole_frame + 452), (char *)(u32)*(u8 (*)[256])(whole_frame + 196));
+        here::print_to_text((u32)message_text, (u32)error_format_2, (s32)version_text(), (u32)*(u8 (*)[256])(whole_frame + 452), (u32)*(u8 (*)[256])(whole_frame + 196), 215, (u32)init_all_staff_contracts_text_1);
         here::format_text((u32)message_title, (u32)error_title_2);
         here::format_text((u32)message_body, (u32)error_message_format, (u32)message_text);
         here::show_message((u32)message_title, (u32)message_body, 0);
     } else {
-        *(s32 *)(self + 8) = 0;
-        Person *person = (Person *)(*(s32 *)&persons);
+        self->contract_count = 0;
+        Person *person = persons;
         s32 index_entry_offset = 0;
-        for (s32 index = 0; index < *(s32 *)&person_count; index = index + 1, index_entry_offset = index_entry_offset + 79, person++) {
-            *(s8 *)(index_entry_offset + (*(s32 *)&person_contract_index) + 11) = ((Bits0_7 *)(index_entry_offset + (*(s32 *)&person_contract_index) + 11))->field;
+        for (s32 index = 0; index < person_count; index = index + 1, index_entry_offset = index_entry_offset + 79, person++) {
+            *(s8 *)(index_entry_offset + (s32)person_contract_index + 11) = ((Bits0_7 *)(index_entry_offset + (s32)person_contract_index + 11))->field;
             s32 person_value = ((T *)self)->calculate_player_value((s32)person, (s32)person->club, 1, -1, 0);
-            s32 club = (s32)person->club;
+            Club *club = person->club;
             person->value = person_value;
             if (club != 0) {
-                *(Words2 *)(*(u8 (*)[8])(whole_frame + 4)) = *(Words2 *)(u32)&(Date(31, 1900));
-                s32 blank_date_word = *(s32 *)(*(u8 (*)[8])(whole_frame + 4));
-                s32 club_expiry_address = (s32)person + 70;
-                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 4)) + 2) == *(s16 *)((s32)person + 72) && (s16)blank_date_word == *(s16 *)club_expiry_address) {
+                *(Words2 *)*(u8 (*)[8])(whole_frame + 4) = *(Words2 *)(u32)&Date(31, 1900);
+                s32 blank_date_word = *(s32 *)*(u8 (*)[8])(whole_frame + 4);
+                s32 club_expiry_address = (s32)&person->club_contract_expires;
+                if (*(s16 *)((*(u8 (*)[8])(whole_frame + 4)) + 2) == person->club_contract_expires.year && (s16)blank_date_word == *(s16 *)club_expiry_address) {
                     s16 current_year = game_year;
                     {
                         Date &date = *new (text) Date;
-                        here::get_club_season_dates(club, 0, (u32)(u8 *)&date);
-                        expiry_month = ((T *)(u32)&(((T *)(u32)(u8 *)&date)->add_days_to_date(10)))->month_index();
+                        here::get_club_season_dates((s32)club, 0, (u32)(u8 *)&date);
+                        expiry_month = ((T *)(u32)&((T *)(u8 *)&date)->add_days_to_date(10))->month_index();
                     }
                     s16 expiry_year = here::random_below(6) + current_year + 1;
-                    ((T *)club_expiry_address)->copy_date((u32)&(Date((s8)(here::random_below(28) + 1), expiry_month, expiry_year, -1)));
+                    ((T *)club_expiry_address)->copy_date((u32)&Date((s8)(here::random_below(28) + 1), expiry_month, expiry_year, -1));
                 }
                 while (1) {
-                    *(Words2 *)(*(u8 (*)[8])(whole_frame + 12)) = *(Words2 *)(u32)&(((T *)(u32)&game_start_date)->add_weeks_to_date(8));
-                    if (date_later((u32)(*(u8 (*)[8])(whole_frame + 12)), club_expiry_address) != 0) {
-                        ((T *)club_expiry_address)->copy_date((u32)&(((Plain *)club_expiry_address)->add_weeks_to_date(52)));
+                    *(Words2 *)*(u8 (*)[8])(whole_frame + 12) = *(Words2 *)(u32)&((T *)&game_start_date)->add_weeks_to_date(8);
+                    if (date_later((u32)*(u8 (*)[8])(whole_frame + 12), club_expiry_address) != 0) {
+                        ((T *)club_expiry_address)->copy_date((u32)&((Plain *)club_expiry_address)->add_weeks_to_date(52));
                     } else {
                         break;
                     }
                 }
             }
-            if ((s32)person->national_job_nation != 0) {
+            if (person->national_job_nation != 0) {
                 Date date_2(31, 1900);
                 s32 blank_date_address = (u32)&date_2;
                 s32 blank_date_low = *(s32 *)blank_date_address;
                 s32 blank_date_high = *(s32 *)(blank_date_address + 4);
                 *(s32 *)&(*(u8 (*)[8])(text + 8)) = blank_date_low;
-                s16 nation_expiry_year = *(s16 *)((s32)person + 51);
-                s32 nation_expiry_address = (s32)person + 49;
+                s16 nation_expiry_year = person->nation_contract_expires.year;
+                s32 nation_expiry_address = (s32)&person->nation_contract_expires;
                 *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = blank_date_high;
                 if (*(s16 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 2) == nation_expiry_year && (s16)blank_date_low == *(s16 *)nation_expiry_address) {
                     s16 this_year = game_year;
-                    ((T *)nation_expiry_address)->copy_date((u32)&(Date(10, 5, (s16)(here::random_below(5) + this_year + 1), -1)));
+                    ((T *)nation_expiry_address)->copy_date((u32)&Date(10, 5, (s16)(here::random_below(5) + this_year + 1), -1));
                 }
             }
-            if ((s32)person->club != 0) {
+            if (person->club != 0) {
                 s8 job_code = person->club_job;
                 if (job_code == 11 || job_code == 12 || job_code == 13 || job_code == 6 || job_code == 7 || job_code == 15 || job_code == 9 || job_code == 10 || job_code == 8 || job_code == 0) {
                     s32 wage = person->value;
                     s32 free_contract_slot = ((T *)self)->get_free_contract_slot(1);
                     if (free_contract_slot >= 0) {
-                        *(s32 *)(person->id * 79 + (*(s32 *)&person_contract_index)) = free_contract_slot;
+                        *(s32 *)(person->id * 79 + (s32)person_contract_index) = free_contract_slot;
                         s32 contract_offset = free_contract_slot * 80;
-                        *(s32 *)(contract_offset + *(s32 *)self) = person->id;
-                        ((T *)(contract_offset + *(s32 *)self))->set_new_contract((s32)person, wage);
+                        *(s32 *)(contract_offset + (s32)self->contracts) = person->id;
+                        ((T *)(contract_offset + (s32)self->contracts))->set_new_contract((s32)person, wage);
                     }
-                    Player *player_record = (Player *)((s32)person->player);
+                    Player *player_record = person->player;
                     if (player_record != 0) {
                         s8 current_squad_number = player_record->squad_number;
                         if (current_squad_number < 1) {
@@ -168,14 +168,14 @@ void T::init_all_staff_contracts()
                             person_contract = 0;
                         } else {
                             s32 person_id = person->id;
-                            if (person_id >= *(s32 *)&person_count) {
+                            if (person_id >= person_count) {
                                 person_contract = 0;
                             } else {
-                                s32 held_slot = *(s32 *)(person_id * 79 + (*(s32 *)&person_contract_index));
+                                s32 held_slot = *(s32 *)(person_id * 79 + (s32)person_contract_index);
                                 if (held_slot < 0) {
                                     person_contract = 0;
                                 } else {
-                                    person_contract = held_slot * 80 + *(s32 *)self;
+                                    person_contract = (s32)&self->contracts[held_slot];
                                 }
                             }
                         }
@@ -357,7 +357,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
         char text_a4[8];
         u8 unused_ac[684];
     } frame;
-    s32 self = (s32)this;
+    ContractManager *self = (ContractManager *)this;
     u8 frame__0[184];
     s32 kept_decision_count;
     s32 count;
@@ -378,22 +378,22 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     s16 contract_end_year;
     s32 today_leap_copy;
     s32 club_finances;
-    s32 club;
+    Club *club;
     s32 leaving_club_id_address;
     s32 leaving_contract;
     s32 leaving_contract_slot;
-    s32 leaving_clubs_base;
+    Club *leaving_clubs_base;
     s32 today_first_half;
     s32 today_leap_half;
     s32 stayer_flags_address;
-    s32 offers;
+    LinkedList *offers;
     u32 stayer_status_case;
-    s32 stayer_news_club;
-    s32 stayer_recheck_contract;
+    Club *stayer_news_club;
+    PersonContract *stayer_recheck_contract;
     s32 stayer_recheck_contract_slot;
     s32 stayer_recheck_person_id;
-    s32 clubs_base;
-    s32 stayer_contract;
+    Club *clubs_base;
+    PersonContract *stayer_contract;
     s32 stayer_contract_slot;
     s32 stayer_person_id;
     s32 today_second_half;
@@ -405,8 +405,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     u8 fourth_status_byte;
     s8 fourth_club_job;
     s8 fourth_news_flags;
-    s32 club_2;
-    s32 looked_up_contract;
+    Club *club_2;
+    PersonContract *looked_up_contract;
     s32 looked_up_contract_slot;
     s32 looked_up_person_id;
     s32 third_index_base;
@@ -438,13 +438,13 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     s32 year_ahead_check_word;
     s8 computer_offer_status;
     s32 eighteen_month_date_word;
-    s32 alert_player_search;
+    ShortlistManager *alert_player_search;
     u32 alert_urgency_case;
     s32 release_flags_address;
     Club *current_club;
-    s32 nation;
+    Nation *nation;
     Club *contract_club;
-    s32 wanted_contract;
+    PersonContract *wanted_contract;
     s32 wanted_contract_slot;
     s32 wanted_person_id;
     s8 wanted_person_age;
@@ -453,18 +453,18 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     s32 left;
     s32 manager_job_slot;
     s32 manager_job_offset;
-    s32 manager_job_club;
+    Club *manager_job_club;
     s32 left_2;
     s32 scout_slot_address;
     s32 scout_offset;
-    s32 second_loop_club;
+    Club *second_loop_club;
     s8 left_club_job;
     s32 left_3;
     s32 left_job_slot;
     s32 left_job_offset;
-    s32 left_job_club;
-    s32 offers_2;
-    s32 contract_expiry_address;
+    Club *left_job_club;
+    LinkedList *offers_2;
+    Date *contract_expiry_address;
     s32 loanee_second_contract_slot;
     s32 loanee_person_id;
     Player *released_player;
@@ -478,16 +478,16 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     s8 expiring_person_age;
     u32 expiring_status_case;
     s32 is_disliked_by_club;
-    s32 club_manager;
+    Person *club_manager;
     s32 today_day_word;
     s16 today_year;
     s32 reminder_date_word;
     s32 second_expiry_today_word;
-    s32 valuation_contract;
+    PersonContract *valuation_contract;
     s32 valuation_contract_slot;
     s32 valuation_person_id;
-    s32 computer_value_cap;
-    s32 managed_value_cap;
+    Club *computer_value_cap;
+    Club *managed_value_cap;
     s32 setup_contract;
     s32 setup_contract_slot;
     s32 setup_person_id;
@@ -500,9 +500,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
     s32 approach_offset;
     s32 approach_array;
     s32 year_end_date_word;
-    person = *(s32 *)&persons;
+    person = (s32)persons;
     is_year_end = 0;
-    *(Words2 *)frame.text_4 = *(Words2 *)(u32)&(Date(31, 11, ((Date *)today)->year, -1));
+    *(Words2 *)frame.text_4 = *(Words2 *)(u32)&Date(31, 11, ((Date *)today)->year, -1);
     year_end_date_word = *(s32 *)frame.text_4;
     if (*(s16 *)(frame.text_4 + 2) == ((Date *)today)->year) {
         is_year_end = 0;
@@ -511,55 +511,55 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
         }
     }
     if ((s8)mode == 0) {
-        ((T *)(u32)&date_week_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(7)));
-        ((T *)(u32)&date_month_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(30)));
-        ((T *)(u32)&date_two_months_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(60)));
-        ((T *)(u32)&date_three_months_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(91)));
-        ((T *)(u32)&date_four_months_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(121)));
-        ((T *)(u32)&date_five_months_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(152)));
-        ((T *)(u32)&date_six_months_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(182)));
-        ((T *)(u32)&date_year_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(365)));
-        ((T *)(u32)&date_eighteen_months_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(550)));
-        ((T *)(u32)&date_three_years_ahead)->copy_date((u32)&(((Plain *)today)->add_days_to_date(1095)));
+        ((T *)&date_week_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(7));
+        ((T *)&date_month_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(30));
+        ((T *)&date_two_months_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(60));
+        ((T *)&date_three_months_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(91));
+        ((T *)&date_four_months_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(121));
+        ((T *)&date_five_months_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(152));
+        ((T *)&date_six_months_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(182));
+        ((T *)&date_year_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(365));
+        ((T *)&date_eighteen_months_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(550));
+        ((T *)&date_three_years_ahead)->copy_date((u32)&((Plain *)today)->add_days_to_date(1095));
     } else if ((s8)mode == 2) {
         approach_offset = 0;
-        for (i = 0; i < ((ContractManager *)self)->blocked_approach_count; i = i + 1, approach_offset = approach_offset + 21) {
-            approach_array = (s32)((ContractManager *)self)->blocked_approaches;
+        for (i = 0; i < self->blocked_approach_count; i = i + 1, approach_offset = approach_offset + 21) {
+            approach_array = (s32)self->blocked_approaches;
             *(Words2 *)frame.text_10 = *(Words2 *)today;
-            if (date_later((u32)frame.text_10, (u32)&(((T *)(approach_array + approach_offset + 12))->add_days_to_date((s16)((25 - ((Person *)(*(s32 *)&persons + *(s32 *)(approach_array + approach_offset + 8) * 110))->loyalty) * 2)))) != 0) {
-                memcpy((s32 *)((s32)((ContractManager *)self)->blocked_approaches + approach_offset), (s32 *)(((ContractManager *)self)->blocked_approach_count * 21 + (s32)((ContractManager *)self)->blocked_approaches - 21), 21);
+            if (date_later((u32)frame.text_10, (u32)&((T *)(approach_array + approach_offset + 12))->add_days_to_date((s16)((25 - (&persons[*(s32 *)(approach_array + approach_offset + 8)])->loyalty) * 2))) != 0) {
+                memcpy((s32 *)((s32)self->blocked_approaches + approach_offset), (s32 *)(self->blocked_approach_count * 21 + (s32)self->blocked_approaches - 21), 21);
                 i--;
                 approach_offset -= 21;
-                ((ContractManager *)self)->blocked_approach_count -= 1;
+                self->blocked_approach_count -= 1;
             }
         }
-        remaining_approach_count = ((ContractManager *)self)->blocked_approach_count;
+        remaining_approach_count = self->blocked_approach_count;
         if (remaining_approach_count != 0) {
-            sort_array((s32)((ContractManager *)self)->blocked_approaches, remaining_approach_count, 21, (u32)compare_blocked_approaches);
+            sort_array((s32)self->blocked_approaches, remaining_approach_count, 21, (u32)compare_blocked_approaches);
         }
-        second = (s32)((double)*(s32 *)&person_count * 0.004);
+        second = (s32)((double)person_count * 0.004);
         *(s32 *)frame.text_10 = second;
         first = 0;
         if ((s8)is_year_end != 0) {
             here::format_text((u32)text_buffer, (u32)updating_data_text);
-            ((T *)(u32)&screens)->send_message_packet((u32)text_buffer, 0, second, -1);
+            ((T *)&screens)->send_message_packet((u32)text_buffer, 0, second, -1);
         }
-        for (index = 0; index < *(s32 *)&person_count; index = index + 1, person = person + 110) {
+        for (index = 0; index < person_count; index = index + 1, person = person + 110) {
             if (process_people != 1) {
                 break;
             }
             if ((s8)is_year_end != 0 && index % 250 == 0) {
                 first++;
                 here::format_text((u32)text_buffer, (u32)updating_data_text);
-                ((T *)(u32)&screens)->send_message_packet((u32)text_buffer, first, *(s32 *)frame.text_10, -1);
+                ((T *)&screens)->send_message_packet((u32)text_buffer, first, *(s32 *)frame.text_10, -1);
             }
             if (is_game_world_ready == 0) {
                 if (person != 0) {
                     setup_person_id = ((Person *)person)->id;
-                    if (setup_person_id < *(s32 *)&person_count) {
-                        setup_contract_slot = *(s32 *)(setup_person_id * 79 + (*(s32 *)&person_contract_index));
+                    if (setup_person_id < person_count) {
+                        setup_contract_slot = *(s32 *)(setup_person_id * 79 + (s32)person_contract_index);
                         if (setup_contract_slot >= 0) {
-                            setup_contract = setup_contract_slot * 80 + (s32)((ContractManager *)self)->contracts;
+                            setup_contract = (s32)&self->contracts[setup_contract_slot];
                             if (setup_contract != 0) {
                                 *(Words2 *)frame.text_5c = *(Words2 *)today;
                                 setup_today_word = *(s32 *)frame.text_5c;
@@ -575,20 +575,20 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                     looked_up_contract = 0;
                 } else {
                     looked_up_person_id = ((Person *)person)->id;
-                    if (looked_up_person_id >= *(s32 *)&person_count) {
+                    if (looked_up_person_id >= person_count) {
                         looked_up_contract = 0;
                     } else {
-                        looked_up_contract_slot = *(s32 *)(looked_up_person_id * 79 + (*(s32 *)&person_contract_index));
+                        looked_up_contract_slot = *(s32 *)(looked_up_person_id * 79 + (s32)person_contract_index);
                         if (looked_up_contract_slot < 0) {
                             looked_up_contract = 0;
                         } else {
-                            looked_up_contract = looked_up_contract_slot * 80 + *(s32 *)*(s32 *)&contract_manager_2;
+                            looked_up_contract = (PersonContract *)&contract_manager_2->contracts[looked_up_contract_slot];
                         }
                     }
                 }
-                *(s32 *)&found_contract = looked_up_contract;
+                found_contract = looked_up_contract;
                 if (looked_up_contract != 0) {
-                    club_2 = *(s32 *)&clubs + *(s32 *)(looked_up_contract + 4) * 581;
+                    club_2 = &clubs[(s32)looked_up_contract->club_id];
                 } else {
                     club_2 = 0;
                 }
@@ -596,42 +596,42 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                     valuation_contract = 0;
                 } else {
                     valuation_person_id = ((Person *)person)->id;
-                    if (valuation_person_id >= *(s32 *)&person_count) {
+                    if (valuation_person_id >= person_count) {
                         valuation_contract = 0;
                     } else {
-                        valuation_contract_slot = *(s32 *)(valuation_person_id * 79 + (*(s32 *)&person_contract_index));
+                        valuation_contract_slot = *(s32 *)(valuation_person_id * 79 + (s32)person_contract_index);
                         if (valuation_contract_slot < 0) {
                             valuation_contract = 0;
                         } else {
-                            valuation_contract = valuation_contract_slot * 80 + (s32)((ContractManager *)self)->contracts;
+                            valuation_contract = (PersonContract *)&self->contracts[valuation_contract_slot];
                         }
                     }
                 }
                 if (club_2 != 0 && valuation_contract != 0) {
-                    if (here::is_managed_by_human(club_2, 1, 1, 0, 0) != 0 && is_player_job(((Person *)person)->club_job) != 0) {
-                        if ((s8)(*(s8 *)(valuation_contract + 78) & 4) != 0 && (s32)((Person *)person)->player != 0) {
-                            ((Person *)person)->value = ((T *)self)->calculate_player_value(person, club_2, 0, -1, 1);
+                    if (here::is_managed_by_human((s32)club_2, 1, 1, 0, 0) != 0 && is_player_job(((Person *)person)->club_job) != 0) {
+                        if ((s8)(valuation_contract->field_4e & 4) != 0 && ((Person *)person)->player != 0) {
+                            ((Person *)person)->value = ((T *)self)->calculate_player_value(person, (s32)club_2, 0, -1, 1);
                         }
                         if (((T *)valuation_contract)->has_active_release_clause() != 0) {
-                            managed_value_cap = *(s32 *)(valuation_contract + 33);
-                            if (((Person *)person)->value > managed_value_cap) {
-                                ((Person *)person)->value = managed_value_cap;
+                            managed_value_cap = valuation_contract->field_21;
+                            if (((Person *)person)->value > (s32)managed_value_cap) {
+                                ((Person *)person)->value = (s32)managed_value_cap;
                             }
                         }
                     } else if (valuation_contract != 0 && is_player_job(((Person *)person)->club_job) != 0) {
                         if (((Date *)today)->day % 2 != 0) {
-                            *(s8 *)(valuation_contract + 78) = *(s8 *)(valuation_contract + 78) | 4;
-                            ((Person *)person)->value = ((T *)self)->calculate_player_value(person, club_2, 0, -1, 0);
+                            valuation_contract->field_4e = valuation_contract->field_4e | 4;
+                            ((Person *)person)->value = ((T *)self)->calculate_player_value(person, (s32)club_2, 0, -1, 0);
                             if (((T *)valuation_contract)->has_active_release_clause() != 0) {
-                                computer_value_cap = *(s32 *)(valuation_contract + 33);
-                                if (((Person *)person)->value > computer_value_cap) {
-                                    ((Person *)person)->value = computer_value_cap;
+                                computer_value_cap = valuation_contract->field_21;
+                                if (((Person *)person)->value > (s32)computer_value_cap) {
+                                    ((Person *)person)->value = (s32)computer_value_cap;
                                 }
                             }
                         }
                     } else if (valuation_contract != 0) {
-                        *(s8 *)(valuation_contract + 78) = *(s8 *)(valuation_contract + 78) | 4;
-                        ((Person *)person)->value = ((T *)self)->calculate_player_value(person, club_2, 0, -1, 0);
+                        valuation_contract->field_4e = valuation_contract->field_4e | 4;
+                        ((Person *)person)->value = ((T *)self)->calculate_player_value(person, (s32)club_2, 0, -1, 0);
                     } else {
                         ((Person *)person)->value = 0;
                     }
@@ -640,20 +640,20 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                 }
                 if (person != 0) {
                     expiry_person_id = ((Person *)person)->id;
-                    if (expiry_person_id >= *(s32 *)&person_count) {
+                    if (expiry_person_id >= person_count) {
                         second_contract = 0;
                     } else {
-                        second_contract_slot_address = expiry_person_id * 79 + (*(s32 *)&person_contract_index) + 4;
+                        second_contract_slot_address = expiry_person_id * 79 + (s32)person_contract_index + 4;
                         second_contract_slot = *(s32 *)second_contract_slot_address;
                         if (second_contract_slot < 0) {
                             second_contract = 0;
                         } else {
-                            second_contract = second_contract_slot * 80 + (s32)((ContractManager *)self)->contracts;
+                            second_contract = (s32)&self->contracts[second_contract_slot];
                             if (second_contract != 0) {
                                 *(Words2 *)frame.text_84 = *(Words2 *)today;
                                 second_expiry_today_word = *(s32 *)frame.text_84;
                                 if (*(s16 *)(frame.text_84 + 2) == *(s16 *)(second_contract + 47) && (s16)second_expiry_today_word == *(s16 *)(second_contract + 45)) {
-                                    if ((s32)((Person *)person)->club == 0) {
+                                    if (((Person *)person)->club == 0) {
                                         *(s32 *)second_contract_slot_address = -1;
                                     } else {
                                         if (((Bits0_6 *)(second_contract + 53))->field != 7) {
@@ -666,20 +666,20 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                         }
                     }
                     main_person_id = ((Person *)person)->id;
-                    if (main_person_id < *(s32 *)&person_count) {
-                        main_contract_slot = *(s32 *)(main_person_id * 79 + (*(s32 *)&person_contract_index));
+                    if (main_person_id < person_count) {
+                        main_contract_slot = *(s32 *)(main_person_id * 79 + (s32)person_contract_index);
                         if (main_contract_slot >= 0) {
-                            contract = main_contract_slot * 80 + (s32)((ContractManager *)self)->contracts;
+                            contract = (s32)&self->contracts[main_contract_slot];
                             if (contract != 0) {
-                                if ((s32)((Person *)person)->player != 0) {
+                                if (((Person *)person)->player != 0) {
                                     *(Words2 *)frame.text_94 = *(Words2 *)&current_date;
                                     if (date_later((u32)frame.text_94, today) != 0) {
-                                        ((T *)(u32)&week_later_date)->copy_date((u32)&(((Plain *)today)->add_days_to_date(7)));
-                                        ((T *)(u32)&month_later_date)->copy_date((u32)&(((Plain *)today)->add_days_to_date(30)));
-                                        ((T *)(u32)&six_weeks_date)->copy_date((u32)&(((Plain *)today)->add_days_to_date(42)));
-                                        ((T *)(u32)&two_months_date)->copy_date((u32)&(((Plain *)today)->add_days_to_date(60)));
-                                        ((T *)(u32)&ten_weeks_date)->copy_date((u32)&(((Plain *)today)->add_days_to_date(70)));
-                                        ((T *)(u32)&three_months_date)->copy_date((u32)&(((Plain *)today)->add_days_to_date(91)));
+                                        ((T *)&week_later_date)->copy_date((u32)&((Plain *)today)->add_days_to_date(7));
+                                        ((T *)&month_later_date)->copy_date((u32)&((Plain *)today)->add_days_to_date(30));
+                                        ((T *)&six_weeks_date)->copy_date((u32)&((Plain *)today)->add_days_to_date(42));
+                                        ((T *)&two_months_date)->copy_date((u32)&((Plain *)today)->add_days_to_date(60));
+                                        ((T *)&ten_weeks_date)->copy_date((u32)&((Plain *)today)->add_days_to_date(70));
+                                        ((T *)&three_months_date)->copy_date((u32)&((Plain *)today)->add_days_to_date(91));
                                         if (((T *)today)->get_days_since(*(s32 *)(contract + 37), *(s32 *)(contract + 41)) > 180) {
                                             *(Words2 *)frame.text_a4 = *(Words2 *)(contract + 45);
                                             if (date_earlier((u32)frame.text_a4, (u32)&date_three_years_ahead) != 0) {
@@ -706,18 +706,18 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     }
                                                 }
                                                 is_disliked_by_club = 0;
-                                                if (does_club_dislike_person((Person *)person, (Club *)club_2) != 0) {
+                                                if (does_club_dislike_person((Person *)person, club_2) != 0) {
                                                     is_disliked_by_club = 1;
                                                 }
-                                                club_manager = (s32)((Club *)club_2)->manager;
-                                                if ((club_manager == 0 || is_disliked_person_of((Person *)person, (Person *)club_manager) == 0) && (s8)is_disliked_by_club == 0 && here::is_managed_by_human(club_2, 0, 1, 0, 0) == 0) {
+                                                club_manager = club_2->manager;
+                                                if ((club_manager == 0 || is_disliked_person_of((Person *)person, club_manager) == 0) && (s8)is_disliked_by_club == 0 && here::is_managed_by_human((s32)club_2, 0, 1, 0, 0) == 0) {
                                                     expiring_person_age = *(s8 *)(person + 24);
                                                     if (expiring_person_age < 32) {
                                                         expiring_status_case = (s8)((Bits4_4 *)(contract + 79))->field - 1;
                                                         switch ((s32)expiring_status_case) {
                                                         case 1:
                                                         case 2:
-                                                            expiring_player = (Player *)((s32)((Person *)person)->player);
+                                                            expiring_player = ((Person *)person)->player;
                                                             if (expiring_player->current_reputation <= 0x1a5e) {
                                                                 if (expiring_person_age >= 24 || expiring_player->potential_ability <= 100) {
                                                                     goto go_on_2;
@@ -744,18 +744,18 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                 go_on_2:;
                                 *(Words2 *)frame.text_6c = *(Words2 *)&date_six_months_ahead;
                                 if (date_earlier((u32)frame.text_6c, contract + 45) != 0 && ((Bits0_6 *)(contract + 53))->field == 2 && second_contract == 0) {
-                                    if (((T *)contract)->is_contract_protected(0, (u32)&frame.part_20, 0) == 0 && *&frame.part_20 != 0 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0 && ((Person *)person)->club_job == 11) {
-                                        if (here::is_managed_by_human(club_2, 0, 1, 0, 0) == 0) {
+                                    if (((T *)contract)->is_contract_protected(0, (u32)&frame.part_20, 0) == 0 && *&frame.part_20 != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0 && ((Person *)person)->club_job == 11) {
+                                        if (here::is_managed_by_human((s32)club_2, 0, 1, 0, 0) == 0) {
                                             released_person_age = *(s8 *)(person + 24);
                                             if (released_person_age < 32) {
                                                 released_status_case = (s8)((Bits4_4 *)(contract + 79))->field - 1;
                                                 switch ((s32)released_status_case) {
                                                 case 2:
-                                                    released_player = (Player *)((s32)((Person *)person)->player);
+                                                    released_player = ((Person *)person)->player;
                                                     if (released_player->current_reputation <= 0x1a5e) {
                                                         if (released_person_age >= 24 || released_player->potential_ability <= 100) {
-                                                            if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
-                                                                if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                            if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
+                                                                if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                     ((T *)self)->post_contract_message(contract, 7, 1, 1);
                                                                 } else {
                                                                     ((T *)self)->post_contract_message(contract, 7, 0, 1);
@@ -767,8 +767,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     break;
                                                 case 4:
                                                     if (((Person *)person)->player->potential_ability <= 100) {
-                                                        if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
-                                                            if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                        if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
+                                                            if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                 ((T *)self)->post_contract_message(contract, 7, 1, 1);
                                                             } else {
                                                                 ((T *)self)->post_contract_message(contract, 7, 0, 1);
@@ -781,8 +781,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                 case 1:
                                                     break;
                                                 default:
-                                                    if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
-                                                        if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                    if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
+                                                        if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                             ((T *)self)->post_contract_message(contract, 7, 1, 1);
                                                         } else {
                                                             ((T *)self)->post_contract_message(contract, 7, 0, 1);
@@ -793,8 +793,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                 ((T *)self)->offer_new_contract(person, 0, 0, -1, 1.0, 2);
                                             }
                                         }
-                                        if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
-                                            if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                        if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
+                                            if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                 ((T *)self)->post_contract_message(contract, 7, 1, 1);
                                             } else {
                                                 ((T *)self)->post_contract_message(contract, 7, 0, 1);
@@ -804,28 +804,28 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                 } else {
                                     if (((Bits0_6 *)(contract + 53))->field == 1) {
                                         loanee_person_id = ((Person *)person)->id;
-                                        if (loanee_person_id < *(s32 *)&person_count) {
-                                            loanee_second_contract_slot = *(s32 *)(loanee_person_id * 79 + (*(s32 *)&person_contract_index) + 4);
-                                            if (loanee_second_contract_slot >= 0 && loanee_second_contract_slot * 80 + (s32)((ContractManager *)self)->contracts != 0) {
+                                        if (loanee_person_id < person_count) {
+                                            loanee_second_contract_slot = *(s32 *)(loanee_person_id * 79 + (s32)person_contract_index + 4);
+                                            if (loanee_second_contract_slot >= 0 && &self->contracts[loanee_second_contract_slot] != 0) {
                                                 goto go_on_7;
                                             }
                                         }
-                                        contract_expiry_address = contract + 45;
+                                        contract_expiry_address = (Date *)(contract + 45);
                                         *(Words2 *)frame.text_34 = *(Words2 *)today;
-                                        if (date_later((u32)frame.text_34, (u32)&(((T *)contract_expiry_address)->add_days_to_date(31))) != 0 && (((T *)contract)->wants_to_leave() != 0 || *(s8 *)(contract + 73) != 0)) {
-                                            offers_2 = ((T *)(*(s32 *)&all_transfers))->find_offers_for_player(person, 0, 0);
-                                            if (offers_2 == 0 && ((T *)(*(s32 *)&all_transfers))->find_club_exchange_offers(person, offers_2) == 0 && ((T *)(*(s32 *)&all_transfers))->is_player_listed(person) == 0) {
-                                                if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
+                                        if (date_later((u32)frame.text_34, (u32)&((T *)contract_expiry_address)->add_days_to_date(31)) != 0 && (((T *)contract)->wants_to_leave() != 0 || *(s8 *)(contract + 73) != 0)) {
+                                            offers_2 = (LinkedList *)((T *)all_transfers)->find_offers_for_player(person, 0, 0);
+                                            if (offers_2 == 0 && ((T *)all_transfers)->find_club_exchange_offers(person, (s32)offers_2) == 0 && ((T *)all_transfers)->is_player_listed(person) == 0) {
+                                                if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
                                                     ((T *)self)->post_contract_wish_news(person, 1, 0);
                                                 }
                                                 left_club_job = ((Person *)person)->club_job;
                                                 if (left_club_job == 12) {
-                                                    if ((s32)((Person *)person)->club != 0) {
+                                                    if (((Person *)person)->club != 0) {
                                                         left_job_offset = 0;
                                                         for (left_3 = 50; left_3 != 0; left_3--) {
-                                                            left_job_club = (s32)((Person *)person)->club;
-                                                            left_job_slot = left_job_club + left_job_offset + 215;
-                                                            if (*(s32 *)(left_job_club + left_job_offset + 215) == person) {
+                                                            left_job_club = ((Person *)person)->club;
+                                                            left_job_slot = (s32)left_job_club + left_job_offset + 215;
+                                                            if (*(s32 *)((s32)left_job_club + left_job_offset + 215) == person) {
                                                                 *(s32 *)left_job_slot = 0;
                                                             }
                                                             left_job_offset += 4;
@@ -834,13 +834,13 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     ((Person *)person)->club_job = 5;
                                                     continue;
                                                 }
-                                                if (left_club_job == 13 && here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
-                                                    if ((s32)((Person *)person)->club != 0) {
+                                                if (left_club_job == 13 && here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
+                                                    if (((Person *)person)->club != 0) {
                                                         scout_offset = 0;
                                                         for (left_2 = 50; left_2 != 0; left_2--) {
-                                                            second_loop_club = (s32)((Person *)person)->club;
-                                                            scout_slot_address = second_loop_club + scout_offset + 215;
-                                                            if (*(s32 *)(second_loop_club + scout_offset + 215) == person) {
+                                                            second_loop_club = ((Person *)person)->club;
+                                                            scout_slot_address = (s32)second_loop_club + scout_offset + 215;
+                                                            if (*(s32 *)((s32)second_loop_club + scout_offset + 215) == person) {
                                                                 *(s32 *)scout_slot_address = 0;
                                                             }
                                                             scout_offset += 4;
@@ -849,13 +849,13 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     ((Person *)person)->club_job = 6;
                                                     continue;
                                                 }
-                                                if (((Person *)person)->club_job == 15 && here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
-                                                    if ((s32)((Person *)person)->club != 0) {
+                                                if (((Person *)person)->club_job == 15 && here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
+                                                    if (((Person *)person)->club != 0) {
                                                         manager_job_offset = 0;
                                                         for (left = 50; left != 0; left--) {
-                                                            manager_job_club = (s32)((Person *)person)->club;
-                                                            manager_job_slot = manager_job_club + manager_job_offset + 215;
-                                                            if (*(s32 *)(manager_job_club + manager_job_offset + 215) == person) {
+                                                            manager_job_club = ((Person *)person)->club;
+                                                            manager_job_slot = (s32)manager_job_club + manager_job_offset + 215;
+                                                            if (*(s32 *)((s32)manager_job_club + manager_job_offset + 215) == person) {
                                                                 *(s32 *)manager_job_slot = 0;
                                                             }
                                                             manager_job_offset += 4;
@@ -864,35 +864,35 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                     ((Person *)person)->club_job = 8;
                                                     continue;
                                                 }
-                                                ((T *)(*(s32 *)&all_transfers))->add_listed_player(person, 1, -1);
+                                                ((T *)all_transfers)->add_listed_player(person, 1, -1);
                                                 continue;
                                             }
                                         }
                                     } else {
-                                        if ((s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0 && ((T *)(*(s32 *)&all_transfers))->get_agreed_future_move(person, 0) == 0) {
+                                        if (((Person *)person)->player != 0 && ((Person *)person)->club_job == 11 && ((T *)player_regen)->get_retirement_flags(person) == 0 && ((T *)all_transfers)->get_agreed_future_move(person, 0) == 0) {
                                             if (*(s8 *)(contract + 73) != 0) {
                                                 urgency_case = ((T *)contract)->get_expiry_urgency() - 1;
                                                 switch ((s32)urgency_case) {
                                                 case 0:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 2:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 4:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 6:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 8:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 10:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 12:
-                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                     goto go_on_7;
                                                 case 1:
                                                 case 3:
@@ -907,37 +907,37 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                         } else if (*(s8 *)(contract + 73) != 0) {
                                             goto go_on_7;
                                         }
-                                        if (((T *)(*(s32 *)&all_transfers))->get_agreed_future_move(person, 0) == 0 && ((Bits0_6 *)(contract + 53))->field == 2) {
-                                            *(Words2 *)frame.text_8c = *(Words2 *)(u32)&(((T *)today)->subtract_days_from_date(93));
+                                        if (((T *)all_transfers)->get_agreed_future_move(person, 0) == 0 && ((Bits0_6 *)(contract + 53))->field == 2) {
+                                            *(Words2 *)frame.text_8c = *(Words2 *)(u32)&((T *)today)->subtract_days_from_date(93);
                                             if (date_later((u32)frame.text_8c, contract + 37) != 0) {
-                                                if (((T *)contract)->get_expiry_urgency() != 14 && ((T *)contract)->get_expiry_urgency() != 0 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0 && (s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
+                                                if (((T *)contract)->get_expiry_urgency() != 14 && ((T *)contract)->get_expiry_urgency() != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0 && ((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
                                                     wanted_person_id = ((Person *)person)->id;
-                                                    if (wanted_person_id >= *(s32 *)&person_count) {
+                                                    if (wanted_person_id >= person_count) {
                                                         wanted_contract = 0;
                                                     } else {
-                                                        wanted_contract_slot = *(s32 *)(wanted_person_id * 79 + (*(s32 *)&person_contract_index));
+                                                        wanted_contract_slot = *(s32 *)(wanted_person_id * 79 + (s32)person_contract_index);
                                                         if (wanted_contract_slot < 0) {
                                                             wanted_contract = 0;
                                                         } else {
-                                                            wanted_contract = wanted_contract_slot * 80 + *(s32 *)*(s32 *)&contract_manager_2;
+                                                            wanted_contract = (PersonContract *)&contract_manager_2->contracts[wanted_contract_slot];
                                                         }
                                                     }
-                                                    *(s32 *)&found_contract = wanted_contract;
-                                                    if (wanted_contract != 0 && ((Bits0_6 *)(wanted_contract + 53))->field != 5) {
-                                                        contract_club = (Club *)(*(s32 *)&clubs + *(s32 *)(wanted_contract + 4) * 581);
+                                                    found_contract = wanted_contract;
+                                                    if (wanted_contract != 0 && ((Bits0_6 *)&wanted_contract->contract_type)->field != 5) {
+                                                        contract_club = &clubs[(s32)wanted_contract->club_id];
                                                         if (contract_club != 0) {
-                                                            nation = (s32)contract_club->nation;
+                                                            nation = contract_club->nation;
                                                             if (nation != 0) {
-                                                                wanted_player = (Player *)((s32)((Person *)person)->player);
+                                                                wanted_player = ((Person *)person)->player;
                                                                 if (wanted_player->current_reputation > 3750 && wanted_player->world_reputation > 1750 && ((Person *)person)->loyalty < 15) {
                                                                     wanted_person_age = *(s8 *)(person + 24);
-                                                                    if (wanted_person_age < 31 && wanted_person_age > 18 && is_special_rules_nation((Nation *)nation) != 0) {
-                                                                        current_club = (Club *)((s32)((Person *)person)->club);
+                                                                    if (wanted_person_age < 31 && wanted_person_age > 18 && is_special_rules_nation(nation) != 0) {
+                                                                        current_club = ((Person *)person)->club;
                                                                         if ((current_club == 0 || current_club->reputation <= 0x128e || *(s8 *)(person + 24) >= 23) && (((T *)contract)->wants_to_leave() != 0 || (s8)(*(s8 *)(contract + 78) & 8) != 0)) {
                                                                             release_flags_address = contract + 78;
                                                                             *(s8 *)(contract + 73) = 1;
                                                                             *(s8 *)(contract + 78) = *(s8 *)release_flags_address & 247;
-                                                                            ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                                            ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                                             ((T *)self)->post_contract_change_news(contract, 0);
                                                                             continue;
                                                                         }
@@ -947,31 +947,31 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 switch ((s32)alert_urgency_case) {
                                                                 case 13:
                                                                     if (random_below(20) == 0) {
-                                                                        alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                        alert_player_search = all_transfers->player_search;
                                                                     } else {
                                                                         goto go_on_4;
                                                                     }
                                                                     break;
                                                                 case 0:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 2:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 4:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 6:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 8:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 10:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 12:
-                                                                    alert_player_search = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+                                                                    alert_player_search = all_transfers->player_search;
                                                                     break;
                                                                 case 1:
                                                                 case 3:
@@ -996,10 +996,10 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                 go_on_4:;
                                                 *(Words2 *)frame.text_7c = *(Words2 *)&date_eighteen_months_ahead;
                                                 eighteen_month_date_word = *(s32 *)frame.text_7c;
-                                                if (*(s16 *)(frame.text_7c + 2) == *(s16 *)(contract + 47) && (s16)eighteen_month_date_word == *(s16 *)(contract + 45) && is_player_job(((Person *)person)->club_job) != 0 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
-                                                    if (here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                if (*(s16 *)(frame.text_7c + 2) == *(s16 *)(contract + 47) && (s16)eighteen_month_date_word == *(s16 *)(contract + 45) && is_player_job(((Person *)person)->club_job) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                    if (here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                         computer_offer_status = *(u8 *)(contract + 79) >> 4;
-                                                        if (!(computer_offer_status <= 0 || computer_offer_status > 3 || ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) == 0)) {
+                                                        if (!(computer_offer_status <= 0 || computer_offer_status > 3 || ((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) == 0)) {
                                                             ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                         }
                                                     }
@@ -1017,24 +1017,24 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             goto go_on_5;
                                                         }
                                                     }
-                                                    if (is_player_job(((Person *)person)->club_job) != 0 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
+                                                    if (is_player_job(((Person *)person)->club_job) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
                                                         *(Words2 *)frame.text_74 = *(Words2 *)&date_year_ahead;
                                                         year_ahead_expiry_word = *(s32 *)frame.text_74;
                                                         if (*(s16 *)(frame.text_74 + 2) == *(s16 *)(contract + 47) && (s16)year_ahead_expiry_word == *(s16 *)(contract + 45)) {
-                                                            if (get_age_on_date((Person *)person, (u32)&date_year_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                            if (get_age_on_date((Person *)person, (u32)&date_year_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                 detail = 1;
                                                             } else {
                                                                 detail = 0;
                                                             }
                                                             ((T *)self)->post_contract_message(contract, 6, detail, 0);
                                                         }
-                                                        if (here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                        if (here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                             renewal_status = *(u8 *)(contract + 79) >> 4;
-                                                            if (renewal_status > 0 && (renewal_status <= 3 || renewal_status == 5) && ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0 && ((T *)self)->offer_new_contract(person, 0, 0, -1, 1.0, 2) == 0) {
+                                                            if (renewal_status > 0 && (renewal_status <= 3 || renewal_status == 5) && ((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0 && ((T *)self)->offer_new_contract(person, 0, 0, -1, 1.0, 2) == 0) {
                                                                 {
                                                                     Record_3e9 record_3e9;
                                                                     *(s32 *)&record_3e9 = ((Person *)person)->id;
-                                                                    renewal_club_id = ((Club *)club_2)->id;
+                                                                    renewal_club_id = club_2->id;
                                                                     renewal_club_job = ((Person *)person)->club_job;
                                                                     *(s8 *)((u8 *)&record_3e9 + 53) = *(s8 *)((u8 *)&record_3e9 + 53) & 194 | 2;
                                                                     renewal_status_byte = *(u8 *)(contract + 79);
@@ -1043,21 +1043,21 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     *(s8 *)((u8 *)&record_3e9 + 80) = 1;
                                                                     *(s32 *)((u8 *)&record_3e9 + 89) = -1;
                                                                     *(s8 *)((u8 *)&record_3e9 + 97) = renewal_club_job;
-                                                                    ((T *)self)->send_contract_news((u32)(u8 *)&record_3e9, 1);
+                                                                    ((T *)self)->send_contract_news((u32)&record_3e9, 1);
                                                                 }
                                                             }
                                                         }
                                                         goto go_on_7;
                                                     }
                                                     go_on_5:;
-                                                    if ((((T *)contract)->get_expiry_urgency() == 3 || ((T *)contract)->get_expiry_urgency() == 5) && is_player_job(((Person *)person)->club_job) != 0 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
-                                                        if (here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                    if ((((T *)contract)->get_expiry_urgency() == 3 || ((T *)contract)->get_expiry_urgency() == 5) && is_player_job(((Person *)person)->club_job) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                        if (here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                             short_urgency_status_case = (s8)((Bits4_4 *)(contract + 79))->field - 1;
                                                             switch ((s32)short_urgency_status_case) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
-                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x33333333, 0x3ff33333, 2);
                                                                     break;
                                                                 }
@@ -1071,31 +1071,31 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 break;
                                                             }
                                                         }
-                                                    } else if (((T *)contract)->get_expiry_urgency() == 1 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
-                                                        if ((s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
-                                                            if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                    } else if (((T *)contract)->get_expiry_urgency() == 1 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                        if (((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
+                                                            if (get_age_on_date((Person *)person, (u32)&date_six_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                 ((T *)self)->post_contract_message(contract, 5, 1, 1);
                                                             } else {
                                                                 ((T *)self)->post_contract_message(contract, 5, 0, 1);
                                                             }
-                                                        } else if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
+                                                        } else if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
                                                             ((T *)self)->post_contract_message(contract, 5, 0, 0);
                                                         } else {
                                                             ((T *)self)->offer_new_contract(person, 0, 0, -1, 1.0, 2);
                                                         }
-                                                        if (is_player_job(((Person *)person)->club_job) != 0 && here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                        if (is_player_job(((Person *)person)->club_job) != 0 && here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                             renewal_status_case = (s8)((Bits4_4 *)(contract + 79))->field - 1;
                                                             switch ((s32)renewal_status_case) {
                                                             case 0:
                                                             case 1:
                                                             case 2:
-                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                     if (((T *)self)->offer_new_contract(person, 0, 0, -1, 1.1, 2) == 0) {
                                                                         Record_3e9 record_3e9_2;
                                                                         listed_person_id = ((Person *)person)->id;
                                                                         *(s32 *)&record_3e9_2 = listed_person_id;
                                                                         *(s8 *)((u8 *)&record_3e9_2 + 80) = 1;
-                                                                        *(s32 *)((u8 *)&record_3e9_2 + 4) = ((Club *)club_2)->id;
+                                                                        *(s32 *)((u8 *)&record_3e9_2 + 4) = club_2->id;
                                                                         listed_news_flags = *(s8 *)((u8 *)&record_3e9_2 + 53) & 194;
                                                                         *(s8 *)((u8 *)&record_3e9_2 + 97) = ((Person *)person)->club_job;
                                                                         listed_status_byte = *(u8 *)(contract + 79);
@@ -1103,9 +1103,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                         *(s32 *)((u8 *)&record_3e9_2 + 89) = -1;
                                                                         ((Bits4_4 *)((u8 *)&record_3e9_2 + 79))->field = listed_status_byte >> 4;
                                                                         listed_index_offset = listed_person_id * 79;
-                                                                        listed_index_base = (*(s32 *)&person_contract_index);
+                                                                        listed_index_base = (s32)person_contract_index;
                                                                         *(s8 *)(listed_index_offset + listed_index_base + 11) = *(s8 *)(listed_index_offset + listed_index_base + 11) | 128;
-                                                                        ((T *)self)->send_contract_news((u32)(u8 *)&record_3e9_2, 1);
+                                                                        ((T *)self)->send_contract_news((u32)&record_3e9_2, 1);
                                                                     } else {
                                                                         break;
                                                                     }
@@ -1115,7 +1115,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     *(s32 *)&record_3e9_3 = offered_person_id;
                                                                     *(s8 *)((u8 *)&record_3e9_3 + 80) = 1;
                                                                     offered_news_flags = *(s8 *)((u8 *)&record_3e9_3 + 53) & 194;
-                                                                    *(s32 *)((u8 *)&record_3e9_3 + 4) = ((Club *)club_2)->id;
+                                                                    *(s32 *)((u8 *)&record_3e9_3 + 4) = club_2->id;
                                                                     offered_club_job = ((Person *)person)->club_job;
                                                                     *(s8 *)((u8 *)&record_3e9_3 + 53) = offered_news_flags | 2;
                                                                     offered_status_byte = *(u8 *)(contract + 79);
@@ -1123,9 +1123,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     *(s32 *)((u8 *)&record_3e9_3 + 89) = -1;
                                                                     ((Bits4_4 *)((u8 *)&record_3e9_3 + 79))->field = offered_status_byte >> 4;
                                                                     offered_index_offset = offered_person_id * 79;
-                                                                    offered_index_base = (*(s32 *)&person_contract_index);
+                                                                    offered_index_base = (s32)person_contract_index;
                                                                     *(s8 *)(offered_index_offset + offered_index_base + 11) = *(s8 *)(offered_index_offset + offered_index_base + 11) | 128;
-                                                                    ((T *)self)->send_contract_news((u32)(u8 *)&record_3e9_3, 1);
+                                                                    ((T *)self)->send_contract_news((u32)&record_3e9_3, 1);
                                                                 } else {
                                                                     break;
                                                                 }
@@ -1139,10 +1139,10 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 break;
                                                             }
                                                         }
-                                                    } else if (((T *)contract)->get_expiry_urgency() == 7 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
-                                                        if ((s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
-                                                            if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
-                                                                if (get_age_on_date((Person *)person, (u32)&date_three_months_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                    } else if (((T *)contract)->get_expiry_urgency() == 7 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                        if (((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
+                                                            if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
+                                                                if (get_age_on_date((Person *)person, (u32)&date_three_months_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                     ((T *)self)->post_contract_message(contract, 1, 1, 0);
                                                                     goto go_on_7;
                                                                 }
@@ -1154,12 +1154,12 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 switch ((s32)second_urgency_status_case) {
                                                                 case 0:
                                                                 case 1:
-                                                                    if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                    if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                         if (((T *)self)->offer_new_contract(person, 0, 0, -1, 1.3, 2) == 0) {
                                                                             Record_3e9 o_frame_3e9;
                                                                             o_frame_3e9_2 = ((Person *)person)->id;
                                                                             *(s32 *)&o_frame_3e9 = o_frame_3e9_2;
-                                                                            *(s32 *)((u8 *)&o_frame_3e9 + 4) = ((Club *)club_2)->id;
+                                                                            *(s32 *)((u8 *)&o_frame_3e9 + 4) = club_2->id;
                                                                             *(s8 *)((u8 *)&o_frame_3e9 + 80) = 1;
                                                                             third_news_flags = *(s8 *)((u8 *)&o_frame_3e9 + 53) & 194;
                                                                             third_club_job = ((Person *)person)->club_job;
@@ -1169,9 +1169,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                             *(s32 *)((u8 *)&o_frame_3e9 + 89) = -1;
                                                                             ((Bits4_4 *)((u8 *)&o_frame_3e9 + 79))->field = third_status_byte >> 4;
                                                                             third_index_offset = o_frame_3e9_2 * 79;
-                                                                            third_index_base = (*(s32 *)&person_contract_index);
+                                                                            third_index_base = (s32)person_contract_index;
                                                                             *(s8 *)(third_index_offset + third_index_base + 11) = *(s8 *)(third_index_offset + third_index_base + 11) | 128;
-                                                                            ((T *)self)->send_contract_news((u32)(u8 *)&o_frame_3e9, 1);
+                                                                            ((T *)self)->send_contract_news((u32)&o_frame_3e9, 1);
                                                                         } else {
                                                                             break;
                                                                         }
@@ -1181,7 +1181,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                         *(s32 *)&o_frame_2e8 = o_frame_2e8_2;
                                                                         *(s8 *)((u8 *)&o_frame_2e8 + 80) = 1;
                                                                         fourth_news_flags = *(s8 *)((u8 *)&o_frame_2e8 + 53) & 194;
-                                                                        *(s32 *)((u8 *)&o_frame_2e8 + 4) = ((Club *)club_2)->id;
+                                                                        *(s32 *)((u8 *)&o_frame_2e8 + 4) = club_2->id;
                                                                         fourth_club_job = ((Person *)person)->club_job;
                                                                         *(s8 *)((u8 *)&o_frame_2e8 + 53) = fourth_news_flags | 2;
                                                                         fourth_status_byte = *(u8 *)(contract + 79);
@@ -1189,9 +1189,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                         *(s32 *)((u8 *)&o_frame_2e8 + 89) = -1;
                                                                         ((Bits4_4 *)((u8 *)&o_frame_2e8 + 79))->field = fourth_status_byte >> 4;
                                                                         fourth_index_offset = o_frame_2e8_2 * 79;
-                                                                        fourth_index_base = (*(s32 *)&person_contract_index);
+                                                                        fourth_index_base = (s32)person_contract_index;
                                                                         *(s8 *)(fourth_index_offset + fourth_index_base + 11) = *(s8 *)(fourth_index_offset + fourth_index_base + 11) | 128;
-                                                                        ((T *)self)->send_contract_news((u32)(u8 *)&o_frame_2e8, 1);
+                                                                        ((T *)self)->send_contract_news((u32)&o_frame_2e8, 1);
                                                                     } else {
                                                                         break;
                                                                     }
@@ -1199,7 +1199,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 case 2:
                                                                 case 3:
                                                                 case 4:
-                                                                    if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                    if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                         ((T *)self)->offer_new_contract(person, 0, 0, -1, -0x66666666, 0x3ff19999, 2);
                                                                         break;
                                                                     }
@@ -1212,18 +1212,18 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     break;
                                                                 }
                                                             }
-                                                        } else if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
+                                                        } else if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
                                                             ((T *)self)->post_contract_message(contract, 1, 0, 0);
                                                         } else {
                                                             ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                         }
-                                                    } else if ((((T *)contract)->get_expiry_urgency() == 9 || ((T *)contract)->get_expiry_urgency() == 11) && is_player_job(((Person *)person)->club_job) != 0 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
-                                                        if (here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                    } else if ((((T *)contract)->get_expiry_urgency() == 9 || ((T *)contract)->get_expiry_urgency() == 11) && is_player_job(((Person *)person)->club_job) != 0 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                        if (here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                             later_urgency_status_case = (s8)((Bits4_4 *)(contract + 79))->field - 1;
                                                             switch ((s32)later_urgency_status_case) {
                                                             case 0:
                                                             case 1:
-                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x66666666, 0x3ff66666, 2);
                                                                     break;
                                                                 }
@@ -1232,7 +1232,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             case 2:
                                                             case 3:
                                                             case 4:
-                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x33333333, 0x3ff33333, 2);
                                                                     break;
                                                                 }
@@ -1245,10 +1245,10 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                 break;
                                                             }
                                                         }
-                                                    } else if (((T *)contract)->get_expiry_urgency() == 13 && ((T *)(*(s32 *)&player_regen))->get_retirement_flags(person) == 0) {
-                                                        if ((s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
-                                                            if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
-                                                                if (get_age_on_date((Person *)person, (u32)&date_week_ahead) >= 24 && ((T *)(*(s32 *)&all_transfers))->get_contract_nation_status(person) != 0) {
+                                                    } else if (((T *)contract)->get_expiry_urgency() == 13 && ((T *)player_regen)->get_retirement_flags(person) == 0) {
+                                                        if (((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
+                                                            if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
+                                                                if (get_age_on_date((Person *)person, (u32)&date_week_ahead) >= 24 && ((T *)all_transfers)->get_contract_nation_status(person) != 0) {
                                                                     ((T *)self)->post_contract_message(contract, 4, 1, 0);
                                                                     goto go_on_7;
                                                                 }
@@ -1259,7 +1259,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             switch ((s32)later_offer_status_case) {
                                                             case 0:
                                                             case 1:
-                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x66666666, 0x3ff66666, 2);
                                                                     break;
                                                                 }
@@ -1268,7 +1268,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             case 2:
                                                             case 3:
                                                             case 4:
-                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x33333333, 0x3ff33333, 2);
                                                                     break;
                                                                 }
@@ -1280,7 +1280,7 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                             default:
                                                                 break;
                                                             }
-                                                        } else if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581) != 0) {
+                                                        } else if (((T *)news_manager)->does_club_have_human_manager((s32)&clubs[((SquadContract *)contract)->club_id]) != 0) {
                                                             ((T *)self)->post_contract_message(contract, 4, 0, 0);
                                                         } else {
                                                             ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
@@ -1292,52 +1292,52 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                         if (date_earlier((u32)((u8 *)&frame__0 + 72), contract + 45) == 0) {
                                                             ((SquadContract *)contract)->squad_flags = ((SquadContract *)contract)->squad_flags & 193 | 1;
                                                             ((T *)self)->post_contract_wish_news(person, 2, 0);
-                                                            if ((s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
+                                                            if (((Person *)person)->player != 0 && ((Person *)person)->club_job == 11) {
                                                                 if (((T *)contract)->wants_to_leave() == 0 && (s8)(*(s8 *)(contract + 78) & 8) == 0) {
                                                                     stayer_person_id = ((Person *)person)->id;
-                                                                    if (stayer_person_id >= *(s32 *)&person_count) {
+                                                                    if (stayer_person_id >= person_count) {
                                                                         stayer_contract = 0;
                                                                     } else {
-                                                                        stayer_contract_slot = *(s32 *)(stayer_person_id * 79 + (*(s32 *)&person_contract_index));
+                                                                        stayer_contract_slot = *(s32 *)(stayer_person_id * 79 + (s32)person_contract_index);
                                                                         if (stayer_contract_slot < 0) {
                                                                             stayer_contract = 0;
                                                                         } else {
-                                                                            stayer_contract = stayer_contract_slot * 80 + *(s32 *)*(s32 *)&contract_manager_2;
+                                                                            stayer_contract = (PersonContract *)&contract_manager_2->contracts[stayer_contract_slot];
                                                                         }
                                                                     }
-                                                                    *(s32 *)&found_contract = stayer_contract;
+                                                                    found_contract = stayer_contract;
                                                                     if (stayer_contract != 0) {
-                                                                        clubs_base = *(s32 *)&clubs;
-                                                                        if (*(s32 *)(stayer_contract + 4) * 581 + clubs_base != 0) {
+                                                                        clubs_base = clubs;
+                                                                        if (&clubs_base[(s32)stayer_contract->club_id] != 0) {
                                                                             stayer_recheck_person_id = ((Person *)person)->id;
-                                                                            if (stayer_recheck_person_id >= *(s32 *)&person_count) {
+                                                                            if (stayer_recheck_person_id >= person_count) {
                                                                                 stayer_recheck_contract = 0;
                                                                             } else {
-                                                                                stayer_recheck_contract_slot = *(s32 *)(stayer_recheck_person_id * 79 + (*(s32 *)&person_contract_index));
+                                                                                stayer_recheck_contract_slot = *(s32 *)(stayer_recheck_person_id * 79 + (s32)person_contract_index);
                                                                                 if (stayer_recheck_contract_slot < 0) {
                                                                                     stayer_recheck_contract = 0;
                                                                                 } else {
-                                                                                    stayer_recheck_contract = stayer_recheck_contract_slot * 80 + *(s32 *)*(s32 *)&contract_manager_2;
+                                                                                    stayer_recheck_contract = (PersonContract *)&contract_manager_2->contracts[stayer_recheck_contract_slot];
                                                                                 }
                                                                             }
-                                                                            *(s32 *)&found_contract = stayer_recheck_contract;
+                                                                            found_contract = stayer_recheck_contract;
                                                                             if (stayer_recheck_contract != 0) {
-                                                                                stayer_news_club = clubs_base + *(s32 *)(stayer_recheck_contract + 4) * 581;
+                                                                                stayer_news_club = &clubs_base[(s32)stayer_recheck_contract->club_id];
                                                                             } else {
                                                                                 stayer_news_club = 0;
                                                                             }
-                                                                            if (((T *)(*(s32 *)&news_manager))->does_club_have_human_manager(stayer_news_club) != 0) {
+                                                                            if (((T *)news_manager)->does_club_have_human_manager((s32)stayer_news_club) != 0) {
                                                                                 goto go_on_7;
                                                                             }
                                                                         }
                                                                     }
-                                                                    if (here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                                    if (here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                                         stayer_status_case = (s8)((Bits4_4 *)(contract + 79))->field - 1;
                                                                         switch ((s32)stayer_status_case) {
                                                                         case 0:
                                                                         case 1:
-                                                                            if (*(s32 *)(((Person *)person)->id * 79 + (*(s32 *)&person_contract_index) + 4) != -1) {
-                                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                            if (*(s32 *)(((Person *)person)->id * 79 + (s32)person_contract_index + 4) != -1) {
+                                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x66666666, 0x3ff66666, 2);
                                                                                 } else {
                                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
@@ -1347,8 +1347,8 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                         case 2:
                                                                         case 3:
                                                                         case 4:
-                                                                            if (*(s32 *)(((Person *)person)->id * 79 + (*(s32 *)&person_contract_index) + 4) != -1) {
-                                                                                if (((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->find_shortlist_slot(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, person, 0, 0) != 0) {
+                                                                            if (*(s32 *)(((Person *)person)->id * 79 + (s32)person_contract_index + 4) != -1) {
+                                                                                if (((T *)all_transfers->player_search)->find_shortlist_slot((s32)&clubs[((SquadContract *)contract)->club_id], person, 0, 0) != 0) {
                                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0x33333333, 0x3ff33333, 2);
                                                                                 } else {
                                                                                     ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
@@ -1356,16 +1356,16 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                             }
                                                                             break;
                                                                         case 5:
-                                                                            if (*(s32 *)(((Person *)person)->id * 79 + (*(s32 *)&person_contract_index) + 4) != -1) {
+                                                                            if (*(s32 *)(((Person *)person)->id * 79 + (s32)person_contract_index + 4) != -1) {
                                                                                 ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                                                 break;
                                                                             }
                                                                             break;
                                                                         default:
-                                                                            if ((s32)((Person *)person)->club != 0 && (s32)((Person *)person)->player != 0 && ((Person *)person)->club_job == 11 && has_first_contract_flag((Person *)person, (Club *)0) != 0) {
-                                                                                offers = ((T *)(*(s32 *)&all_transfers))->find_offers_for_player(person, 0, 0);
-                                                                                if (offers == 0 && ((T *)(*(s32 *)&all_transfers))->find_club_exchange_offers(person, offers) == 0 && ((T *)(*(s32 *)&all_transfers))->is_player_listed(person) == 0) {
-                                                                                    ((T *)(*(s32 *)&all_transfers))->add_listed_player(person, 1, -1);
+                                                                            if (((Person *)person)->club != 0 && ((Person *)person)->player != 0 && ((Person *)person)->club_job == 11 && has_first_contract_flag((Person *)person, (Club *)0) != 0) {
+                                                                                offers = (LinkedList *)((T *)all_transfers)->find_offers_for_player(person, 0, 0);
+                                                                                if (offers == 0 && ((T *)all_transfers)->find_club_exchange_offers(person, (s32)offers) == 0 && ((T *)all_transfers)->is_player_listed(person) == 0) {
+                                                                                    ((T *)all_transfers)->add_listed_player(person, 1, -1);
                                                                                 }
                                                                             }
                                                                             break;
@@ -1375,9 +1375,9 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                                                     stayer_flags_address = contract + 78;
                                                                     *(s8 *)(contract + 73) = 1;
                                                                     *(s8 *)(contract + 78) = *(s8 *)stayer_flags_address & 247;
-                                                                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->alert_clubs_to_player(person, 1);
+                                                                    ((T *)all_transfers->player_search)->alert_clubs_to_player(person, 1);
                                                                 }
-                                                            } else if (here::is_managed_by_human(*(s32 *)&clubs + ((SquadContract *)contract)->club_id * 581, 0, 1, 0, 0) == 0) {
+                                                            } else if (here::is_managed_by_human((s32)&clubs[((SquadContract *)contract)->club_id], 0, 1, 0, 0) == 0) {
                                                                 ((T *)self)->offer_new_contract(person, 0, 0, -1, 0, 0x3ff00000, 2);
                                                             }
                                                         }
@@ -1393,22 +1393,22 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                     *(s32 *)((u8 *)&frame__0 + 12) = today_leap_half;
                                     if (*(s16 *)((u8 *)&frame__0 + 10) == *(s16 *)(contract + 47) && (s16)today_first_half == *(s16 *)(contract + 45) && ((Bits0_6 *)(contract + 53))->field == 5) {
                                         ((T *)self)->post_contract_wish_news(person, 5, 0);
-                                        ((T *)(*(s32 *)&player_stats))->archive_season_stats(person, -1, 0, 0, -1, 0);
-                                        leaving_contract_slot = *(s32 *)(((Person *)person)->id * 79 + (*(s32 *)&person_contract_index));
+                                        ((T *)player_stats)->archive_season_stats(person, -1, 0, 0, -1, 0);
+                                        leaving_contract_slot = *(s32 *)(((Person *)person)->id * 79 + (s32)person_contract_index);
                                         if (leaving_contract_slot != -1) {
-                                            leaving_contract = leaving_contract_slot * 80 + (s32)((ContractManager *)self)->contracts;
-                                            leaving_clubs_base = *(s32 *)&clubs;
+                                            leaving_contract = (s32)&self->contracts[leaving_contract_slot];
+                                            leaving_clubs_base = clubs;
                                             leaving_club_id_address = leaving_contract + 4;
                                             *(s32 *)leaving_contract = -1;
-                                            club = leaving_clubs_base + *(s32 *)leaving_club_id_address * 581;
-                                            *(s32 *)(((Person *)person)->id * 79 + (*(s32 *)&person_contract_index)) = -1;
-                                            club_finances = ((T *)(*(s32 *)&finance_manager))->get_club_finances(club);
+                                            club = &leaving_clubs_base[*(s32 *)leaving_club_id_address];
+                                            *(s32 *)(((Person *)person)->id * 79 + (s32)person_contract_index) = -1;
+                                            club_finances = ((T *)finance_manager)->get_club_finances((s32)club);
                                             if (club_finances != 0) {
                                                 ((T *)club_finances)->calculate_wage_budget();
                                             }
                                         }
-                                        ((T *)(*(s32 *)&tactics_manager))->remove_player_from_tactics((s32)((Person *)person)->club, person, 0, 1);
-                                        ((T *)(*(s32 *)&tactics_manager))->remove_player_from_tactics((s32)((Person *)person)->club, person, 1, 1);
+                                        ((T *)tactics_manager)->remove_player_from_tactics((s32)((Person *)person)->club, person, 0, 1);
+                                        ((T *)tactics_manager)->remove_player_from_tactics((s32)((Person *)person)->club, person, 1, 1);
                                         here::remove_person_from_club((s32)((Person *)person)->club, person, 0, 1, 0);
                                     } else {
                                         frame__0_2 = *(s32 *)today;
@@ -1421,15 +1421,15 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                                             ((SquadContract *)contract)->squad_flags = ((SquadContract *)contract)->squad_flags & 193 | 1;
                                             if (*(s8 *)contract_flag_address != 0) {
                                                 renewing_person_id = ((Person *)person)->id;
-                                                if (renewing_person_id < *(s32 *)&person_count) {
-                                                    renewing_second_contract_slot = *(s32 *)(renewing_person_id * 79 + (*(s32 *)&person_contract_index) + 4);
-                                                    if (renewing_second_contract_slot >= 0 && renewing_second_contract_slot * 80 + (s32)((ContractManager *)self)->contracts != 0) {
+                                                if (renewing_person_id < person_count) {
+                                                    renewing_second_contract_slot = *(s32 *)(renewing_person_id * 79 + (s32)person_contract_index + 4);
+                                                    if (renewing_second_contract_slot >= 0 && &self->contracts[renewing_second_contract_slot] != 0) {
                                                         continue;
                                                     }
                                                 }
-                                                if (((T *)(*(s32 *)&all_transfers))->find_offers_for_player(person, 0, 0) == 0) {
+                                                if (((T *)all_transfers)->find_offers_for_player(person, 0, 0) == 0) {
                                                     ((T *)self)->post_contract_wish_news(person, 2, 1);
-                                                    ((T *)(*(s32 *)&all_transfers))->release_player(person, (s32)((Person *)person)->club, 0, -1, 0);
+                                                    ((T *)all_transfers)->release_player(person, (s32)((Person *)person)->club, 0, -1, 0);
                                                 }
                                             }
                                         }
@@ -1443,11 +1443,11 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
         }
         day_of_year = ((Date *)today)->day;
         if (day_of_year == 36 || day_of_year == 200) {
-            stored_decision_count = ((ContractManager *)self)->decision_count;
+            stored_decision_count = self->decision_count;
             if (stored_decision_count > 0) {
-                count = ((ContractManager *)self)->next_decision;
+                count = self->next_decision;
                 if (count < stored_decision_count) {
-                    decision_write_address = (s32)((ContractManager *)self)->decisions;
+                    decision_write_address = (s32)self->decisions;
                     decision_read_address = decision_write_address + count * 14;
                     if (count < stored_decision_count) {
                         do {
@@ -1459,18 +1459,18 @@ void T::update_contracts_daily(s32 today, s32 mode, s8 process_people)
                             *(s8 *)(decision_write_address - 1) = *(s8 *)(following_decision_address - 1);
                             count++;
                             decision_read_address = following_decision_address;
-                        } while (count < ((ContractManager *)self)->decision_count);
+                        } while (count < self->decision_count);
                     }
-                    kept_decision_count = ((ContractManager *)self)->decision_count - ((ContractManager *)self)->next_decision;
-                    ((ContractManager *)self)->next_decision = 0;
-                    ((ContractManager *)self)->decision_count = kept_decision_count;
+                    kept_decision_count = self->decision_count - self->next_decision;
+                    self->next_decision = 0;
+                    self->decision_count = kept_decision_count;
                 }
             }
         }
     }
-    if (((ContractManager *)self)->field_1c != 0) {
-        sort_array((s32)((ContractManager *)self)->decisions + ((ContractManager *)self)->next_decision * 14, ((ContractManager *)self)->decision_count - ((ContractManager *)self)->next_decision, 14, (u32)here::compare_contract_entries);
-        ((ContractManager *)self)->field_1c = 0;
+    if (self->has_unsorted_decisions != 0) {
+        sort_array((s32)self->decisions + self->next_decision * 14, self->decision_count - self->next_decision, 14, (u32)here::compare_contract_entries);
+        self->has_unsorted_decisions = 0;
     }
     ((T *)self)->run_due_decisions(today, mode);
 }
@@ -1512,9 +1512,9 @@ void T::add_blocked_approach(Person *person, s32 other_person, Club *club, s8 ki
             do_nothing_at_all();
             exit_program(-1);
         }
-        ((ContractManager *)this)->field_30 = 20;
+        ((ContractManager *)this)->blocked_approach_capacity = 20;
     }
-    s32 approach_capacity = ((ContractManager *)this)->field_30;
+    s32 approach_capacity = ((ContractManager *)this)->blocked_approach_capacity;
     if (approach_capacity == ((ContractManager *)this)->blocked_approach_count) {
         s32 drive = resize_memory_block((s32)((ContractManager *)this)->blocked_approaches, approach_capacity * 21 + 420);
         ((ContractManager *)this)->blocked_approaches = (char *)drive;
@@ -1524,7 +1524,7 @@ void T::add_blocked_approach(Person *person, s32 other_person, Club *club, s8 ki
             do_nothing_at_all();
             exit_program(-1);
         }
-        ((ContractManager *)this)->field_30 += 20;
+        ((ContractManager *)this)->blocked_approach_capacity += 20;
     }
     *(s32 *)(((ContractManager *)this)->blocked_approach_count * 21 + (s32)((ContractManager *)this)->blocked_approaches) = person->id;
     *(s32 *)(((ContractManager *)this)->blocked_approach_count * 21 + (s32)((ContractManager *)this)->blocked_approaches + 4) = club->id;
@@ -1616,7 +1616,7 @@ s8 ContractManager::get_current_contract_offers(Club *club, s32 out_list)
         offer_list->current_node = offer_list->head_node;
         while ((offer = (ContractOffer *)this->offer_list->next_item()) != 0) {
             if (offer->club_id == club->id) {
-                s8 offer_state = ((Bits0_6 *)&offer->field_35)->field;
+                s8 offer_state = ((Bits0_6 *)&offer->offer_kind)->field;
                 if (offer_state != 5 && offer_state != 6) {
                     if (offer_slot == count) {
                         offer_slot += 20;
@@ -1852,7 +1852,7 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
     char *contract_index_table;
     s32 contract_index_offset;
     s8 *came_on_minute_cursor;
-    Finance2 *club_finances;
+    ClubAccounts *club_finances;
     s32 field_18_bonus;
     s16 *count_6;
     s32 field_27_bonus;
@@ -1932,7 +1932,7 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
                         }
                     }
                 }
-                club_finances = (Finance2 *)finance_manager->get_club_finances(side_club);
+                club_finances = (ClubAccounts *)finance_manager->get_club_finances(side_club);
                 player_slot = 0;
                 side_stats_address = (s32)match_stats_2 + side * 1573;
                 player_match_stats = (PlayerMatchStats *)(side_stats_address + 400);
@@ -2030,7 +2030,7 @@ void ContractManager::apply_match_to_contracts(MatchFixture *match, char *match_
                                 }
                             }
                             if (is_national_team(side_club) == 0 && (match->fixture_type < 0 || friendly_manager->is_any_friendly_competition(match->competition) == 0)) {
-                                if (player_slot >= 11 || minutes_on_pitch <= 30 && player_match_stats->field_1f == 0 && player_match_stats->field_20 >= 70) {
+                                if (player_slot >= 11 || minutes_on_pitch <= 30 && player_match_stats->is_injured == 0 && player_match_stats->condition_percent >= 70) {
                                     mood_before_rest = player_contract->mood;
                                     minutes_on_pitch_real = (double)minutes_on_pitch;
                                     minutes_threshold = (double)random_below(30) + (45.0 - (double)mood_before_rest * 0.30303030303030304);
@@ -2351,7 +2351,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
                 squad_status = (s8)((Bits4_4 *)&contract->squad_status_bits)->field;
                 switch (squad_status) {
                 case 3:
-                    expectation += (double)(contract->field_3e * 1000);
+                    expectation += (double)(contract->consecutive_matches_missed * 1000);
                     goto go_on;
                 case 2:
                     adjusted_expectation = expectation + (double)(person->ambition * 125);
@@ -2380,7 +2380,7 @@ void ContractManager::lower_happiness_left_out(Person *person, Club *club, Perso
         }
         divisor = 1.0 - number;
         divisor = 0.1 > divisor ? 0.1 : 10.0 < divisor ? 10.0 : divisor;
-        drop = (s32)((double)(contract->field_3e + 4) / divisor + 0.5);
+        drop = (s32)((double)(contract->consecutive_matches_missed + 4) / divisor + 0.5);
         if (injury_manager->get_injury_state(person) == 0) {
             person_id_2 = person->id;
             if (!(person_id_2 < person_count && (second_contract_index = ((PersonContractIndex *)person_contract_index)[person_id_2].second_contract) >= 0 && &contract_manager_2->contracts[second_contract_index] != 0)) {
@@ -2898,7 +2898,7 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                     if (move_second_contract >= 0) {
                         s32 move_club_contract = (s32)&contract_manager_2->contracts[move_second_contract];
                         if (move_club_contract != 0 && *(s32 *)(move_club_contract + 4) == club->id) {
-                            ((PlayerStats *)player_stats)->archive_season_stats(person, -1, 0, 0, -1, 0);
+                            player_stats->archive_season_stats(person, -1, 0, 0, -1, 0);
                             remove_person_from_club(to_club, person, 0, 1, 1);
                             tactics_manager->remove_player_from_tactics(to_club, person, 1, 1);
                             tactics_manager->remove_player_from_tactics(to_club, person, 0, 1);
@@ -2932,7 +2932,7 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                     }
                 }
             }
-            ((PlayerStats *)player_stats)->archive_season_stats(person, -1, 0, 0, -1, 0);
+            player_stats->archive_season_stats(person, -1, 0, 0, -1, 0);
             remove_person_from_club(to_club, person, 0, 1, 0);
             tactics_manager->remove_player_from_tactics(to_club, person, 1, 1);
             tactics_manager->remove_player_from_tactics(to_club, person, 0, 1);
@@ -3010,7 +3010,7 @@ u8 ContractManager::get_squad_of_person(Person *person, Club *club)
 u8 __stdcall get_player_morale(u32 arg)  // fn_004cc2d0
 {
     Player *inner;
-    inner = (Player *)*(u32 *)(arg + 0x61u);
+    inner = ((Person *)arg)->player;
     return (u8)inner->morale;
 }
 
@@ -3112,7 +3112,7 @@ void ContractManager::add_contract_offer(StaffContracts *offer, s32 transfer_id,
     Person *person;
     Person *offer_slot;
     LinkedList *linked_list;
-    ContractOffer2 *item;
+    PendingContractOffer *item;
     s8 contract_type_2;
     s8 *count;
     s32 item_offset;
@@ -3131,14 +3131,14 @@ void ContractManager::add_contract_offer(StaffContracts *offer, s32 transfer_id,
         club = offer->club_index;
         if (offer_list_2 != 0) {
             offer_list_2->current_node = offer_list_2->head_node;
-            item = (ContractOffer2 *)this->offer_list->next_item();
+            item = (PendingContractOffer *)this->offer_list->next_item();
             if (item != 0) {
                 do {
                     if ((s32)item->person_id == person_id_2 && item->club_id == club) {
                         if (item != 0) {
                             item->person_id = offer->person_id;
                             item->club_id = offer->club_index;
-                            item->field_8 = offer->signing_on_fee;
+                            item->signing_on_fee = offer->signing_on_fee;
                             item->wage = offer->wage;
                             count_2 = (s32 *)((s32)item + 16);
                             item_offset = (s32)offer - (s32)item;
@@ -3151,23 +3151,23 @@ void ContractManager::add_contract_offer(StaffContracts *offer, s32 transfer_id,
                                 *count = *(s8 *)((s32)count + item_offset);
                                 count++;
                             } while ((u32)((s32)count - (s32)item - 28) < 5);
-                            item->field_21 = offer->release_fee;
+                            item->release_fee = offer->release_fee;
                             ((ClubRecords2 *)&item->start_date)->copy_date((Date *)&offer->start_date);
                             ((ClubRecords2 *)&item->expiry_date)->copy_date((Date *)&offer->expiry_date);
                             ((SBits0_6 *)&item->contract_type)->field = ((SBits0_6 *)&offer->contract_type)->field;
                             ((SBits6_1 *)&item->contract_type)->field = ((SBits6_1 *)&offer->contract_type)->field;
                             ((Bits7_1 *)&item->contract_type)->field = ((Bits7_1 *)&offer->contract_type)->field;
                             item->field_36 = offer->field_36;
-                            item->field_3a = offer->squad_number;
-                            item->field_3b = offer->club_appearances;
+                            item->squad_number = offer->squad_number;
+                            item->club_appearances = offer->club_appearances;
                             item->happiness = offer->happiness;
-                            item->field_3e = offer->consecutive_matches_missed;
-                            item->field_3f = offer->consecutive_matches_played;
+                            item->consecutive_matches_missed = offer->consecutive_matches_missed;
+                            item->consecutive_matches_played = offer->consecutive_matches_played;
                             item->concerns = offer->concerns;
                             item->mood = offer->mood;
-                            item->field_45 = offer->complaint_flags;
-                            item->field_49 = offer->wants_to_leave_confirmed;
-                            item->field_4a = offer->offer_id;
+                            item->complaint_flags = offer->complaint_flags;
+                            item->wants_to_leave_confirmed = offer->wants_to_leave_confirmed;
+                            item->offer_id = offer->offer_id;
                             item->offer_flags = offer->flags;
                             ((Bits0_4 *)((s32)item + 79))->field = ((Bits0_4 *)&offer->squad_status)->field;
                             ((Bits4_4 *)((s32)item + 79))->field = ((Bits4_4 *)&offer->squad_status)->field;
@@ -3191,7 +3191,7 @@ void ContractManager::add_contract_offer(StaffContracts *offer, s32 transfer_id,
                         }
                         break;
                     }
-                    item = (ContractOffer2 *)this->offer_list->next_item();
+                    item = (PendingContractOffer *)this->offer_list->next_item();
                 } while (item != 0);
             }
         }
@@ -3252,7 +3252,7 @@ struct T {
 };
 
 #pragma pack(push, 1)
-struct H { u8 x[8]; H &operator=(const H &o) { u8 buf[8]; ((T *)this)->copy_date((u32)buf, (s32)&o); return *this; } };
+struct H { u8 x[8]; H &operator=(const H &o) { u8 buf[8]; ((T *)this)->copy_date((u32)buf, (s32)((((&o))))); return *this; } };
 struct R {
     s32 a, b, c, d; s32 e[3]; u8 f[5]; s32 g; H h; H i;
     s8 b0 : 6; s8 b6 : 1; u8 b7 : 1;
@@ -3361,7 +3361,7 @@ void ContractManager::remove_offer(Person *person, Club *club)
                         if (staff_index != -1) {
                             player_regen->add_pooled_staff(staff_index, offer->field_67, offer->field_6b);
                         }
-                        if (offer->field_50 == 2) {
+                        if (offer->outcome_state == 2) {
                             all_transfers->clear_person_bit_six(person);
                         }
                         this->offer_list->remove_matching_item((char *)offer);
@@ -3392,7 +3392,7 @@ void ContractManager::remove_offer_by_transfer(Person *person, Person *transfer_
                         if (staff_index != -1) {
                             player_regen->add_pooled_staff(staff_index, offer->field_67, offer->field_6b);
                         }
-                        if (offer->field_50 == 2) {
+                        if (offer->outcome_state == 2) {
                             all_transfers->clear_person_bit_six(person);
                         }
                         this->offer_list->remove_matching_item((char *)offer);
@@ -3729,7 +3729,7 @@ struct T {
 
 u32 T::schedule_offer_decision(u32 person, u32 transfer_id)
 {
-    s32 self = (s32)this;
+    ContractManager *self = (ContractManager *)this;
     u8 text[8];
     s32 entry_date_field;
     s32 entry;
@@ -3764,14 +3764,14 @@ u32 T::schedule_offer_decision(u32 person, u32 transfer_id)
     s32 scan_year_field;
     u16 scanned_year;
     u16 cutoff_part;
-    entry_index = *(s32 *)(self + 24);
-    *(s32 *)text = self;
-    Date cutoff_date = ((T *)(u32)&game_date)->add_days_to_date(14);
-    entry_total = *(s32 *)(self + 20);
-    person_id = *(s32 *)&person;
+    entry_index = self->next_decision;
+    *(s32 *)text = (s32)self;
+    Date cutoff_date = ((T *)&game_date)->add_days_to_date(14);
+    entry_total = self->decision_count;
+    person_id = person;
     if (entry_index < entry_total) {
         cutoff_part = *(s16 *)((u8 *)&cutoff_date + 2);
-        scan_entry = *(s32 *)(self + 12) + entry_index * 14;
+        scan_entry = (s32)self->decisions + entry_index * 14;
         scan_year_field = scan_entry + 6;
         while (1) {
             scanned_year = *(u16 *)scan_year_field;
@@ -3796,15 +3796,15 @@ u32 T::schedule_offer_decision(u32 person, u32 transfer_id)
                 break;
             }
         }
-        self = *(s32 *)text;
+        self = (ContractManager *)*(s32 *)text;
     }
-    entry_total_now = *(s32 *)(self + 20);
-    first_pending_index = entry_total_now - *(s32 *)(self + 28);
+    entry_total_now = self->decision_count;
+    first_pending_index = entry_total_now - self->has_unsorted_decisions;
     if (entry_index < first_pending_index) {
         entry_index = first_pending_index;
     }
     if (entry_index < entry_total_now) {
-        entry = *(s32 *)(self + 12) + entry_index * 14;
+        entry = (s32)self->decisions + entry_index * 14;
         do {
             if (*(s8 *)(entry + 13) == 3 && *(s32 *)entry == person_id) {
                 if (entry_index == -1) {
@@ -3817,17 +3817,17 @@ u32 T::schedule_offer_decision(u32 person, u32 transfer_id)
         } while (entry_index < entry_total_now);
     }
     ;
-    ((T *)self)->add_decision_date(*(s32 *)&persons + person_id * 110, (u32)(u8 *)(u32)&(((T *)(u32)&game_date)->add_days_to_date((s16)(here::random_below(5) + 1))), 2, 3);
-    entry = *(s32 *)(self + 12) + *(s32 *)(self + 20) * 14 - 14;
+    ((T *)self)->add_decision_date((s32)&persons[person_id], (u32)(u32)&((T *)&game_date)->add_days_to_date((s16)(here::random_below(5) + 1)), 2, 3);
+    entry = (s32)self->decisions + self->decision_count * 14 - 14;
 go_on:;
-    offer_index = *(s32 *)&transfer_id;
+    offer_index = transfer_id;
     if (offer_index != -1) {
-        offer_slot = (Person *)(((T *)(*(s32 *)&all_transfers))->get_offer_slot(offer_index));
-        ((T *)(*(s32 *)&all_transfers))->get_contract_length_option(offer_slot->id, (u32)&person, (u32)&transfer_id);
+        offer_slot = (Person *)((T *)all_transfers)->get_offer_slot(offer_index);
+        ((T *)all_transfers)->get_contract_length_option(offer_slot->id, (u32)&person, (u32)&transfer_id);
         decision_date = entry + 4;
         reply_delay_periods = *(s8 *)&person * 3 + *(s8 *)&transfer_id;
-        days_since = ((T *)decision_date)->get_days_since(*(s32 *)&game_date, (*(s32 *)&game_date_second_word));
-        period_difference = *(s8 *)(entry + 12) - *(s8 *)&time_of_day;
+        days_since = ((T *)decision_date)->get_days_since(*(s32 *)&game_date, (s32)game_date_second_word);
+        period_difference = *(s8 *)(entry + 12) - time_of_day;
         if (period_difference < 0) {
             period_difference += 3;
             days_since--;
@@ -3843,17 +3843,17 @@ go_on:;
                 periods_until_decision = reply_delay_periods;
             }
         }
-        ((T *)decision_date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date((s16)(periods_until_decision / 3))));
-        new_period = periods_until_decision % 3 + *(s8 *)&time_of_day;
+        ((T *)decision_date)->copy_date((u32)&((Plain *)&game_date)->add_days_to_date((s16)(periods_until_decision / 3)));
+        new_period = periods_until_decision % 3 + time_of_day;
         *(s8 *)(entry + 12) = new_period;
         if (new_period > 2) {
             *(s8 *)(entry + 12) = new_period - 3;
-            ((T *)decision_date)->copy_date((u32)&(((Plain *)decision_date)->add_days_to_date(1)));
+            ((T *)decision_date)->copy_date((u32)&((Plain *)decision_date)->add_days_to_date(1));
         }
-        if (*(s8 *)(offer_slot->id + 47) != 0 && ((T *)decision_date)->get_days_since(*(s32 *)&game_date, (*(s32 *)&game_date_second_word)) < 4) {
-            ((T *)decision_date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date((s16)(here::random_below(2) + 4))));
+        if (*(s8 *)(offer_slot->id + 47) != 0 && ((T *)decision_date)->get_days_since(*(s32 *)&game_date, (s32)game_date_second_word) < 4) {
+            ((T *)decision_date)->copy_date((u32)&((Plain *)&game_date)->add_days_to_date((s16)(here::random_below(2) + 4)));
         }
-        self = *(s32 *)text;
+        self = (ContractManager *)*(s32 *)text;
     } else {
         *(Words2 *)text = *(Words2 *)&game_date;
         today_words = *(s32 *)text;
@@ -3866,44 +3866,44 @@ go_on:;
         }
         ((T *)entry_date_field)->copy_date((u32)&game_date);
         entry_period = *(s8 *)(entry + 12);
-        if (entry_period <= *(u8 *)&time_of_day) {
+        if (entry_period <= (u8)time_of_day) {
             next_period = entry_period + 1;
             *(s8 *)(entry + 12) = next_period;
             if (next_period > 2) {
                 *(s8 *)(entry + 12) = entry_period - 2;
-                ((T *)entry_date_field)->copy_date((u32)&(((Plain *)entry_date_field)->add_days_to_date(1)));
+                ((T *)entry_date_field)->copy_date((u32)&((Plain *)entry_date_field)->add_days_to_date(1));
             }
         }
     go_on_2:;
         person_offset = person_id * 110;
-        found_person = (Person *)(*(s32 *)&persons + person_offset);
+        found_person = (Person *)((s32)persons + person_offset);
         if (found_person != 0) {
             found_person_id = found_person->id;
-            if (found_person_id < *(s32 *)&person_count) {
-                contract_index = *(s32 *)(found_person_id * 79 + (*(s32 *)&person_contract_index));
+            if (found_person_id < person_count) {
+                contract_index = *(s32 *)(found_person_id * 79 + (s32)person_contract_index);
                 if (contract_index >= 0) {
-                    contract_record = contract_index * 80 + *(s32 *)self;
-                    *(s32 *)&person = contract_record;
+                    contract_record = (s32)&self->contracts[contract_index];
+                    person = contract_record;
                     if (contract_record != 0) {
-                        Plain result_3 = ((Plain *)(u32)&game_date)->add_days_to_date(180);
+                        Plain result_3 = ((Plain *)&game_date)->add_days_to_date(180);
                         cutoff_date_address = (u32)&result_3;
-                        lookup_record = person_offset + *(s32 *)&persons;
+                        lookup_record = person_offset + (s32)persons;
                         if (lookup_record != 0) {
                             lookup_person_id = *(s32 *)lookup_record;
-                            if (lookup_person_id >= *(s32 *)&person_count) {
+                            if (lookup_person_id >= person_count) {
                                 lookup_record = 0;
                             } else {
-                                lookup_contract_index = *(s32 *)(lookup_person_id * 79 + (*(s32 *)&person_contract_index));
+                                lookup_contract_index = *(s32 *)(lookup_person_id * 79 + (s32)person_contract_index);
                                 if (lookup_contract_index < 0) {
                                     lookup_record = 0;
                                 } else {
-                                    lookup_record = lookup_contract_index * 80 + *(s32 *)self;
+                                    lookup_record = (s32)&self->contracts[lookup_contract_index];
                                 }
                             }
                         }
                         *(Words2 *)text = *(Words2 *)cutoff_date_address;
                         if (date_later((u32)text, lookup_record + 45) != 0) {
-                            ((T *)entry_date_field)->copy_date((u32)&(((T *)(u32)&game_date)->add_days_to_date((s16)(here::random_below(4) + 4))));
+                            ((T *)entry_date_field)->copy_date((u32)&((T *)&game_date)->add_days_to_date((s16)(here::random_below(4) + 4)));
                         }
                     }
                 }
@@ -3912,10 +3912,10 @@ go_on:;
     }
     entry_due_date = entry + 4;
     *(Words2 *)text = *(Words2 *)&game_date;
-    if (date_earlier((u32)text, (u32)&(((T *)entry_due_date)->subtract_days_from_date(14))) != 0) {
-        ((T *)entry_due_date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(14)));
+    if (date_earlier((u32)text, (u32)&((T *)entry_due_date)->subtract_days_from_date(14)) != 0) {
+        ((T *)entry_due_date)->copy_date((u32)&((Plain *)&game_date)->add_days_to_date(14));
     }
-    pending_count = *(s32 *)(self + 28) += 1;
+    pending_count = self->has_unsorted_decisions += 1;
     return pending_count;
 }
 
@@ -4032,7 +4032,7 @@ void ContractManager::run_due_decisions(s32 date, s8 period)
     if (next_decision != decision_count && next_decision < decision_count) {
         while (1) {
             s32 decision_entry = (s32)this->decisions + this->next_decision * 14;
-            s32 decision_date_address = decision_entry + 4;
+            Date *decision_date_address = (Date *)(decision_entry + 4);
             if (((T *)decision_date_address)->is_date_after(*(s32 *)date, *(s32 *)(date + 4)) == 0 && (((T *)decision_date_address)->is_same_date(*(s32 *)date, *(s32 *)(date + 4)) == 0 || *(s8 *)(decision_entry + 12) <= period)) {
                 s32 person_index = *(s32 *)decision_entry;
                 if (person_index != -1) {
@@ -4179,7 +4179,7 @@ u32 ContractManager::offer_new_contract(Person *person, Club *club, StaffContrac
     } else {
         if (is_player_job(person->club_job) == 0) {
             person_club = person->club;
-            if (club == person_club && (*(s8 *)((s32)all_transfers->player_search->club_budgets + person_club->id * 9 + 4) == 2 || club->manager == 0 && is_in_running_competition(club) != 0)) {
+            if (club == person_club && (all_transfers->player_search->club_budgets[person_club->id].is_filled == 2 || club->manager == 0 && is_in_running_competition(club) != 0)) {
                 result = 0;
                 return result;
             }
@@ -4540,7 +4540,7 @@ void ContractManager::decide_contract_offers(Person *person)
     u32 baseline_value[2];
     char offer_and_score[64];
     double loyalty_bias[1];
-    ContractOffer2 *accepted_offer;
+    PendingContractOffer *accepted_offer;
     NonPlayer *no_non_player;
     s32 loan_failed;
     s32 loan_completed;
@@ -4553,7 +4553,7 @@ void ContractManager::decide_contract_offers(Person *person)
     s32 loan_person_id;
     s32 pooled_staff_index;
     LinkedList *new_list;
-    ContractOffer2 *current_club_offer;
+    PendingContractOffer *current_club_offer;
     Club *chosen_club_copy;
     Club *chosen_club;
     s32 chosen_club_index;
@@ -4572,9 +4572,9 @@ void ContractManager::decide_contract_offers(Person *person)
     s32 *copy_word;
     s32 offer_node;
     s32 check_expiry;
-    ContractOffer2 *offer;
+    PendingContractOffer *offer;
     s32 refused_transfer_id;
-    ContractOffer2 *contract_offer;
+    PendingContractOffer *contract_offer;
     s32 score_high_word;
     s32 *score_node;
     s8 offer_state;
@@ -4658,21 +4658,21 @@ void ContractManager::decide_contract_offers(Person *person)
                                 } else {
                                     contracted_club = 0;
                                 }
-                                if (contracted_club != &clubs_base[answered_offer->club_id] && ((Bits0_6 *)&answered_offer->field_35)->field != 5) {
+                                if (contracted_club != &clubs_base[answered_offer->club_id] && ((Bits0_6 *)&answered_offer->offer_kind)->field != 5) {
                                     ((LinkedList *)self[13])->remove_matching_item((char *)answered_offer);
                                     ((PersonContractIndex *)person_contract_index)[person->id].offer_count -= 1;
                                     goto go_on_8;
                                 }
                                 no_person = 0;
                             }
-                            offer_state = answered_offer->field_50;
+                            offer_state = answered_offer->outcome_state;
                             if (offer_state == 0) {
-                                offer_contract_type = ((Bits0_6 *)&answered_offer->field_35)->field;
+                                offer_contract_type = ((Bits0_6 *)&answered_offer->offer_kind)->field;
                                 if (offer_contract_type == 5) {
                                     loan_offer_interest = all_transfers->player_search->rate_player_interest(person, &clubs_base[answered_offer->club_id], (s32)no_person, 1, 8, no_person);
                                     *(double *)((u8 *)&offer_and_score + 8) = loan_offer_interest;
                                     if (loan_offer_interest > best_score && loan_offer_interest >= 3.15) {
-                                        accepted_offer = (ContractOffer2 *)*(s32 *)&offer_and_score;
+                                        accepted_offer = (PendingContractOffer *)*(s32 *)&offer_and_score;
                                         best_score = loan_offer_interest;
                                     } else {
                                         *(s32 *)((u8 *)&offer_and_score + 8) = 0;
@@ -4683,7 +4683,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                     squad_role_interest = all_transfers->player_search->rate_player_interest(person, &clubs[*(s32 *)(*(s32 *)&offer_and_score + 4)], (s32)no_person, 1, whole_frame[9], no_person);
                                     *(double *)((u8 *)&offer_and_score + 8) = squad_role_interest;
                                     if (squad_role_interest > best_score && squad_role_interest >= 3.15) {
-                                        accepted_offer = (ContractOffer2 *)*(s32 *)&offer_and_score;
+                                        accepted_offer = (PendingContractOffer *)*(s32 *)&offer_and_score;
                                         best_score = squad_role_interest;
                                     } else {
                                         *(s32 *)((u8 *)&offer_and_score + 8) = 0;
@@ -4808,7 +4808,7 @@ void ContractManager::decide_contract_offers(Person *person)
                                         }
                                         if (*(double *)((u8 *)&offer_and_score + 8) <= 0.7 || *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) <= 3.5) {
                                             if (*(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] != 0) {
-                                                current_club_offer = (ContractOffer2 *)*(s32 *)&offer_and_score;
+                                                current_club_offer = (PendingContractOffer *)*(s32 *)&offer_and_score;
                                             }
                                             goto go_on_8;
                                         }
@@ -4822,10 +4822,10 @@ void ContractManager::decide_contract_offers(Person *person)
                                     *(double *)(*(u8 (*)[12])(s32)&whole_frame[1] + 4) = interest_factor;
                                     weighted_score = interest_factor * *(double *)((u8 *)&offer_and_score + 8);
                                     if (weighted_score > best_score) {
-                                        accepted_offer = (ContractOffer2 *)*(s32 *)&offer_and_score;
+                                        accepted_offer = (PendingContractOffer *)*(s32 *)&offer_and_score;
                                         best_score = weighted_score;
                                     } else if (*(s32 *)*(u8 (*)[12])(s32)&whole_frame[1] != 0) {
-                                        current_club_offer = (ContractOffer2 *)*(s32 *)&offer_and_score;
+                                        current_club_offer = (PendingContractOffer *)*(s32 *)&offer_and_score;
                                     }
                                 }
                             } else if (offer_state == 2) {
@@ -4847,7 +4847,7 @@ void ContractManager::decide_contract_offers(Person *person)
             }
             if (!(person->non_player == no_non_player || ((T *)manager_manager)->is_person_in_vacancy_list((s32)person) == 0)) {
                 go_on_9:;
-                accepted_offer = (ContractOffer2 *)no_non_player;
+                accepted_offer = (PendingContractOffer *)no_non_player;
             }
             *(s32 *)((u8 *)&offer_scores + 10) = *(s32 *)((u8 *)&offer_scores + 2);
             *(s32 *)((u8 *)&answered_offers + 10) = *(s32 *)((u8 *)&answered_offers + 2);
@@ -4858,14 +4858,14 @@ void ContractManager::decide_contract_offers(Person *person)
                     score_high_word = score_node[1];
                     *(s32 *)((u8 *)&baseline_terms.at_4f + 1) = *score_node;
                     *(s32 *)((u8 *)&baseline_terms.at_4f + 5) = score_high_word;
-                    contract_offer = (ContractOffer2 *)*(s32 *)offer_node;
+                    contract_offer = (PendingContractOffer *)*(s32 *)offer_node;
                     if (contract_offer == accepted_offer && *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) == 0) {
                         contract_offer->outcome_state = 2;
                         media_manager->remove_transfer_interests(person);
                         all_transfers->flag_person_bit_six(person);
                     } else {
                         contract_offer->outcome_state = 1;
-                        offer = (ContractOffer2 *)*(s32 *)offer_node;
+                        offer = (PendingContractOffer *)*(s32 *)offer_node;
                         refused_transfer_id = offer->transfer_id;
                         if (refused_transfer_id != -1) {
                             all_transfers->refuse_player_terms(person, refused_transfer_id, accepted_offer);
@@ -4884,7 +4884,7 @@ void ContractManager::decide_contract_offers(Person *person)
             if (accepted_offer != 0) {
                 *(s32 *)&accepted_offer_copy = (s32)accepted_offer->person_id;
                 *(s32 *)((u8 *)&accepted_offer_copy + 4) = (s32)accepted_offer->club_id;
-                *(s32 *)((u8 *)&accepted_offer_copy + 8) = accepted_offer->field_8;
+                *(s32 *)((u8 *)&accepted_offer_copy + 8) = accepted_offer->signing_on_fee;
                 *(s32 *)((u8 *)&accepted_offer_copy + 12) = accepted_offer->wage;
                 source_delta = (s32)accepted_offer - (u32)&accepted_offer_copy;
                 words_left = 3;
@@ -4901,23 +4901,23 @@ void ContractManager::decide_contract_offers(Person *person)
                     copy_byte++;
                     bytes_left--;
                 } while (bytes_left != 0);
-                *(s32 *)((u8 *)&accepted_offer_copy + 33) = (s32)accepted_offer->field_21;
+                *(s32 *)((u8 *)&accepted_offer_copy + 33) = (s32)accepted_offer->release_fee;
                 ((ClubRecords2 *)((u8 *)&accepted_offer_copy + 37))->copy_date((Date *)&accepted_offer->start_date);
                 ((ClubRecords2 *)((u8 *)&accepted_offer_copy + 45))->copy_date((Date *)&accepted_offer->expiry_date);
                 ((SBits0_6 *)((u8 *)&accepted_offer_copy + 53))->field = ((SBits0_6 *)&accepted_offer->contract_type)->field;
                 ((SBits6_1 *)((u8 *)&accepted_offer_copy + 53))->field = ((SBits6_1 *)&accepted_offer->contract_type)->field;
                 ((Bits7_1 *)((u8 *)&accepted_offer_copy + 53))->field = ((Bits7_1 *)&accepted_offer->contract_type)->field;
                 *(s32 *)((u8 *)&accepted_offer_copy + 54) = accepted_offer->field_36;
-                *(s8 *)((u8 *)&accepted_offer_copy + 58) = accepted_offer->field_3a;
-                *(s16 *)((u8 *)&accepted_offer_copy + 59) = accepted_offer->field_3b;
+                *(s8 *)((u8 *)&accepted_offer_copy + 58) = accepted_offer->squad_number;
+                *(s16 *)((u8 *)&accepted_offer_copy + 59) = accepted_offer->club_appearances;
                 *(s8 *)((u8 *)&accepted_offer_copy + 61) = accepted_offer->happiness;
-                *(s8 *)((u8 *)&accepted_offer_copy + 62) = accepted_offer->field_3e;
-                *(s8 *)((u8 *)&accepted_offer_copy + 63) = accepted_offer->field_3f;
+                *(s8 *)((u8 *)&accepted_offer_copy + 62) = accepted_offer->consecutive_matches_missed;
+                *(s8 *)((u8 *)&accepted_offer_copy + 63) = accepted_offer->consecutive_matches_played;
                 *(s32 *)((u8 *)&accepted_offer_copy + 64) = accepted_offer->concerns;
                 *(s8 *)((u8 *)&accepted_offer_copy + 68) = accepted_offer->mood;
-                *(s32 *)((u8 *)&accepted_offer_copy + 69) = accepted_offer->field_45;
-                *(s8 *)((u8 *)&accepted_offer_copy + 73) = accepted_offer->field_49;
-                *(s32 *)((u8 *)&accepted_offer_copy + 74) = (s32)accepted_offer->field_4a;
+                *(s32 *)((u8 *)&accepted_offer_copy + 69) = accepted_offer->complaint_flags;
+                *(s8 *)((u8 *)&accepted_offer_copy + 73) = accepted_offer->wants_to_leave_confirmed;
+                *(s32 *)((u8 *)&accepted_offer_copy + 74) = (s32)accepted_offer->offer_id;
                 *(s8 *)((u8 *)&accepted_offer_copy + 78) = accepted_offer->offer_flags;
                 ((Bits0_4 *)(u8 *)&accepted_offer_copy.at_4f)->field = ((Bits0_4 *)((s32)accepted_offer + 79))->field;
                 ((Bits4_4 *)(u8 *)&accepted_offer_copy.at_4f)->field = ((Bits4_4 *)((s32)accepted_offer + 79))->field;
@@ -5045,7 +5045,7 @@ void ContractManager::decide_contract_offers(Person *person)
                     }
                     all_transfers->agree_player_terms(person, *(s32 *)&accepted_offer_copy.at_59, (StaffContracts *)&accepted_offer_copy, *(s8 *)((u8 *)&accepted_offer_copy.at_59 + 8), (LinkedList *)&declined_club_ids);
                 } else {
-                    ((ContractManager *)self)->send_contract_news((ContractOffer2 *)&accepted_offer_copy, 0);
+                    ((ContractManager *)self)->send_contract_news((PendingContractOffer *)&accepted_offer_copy, 0);
                 }
                 ((PersonContractIndex *)person_contract_index)[person->id].retirement_flags = ((Bits0_7 *)&((PersonContractIndex *)person_contract_index)[person->id].retirement_flags)->field;
             }
@@ -5692,7 +5692,7 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
             new_club_record = (Club *)(club_index * 580 + club_address_part);
             new_club_id = new_club_record->id;
             new_club = new_club_record;
-            stats = (PlayerStats *)player_stats;
+            stats = player_stats;
             new_club_kept = new_club;
             stats->archive_season_stats(loan_person, -1, 0, 1, new_club_id, 0);
             if (loan_person != 0) {
@@ -5770,13 +5770,13 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                 free_contract_address = (s32)contracts_base;
                                 if (contract_count > 0) {
                                     do {
-                                        if ((s32)((Block181 *)free_contract_address)->person == -1) {
+                                        if ((s32)((StaffContracts *)free_contract_address)->person_id == -1) {
                                             contract_person = contract->person_id;
                                             free_slot = slot_index;
-                                            ((Block181 *)free_contract_address)->person = contract_person;
-                                            ((Block181 *)free_contract_address)->field_4 = contract->club_index;
-                                            ((Block181 *)free_contract_address)->field_8 = contract->signing_on_fee;
-                                            ((Block181 *)free_contract_address)->field_c = contract->wage;
+                                            ((StaffContracts *)free_contract_address)->person_id = contract_person;
+                                            ((StaffContracts *)free_contract_address)->club_index = contract->club_index;
+                                            ((StaffContracts *)free_contract_address)->signing_on_fee = contract->signing_on_fee;
+                                            ((StaffContracts *)free_contract_address)->wage = contract->wage;
                                             reuse_word_destination = (s32 *)(free_contract_address + 16);
                                             reuse_source_delta = (s32)contract - free_contract_address;
                                             for (reuse_words_left = 3; reuse_words_left != 0; reuse_words_left--) {
@@ -5788,26 +5788,26 @@ void ContractManager::sign_loan_contract(StaffContracts *contract)
                                                 *tail_byte_destination = *(s8 *)((s32)tail_byte_destination + reuse_source_delta);
                                                 tail_byte_destination++;
                                             } while ((u32)((s32)tail_byte_destination - free_contract_address - 28) < 5);
-                                            ((Block181 *)free_contract_address)->field_21 = contract->release_fee;
+                                            ((StaffContracts *)free_contract_address)->release_fee = contract->release_fee;
                                             ((ClubRecords2 *)(free_contract_address + 37))->copy_date((Date *)&contract->start_date);
                                             ((ClubRecords2 *)(free_contract_address + 45))->copy_date((Date *)&contract->expiry_date);
                                             ((SBits0_6 *)(free_contract_address + 53))->field = ((SBits0_6 *)&contract->contract_type)->field;
                                             ((SBits6_1 *)(free_contract_address + 53))->field = ((SBits6_1 *)&contract->contract_type)->field;
                                             ((Bits7_1 *)(free_contract_address + 53))->field = ((Bits7_1 *)&contract->contract_type)->field;
-                                            ((Block181 *)free_contract_address)->field_36 = contract->field_36;
-                                            ((Block181 *)free_contract_address)->field_3a = contract->squad_number;
-                                            ((Block181 *)free_contract_address)->field_3b = contract->club_appearances;
-                                            ((Block181 *)free_contract_address)->field_3d = contract->happiness;
-                                            ((Block181 *)free_contract_address)->field_3e = contract->consecutive_matches_missed;
-                                            ((Block181 *)free_contract_address)->field_3f = contract->consecutive_matches_played;
-                                            ((Block181 *)free_contract_address)->field_40 = contract->concerns;
-                                            ((Block181 *)free_contract_address)->field_44 = contract->mood;
-                                            ((Block181 *)free_contract_address)->field_45 = contract->complaint_flags;
-                                            ((Block181 *)free_contract_address)->field_49 = contract->wants_to_leave_confirmed;
-                                            ((Block181 *)free_contract_address)->field_4a = contract->offer_id;
-                                            ((Block181 *)free_contract_address)->field_4e = contract->flags;
-                                            ((Bits0_4 *)((Block181 *)free_contract_address + 1))->field = ((Bits0_4 *)&contract->squad_status)->field;
-                                            ((Bits4_4 *)((Block181 *)free_contract_address + 1))->field = ((Bits4_4 *)&contract->squad_status)->field;
+                                            ((StaffContracts *)free_contract_address)->field_36 = contract->field_36;
+                                            ((StaffContracts *)free_contract_address)->squad_number = contract->squad_number;
+                                            ((StaffContracts *)free_contract_address)->club_appearances = contract->club_appearances;
+                                            ((StaffContracts *)free_contract_address)->happiness = contract->happiness;
+                                            ((StaffContracts *)free_contract_address)->consecutive_matches_missed = contract->consecutive_matches_missed;
+                                            ((StaffContracts *)free_contract_address)->consecutive_matches_played = contract->consecutive_matches_played;
+                                            ((StaffContracts *)free_contract_address)->concerns = contract->concerns;
+                                            ((StaffContracts *)free_contract_address)->mood = contract->mood;
+                                            ((StaffContracts *)free_contract_address)->complaint_flags = contract->complaint_flags;
+                                            ((StaffContracts *)free_contract_address)->wants_to_leave_confirmed = contract->wants_to_leave_confirmed;
+                                            ((StaffContracts *)free_contract_address)->offer_id = contract->offer_id;
+                                            ((StaffContracts *)free_contract_address)->flags = contract->flags;
+                                            ((Bits0_4 *)&((StaffContracts *)free_contract_address)->squad_status)->field = ((Bits0_4 *)&contract->squad_status)->field;
+                                            ((Bits4_4 *)&((StaffContracts *)free_contract_address)->squad_status)->field = ((Bits4_4 *)&contract->squad_status)->field;
                                             reused_slot_number = free_slot;
                                             ((PersonContractIndex *)person_contract_index)[loan_person->id].second_contract = reused_slot_number;
                                             return;
@@ -5905,7 +5905,7 @@ void ContractManager::end_loan_spell(Person *person)
                     } else {
                         club_3 = 0;
                     }
-                    ((PlayerStats *)player_stats)->archive_season_stats(person, -1, 0, 0, club_3->id, 0);
+                    player_stats->archive_season_stats(person, -1, 0, 0, club_3->id, 0);
                     discipline_manager->restore_parked_bans(person);
                     tactics_manager->remove_player_from_tactics(person->club, person, 0, 1);
                     tactics_manager->remove_player_from_tactics(person->club, person, 1, 1);
@@ -8279,7 +8279,7 @@ struct Words2 {
 #pragma pack(1)
 void before() {}
 
-void ContractManager::send_contract_news(ContractOffer2 *offer, s32 check_expiry)
+void ContractManager::send_contract_news(PendingContractOffer *offer, s32 check_expiry)
 {
     struct Frame {
         char text[8];
@@ -8374,7 +8374,7 @@ void ContractManager::send_contract_news(ContractOffer2 *offer, s32 check_expiry
     ((NewsObject *)&news)->set_value(20, is_renewal);
     ((NewsObject *)&news)->set_value(21, offer->job);
     ((NewsObject *)&news)->set_value(22, offer->wage);
-    ((NewsObject *)&news)->set_value(23, offer->field_8);
+    ((NewsObject *)&news)->set_value(23, offer->signing_on_fee);
     ((NewsObject *)&news)->set_value(24, offer->start_date);
     ((NewsObject *)&news)->set_value(25, offer->field_27);
     player = person->player;
@@ -9127,7 +9127,7 @@ void ContractManager::post_transfer_interest_news(Person *person, Club *club)
     s32 fee;
     s32 raw_fee;
     Club *valuation;
-    Finance3 *balance;
+    ClubAccounts *balance;
     StaffContracts *contract;
     if (person != 0 && person->player != 0 && club != 0 && club->manager != 0) {
         interested_count = 0;
@@ -9175,7 +9175,7 @@ void ContractManager::post_transfer_interest_news(Person *person, Club *club)
                             break;
                         }
                         if (is_managed_by_human(&clubs[*(s32 *)(item + 4)], 0, 1, 0, 0) != 0) {
-                            balance = (Finance3 *)finance_manager->get_club_finances(&clubs[*(s32 *)(item + 4)]);
+                            balance = (ClubAccounts *)finance_manager->get_club_finances(&clubs[*(s32 *)(item + 4)]);
                             if (balance == 0 || (double)balance->get_transfer_funds(0, 0, 0, 1, 0) < (double)fee * 1.1) {
                                 continue;
                             }
@@ -10983,8 +10983,8 @@ void ContractManager2::load_contracts(char *folder_path)
     s32 first_contract_index_5;
     s32 person_index_3;
     s32 index_3;
-    Block217 *next_old_record;
-    Block217 *old_record_cursor;
+    LegacyContract *next_old_record;
+    LegacyContract *old_record_cursor;
     s32 contract_offset;
     s32 next_contract_offset;
     s32 byte_index;
@@ -11090,7 +11090,7 @@ void ContractManager2::load_contracts(char *folder_path)
                     }
                     index_3 = 0;
                     if (count > 0) {
-                        old_record_cursor = (Block217 *)&((Person *)o_local_2a8__own)->second_name;
+                        old_record_cursor = (LegacyContract *)&((Person *)o_local_2a8__own)->second_name;
                         contract_offset = 0;
                         do {
                             contract_bytes = (char *)*self;
@@ -11129,7 +11129,7 @@ void ContractManager2::load_contracts(char *folder_path)
                             *(s8 *)(contract_offset + *self + 73) = old_record_cursor->field_3d;
                             *(s32 *)(contract_offset + *self + 74) = old_record_cursor->field_3e;
                             *(s8 *)(contract_offset + *self + 78) = old_record_cursor->field_42;
-                            next_old_record = (Block217 *)((s32)old_record_cursor + 76);
+                            next_old_record = (LegacyContract *)((s32)old_record_cursor + 76);
                             ((Bits0_4 *)(contract_offset + *self + 79))->field = ((Bits0_4 *)(old_record_cursor + 1))->field;
                             next_contract_offset = contract_offset + 80;
                             ((Bits4_4 *)(contract_offset + *self + 79))->field = ((Bits4_4 *)((s32)next_old_record - 9))->field;
@@ -11415,11 +11415,11 @@ char *ContractManager::save_contracts(char *folder_path)
     char *item;
     char *item_2;
     s16 offer_list = 0;
-    s32 needs_sort = this->field_1c;
+    s32 needs_sort = this->has_unsorted_decisions;
     s8 file_version = 1;
     if (needs_sort != 0) {
         here::sort_array((s32)this->decisions + this->next_decision * 14, this->decision_count - this->next_decision, 14, (u32)compare_contract_entries);
-        this->field_1c = 0;
+        this->has_unsorted_decisions = 0;
     }
     file = open_zip_entry(folder_path, load_contracts_text_1, 1, 22, 4);
     if (file == 0) {

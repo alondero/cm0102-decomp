@@ -54,7 +54,7 @@ void ItalyAwards::create_awards(char *file)
     } else {
         this->award_count = 25;
     }
-    Row65_167 *allocate_2 = (Row65_167 *)allocate(this->award_count * 4);
+    ItalianAwardList *allocate_2 = (ItalianAwardList *)allocate(this->award_count * 4);
     this->awards = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(italy_awards_source, 155);

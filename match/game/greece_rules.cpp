@@ -15,7 +15,7 @@ void NationAwards::give_awards_on_date_greece_rules(s32 date)
     char unused[8];
     *(Words2 *)text = *(Words2 *)&Date(30, 4, year_of((Date *)date), -1);
     if (same(*(D4 *)text, *(D4 *)date)) {
-        award_top_three_scorers((Date *)date, (Club *)*(s32 *)this->awards, (YearRatings2 *)award_manager->recent_ratings, GREECE, -1, -1, -1, -1, 0, -1);
+        award_top_three_scorers((Date *)date, (Club *)*(s32 *)this->awards, (YearRatings *)award_manager->recent_ratings, GREECE, -1, -1, -1, -1, 0, -1);
         award_season_best((Date *)date, (Club *)*(s32 *)(this->awards + 4), GREECE, -1, GREECE, -1, -1, 0, 17);
         award_best_competition_players(GREEK_PREMIER_DIVISION, (Date *)date, (Club *)*(s32 *)(this->awards + 12), -1, 0, 17, -1, -1, -1, -1);
         award_top_three_managers((Date *)date, (MonthAward *)*(s32 *)(this->awards + 16), GREEK_PREMIER_DIVISION);
@@ -113,22 +113,22 @@ void GreeceRules::set_transfer_windows()
     row[3] = 0x1d;
     row[4] = 7;
     row[5] = 0;
-    Block255 *row_2 = (Block255 *)*(u32 *)(self + 4);
+    TransferWindowDate *row_2 = (TransferWindowDate *)*(u32 *)(self + 4);
     row_2 += 2;
-    row_2->field_0 = 0x0b;
-    row_2->field_1 = 1;
-    row_2->field_2 = -1;
-    row_2->field_3 = 1;
-    row_2->field_4 = 0;
-    row_2->field_5 = 1;
-    Block255 *row_3 = (Block255 *)*(u32 *)(self + 4);
+    row_2->nation_slot = 0x0b;
+    row_2->window_number = 1;
+    row_2->weekday = -1;
+    row_2->day = 1;
+    row_2->month = 0;
+    row_2->is_opening_date = 1;
+    TransferWindowDate *row_3 = (TransferWindowDate *)*(u32 *)(self + 4);
     row_3 += 3;
-    row_3->field_4 = 0;
-    row_3->field_5 = 0;
-    row_3->field_0 = 0x0b;
-    row_3->field_1 = 1;
-    row_3->field_2 = -1;
-    row_3->field_3 = 0x14;
+    row_3->month = 0;
+    row_3->is_opening_date = 0;
+    row_3->nation_slot = 0x0b;
+    row_3->window_number = 1;
+    row_3->weekday = -1;
+    row_3->day = 0x14;
 }
 
 // fn_005ed020 exact
@@ -183,10 +183,10 @@ u32 draw_formatted_cell(s32 left, s32 top, s32 right, s32 bottom, s32 colour, s3
         ((T *)(u32)(u8 *)&text)->add_replacement(i, x, y);
     }
     if (get_text_width(font, value) <= right - left - 9 && find_character_in_text(value, 10) == 0) {
-        *&text_row = (window_colour - 1) / 2;
+        text_row = (window_colour - 1) / 2;
         ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&text_row, font, text_colour, 1, 0);
     } else {
-        *&text_row = 0;
+        text_row = 0;
         ((T *)(u32)(u8 *)&text)->draw_wrapped_text(result, left + 5, right - 5, (u32)&text_row, font, text_colour, 0, window_colour);
     }
     return 1;

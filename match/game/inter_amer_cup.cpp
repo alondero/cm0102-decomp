@@ -88,7 +88,7 @@ InterAmericanCupObject::InterAmericanCupObject(u16 year, u32 competition)
     self->field_4a = 3;
     self->field_50 = -1;
     self->field_b1 = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     if ((s32)((InterAmerCup *)self)->choose_entrant_clubs() < 0) {
@@ -126,7 +126,7 @@ InterAmericanCupObject::InterAmericanCupObject(u16 year, u32 competition)
             left_button_down = 0;
         }
     } else {
-        ((Cup2 *)self)->rank_teams();
+        ((Cup *)self)->rank_teams();
     }
 }
 
@@ -204,7 +204,7 @@ fn_00632270::~fn_00632270()
     if (pointer != 0) {
         free_memory((u32)pointer);
     }
-    pointer = self->field_a3;
+    pointer = self->round_schedule;
     if (pointer != 0) {
         free_memory((u32)pointer);
     }
@@ -225,7 +225,7 @@ fn_00632270::~fn_00632270()
 }
 
 // fn_00632340 exact
-RoundScheduleTable *InterAmerCup::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
+CupRound *InterAmerCup::get_round_schedule(s8 stage, s32 team_total, s32 name_id, s32 has_groups)
 {
     char unused[256];
     char unused_2[256];
@@ -235,7 +235,7 @@ RoundScheduleTable *InterAmerCup::get_round_schedule(s8 stage, s32 team_total, s
         }
         *(s16 *)team_total = 1;
         *(s16 *)name_id = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(104);
+        CupRound *rounds = (CupRound *)allocate(104);
         if (rounds == 0) {
             REPORT_ERROR(inter_amer_cup_source, 154);
         } else {
@@ -244,19 +244,19 @@ RoundScheduleTable *InterAmerCup::get_round_schedule(s8 stage, s32 team_total, s
             rounds->team_count = 2;
             rounds->new_entrant_count = 2;
             rounds->round_name_id = 0;
-            rounds->round_number = 0;
-            rounds->draw_flags = 0;
-            rounds->match_flags = 0;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 0;
+            rounds->first_match_rule_flags = 0;
             rounds->fixture_priority = 8;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 3;
             rounds->first_new_entrant = 0;
             rounds->max_replays = 0;
-            rounds->leg_count = 2;
-            rounds->second_leg_gap_days = 7;
-            rounds->appearance_money = 0;
-            rounds->winner_prize = 0;
-            rounds->loser_prize = 0;
+            rounds->legs_per_tie = 2;
+            rounds->replay_delay_days = 7;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = 0;
+            rounds->loser_prize_money = 0;
             return rounds;
         }
     }
@@ -420,10 +420,10 @@ void InterAmerCup::start_new_season()
         free_memory((s32)entry_records);
         this->entry_records = 0;
     }
-    EntrantList *old_list = this->field_a3;
+    EntrantList *old_list = this->round_schedule;
     if (old_list != 0) {
         free_memory((s32)old_list);
-        this->field_a3 = 0;
+        this->round_schedule = 0;
     }
     if (this->round_ties != 0) {
         for (s32 index = 0; index < this->field_3c; index++) {

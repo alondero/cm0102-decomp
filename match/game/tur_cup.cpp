@@ -111,7 +111,7 @@ TurkishCupObject::TurkishCupObject(s16 year, s32 competition)
     self->substitutes_allowed = 3;
     self->discipline_rules_id = 38;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         if (((TurCup *)self)->set_up_teams() == 0) {
             REPORT_ERROR(tur_cup_source, 68);
         } else {
@@ -125,7 +125,7 @@ TurkishCupObject::TurkishCupObject(s16 year, s32 competition)
                 if (stats == 0) {
                     REPORT_ERROR(tur_cup_source, 89);
                 } else {
-                    ((Cup2 *)self)->rank_teams();
+                    ((Cup *)self)->rank_teams();
                 }
             }
         }
@@ -252,19 +252,19 @@ void *TurCup::get_round_schedule(s8 mode, u16 *round_count, u16 *type, u32 *flag
         } else {
             set_round_day((s32)pvVar1, 0, 0x11, 9, 0, 1, (s32)self->year);
             set_round_dates_with_time((s32)pvVar1, 0, 0x19, 9, 0, 2, 2, (s32)self->year, 0);
-            ((RoundSchedule2 *)pvVar1)->round_name_id = 10;
-            ((RoundSchedule2 *)pvVar1)->round_number = 0;
-            ((RoundSchedule2 *)pvVar1)->field_b = 0;
-            ((RoundSchedule2 *)pvVar1)->match_rule_flags = 0x83;
-            ((RoundSchedule2 *)pvVar1)->fixture_priority = 4;
-            ((RoundSchedule2 *)pvVar1)->team_count = 0x24;
-            ((RoundSchedule2 *)pvVar1)->tie_count = 0x12;
-            ((RoundSchedule2 *)pvVar1)->new_entrant_count = 0x24;
-            ((RoundSchedule2 *)pvVar1)->replay_rule_flags = 0;
-            ((RoundSchedule2 *)pvVar1)->first_entrant_index = 0;
-            ((RoundSchedule2 *)pvVar1)->max_replays = 0;
-            ((RoundSchedule2 *)pvVar1)->leg_count = 1;
-            ((RoundSchedule2 *)pvVar1)->replay_delay_days = 4;
+            ((CupRound *)pvVar1)->round_name_id = (s16)10;
+            ((CupRound *)pvVar1)->fixture_round_number = 0;
+            ((CupRound *)pvVar1)->draw_rule_flags = 0;
+            ((CupRound *)pvVar1)->first_match_rule_flags = (s16)0x83;
+            ((CupRound *)pvVar1)->fixture_priority = (s8)4;
+            ((CupRound *)pvVar1)->team_count = (s16)0x24;
+            ((CupRound *)pvVar1)->tie_count = (s16)0x12;
+            ((CupRound *)pvVar1)->new_entrant_count = (s16)0x24;
+            ((CupRound *)pvVar1)->match_rule_flags = 0;
+            ((CupRound *)pvVar1)->first_new_entrant = 0;
+            ((CupRound *)pvVar1)->max_replays = 0;
+            ((CupRound *)pvVar1)->legs_per_tie = (s8)1;
+            ((CupRound *)pvVar1)->replay_delay_days = (s8)4;
             *(u32 *)((u32)pvVar1 + 0x5c) = 0;
             *(u32 *)((u32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 100) = 0;

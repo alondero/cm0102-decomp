@@ -76,7 +76,7 @@ void RuleBook::record_italy_cup_cards(PlayerCardTally *card, MatchFixture *match
             {
                 Held4n14t70 card_ban;
                 person = game_date_second_word;
-                Date game_date_2 = *&game_date;
+                Date game_date_2 = game_date;
                 card_count = card->yellow_cards;
                 if (card_count == 0) {
                     offence = card->first_card_offence;

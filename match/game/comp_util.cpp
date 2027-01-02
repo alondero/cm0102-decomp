@@ -214,10 +214,10 @@ s32 get_latest_placed_club(s32 competition, s8 place)
             }
         }
         if (place == 0) {
-            return (s32)entry->field_a;
+            return (s32)entry->second_star_player;
         }
         if (place == 1) {
-            return (s32)entry->field_e;
+            return (s32)entry->third_star_player;
         }
         if (place == 2) {
             return (s32)entry->match_engine;
@@ -265,7 +265,7 @@ u32 write_match_to_news(Fixture *match, NewsObject *news, s32 next_index)
     news->set_value(index_7, (u16)match->match_day);
     s8 index_9 = first_slot + 17;
     news->set_value(index_8, (u16)match->match_year);
-    s32 result = news->set_value(index_9, match->field_8);
+    s32 result = news->set_value(index_9, match->match_record_index);
     *(s8 *)next_index = first_slot + 18;
     return result;
 }
@@ -311,7 +311,7 @@ void read_match_from_news(NewsObject *news, Fixture *match, s32 next_index)
     match->match_year = news->get_value(index_8);
     s32 value_19 = news->get_value(index_9);
     s8 end_value_index = first_value_index + 18;
-    match->field_8 = value_19;
+    match->match_record_index = value_19;
     *(s8 *)next_index = end_value_index;
     s32 club_index = (s32)match->record_home_club;
     competition = 0;
@@ -483,7 +483,7 @@ u32 has_club_league_table(s32 competition_id)
                 if (league != 0) {
                     if (league->stage_type == 2) {
                         if (league->team_count != 0) {
-                            LeagueTableEntry4 *table_entries = league->table_entries;
+                            LeagueTableEntry *table_entries = league->table_entries;
                             if (table_entries != 0) {
                                 club = table_entries->club;
                                 competition = league->competition;
@@ -2168,10 +2168,10 @@ s32 format_cup_result_news(Club *club_index, Fixture *match, s8 value, s8 fate, 
     text_out->set_text(text_buffer);
     text_out->add_replacement(short_name, 2005, *(s32 *)text);
     text_out->add_replacement(home_club_2->short_name, 2005, (s32)home_club_2);
-    if (match_stats->matches_index_entry(match->field_8, match->record_home_club, match->record_away_club, match->match_day, match->match_year) != 0) {
-        text_out->add_replacement(frame.out, 2003, match->field_8);
+    if (match_stats->matches_index_entry(match->match_record_index, match->record_home_club, match->record_away_club, match->match_day, match->match_year) != 0) {
+        text_out->add_replacement(frame.out, 2003, match->match_record_index);
     }
-    is_club_free_on_date_2 = (char *)((Friendly2 *)friendly_manager)->is_competition_page_available((s32)match->competition, (u32)&Date(match->match_day, match->match_year));
+    is_club_free_on_date_2 = (char *)friendly_manager->is_competition_page_available((s32)match->competition, (u32)&Date(match->match_day, match->match_year));
     if (is_club_free_on_date_2 != 0) {
         text_out->add_replacement(frame.out_3, 2000, (s32)match->competition);
         is_club_free_on_date_2 = 0;
@@ -11492,7 +11492,7 @@ s32 compare_history_entries(s32 first, s32 second)
     s32 competition_id;
     char *text;
     Club *club_7;
-    LeagueTableEntry4 *table_entries;
+    LeagueTableEntry *table_entries;
     Competition *competitions_2;
     s32 french_cfa;
     s32 spanish_lower_division;
@@ -11500,7 +11500,7 @@ s32 compare_history_entries(s32 first, s32 second)
     League *league_2;
     s32 second_competition_id;
     Club *club_8;
-    LeagueTableEntry4 *table_entries_2;
+    LeagueTableEntry *table_entries_2;
     Nation *nation;
     Continent *continent;
     competition_2 = (Competition *)*(s32 *)(first + 4);

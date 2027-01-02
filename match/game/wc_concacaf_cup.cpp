@@ -69,7 +69,7 @@ WcConcacafQualifyingObject::WcConcacafQualifyingObject(s16 year, s32 id)
     self->substitutes_allowed = 3;
     self->discipline_rules_id = 0;
     self->field_51 = 10;
-    if (((Cup2 *)self)->load_from_disk(1) == 0) {
+    if (((Cup *)self)->load_from_disk(1) == 0) {
         s16 start_year = self->year;
         if ((start_year - 2000) % 4 == 1) {
             self->year = start_year - 1;
@@ -101,7 +101,7 @@ WcConcacafQualifyingObject::WcConcacafQualifyingObject(s16 year, s32 id)
             REPORT_ERROR(wc_concacaf_cup_source, 112);
             return;
         }
-        self->rounds = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->stage_name_id, 0);
+        self->rounds = ((V3c_0 *)self)->call(-1, (s32)&self->field_3c, (s32)&self->stage_name_id, 0);
         if (self->year < year) {
             self->field_45 = 0;
         } else {
@@ -235,78 +235,78 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = 3;
         *(s16 *)out_name_id = 1039;
-        Row65_113 *first_stage = (Row65_113 *)allocate(312);
+        CupRound *first_stage = (CupRound *)allocate(312);
         if (first_stage == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 212);
             return 0;
         }
         set_round_day((s32)first_stage, 0, 10, 1, 0, 4, self->year);
         set_round_dates_with_time((s32)first_stage, 0, 4, 2, 0, 5, 1, self->year, 0);
-        first_stage->field_7 = 10;
-        first_stage->field_9 = 0;
-        first_stage->field_b = 0;
+        first_stage->round_name_id = 10;
+        first_stage->fixture_round_number = 0;
+        first_stage->draw_rule_flags = 0;
         if (self->year == 2000) {
-            first_stage->field_d = 512;
+            first_stage->first_match_rule_flags = 512;
         } else {
-            first_stage->field_d = 0;
+            first_stage->first_match_rule_flags = 0;
         }
-        *(s8 *)((s32)first_stage + 23) = 10;
-        first_stage->field_18 = (12 - self->caribbean_host_count) * 2;
-        first_stage->field_1a = 12 - self->caribbean_host_count;
-        first_stage->field_1c = (12 - self->caribbean_host_count) * 2;
-        first_stage->field_f = 3;
-        first_stage->field_1e = 0;
-        first_stage->field_20 = 0;
-        first_stage->field_21 = 2;
-        first_stage->field_22 = 14;
-        *(s32 *)((s32)first_stage + 92) = 0;
-        *(s32 *)((s32)first_stage + 96) = 0;
-        *(s32 *)((s32)first_stage + 100) = 0;
+        first_stage->fixture_priority = 10;
+        first_stage->team_count = (12 - self->caribbean_host_count) * 2;
+        first_stage->tie_count = 12 - self->caribbean_host_count;
+        first_stage->new_entrant_count = (12 - self->caribbean_host_count) * 2;
+        first_stage->match_rule_flags = 3;
+        first_stage->first_new_entrant = 0;
+        first_stage->max_replays = 0;
+        first_stage->legs_per_tie = 2;
+        first_stage->replay_delay_days = 14;
+        first_stage->match_prize_money = 0;
+        first_stage->winner_prize_money = 0;
+        first_stage->loser_prize_money = 0;
         set_round_day((s32)first_stage, 1, 19, 2, 0, 6, self->year);
         set_round_dates_with_time((s32)first_stage, 1, 2, 3, 0, 5, 1, self->year, 0);
-        *(s16 *)((s32)first_stage + 111) = 20;
-        *(s16 *)((s32)first_stage + 113) = 1;
-        *(s16 *)((s32)first_stage + 115) = 0;
+        first_stage[1].round_name_id = 20;
+        first_stage[1].fixture_round_number = 1;
+        first_stage[1].draw_rule_flags = 0;
         if (self->year == 2000) {
-            *(s16 *)((s32)first_stage + 117) = 512;
+            first_stage[1].first_match_rule_flags = 512;
         } else {
-            *(s16 *)((s32)first_stage + 117) = 0;
+            first_stage[1].first_match_rule_flags = 0;
         }
-        *(s16 *)((s32)first_stage + 119) = 3;
-        *(s8 *)((s32)first_stage + 127) = 10;
-        *(s16 *)((s32)first_stage + 128) = 12;
-        *(s16 *)((s32)first_stage + 130) = 6;
-        *(s16 *)((s32)first_stage + 132) = self->caribbean_host_count;
+        first_stage[1].match_rule_flags = 3;
+        first_stage[1].fixture_priority = 10;
+        first_stage[1].team_count = 12;
+        first_stage[1].tie_count = 6;
+        first_stage[1].new_entrant_count = self->caribbean_host_count;
         s8 guest_count = self->caribbean_host_count;
-        *(s16 *)((s32)first_stage + 134) = (12 - guest_count) * 2;
-        *(s8 *)((s32)first_stage + 136) = 0;
-        *(s8 *)((s32)first_stage + 137) = 2;
-        *(s8 *)((s32)first_stage + 138) = 14;
-        *(s32 *)((s32)first_stage + 196) = 0;
-        *(s32 *)((s32)first_stage + 200) = 0;
-        *(s32 *)((s32)first_stage + 204) = 0;
+        first_stage[1].first_new_entrant = (12 - guest_count) * 2;
+        first_stage[1].max_replays = 0;
+        first_stage[1].legs_per_tie = 2;
+        first_stage[1].replay_delay_days = 14;
+        first_stage[1].match_prize_money = 0;
+        first_stage[1].winner_prize_money = 0;
+        first_stage[1].loser_prize_money = 0;
         set_round_day((s32)first_stage, 2, 17, 3, 0, 6, self->year);
         set_round_dates_with_time((s32)first_stage, 2, 7, 4, 0, 6, 1, self->year, 0);
-        *(s16 *)((s32)first_stage + 215) = 30;
-        *(s16 *)((s32)first_stage + 217) = 2;
-        *(s16 *)((s32)first_stage + 219) = 0;
+        first_stage[2].round_name_id = 30;
+        first_stage[2].fixture_round_number = 2;
+        first_stage[2].draw_rule_flags = 0;
         if (self->year == 2000) {
-            *(s16 *)((s32)first_stage + 221) = 512;
+            first_stage[2].first_match_rule_flags = 512;
         } else {
-            *(s16 *)((s32)first_stage + 221) = 0;
+            first_stage[2].first_match_rule_flags = 0;
         }
-        *(s16 *)((s32)first_stage + 223) = 3;
-        *(s8 *)((s32)first_stage + 231) = 10;
-        *(s16 *)((s32)first_stage + 232) = 6;
-        *(s16 *)((s32)first_stage + 234) = 3;
-        *(s16 *)((s32)first_stage + 236) = 0;
-        *(s16 *)((s32)first_stage + 238) = 0;
-        *(s8 *)((s32)first_stage + 240) = 0;
-        *(s8 *)((s32)first_stage + 241) = 2;
-        *(s8 *)((s32)first_stage + 242) = 14;
-        *(s32 *)((s32)first_stage + 300) = 0;
-        *(s32 *)((s32)first_stage + 304) = 0;
-        *(s32 *)((s32)first_stage + 308) = 0;
+        first_stage[2].match_rule_flags = 3;
+        first_stage[2].fixture_priority = 10;
+        first_stage[2].team_count = 6;
+        first_stage[2].tie_count = 3;
+        first_stage[2].new_entrant_count = 0;
+        first_stage[2].first_new_entrant = 0;
+        first_stage[2].max_replays = 0;
+        first_stage[2].legs_per_tie = 2;
+        first_stage[2].replay_delay_days = 14;
+        first_stage[2].match_prize_money = 0;
+        first_stage[2].winner_prize_money = 0;
+        first_stage[2].loser_prize_money = 0;
         return (s32)first_stage;
     }
     if (stage < 2) {
@@ -350,7 +350,7 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         }
         *(s16 *)out_rounds = 1;
         *(s16 *)out_name_id = 0;
-        RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(104);
+        CupRound *playoff = (CupRound *)allocate(104);
         if (playoff == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 354);
             return 0;
@@ -360,19 +360,19 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         playoff->team_count = 6;
         playoff->new_entrant_count = 6;
         playoff->round_name_id = 370;
-        playoff->round_number = 0;
-        playoff->draw_flags = 0;
-        playoff->match_flags = 0;
+        playoff->fixture_round_number = 0;
+        playoff->draw_rule_flags = 0;
+        playoff->first_match_rule_flags = 0;
         playoff->fixture_priority = 10;
         playoff->tie_count = 3;
         playoff->match_rule_flags = 3;
         playoff->first_new_entrant = 0;
         playoff->max_replays = 0;
-        playoff->leg_count = 2;
-        playoff->second_leg_gap_days = 14;
-        playoff->appearance_money = 0;
-        playoff->winner_prize = 0;
-        playoff->loser_prize = 0;
+        playoff->legs_per_tie = 2;
+        playoff->replay_delay_days = 14;
+        playoff->match_prize_money = 0;
+        playoff->winner_prize_money = 0;
+        playoff->loser_prize_money = 0;
         return (s32)playoff;
     }
     if (stage < 6) {

@@ -69,7 +69,7 @@ GermanLeagueCupObject::GermanLeagueCupObject(u16 year, u32 competition)
     self->participant_kind = 1;
     self->discipline_rules_id = 0xd;
     self->is_draw_complete = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     if ((s32)((GerLgeCup *)self)->select_league_cup_entrants() < 0) {
@@ -110,7 +110,7 @@ GermanLeagueCupObject::GermanLeagueCupObject(u16 year, u32 competition)
             left_button_down = 0;
         }
     } else {
-        ((Cup2 *)self)->rank_teams();
+        ((Cup *)self)->rank_teams();
     }
 }
 
@@ -209,7 +209,7 @@ BraCupBase::~BraCupBase()
 }
 
 // fn_005dc3a0 exact
-ScheduledRound2 *GerLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
+CupRound *GerLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 prize_code, s32 flag_out)
 {
     char unused[256];
     char unused_2[256];
@@ -219,7 +219,7 @@ ScheduledRound2 *GerLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 pr
         }
         *(s16 *)round_count = 3;
         *(s16 *)prize_code = 0;
-        ScheduledRound2 *rounds = (ScheduledRound2 *)allocate(312);
+        CupRound *rounds = (CupRound *)allocate(312);
         if (rounds == 0) {
             REPORT_ERROR(ger_lge_cup_source, 152);
         } else {
@@ -260,22 +260,22 @@ ScheduledRound2 *GerLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 pr
                 set_round_broadcast_slot(rounds, 1, 0, 6, 1, 3, 0);
             }
             set_round_broadcast_slot(rounds, 1, 1, -1, -1, -1, 0);
-            *(s16 *)((s32)rounds + 111) = 130;
-            *(s16 *)((s32)rounds + 113) = 1;
-            *(s16 *)((s32)rounds + 115) = 0;
-            *(s16 *)((s32)rounds + 117) = 1281;
-            *(s8 *)((s32)rounds + 127) = 6;
-            *(s16 *)((s32)rounds + 128) = 4;
-            *(s16 *)((s32)rounds + 130) = 2;
-            *(s16 *)((s32)rounds + 132) = 2;
-            *(s16 *)((s32)rounds + 119) = 0;
-            *(s16 *)((s32)rounds + 134) = 4;
-            *(s8 *)((s32)rounds + 136) = 0;
-            *(s8 *)((s32)rounds + 137) = 0;
-            *(s8 *)((s32)rounds + 138) = 0;
-            *(s32 *)((s32)rounds + 196) = 0;
-            *(s32 *)((s32)rounds + 200) = -1;
-            *(s32 *)((s32)rounds + 204) = 0;
+            rounds[1].round_name_id = 130;
+            rounds[1].fixture_round_number = 1;
+            rounds[1].draw_rule_flags = 0;
+            rounds[1].first_match_rule_flags = 1281;
+            rounds[1].fixture_priority = 6;
+            rounds[1].team_count = 4;
+            rounds[1].tie_count = 2;
+            rounds[1].new_entrant_count = 2;
+            rounds[1].match_rule_flags = 0;
+            rounds[1].first_new_entrant = 4;
+            rounds[1].max_replays = 0;
+            rounds[1].legs_per_tie = 0;
+            rounds[1].replay_delay_days = 0;
+            rounds[1].match_prize_money = 0;
+            rounds[1].winner_prize_money = -1;
+            rounds[1].loser_prize_money = 0;
             s32 year_3 = this->year;
             if (year_3 % 2 != 0) {
                 set_round_day((s32)rounds, 2, 14, 6, 0, 2, year_3);
@@ -286,22 +286,22 @@ ScheduledRound2 *GerLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 pr
                 s16 year_5 = this->year;
                 set_round_dates_with_time((s32)rounds, 2, 1, 7, 0, 1, 2, year_5, 64);
             }
-            *(s16 *)((s32)rounds + 217) = 2;
-            *(s16 *)((s32)rounds + 232) = 2;
-            *(s16 *)((s32)rounds + 221) = 1;
-            *(s16 *)((s32)rounds + 234) = 1;
-            *(s16 *)((s32)rounds + 215) = 150;
-            *(s16 *)((s32)rounds + 219) = 0;
-            *(s8 *)((s32)rounds + 231) = 6;
-            *(s16 *)((s32)rounds + 236) = 0;
-            *(s16 *)((s32)rounds + 223) = 0;
-            *(s16 *)((s32)rounds + 238) = 0;
-            *(s8 *)((s32)rounds + 240) = 0;
-            *(s8 *)((s32)rounds + 241) = 0;
-            *(s8 *)((s32)rounds + 242) = 0;
-            *(s32 *)((s32)rounds + 300) = 0;
-            *(s32 *)((s32)rounds + 304) = -1;
-            *(s32 *)((s32)rounds + 308) = 0;
+            rounds[2].fixture_round_number = 2;
+            rounds[2].team_count = 2;
+            rounds[2].first_match_rule_flags = 1;
+            rounds[2].tie_count = 1;
+            rounds[2].round_name_id = 150;
+            rounds[2].draw_rule_flags = 0;
+            rounds[2].fixture_priority = 6;
+            rounds[2].new_entrant_count = 0;
+            rounds[2].match_rule_flags = 0;
+            rounds[2].first_new_entrant = 0;
+            rounds[2].max_replays = 0;
+            rounds[2].legs_per_tie = 0;
+            rounds[2].replay_delay_days = 0;
+            rounds[2].match_prize_money = 0;
+            rounds[2].winner_prize_money = -1;
+            rounds[2].loser_prize_money = 0;
             return rounds;
         }
     }

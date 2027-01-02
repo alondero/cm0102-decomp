@@ -22,17 +22,17 @@ struct Screen {
 
 s32 handle_vote_click(s32 row)  // fn_004172f0
 {
-    s32 award = ((T *)(u32)&(*(Screen *)&screens))->get_page_value(0);
+    s32 award = ((T *)&(*(Screen *)&screens))->get_page_value(0);
     s32 row_action = (*(Screen *)&screens).row_first_or_usual((s16)row);
     if (row_action == 1) {
-        s32 nominee = (*(Screen *)&screens).row_second((s16)row);
-        ((T *)*(s32 *)&award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + (*(Screen *)&screens).cur * 768), nominee, *(s32 *)(award + 13), *(s32 *)(award + 17));
-        here::open_person_screen(nominee, 1, 1, 0, 0);
+        Person *nominee = (Person *)(*(Screen *)&screens).row_second((s16)row);
+        ((T *)award_manager)->set_manager_vote(page_managers[(*(Screen *)&screens).cur].manager, (s32)nominee, *(s32 *)(award + 13), *(s32 *)(award + 17));
+        here::open_person_screen((s32)nominee, 1, 1, 0, 0);
         return -4;
     }
     s32 row_action_again = (*(Screen *)&screens).row_first_or_usual((s16)row);
     if (row_action_again == 2) {
-        ((T *)*(s32 *)&award_manager)->set_manager_vote(*(s32 *)((u32)page_managers + (*(Screen *)&screens).cur * 768), 0, *(s32 *)(award + 13), *(s32 *)(award + 17));
+        ((T *)award_manager)->set_manager_vote(page_managers[(*(Screen *)&screens).cur].manager, 0, *(s32 *)(award + 13), *(s32 *)(award + 17));
         return -9;
     }
     s32 result = run_menubar_action(row);
@@ -52,7 +52,7 @@ struct AwardShortlistObject { u8 gap_0[0x38]; Date m_38; AwardShortlistObject(s3
 
 AwardShortlistObject::AwardShortlistObject(s32 award_info, s32 load_file)
 {
-    AwardShortlist2 *self = (AwardShortlist2 *)this;
+    AwardVoteShortlist *self = (AwardVoteShortlist *)this;
     u8 frame[4];
     if (award_info == 0) {
         REPORT_ERROR(award_shortlist_source, 48);
@@ -194,7 +194,7 @@ void AwardShortlist::save_shortlist(char *file)
 }
 
 // fn_004178a0 exact
-u32 AwardShortlist2::add_nominee(Person *person, Club *club, float score)
+u32 AwardVoteShortlist::add_nominee(Person *person, Club *club, float score)
 {
     s32 club_id;
     s16 nominee_count = this->nominee_count;
@@ -236,7 +236,7 @@ namespace here {
     void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
-s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_slot)
+s8 AwardVoteShortlist::announce_shortlist(Date *date, s32 nation_slot, s32 award_slot)
 {
     s8 result;
     s8 manager_byte;
@@ -422,9 +422,9 @@ namespace here {
     void sort_array(s32, s32, s32, s32) throw();  // fn_00945333
 }
 
-s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
+s16 AwardVoteShortlist::count_votes_and_rank(s32 winners, s16 winner_count)
 {
-    AwardShortlist2 *self = this;
+    AwardVoteShortlist *self = this;
     Club *club;
     Continent *continent;
     Nation *nation;
@@ -574,7 +574,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
 }
 
 // fn_00417fe0 exact
-void AwardShortlist2::cast_manager_vote(ManagerPerson *manager, Person *nominee)
+void AwardVoteShortlist::cast_manager_vote(ManagerPerson *manager, Person *nominee)
 {
     char unused[256];
     char unused_2[256];
@@ -598,7 +598,7 @@ void AwardShortlist2::cast_manager_vote(ManagerPerson *manager, Person *nominee)
 }
 
 // fn_00418140 plays
-u16 AwardShortlist2::get_manager_vote_index(Person *person)
+u16 AwardVoteShortlist::get_manager_vote_index(Person *person)
 {
     char unused[512];
     Continent *continent_2;
@@ -687,7 +687,7 @@ u16 AwardShortlist2::get_manager_vote_index(Person *person)
 // fn_00418320 exact
 extern "C" s32 *memset(s32 *, s32, u32);
 
-void AwardShortlist2::clear_nominees()
+void AwardVoteShortlist::clear_nominees()
 {
     this->nominee_count = 0;
     memset((s32 *)this->manager_votes, -1, 32);

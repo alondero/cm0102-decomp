@@ -182,9 +182,9 @@ ArgPrmBase::~ArgPrmBase()
 {
     u8 *pointer = (u8 *)this;
     ((League *)pointer)->free_table((NewsObject2 *)0);
-    u32 block = *(u32 *)(pointer + 186);
+    CompStats *block = (CompStats *)*(u32 *)(pointer + 186);
     if (block != 0) {
-        free_memory(block);
+        free_memory((s32)block);
         *(u32 *)(pointer + 186) = 0;
     }
     s32 count = *(s32 *)(pointer + 48);
@@ -199,10 +199,10 @@ ArgPrmBase::~ArgPrmBase()
             index++;
         } while (index <= count);
     }
-    block = *(u32 *)(pointer + 12);
+    block = (CompStats *)*(u32 *)(pointer + 12);
     *(s32 *)(pointer + 48) = -1;
-    free_memory(block);
-    block = *(u32 *)(pointer + 8);
+    free_memory((s32)block);
+    block = (CompStats *)*(u32 *)(pointer + 8);
     if (block != 0) {
         ((T *)block)->destroy_competition_stats();
         delete_object((s32)block);
@@ -304,21 +304,21 @@ RoundScheduleEntry *JapJ1::get_round_schedule(s8 stage, s32 count_out, s32 extra
         set_round_day((s32)allocate_2, 0, 27, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)allocate_2, 0, 2, 11, 0, 5, 1, this->year, 0);
         allocate_2->team_count = 2;
-        allocate_2->field_1c = 2;
-        allocate_2->field_7 = 150;
-        allocate_2->field_9 = 0;
-        allocate_2->field_b = 0;
-        allocate_2->field_d = 0;
-        allocate_2->field_17 = 5;
+        allocate_2->new_entrant_count = 2;
+        allocate_2->round_name_id = 150;
+        allocate_2->round_number = 0;
+        allocate_2->draw_flags = 0;
+        allocate_2->match_flags = 0;
+        allocate_2->fixture_priority = 5;
         allocate_2->tie_count = 1;
-        allocate_2->field_f = 131;
-        allocate_2->field_1e = 0;
-        allocate_2->field_20 = 0;
-        allocate_2->field_21 = 2;
-        allocate_2->field_22 = 7;
-        allocate_2->field_5c = 0;
-        allocate_2->field_60 = 0;
-        allocate_2->field_64 = 0;
+        allocate_2->match_rule_flags = 131;
+        allocate_2->first_new_entrant = 0;
+        allocate_2->max_replays = 0;
+        allocate_2->leg_count = 2;
+        allocate_2->replay_or_leg_gap_days = 7;
+        allocate_2->appearance_money = 0;
+        allocate_2->winner_prize = 0;
+        allocate_2->loser_prize = 0;
         return allocate_2;
     }
     return 0;
@@ -336,7 +336,7 @@ u32 League::collect_division_clubs_jap_j1()
     this->team_count = 16;
     allocate_2 = (char *)allocate(944);
     s16 index = 0;
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(jap_j1_source, 328);
         return 0;
@@ -395,7 +395,7 @@ u32 JapJ1::set_up_rules_3()
     p[0x4a] = 3;
     ((League *)p)->table_rule_flags = 8;
     p[0x49] = 5;
-    ((League *)p)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
+    ((League *)p)->fixture_list = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
     return 1;
 }
 
@@ -417,7 +417,7 @@ void T::start_new_season_jap_j1()
     ((League *)this)->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     ((League *)this)->free_table(0);
-    LeagueFixtureDate *old_fixture_list = ((League *)this)->fixture_list;
+    LeagueRound *old_fixture_list = ((League *)this)->fixture_list;
     if (old_fixture_list != 0) {
         free_memory((s32)old_fixture_list);
         ((League *)this)->fixture_list = 0;
@@ -479,16 +479,16 @@ struct V4_0 { virtual void v0(); virtual u32 call(u32, u32); };
 
 u32 T::record_match_result_jap_j1(u32 record, u32 option)
 {
-    u32 self = (u32)this;
+    League *self = (League *)this;
     ((T *)self)->apply_result(record, option);
     if (((MatchFixture *)record)->stage_index == -1) {
-        if (((MatchFixture *)record)->round_number >= 15) ((MatchFixture *)record)->stage_index = 1; else *(s8 *)(record + 0x42) = 0;
+        if (((MatchFixture *)record)->round_number >= 15) ((MatchFixture *)record)->stage_index = 1; else ((MatchFixture *)record)->stage_index = 0;
         while (((T *)self)->level < ((R *)record)->wanted)
-        ((T *)self)->create_stage_league_jap_j1((u8)(s32)((League *)self)->current_stage + 1);
-        CompStats *saved = (CompStats *)((u32)((League *)self)->stats);
-        *(u32 *)(self + 8) = 0;
-        ((V4_0 *)*(u32 *)((u32)((League *)self)->child_stages + ((MatchFixture *)record)->stage_index * 4))->call(record, option);
-        *(u32 *)(self + 8) = (s32)saved;
+        ((T *)self)->create_stage_league_jap_j1((u8)(s32)self->current_stage + 1);
+        CompStats *saved = self->stats;
+        self->stats = 0;
+        ((V4_0 *)*(u32 *)((u32)self->child_stages + ((MatchFixture *)record)->stage_index * 4))->call(record, option);
+        self->stats = saved;
         ((MatchFixture *)record)->stage_index = -1;
     }
     return 1;

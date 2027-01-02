@@ -301,7 +301,7 @@ s32 T::fn_004c6730(u32 list, s16 count, s32 nation, s8 rank, s32 skip_taken, s32
                 found++;
                 continue;
             }
-            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)(found->person), 0, 1, (Person *)0, 0) != 0) {
+            if (skip_human != 0 && found->person != 0 && is_managed_by_human((Club *)found->person, 0, 1, (Person *)0, 0) != 0) {
                 found++;
                 continue;
             }

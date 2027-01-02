@@ -232,7 +232,7 @@ u32 draw_fixture_row_comp_screens(MatchFixture *match, s16 list, s32 row, s32 cl
 void open_competition_from_news(Person *, u32); // fn_0049eac0
 s8 get_history_tab_for_record(s32 record_type, s32 out_value_index); // fn_0049eb80
 u32 find_match_table_entries(MatchFixture *match, s32 out_stage, s32 out_home, s32 out_away); // fn_0049ecd0
-s32 compare_club_records(Block129 *first, Block129 *second); // fn_004ad1a0
+s32 compare_club_records(ClubCompetitionTally *first, ClubCompetitionTally *second); // fn_004ad1a0
 s32 compare_player_records(PlayerCompetitionTally *first, PlayerCompetitionTally *second); // fn_004ad250
 u32 reset_record_book(RecordBook *book); // fn_004ad8c0
 u32 fill_record_news(s32 competition_id, RecordBook *book, s8 record_type, NewsObject *news); // fn_004ad9c0
@@ -350,7 +350,7 @@ s32 set_up_rules(); // fn_00518710
 s32 compare_draw_seed(s32 left, s32 right); // fn_0051ebc0
 s32 set_round_day(s32, s32, s32, s32, s32, s32, s32); // fn_00521e60
 void set_round_dates_with_time(s32, s32, s32, s32, s32, s32, s32, s32, s32); // fn_00521eb0
-void set_round_broadcast_slot(ScheduledRound2 *rounds, s32, s32, s16, s32, s8, s32); // fn_00521f10
+void set_round_broadcast_slot(CupRound *rounds, s32, s32, s16, s32, s8, s32); // fn_00521f10
 s32 compare_entrants(s32 left, s32 right); // fn_00522190
 s32 compare_entrants_cup(s32 left, s32 right); // fn_005221c0
 void init_database_date(); // fn_00524cd0
@@ -385,7 +385,7 @@ PersonName *pick_first_name(Nation *nation); // fn_00539c60
 PersonName *random_second_name(Nation *nation); // fn_0053a0e0
 PersonName *pick_second_name(Nation *nation); // fn_0053a1b0
 PersonName *pick_common_name(Nation *unused); // fn_0053a5b0
-void unpack_player_attributes(s8 *, s8 *, Block39 *values, u8 *, u8 *, u8 *); // fn_0053a610
+void unpack_player_attributes(s8 *, s8 *, UnpackedPlayerAttributes *values, u8 *, u8 *, u8 *); // fn_0053a610
 void unpack_staff_attributes(u8 *, Person *, u8 *, u8 *); // fn_0053a8b0
 void pack_staff_attributes(void *, Person *, void *); // fn_0053a980
 void pack_player_attributes(u8 *, u8 *, u8 *); // fn_0053aa10
@@ -753,7 +753,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, s16 colour, 
 void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 font, s32 colour, char *text, s32 marked_index); // fn_005e6d80
 u32 show_progress_bar(char *message, s32 step, s32 total); // fn_005e76f0
 void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 colour); // fn_005e7840
-void plot_curve_points(Row1600 *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans); // fn_005e7aa0
+void plot_curve_points(ScreenPixelRow *pixels, s32 x_offset, s32 y_offset, s32 left, s32 top, s32 right, s32 bottom, s16 colour, char *spans); // fn_005e7aa0
 u32 get_overlap_area(s32 left, s32 top, s32 right, s32 bottom, s32 other_left, s32 other_top, s32 other_right, s32 other_bottom); // fn_005e7f00
 char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom); // fn_005e7f60
 u32 get_cursor_kind(); // fn_005e8160
@@ -851,7 +851,7 @@ s32 compare_table_rows_by_name(s32 left, s32 right); // fn_00683410
 s32 compare_table_stats(s32 left, s32 right); // fn_006834f0
 s32 compare_dates_league(s32 left, s32 right); // fn_00685cf0
 s32 next_team_index(s32 index, s32 pattern_state, s32 competition_id, s16 team_total, s16 leg, s16 count, s8 flags); // fn_0068a030
-Row65_218 *set_round_date(s32, s32, s32, s32, s32, s32, s32, s16, s32); // fn_0068a160
+LeagueRound *set_round_date(s32, s32, s32, s32, s32, s32, s32, s16, s32); // fn_0068a160
 u32 set_round_draw(s32 rounds, s32 round, s32 slot, s32 kind_a, s32 kind_b, s32 kind_c, s32 value); // fn_0068a1c0
 s32 compare_rating_descending(s32 left, s32 right); // fn_0068afb0
 s32 compare_score_descending(s32 left, s32 right); // fn_0068afd0
@@ -897,7 +897,7 @@ u32 did_club_win_fixture(MatchFixture *fixture, Club *club); // fn_006b7cf0
 s32 compare_player_turn_order(s32 left, s32 right); // fn_006bd840
 s32 rate_match_performances(MatchEng *engine); // fn_006d1cc0
 MatchPerformance *update_player_reputation(MatchPerformance *record, Person *person, Club *club, Person *opponent, RegistrationFixture *fixture, float rating, s8 extra_a, s8 extra_b); // fn_006d26b0
-void update_manager_reputation(MatchMan *record, Club *club, Person *opponent, Block241 *fixture, float rating, s8 is_league, s8 update_world); // fn_006d3610
+void update_manager_reputation(MatchMan *record, Club *club, Person *opponent, MatchFixture *fixture, float rating, s8 is_league, s8 update_world); // fn_006d3610
 u32 update_club_reputation(MatchEng *engine, s8 team, float rating, s8 is_league, s8 apply_bonus); // fn_006d3de0
 s8 count_distinct_colour_pairs(s32, Person *, u8); // fn_006d47e0
 void free_commentary_texts(); // fn_006d5b50
@@ -1635,7 +1635,7 @@ void release_resources_checked(Block171 *scaler, s32 level, s32 out_error); // f
 void release_resources(GlyphScaler *self, s32); // fn_0093e7d0
 extern "C" void render_glyph(s32 scaler, s32 code, s32 origin_x, s32 origin_y, s32 sharpness, s32 grey_mode, s32 *out_error); // fn_0093e8c0
 void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, s32 origin_y, s32 grey_mode, s32 flags); // fn_0093e970
-u32 scale_values(Block276 *source, Block238 *dest, s32 count, s32 scaling); // fn_0093f9a0
+u32 scale_values(FontUnitCoordinate *source, Block238 *dest, s32 count, s32 scaling); // fn_0093f9a0
 extern "C" void destroy_scaler(s32 scaler, s32 *out_error); // fn_0093fa90
 GlyphHinter *apply_subpixel_filter(GlyphScaler *scaler); // fn_0093fb70
 GlyphRasterizer *rasterize_outline(MemoryPool *memory, s16 contour_count, s32 starts, s32 ends, s32 x_points, s32 y_points, s32 on_curve, u8 grey_levels, s8 dropout_mode, s8 fill_flag, s8 smear_flag, s32 curve_limit); // fn_0093fd10
@@ -1654,12 +1654,12 @@ u32 rewind_stream(FontStream *); // fn_00941730
 u32 seek_stream(FontStream *, s32); // fn_00941740
 extern "C" void close_stream(FontStream *stream, s32 *out_error); // fn_00941760
 u32 read_variable_integer(FontStream *stream); // fn_009417f0
-HintingContext2 *create_hinting_context(MemoryPool *memory, FontStream *stream, FontFace *font); // fn_00941830
+FontHintingContext *create_hinting_context(MemoryPool *memory, FontStream *stream, FontFace *font); // fn_00941830
 void set_hinting_size(GlyphInterpreter *context, s32 x_ppem, s32 y_ppem); // fn_00941ba0
 s32 scale_units_by_shift(s32 graphics, s32 units); // fn_00941e80
 s32 scale_units_by_divide(GraphicsState *graphics, s32 units); // fn_00941ea0
 void scale_units_by_fixed(GraphicsState *graphics, s32 units); // fn_00941ef0
-void run_glyph_instructions(HintingContext2 *context, Glyph *glyph); // fn_00941f10
+void run_glyph_instructions(FontHintingContext *context, Glyph *glyph); // fn_00941f10
 void destroy_hinting_context(HintingContext *context); // fn_00942140
 void prepare_scale_ratio(s32 size, s32 units_per_em, s32 out); // fn_00942200
 u32 find_font_table(FontFace *font, s32 tag); // fn_00942290

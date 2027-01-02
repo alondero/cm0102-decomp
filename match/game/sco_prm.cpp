@@ -196,7 +196,7 @@ DenLeagueBase::~DenLeagueBase()
 }
 
 // fn_007f0e80 exact
-RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
+CupRound *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out_points, s32 out_flag)
 {
     u32 day_offset;
     u32 split_weekday;
@@ -207,7 +207,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             }
             *(s16 *)out_rounds = 36;
             *(s16 *)out_points = 0;
-            RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(2340);
+            LeagueRound *rounds = (LeagueRound *)allocate(2340);
             if (rounds == 0) {
                 {
                     char unused[256];
@@ -281,7 +281,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_draw((s32)rounds, 20, 1, -1, -1, -1, 0);
             {
                 char text[8];
-                split_weekday = (s16)(rounds->field_514 - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
+                split_weekday = (s16)(rounds[20].day - (*((Date *)text)->set_date(1, 11, this->year, -1)).day + 1) - 13;
             }
             switch ((s32)split_weekday) {
             case 0:
@@ -363,7 +363,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_draw((s32)rounds, 34, 0, -1, -1, -1, 0);
             set_round_date((s32)rounds, 35, 20, 4, 1, 5, 1, this->year, 0);
             set_round_draw((s32)rounds, 35, 0, -1, -1, -1, 0);
-            return rounds;
+            return (CupRound *)rounds;
         }
     } else {
         if (stage == -1) {
@@ -372,7 +372,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             }
             *(s16 *)out_rounds = 38;
             *(s16 *)out_points = 0;
-            RoundScheduleTable *rounds_2 = (RoundScheduleTable *)allocate(2470);
+            LeagueRound *rounds_2 = (LeagueRound *)allocate(2470);
             if (rounds_2 == 0) {
                 {
                     char unused_3[256];
@@ -446,7 +446,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_draw((s32)rounds_2, 20, 1, -1, -1, -1, 0);
             {
                 char november_date[8];
-                day_offset = (s16)(rounds_2->field_514 - (*((Date *)november_date)->set_date(1, 11, this->year, -1)).day + 1) - 13;
+                day_offset = (s16)(rounds_2[20].day - (*((Date *)november_date)->set_date(1, 11, this->year, -1)).day + 1) - 13;
             }
             switch ((s32)day_offset) {
             case 0:
@@ -548,7 +548,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_draw((s32)rounds_2, 36, 1, -1, -1, -1, 0);
             set_round_date((s32)rounds_2, 37, 12, 4, 1, 5, 1, this->year, 0);
             set_round_draw((s32)rounds_2, 37, 0, -1, -1, -1, 0);
-            return rounds_2;
+            return (CupRound *)rounds_2;
         }
         if (stage == 0 || stage == 1) {
             if (out_flag != 0) {
@@ -556,7 +556,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             }
             *(s16 *)out_rounds = 5;
             *(s16 *)out_points = stage != 0 ? 1100 : 1099;
-            RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(325);
+            LeagueRound *playoff = (LeagueRound *)allocate(325);
             if (playoff == 0) {
                 {
                     char unused_5[256];
@@ -577,7 +577,7 @@ RoundScheduleTable *ScoPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
             set_round_draw((s32)playoff, 3, 0, -1, -1, -1, 0);
             set_round_date((s32)playoff, 4, 12, 4, 1, 5, 1, this->year, 0);
             set_round_draw((s32)playoff, 4, 0, -1, -1, -1, 0);
-            return playoff;
+            return (CupRound *)playoff;
         }
     }
     return 0;
@@ -599,7 +599,7 @@ u32 League::pick_scottish_premier_clubs()
     }
     table = (char *)allocate(this->team_count * 59);
     s16 i = 0;
-    this->table_entries = (LeagueTableEntry4 *)table;
+    this->table_entries = (LeagueTableEntry *)table;
     if (table == 0) {
         REPORT_ERROR(sco_prm_source, 679);
         return 0;
@@ -757,7 +757,7 @@ void League::update_for_date_sco_prm(Date *date, NewsObject2 *news)
     s16 i;
     if (news != 0 && this->times_played == 3) {
         for (i = 0; i < this->team_count; i++) {
-            if (this->table_entries[i].matches_played < 33) {
+            if (this->table_entries[i].field_11 < 33) {
                 goto go_on;
             }
         }

@@ -95,7 +95,7 @@ void T::fn_007db940(u8 *card, Extra_ *match)
     s8 reason = -1;
     s8 amount;
     if (card[0x2c] || card[0x2d]) {
-        u8 *p = fn_007e82e0(*(s32 *)card, 1);
+        u8 *p = (u8 *)fn_007e82e0(*(s32 *)card, 1);
         if (card[0x2d] == 1) {
             Msg_ msg;
             Today_ day;
@@ -143,8 +143,8 @@ void T::fn_007db940(u8 *card, Extra_ *match)
             news.fe = -1;
             news.ff = -1;
             news.b2 = !card[0x48];
-            (*(T * *)&discipline_manager)->fn_00556940(*(s32 *)card, &news);
-            (*(T * *)&discipline_manager)->fn_00557280(&(*(Row * *)&persons)[*(s32 *)card], &news, (s32)match);
+            ((T *)discipline_manager)->fn_00556940(*(s32 *)card, &news);
+            ((T *)discipline_manager)->fn_00557280(&((Row *)persons)[*(s32 *)card], &news, (s32)match);
         }
     }
 }

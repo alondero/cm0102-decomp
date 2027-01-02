@@ -147,7 +147,7 @@ s32 T::set_up_player_regen(s32 save_file)
     ((PlayerRegen *)this)->retirements = (PendingRetirement *)allocate(0x1964);
     ((PlayerRegen *)this)->retirement_capacity = 250;
     ((PlayerRegen *)this)->retirement_count = 0;
-    ((PlayerRegen *)this)->rebirth_queue = (Row12_437 *)allocate(3000);
+    ((PlayerRegen *)this)->rebirth_queue = (RebirthQueueEntry *)allocate(3000);
     ((PlayerRegen *)this)->queue_capacity = 250;
     ((PlayerRegen *)this)->queue_count = 0;
     ((PlayerRegen *)this)->staff_pool = (char *)allocate(4000);
@@ -402,7 +402,7 @@ struct T {
     s32 is_person_wanted(s32, s32);  // fn_008cde70
 };
 
-inline s32 add_i(s16 a, double b) { return (s32)(a + b); }
+inline s32 add_i(s16 a, double b) { return (s32)((a + b)); }
 inline double tq(double x) { return x * 0.75; }
 struct R9 { u8 a[8]; s8 f; };
 struct K9 { s32 id; };
@@ -524,8 +524,8 @@ void T::process_due_retirements()
                                         balance_staff_attributes(v8);
 #define MX(a, b) ((a) > (b) ? (a) : (b))
 #define MN(a, b) ((a) < (b) ? (a) : (b))
-#define PW pow((float)*(u8 *)(v8 + 34), 2.0)
-#define OLD(o) (double)*(s16 *)(*(s32 *)(v8 + 97) + (o))
+#define PW pow((float)(*(u8 *)(v8 + 34)), 2.0)
+#define OLD(o) (double)(*(s16 *)(*(s32 *)(v8 + 97) + (o)))
 #define NEW(o) *(s16 *)(*(s32 *)(v8 + 105) + (o))
                                         player_reputation = *(s16 *)(*(s32 *)(v8 + 97) + 11);
                                         if (player_reputation > 0x1d4c) {
@@ -673,7 +673,7 @@ struct T {
 void T::create_reborn_staff()
 {
     char unused[512];
-    PlayerRegen *self = (PlayerRegen *)((s32)this);
+    PlayerRegen *self = (PlayerRegen *)this;
 
 
     s32 wanted;
@@ -716,13 +716,13 @@ void T::create_reborn_staff()
     s16 player_current_reputation;
     double high_current_larger;
     Club *assistant_club;
-    Row12_437 *entry;
+    RebirthQueueEntry *entry;
     s32 left;
     s32 coach_slot_address;
-    s32 employer_base_address;
+    Club *employer_base_address;
     s32 coach_slot_offset;
     Club *coach_club;
-    s32 employer_address;
+    Club *employer_address;
     s8 goalkeeper_coaching;
     NonPlayer *staff_data;
     s8 outfield_coaching;
@@ -734,15 +734,15 @@ void T::create_reborn_staff()
     s32 person_id;
     done = 0;
     queue_count_at_start = self->queue_count;
-    entry = (Row12_437 *)((s32)self->rebirth_queue);
+    entry = self->rebirth_queue;
     queue_limit = queue_count_at_start;
     if (queue_count_at_start > 0) {
         made = 0;
         while (1) {
-            if (((T *)((s32)entry + 4))->is_date_before((*(s32 *)&game_date), (*(s32 *)&game_date_second_word)) != 0 && self->player_pool_count != made) {
-                person_id = entry->field_0;
-                if (person_id >= made && person_id <= *(s32 *)&person_count) {
-                    ((T *)(s32)self)->rebirth_as_new_player(*(s32 *)&persons + person_id * 110);
+            if (((T *)&entry->field_4)->is_date_before((*(s32 *)&game_date), (s32)game_date_second_word) != 0 && self->player_pool_count != made) {
+                person_id = entry->person_id;
+                if (person_id >= made && person_id <= person_count) {
+                    ((T *)self)->rebirth_as_new_player((s32)&persons[person_id]);
                     if (self->queue_count - 1 > 0) {
                         shift_offset = 0;
                         do {
@@ -753,23 +753,23 @@ void T::create_reborn_staff()
                         made = 0;
                         queue_limit = queue_count_at_start;
                     }
-                    *(s32 *)((s32)self->rebirth_queue + self->queue_count * 12 - 12) = -1;
-                    *(s16 *)((s32)self->rebirth_queue + self->queue_count * 12 - 8) = made;
-                    *(s16 *)((s32)self->rebirth_queue + self->queue_count * 12 - 6) = made;
+                    self->rebirth_queue[self->queue_count - 1].person_id = -1;
+                    self->rebirth_queue[self->queue_count - 1].field_4 = made;
+                    self->rebirth_queue[self->queue_count - 1].field_6 = made;
                     done++;
                     self->queue_count -= 1;
                     if (done >= queue_limit) {
                         break;
                     }
                 } else {
-                    here::print_to_text((u32)text_buffer, (u32)reborn_staff_text_1, entry->field_0);
+                    here::print_to_text((u32)text_buffer, (u32)reborn_staff_text_1, entry->person_id);
                     {
                         u8 file_name[256];
                         u8 file_type[256];
-                        split_path((char *)((u32)player_regen_source), (char *)made, (char *)made, (char *)((s32)file_name), (char *)((s32)file_type));
+                        split_path(player_regen_source, (char *)made, (char *)made, (char *)file_name, (char *)file_type);
                         here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 878);
                         here::show_message((u32)error_title, (u32)message_text, made);
-                        *(s32 *)&left_button_down = made;
+                        left_button_down = made;
                     }
                     return;
                 }
@@ -785,13 +785,13 @@ void T::create_reborn_staff()
         wanted = staff_count - 2;
         if (wanted > made) {
             do {
-                person = (Person *)(((T *)(s32)self)->find_best_new_staff(*(s32 *)((s32)self->staff_pool + 4)));
+                person = (Person *)((T *)self)->find_best_new_staff(*(s32 *)((s32)self->staff_pool + 4));
                 if (person == 0) {
                     break;
                 }
-                player_data = (Player *)((s32)person->player);
-                staff_data = (NonPlayer *)((*(s32 *)&non_players) + *(s32 *)(s32)self->staff_pool * 68);
-                *(s32 *)((s32)person + 105) = (s32)staff_data;
+                player_data = person->player;
+                staff_data = &non_players[*(s32 *)self->staff_pool];
+                person->non_player = staff_data;
                 if (player_data != 0) {
                     if (player_data->goalkeeper == 20) {
                         outfield_coaching = staff_data->coaching;
@@ -804,36 +804,36 @@ void T::create_reborn_staff()
                             }
                         }
                     }
-                    balance_staff_attributes((Person *)((s32)person));
-                    employer_address = (s32)person->club;
-                    if (employer_address != 0 && here::is_managed_by_human(employer_address, 1, 1, 0, 0) == 0) {
-                        coach_club = (Club *)((s32)person->club);
+                    balance_staff_attributes(person);
+                    employer_address = person->club;
+                    if (employer_address != 0 && here::is_managed_by_human((s32)employer_address, 1, 1, 0, 0) == 0) {
+                        coach_club = person->club;
                         if ((double)person->player->current_reputation < (double)coach_club->reputation * 0.5 && here::count_club_coaches((s32)coach_club) < 5) {
                             coach_slot_offset = 0;
                             for (left = 5; left != 0; left--) {
-                                employer_base_address = (s32)person->club;
-                                coach_slot_address = coach_slot_offset + employer_base_address + 415;
-                                if (*(s32 *)(coach_slot_offset + employer_base_address + 415) == 0) {
+                                employer_base_address = person->club;
+                                coach_slot_address = coach_slot_offset + (s32)employer_base_address + 415;
+                                if (*(s32 *)(coach_slot_offset + (s32)employer_base_address + 415) == 0) {
                                     *(s32 *)coach_slot_address = (s32)person;
                                     person->club_job = 15;
                                 }
                                 coach_slot_offset += 4;
                             }
-                            if (person->club_job != 15 && (s32)get_assistant_manager((Club *)((s32)person->club)) == 0) {
-                                *(s32 *)((s32)person->club + 211) = (s32)person;
+                            if (person->club_job != 15 && get_assistant_manager(person->club) == 0) {
+                                person->club->assistant_manager = person;
                                 person->club_job = 13;
                             }
                         } else {
-                            assistant_club = (Club *)((s32)person->club);
-                            if ((double)person->player->current_reputation < (double)assistant_club->reputation * 0.75 && (s32)get_assistant_manager((Club *)((s32)assistant_club)) == 0) {
-                                *(s32 *)((s32)person->club + 211) = (s32)person;
+                            assistant_club = person->club;
+                            if ((double)person->player->current_reputation < (double)assistant_club->reputation * 0.75 && get_assistant_manager(assistant_club) == 0) {
+                                person->club->assistant_manager = person;
                                 person->club_job = 13;
                             }
                         }
                     }
                     player_current_reputation = person->player->current_reputation;
                     if (player_current_reputation > 0x1d4c) {
-                        high_current_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0);
+                        high_current_caps_floor = pow((double)(u8)person->international_caps, 2.0);
                         number_32 = (double)player_current_reputation;
                         if (high_current_caps_floor > number_32) {
                             high_current_larger = high_current_caps_floor;
@@ -849,7 +849,7 @@ void T::create_reborn_staff()
                             high_current_result = 7500.0;
                         }
                         person->non_player->current_reputation = (s32)high_current_result;
-                        high_home_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0);
+                        high_home_caps_floor = pow((double)(u8)person->international_caps, 2.0);
                         high_home_player_value = (double)person->player->home_reputation;
                         if (high_home_caps_floor > high_home_player_value) {
                             high_home_larger = high_home_caps_floor;
@@ -865,7 +865,7 @@ void T::create_reborn_staff()
                             high_home_result = 7500.0;
                         }
                         person->non_player->home_reputation = (s32)high_home_result;
-                        high_world_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0) * 0.75;
+                        high_world_caps_floor = pow((double)(u8)person->international_caps, 2.0) * 0.75;
                         number_24 = (double)person->player->world_reputation;
                         if (high_world_caps_floor > number_24) {
                             high_world_larger = high_world_caps_floor;
@@ -881,7 +881,7 @@ void T::create_reborn_staff()
                             person->non_player->world_reputation = (s32)7500.0;
                         }
                     } else if (random_below(person->ambition) != 0) {
-                        middle_current_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0);
+                        middle_current_caps_floor = pow((double)(u8)person->international_caps, 2.0);
                         number_21 = (double)person->player->current_reputation;
                         if (middle_current_caps_floor > number_21) {
                             middle_current_larger = middle_current_caps_floor;
@@ -897,7 +897,7 @@ void T::create_reborn_staff()
                             middle_current_result = 6000.0;
                         }
                         person->non_player->current_reputation = (s32)middle_current_result;
-                        middle_home_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0);
+                        middle_home_caps_floor = pow((double)(u8)person->international_caps, 2.0);
                         number_17 = (double)person->player->home_reputation;
                         if (middle_home_caps_floor > number_17) {
                             middle_home_larger = middle_home_caps_floor;
@@ -913,7 +913,7 @@ void T::create_reborn_staff()
                             middle_home_result = 6000.0;
                         }
                         person->non_player->home_reputation = (s32)middle_home_result;
-                        middle_world_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0) * 0.75;
+                        middle_world_caps_floor = pow((double)(u8)person->international_caps, 2.0) * 0.75;
                         middle_world_player_value = (double)person->player->world_reputation;
                         if (middle_world_caps_floor > middle_world_player_value) {
                             middle_world_larger = middle_world_caps_floor;
@@ -930,7 +930,7 @@ void T::create_reborn_staff()
                         }
                         person->non_player->world_reputation = new_world_reputation;
                     } else {
-                        low_current_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0);
+                        low_current_caps_floor = pow((double)(u8)person->international_caps, 2.0);
                         number_12 = (double)person->player->current_reputation;
                         if (low_current_caps_floor > number_12) {
                             low_current_larger = low_current_caps_floor;
@@ -946,7 +946,7 @@ void T::create_reborn_staff()
                             low_current_result = 4500.0;
                         }
                         person->non_player->current_reputation = (s32)low_current_result;
-                        low_home_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0);
+                        low_home_caps_floor = pow((double)(u8)person->international_caps, 2.0);
                         number_8 = (double)person->player->home_reputation;
                         if (low_home_caps_floor > number_8) {
                             low_home_larger = low_home_caps_floor;
@@ -962,7 +962,7 @@ void T::create_reborn_staff()
                             low_home_result = 4500.0;
                         }
                         person->non_player->home_reputation = (s32)low_home_result;
-                        low_world_caps_floor = pow((double)*(u8 *)((s32)person + 34), 2.0) * 0.75;
+                        low_world_caps_floor = pow((double)(u8)person->international_caps, 2.0) * 0.75;
                         number_4 = (double)person->player->world_reputation;
                         if (low_world_caps_floor > number_4) {
                             low_world_larger = low_world_caps_floor;
@@ -984,7 +984,7 @@ void T::create_reborn_staff()
                     new_world_reputation = random_below(500) + 1;
                     person->non_player->world_reputation = new_world_reputation;
                 }
-                ((T *)(s32)self)->remove_pooled_staff(*(s32 *)(s32)self->staff_pool);
+                ((T *)self)->remove_pooled_staff(*(s32 *)self->staff_pool);
                 made++;
             } while (made < wanted);
         }
@@ -1760,18 +1760,18 @@ struct T {
 
 void T::schedule_international_retirement(Person *person, s16 max_days)
 {
-    PlayerRegen *self = (PlayerRegen *)((s32)this);
+    PlayerRegen *self = (PlayerRegen *)this;
     Club *club;
     s32 j;
     s32 i;
     Held8x10t1a held8x10t1a;
     if (person != 0 && self->retirement_count != 0) {
         for (i = 0; i < self->retirement_count; i++) {
-            if (((PendingRetirement *)((s32)self->retirements + i * 26))->person_id == person->id) {
+            if ((&self->retirements[i])->person_id == person->id) {
                 if (self->retirement_count != 0) {
                     for (j = 0; j < self->retirement_count; j++) {
-                        if (((PendingRetirement *)((s32)self->retirements + j * 26))->person_id == person->id) {
-                            ((T *)(s32)self)->remove_retirement((s32)self->retirements + j * 26);
+                        if ((&self->retirements[j])->person_id == person->id) {
+                            ((T *)self)->remove_retirement((s32)&self->retirements[j]);
                             break;
                         }
                     }
@@ -1780,18 +1780,18 @@ void T::schedule_international_retirement(Person *person, s16 max_days)
             }
         }
     }
-    club = (Club *)((s32)person->club);
+    club = person->club;
     *(s32 *)&held8x10t1a = person->id;
     if (club != 0) {
         *(s32 *)((u8 *)&held8x10t1a + 4) = club->id;
     } else {
         *(s32 *)((u8 *)&held8x10t1a + 4) = -1;
     }
-    ((T *)(u32)((u8 *)&held8x10t1a + 8))->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date((s16)(here::random_below(max_days / 2) + 1))));
-    ((T *)(u32)((u8 *)&held8x10t1a + 16))->copy_date((u32)((u8 *)&held8x10t1a + 8));
+    ((T *)((u8 *)&held8x10t1a + 8))->copy_date((u32)&((Plain *)&game_date)->add_days_to_date((s16)(here::random_below(max_days / 2) + 1)));
+    ((T *)((u8 *)&held8x10t1a + 16))->copy_date((u32)((u8 *)&held8x10t1a + 8));
     *(s8 *)((u8 *)&held8x10t1a + 24) = 8;
     *(s8 *)((u8 *)&held8x10t1a + 25) = 0;
-    ((T *)(s32)self)->add_retirement((u32)(u8 *)&held8x10t1a);
+    ((T *)self)->add_retirement((u32)&held8x10t1a);
 }
 
 // fn_007a8050 plays
@@ -2020,7 +2020,7 @@ void PlayerRegen::remove_retirement(PendingRetirement *record)
         s32 index = (u32)(found - (s32)this->retirements) / 26;
         if (index < this->retirement_count - 1) {
             do {
-                ((PlayerRegen2 *)&this->retirements[index])->copy_record((PlayerRegen2 *)&this->retirements[index + 1]);
+                this->retirements[index].copy_record(&this->retirements[index + 1]);
                 index++;
             } while (index < this->retirement_count - 1);
         }
@@ -2037,24 +2037,24 @@ void PlayerRegen::remove_retirement(PendingRetirement *record)
 // fn_007a8780 exact
 struct T {
     void copy_date(u32 *, u16 *);  // fn_00417c10
-    u32 copy_record(PlayerRegen2 *);  // fn_007a8780
+    u32 copy_record(PendingRetirement *);  // fn_007a8780
 };
 
-u32 T::copy_record(PlayerRegen2 *source)  // fn_007a8780
+u32 T::copy_record(PendingRetirement *source)  // fn_007a8780
 {
-    u32 self = (u32)this;
+    PendingRetirement *self = (PendingRetirement *)this;
     u32 scratch[2];
-    u32 copied_word = source->field_0;
-    *(u32 *)self = copied_word;
-    copied_word = source->field_4;
-    *(u32 *)(self + 4) = copied_word;
-    ((T *)(u32 *)(self + 8))->copy_date(scratch, (u16 *)((s32)source + 8));
-    ((T *)(u32 *)(self + 0x10))->copy_date(scratch, (u16 *)((s32)source + 0x10));
-    u8 byte = source->field_18;
-    *(u8 *)(self + 0x18) = byte;
-    byte = source->field_19;
-    *(u8 *)(self + 0x19) = byte;
-    return self;
+    u32 copied_word = source->person_id;
+    self->person_id = copied_word;
+    copied_word = source->club_id;
+    self->club_id = copied_word;
+    ((T *)&self->announcement_day)->copy_date(scratch, (u16 *)&source->announcement_day);
+    ((T *)&self->retirement_day)->copy_date(scratch, (u16 *)&source->retirement_day);
+    u8 byte = source->reason;
+    self->reason = byte;
+    byte = source->is_announced;
+    self->is_announced = byte;
+    return (u32)self;
 }
 
 // fn_007a87d0 exact
@@ -2074,7 +2074,7 @@ void T::queue_person_for_rebirth(s32 entry)
         s32 person = (s32)&persons[person_id];
         s32 old_queue_capacity = ((PlayerRegen *)this)->queue_capacity;
         if (((PlayerRegen *)this)->queue_count == old_queue_capacity - 1) {
-            Row12_437 *drive = (Row12_437 *)resize_memory_block((s32)((PlayerRegen *)this)->rebirth_queue, old_queue_capacity * 12 + 3000);
+            RebirthQueueEntry *drive = (RebirthQueueEntry *)resize_memory_block((s32)((PlayerRegen *)this)->rebirth_queue, old_queue_capacity * 12 + 3000);
             ((PlayerRegen *)this)->rebirth_queue = drive;
             ((PlayerRegen *)this)->queue_capacity += 250;
             if (drive == 0) {
@@ -2084,7 +2084,7 @@ void T::queue_person_for_rebirth(s32 entry)
                 exit_program(-1);
             }
         }
-        ((PlayerRegen *)this)->rebirth_queue[((PlayerRegen *)this)->queue_count].field_0 = *(s32 *)entry;
+        ((PlayerRegen *)this)->rebirth_queue[((PlayerRegen *)this)->queue_count].person_id = *(s32 *)entry;
         ((PlayerRegen *)this)->rebirth_queue[((PlayerRegen *)this)->queue_count].field_4 = *(s16 *)(entry + 4);
         ((PlayerRegen *)this)->rebirth_queue[((PlayerRegen *)this)->queue_count].field_6 = *(s16 *)(entry + 6);
         ((PlayerRegen *)this)->queue_count += 1;
@@ -2145,7 +2145,7 @@ u32 T::copy_queue_entry(u8 *source)
     u8 *self = (u8 *)this;
     u32 temporary[2];
     *(u32 *)self = *(u32 *)source;
-    ((T *)(u32 *)(self + 4))->copy_date(temporary, (u16 *)(source + 4));
+    ((T *)(self + 4))->copy_date(temporary, (u16 *)(source + 4));
     return (u32)self;
 }
 
@@ -2720,7 +2720,7 @@ void PlayerRegen::write_retirement_news(NewsObject *news_item, s32 part, CompTex
                         format_text(text_buffer, retirement_news_text_37, nations[nation_index].name_gender, nations[nation_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name_gender, (s32)nations[nation_index].name, clubs[club_index].name, arguments_3);
                     }
                 } else if (frame.out_flag[1] != 0 && nation_index == -1) {
-                    format_text(text_buffer, retirement_news_text_38, *(s8 *)((s32)nations - 235), *(s8 *)((s32)nations - 235), (s32)nations - 286, arguments_3);
+                    format_text(text_buffer, retirement_news_text_38, nations[-1].name_gender, nations[-1].name_gender, (s32)nations - 286, arguments_3);
                 } else if (frame.out_flag[1] == 0 && persons[*(s32 *)&frame.out_flag[3]].club != 0) {
                     format_text(text_buffer, retirement_news_text_39, clubs[club_index].name_gender, clubs[club_index].name_gender, clubs[club_index].name, arguments_3);
                 } else {
@@ -3458,12 +3458,12 @@ void PlayerRegen::turn_player_into_staff(Person *person)
     person->joined_club.year = game_year;
     person->joined_club.day = game_date.day;
     for (s8 i = 1; i <= 64; i++) {
-        ((PlayerStats *)player_stats)->remove_language_record(person, i);
+        player_stats->remove_language_record(person, i);
     }
     contract_manager_2->remove_blocked_approaches(person, 0, 0);
     s16 language_threshold = -(person->adaptability * 10) + 200;
     for (s8 j = 1; j <= 64; j++) {
-        s16 native_language_score = ((PlayerStats *)player_stats)->get_native_language_score(person, j);
+        s16 native_language_score = player_stats->get_native_language_score(person, j);
         if (native_language_score != 0 && native_language_score >= language_threshold) {
             s32 language_excess = native_language_score - language_threshold;
             frame.text[0] = 10;
@@ -3471,7 +3471,7 @@ void PlayerRegen::turn_player_into_staff(Person *person)
             if (language_level <= 10) {
                 frame.text[0] = language_level;
             }
-            ((PlayerStats *)player_stats)->add_language_record(person, j, *(s32 *)frame.text, 1);
+            player_stats->add_language_record(person, j, *(s32 *)frame.text, 1);
         }
     }
     person->non_player->current_ability = random_below((s32)((double)person->non_player->potential_ability * 0.75)) + 1;
@@ -3807,7 +3807,7 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         if (fog_of_war_2 != 0 && is_fog_enabled != 0) {
             fog_of_war_2->clear_fog_for_person(person);
         }
-        ((PlayerStats *)player_stats)->clear_player_stats(person);
+        player_stats->clear_player_stats(person);
         staff_records->delete_person_history(person);
         discipline_manager->clear_ban_history(person);
         injury_manager->free_injury_history(person);
@@ -3859,20 +3859,20 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         person->wage = 0;
         person->value = 0;
         do {
-            ((PlayerStats *)player_stats)->remove_language_record(person, language_2);
+            player_stats->remove_language_record(person, language_2);
             language_2++;
         } while (language_2 <= 64);
         language_threshold = -(person->adaptability * 10) + 200;
         language = 1;
         do {
-            native_language_score = ((PlayerStats *)player_stats)->get_native_language_score(person, language);
+            native_language_score = player_stats->get_native_language_score(person, language);
             if (native_language_score != 0 && native_language_score >= language_threshold) {
                 level = 10;
                 language_level = (native_language_score - language_threshold) / 75;
                 if (language_level <= 10) {
                     level = language_level;
                 }
-                ((PlayerStats *)player_stats)->add_language_record(person, language, level, 1);
+                player_stats->add_language_record(person, language, level, 1);
             }
             language++;
         } while (language <= 64);
@@ -4988,7 +4988,7 @@ u32 PlayerRegen::load_retirements(char *save_file)
     s32 queue_capacity = *(s32 *)out_2 + 250;
     this->queue_capacity = queue_capacity;
     rebirth_queue = (char *)resize_memory_block((s32)this->rebirth_queue, queue_capacity * 12);
-    this->rebirth_queue = (Row12_437 *)rebirth_queue;
+    this->rebirth_queue = (RebirthQueueEntry *)rebirth_queue;
     if (rebirth_queue == 0) {
         {
             char unused_13[256];

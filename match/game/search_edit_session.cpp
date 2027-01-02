@@ -2,21 +2,21 @@
 #include "game.h"
 
 // fn_008040a0 exact
-u32 SearchEditSession::add_button(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 align, s16 font, s16 text_colour, char *text, s32 action, s32 param_c)
+u32 Scrman::add_button(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 align, s16 font, s16 text_colour, char *text, s32 action, s32 param_c)
 {
-    return ((Display *)*(s32 *)(this->display_index * 768 + (s32)this + 2044))->draw_text_box(2, 0, 0, 0, 0, column, row, style, colour, colour, align, font, text_colour, text, 0, action, param_c, table);
+    return this->seats[this->current_seat].levels[0].display->draw_text_box(2, 0, 0, 0, 0, column, row, style, colour, colour, align, font, text_colour, text, 0, action, param_c, table);
 }
 
 // fn_00804100 exact
-u32 SearchEditSession::add_label(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text)
+u32 Scrman::add_label(s32 table, s32 column, s32 row, s32 style, s16 colour, s32 font, s16 align, s16 text_colour, char *text)
 {
-    return ((Display *)*(s32 *)(this->display_index * 768 + (s32)this + 2044))->draw_text_box(1, 0, 0, 0, 0, column, row, style, colour, 0, font, align, text_colour, text, 0, 0, 0, table);
+    return this->seats[this->current_seat].levels[0].display->draw_text_box(1, 0, 0, 0, 0, column, row, style, colour, 0, font, align, text_colour, text, 0, 0, 0, table);
 }
 
 // fn_00804160 exact
-u32 SearchEditSession::add_label_from_pointer(s32 table, s32 column, s32 row_pointer, s32 style, s16 colour, s32 font, s16 align, u16 text_colour, char *text, u32 value, char *unused_text)
+u32 Scrman::add_label_from_pointer(s32 table, s32 column, s32 row_pointer, s32 style, s16 colour, s32 font, s16 align, u16 text_colour, char *text, u32 value, char *unused_text)
 {
-    return ((Display *)*(s32 *)(this->display_index * 768 + (s32)this + 2044))->draw_text_box(1, 0, 0, 0, 0, column, *(s32 *)row_pointer, style, colour, 0, font, align, text_colour, text, 0, 0, 0, table);
+    return this->seats[this->current_seat].levels[0].display->draw_text_box(1, 0, 0, 0, 0, column, *(s32 *)row_pointer, style, colour, 0, font, align, text_colour, text, 0, 0, 0, table);
 }
 
 // fn_008041c0 exact alone
@@ -163,17 +163,17 @@ s32 SearchEditSession::store_search_session()
 }
 
 // fn_008044a0 exact
-s32 SearchEditSession::select_search(s8 slot)
+s32 SearchSlot::select_search(s8 slot)
 {
-    SearchEditSession *self = this;
+    SearchSlot *self = this;
     char unused[256];
     char unused_2[256];
     if (slot < 0 || slot > 9) {
         REPORT_ERROR(search_edit_session_source, 193);
         return 0;
     }
-    self->current_search = slot;
-    self->field_3634 = 0;
+    self->current_slot_index = slot;
+    ((SearchEditSession *)self)->field_3634 = 0;
     return 1;
 }
 
@@ -336,9 +336,9 @@ struct T {
 
 s32 T::clear_search_flag()
 {
-    if (*(s8 *)((u8 *)this + cur.sel * 688 + 314) != 0) {
+    if (((SearchSlot *)this)[cur.sel].field_13a != 0) {
         save();
-        *(s8 *)((u8 *)this + cur.sel * 688 + 314) = 0;
+        ((SearchSlot *)this)[cur.sel].field_13a = 0;
         cur.flags[cur.sel] = 1;
         cur.any = 1;
     }
@@ -346,57 +346,57 @@ s32 T::clear_search_flag()
 }
 
 // fn_00804810 exact
-s32 SearchEditSession::clear_search_person()
+s32 SearchSlot::clear_search_person()
 {
-    s8 slot = this->current_search;
-    if (*(s8 *)(slot * 688 + (s32)this + 314) == 0) {
+    s8 slot = this->current_slot_index;
+    if (this[slot].field_13a == 0) {
         SearchSnapshot *backup = (SearchSnapshot *)((s32)this + 0x1b0d);
         backup->current_search = slot;
         for (s32 i = 0; i < 10; i++) {
             ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + ((s32)this - (s32)backup) + 1));
             *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + ((s32)this - (s32)backup) + 0x1ae1);
         }
-        this->field_3616 = this->is_modified;
-        this->field_361a = 1;
-        ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->set_manager_name(0);
-        this->field_1ae1[this->current_search] = 1;
-        this->is_modified = 1;
+        ((SearchEditSession *)this)->was_modified = ((SearchEditSession *)this)->is_modified;
+        ((SearchEditSession *)this)->has_undo_backup = 1;
+        ((PlayerSearch *)&this[this->current_slot_index].player_search)->set_manager_name(0);
+        ((SearchEditSession *)this)->modified_searches[this->current_slot_index] = 1;
+        ((SearchEditSession *)this)->is_modified = 1;
     }
     return 1;
 }
 
 // fn_008048e0 exact
-s32 SearchEditSession::set_search_values(s32 first, s32 second, s32 third, s32 fourth, s32 fifth)
+s32 SearchSlot::set_search_values(s32 first, s32 second, s32 third, s32 fourth, s32 fifth)
 {
     SearchSnapshot *backup = (SearchSnapshot *)((s32)this + 0x1b0d);
     s32 distance = (s32)this - (s32)backup;
-    backup->current_search = this->current_search;
+    backup->current_search = this->current_slot_index;
     for (s32 i = 0; i < 10; i++) {
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->is_modified;
-    this->field_361a = 1;
-    ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->start_scouting(first, second, third, fourth, fifth);
-    this->field_1ae1[this->current_search] = 1;
-    this->is_modified = 1;
+    ((SearchEditSession *)this)->was_modified = ((SearchEditSession *)this)->is_modified;
+    ((SearchEditSession *)this)->has_undo_backup = 1;
+    ((PlayerSearch *)&this[this->current_slot_index].player_search)->start_scouting(first, second, third, fourth, fifth);
+    ((SearchEditSession *)this)->modified_searches[this->current_slot_index] = 1;
+    ((SearchEditSession *)this)->is_modified = 1;
     return 1;
 }
 
 // fn_008049a0 exact
-s32 SearchEditSession::reset_current_search()
+s32 SearchSlot::reset_current_search()
 {
     SearchSnapshot *backup = (SearchSnapshot *)((s32)this + 0x1b0d);
     s32 distance = (s32)this - (s32)backup;
-    backup->current_search = this->current_search;
+    backup->current_search = this->current_slot_index;
     for (s32 i = 0; i < 10; i++) {
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->is_modified;
-    this->field_361a = 1;
-    ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->cancel_assignment();
-    this->field_1ae1[this->current_search] = 1;
-    this->is_modified = 1;
+    ((SearchEditSession *)this)->was_modified = ((SearchEditSession *)this)->is_modified;
+    ((SearchEditSession *)this)->has_undo_backup = 1;
+    ((PlayerSearch *)&this[this->current_slot_index].player_search)->cancel_assignment();
+    ((SearchEditSession *)this)->modified_searches[this->current_slot_index] = 1;
+    ((SearchEditSession *)this)->is_modified = 1;
     return 1;
 }

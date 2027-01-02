@@ -168,9 +168,9 @@ void draw_history_page()
                 return;
             }
         }
-        ((Display *)page_displays[current_page].display)->create_area(0, 0, 799, 599, 1, 0, 1, 0, 2, black_colour, -1);
+        page_displays[current_page].display->create_area(0, 0, 799, 599, 1, 0, 1, 0, 2, black_colour, -1);
         colour = make_pixel_colour(0, 48, 112, 0);
-        ((Display *)page_displays[current_page].display)->create_area(page_value_3, top, page_value_2, page_value, 1, 0, 1, 0, 48, colour, -1);
+        page_displays[current_page].display->create_area(page_value_3, top, page_value_2, page_value, 1, 0, 1, 0, 48, colour, -1);
         left = page_value_3 + 10;
         right = page_value_2 - 10;
         top += 10;
@@ -198,24 +198,24 @@ void draw_history_page()
         black_colour_2 = black_colour;
         style = screens.get_page_value(21) + top + 2;
         page_value_7 = screens.get_page_value(20);
-        result_3 = ((Display *)page_displays[current_page].display)->draw_text_box(1024, page_value_3 + 12, top + 2, page_value_7 + page_value_3 + 12, style, 0, 0, 1, black_colour_2, black_colour_2, 12, 2, light_grey_colour_2, text_2, 1, 0, 0, -1);
+        result_3 = page_displays[current_page].display->draw_text_box(1024, page_value_3 + 12, top + 2, page_value_7 + page_value_3 + 12, style, 0, 0, 1, black_colour_2, black_colour_2, 12, 2, light_grey_colour_2, text_2, 1, 0, 0, -1);
         if (((T *)&screens)->get_page_value(3) > 1) {
             label_left = page_value_6 + page_value_3;
             screens.draw_label(label_left, top, right, top + 34, 50, colour, 12, 3, yellow_colour, (char *)(pointer + 2), 1);
             pixel_colour = make_pixel_colour(0, -128, -1, 0);
-            area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
+            area = page_displays[current_page].display->create_area(0, 0, 0, 0, 0, 0, 0, 0, 0x200030, pixel_colour, screens.draw_button(label_left + 5, top + 5, label_left + 20, top + 25, 32, black_colour, 12, 2, yellow_colour, empty_text, 0, 0));
             entry_cursor = page_value_5;
             for (j = 0; j < ((T *)&screens)->get_page_value(3); j++) {
-                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 144, pixel_colour, yellow_colour, 1, 1, black_colour, (char *)(entry_cursor + 8), 0, 2, j, area);
+                page_displays[current_page].display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 144, pixel_colour, yellow_colour, 1, 1, black_colour, (char *)(entry_cursor + 8), 0, 2, j, area);
                 entry_cursor += 108;
             }
             top += 44;
         }
         bottom = page_value - 50;
         text_left = page_value_3 + page_value_6;
-        ((Display *)page_displays[current_page].display)->create_area(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
-        ((Display *)page_displays[current_page].display)->create_area(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
-        result = ((Display *)page_displays[current_page].display)->create_area(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
+        page_displays[current_page].display->create_area(text_left, top, right, bottom, 1, 0, 15, 0, 8, colour, -1);
+        page_displays[current_page].display->create_area(text_left, top, right, bottom, 1, 0, 15, 0, 98, colour, -1);
+        result = page_displays[current_page].display->create_area(text_left + 10, top + 10, right, page_value - 60, 1, 0, 15, 0, 1, grey_colour, -1);
         screens.set_page_value(9, result, 0);
         screens.set_page_value(10, result_3, 0);
         count = 0;
@@ -243,7 +243,7 @@ void draw_history_page()
                     }
                     char_here = *(s8 *)(count_2 + (s32)text);
                     *(s8 *)(count_2 + (s32)text) = 0;
-                    result_2 = ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, count++, 1, black_colour, 0, 1, 2, light_grey_colour, text, 0, 0, *(s32 *)(*pointer + i * 8 + 4), result);
+                    result_2 = page_displays[current_page].display->draw_text_box(1, 0, 0, 0, 0, 0, count++, 1, black_colour, 0, 1, 2, light_grey_colour, text, 0, 0, *(s32 *)(*pointer + i * 8 + 4), result);
                     if (screens.get_page_value(11) == -1) {
                         screens.set_page_value(11, result_2, 0);
                     }
@@ -263,7 +263,7 @@ void draw_history_page()
                     count_2 = 0;
                 } while (current_char != 0);
             }
-            ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, count++, 1, black_colour, 0, 1, 2, light_grey_colour, empty_text, 0, 0, *(s32 *)(*pointer + i * 8 + 4), result);
+            page_displays[current_page].display->draw_text_box(1, 0, 0, 0, 0, 0, count++, 1, black_colour, 0, 1, 2, light_grey_colour, empty_text, 0, 0, *(s32 *)(*pointer + i * 8 + 4), result);
         }
         format_text(history_file_name, ok_label);
         screens.draw_button(left, page_value - 40, right, page_value - 10, 48, grey_colour, 12, 4, light_grey_colour, history_file_name, 1, 0);
@@ -298,7 +298,7 @@ s32 respond_history_input(s16 widget)
         if (widget == -1) {
             return 0;
         }
-        s32 row_record = page_displays[current_page].display + widget * 396;
+        s32 row_record = (s32)page_displays[current_page].display + widget * 396;
         s32 row_kind = *(s32 *)(row_record + 0xba966);
         switch ((s16)row_kind != 0 ? (s16)row_kind : fallback_widget_id) {
         default:
@@ -1051,10 +1051,10 @@ void draw_history_index()
     font_height = get_font_height(3);
     bottom = frame.list_bottom;
     columns = (bottom - frame.top - 16) / font_height;
-    result = ((Display *)page_displays[current_page].display)->create_area(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
+    result = page_displays[current_page].display->create_area(110, frame.top, 780, bottom, rows, 0, (s8)columns, 0, 2, 0, -1);
     for (i = 0; i < entry_count; i = i + 1, entries = entries + 560) {
         print_to_text(text_buffer, text_format, entries + 260);
-        ((SearchEditSession *)&screens)->add_button(result, 0, i, 1, 0, 1, 3, light_grey_colour, text_buffer, 2, (s32)entries);
+        screens.add_button(result, 0, i, 1, 0, 1, 3, light_grey_colour, text_buffer, 2, (s32)entries);
     }
     page_value = screens.get_page_value(3);
     display_slot = (s32)&page_displays[current_page];

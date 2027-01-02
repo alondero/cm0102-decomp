@@ -185,7 +185,7 @@ s32 ItalyRules::check_loan_deadline_norway_rules(s32 first, s32 second, char *me
 }
 
 // fn_007947d0 exact
-void NorwayRules::send_deadline_news(Block223 *window, s8 deadline_stage, s32 year)
+void NorwayRules::send_deadline_news(TransferWindow *window, s8 deadline_stage, s32 year)
 {
     if (deadline_stage != 3) {
         Date date = ((ArgentinaRules *)window)->get_date_in_year(year);

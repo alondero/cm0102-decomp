@@ -328,7 +328,7 @@ EuropeanChampionshipQualifyingBase::~EuropeanChampionshipQualifyingBase()
 }
 
 // fn_0057d190 exact
-ScheduledRound2 *EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
+CupRound *EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out)
 {
     char unused[256];
     char unused_2[256];
@@ -340,7 +340,7 @@ ScheduledRound2 *EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s3
         }
         *(s16 *)round_count = 10;
         *(s16 *)extra_days = stage + 1001;
-        ScheduledRound2 *group_rounds = (ScheduledRound2 *)allocate(650);
+        LeagueRound *group_rounds = (LeagueRound *)allocate(650);
         if (group_rounds == 0) {
             REPORT_ERROR(euro_champ_qual_source, 187);
             return 0;
@@ -365,7 +365,7 @@ ScheduledRound2 *EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s3
         set_round_draw((s32)group_rounds, 8, 0, -1, -1, -1, 0);
         set_round_date((s32)group_rounds, 9, 7, 9, 1, 5, 1, this->year, 0);
         set_round_draw((s32)group_rounds, 9, 0, -1, -1, -1, 0);
-        return group_rounds;
+        return (CupRound *)group_rounds;
     }
     if (stage != this->runners_up_stage && stage == this->playoff_round) {
         value = 0;
@@ -374,7 +374,7 @@ ScheduledRound2 *EuroChampQual::get_round_schedule(s8 stage, s32 round_count, s3
         }
         *(s16 *)round_count = 1;
         *(s16 *)extra_days = 0;
-        ScheduledRound2 *playoff_rounds = (ScheduledRound2 *)allocate(104);
+        CupRound *playoff_rounds = (CupRound *)allocate(104);
         if (playoff_rounds == 0) {
             REPORT_ERROR(euro_champ_qual_source, 245);
             return 0;
@@ -556,7 +556,7 @@ void League::draw_qualifying_groups()
     text[8] = 8;
     s8 placed = 0;
     allocate_2 = (char *)allocate((s8)(group_total * 6) * 4);
-    this->group_slots = (Row24 *)allocate_2;
+    this->group_slots = (GroupClubSlots *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(euro_champ_qual_source, 610);
         return;
@@ -710,7 +710,7 @@ s32 League::init_group_clubs()
     s16 size = get_group_size(-1);
     this->team_count = size;
     allocate_2 = (char *)allocate(size * 59);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         split_path(euro_champ_qual_source, allocate_2, allocate_2, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 722);
@@ -768,7 +768,7 @@ u32 EuroChampQual::set_up_rules()
     p->draw_day = local_word;
     p->draw_year_offset = 0;
     slot = *(u32 (__fastcall **)(void *, u32, u32, u32, u32))(s32)(vtable + 30);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&p->round_count, (u32)&p->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(0xffffffffu, (u32)&p->round_count, (u32)&p->competition_name_id, 0);
     p->fixture_list = result;
     return 1;
 }
@@ -957,7 +957,7 @@ void EuroChampQual::finish_group_stage()
     s32 entry_offset;
     s16 group_team_count;
     s32 next_team_number;
-    Row59_446 *eliminated_team;
+    LeagueTableEntry *eliminated_team;
     s32 playoff_number;
     Preferences *playoff_read_cursor;
     s16 team_count_3;
@@ -978,7 +978,7 @@ void EuroChampQual::finish_group_stage()
     KnockoutStage *award_stage;
     s32 award_team_number;
     s32 award_team_address;
-    Row59_446 *stage_teams;
+    LeagueTableEntry *stage_teams;
     if (this->runners_up_stage == -1) {
         award_group_number = -1;
         if (this->last_group_index >= -1) {
@@ -994,7 +994,7 @@ void EuroChampQual::finish_group_stage()
                     do {
                         stage_teams = award_stage->stage_teams;
                         award_team_address = (s32)&stage_teams[award_team_number];
-                        if (stage_teams[award_team_number].field_37 != 7) {
+                        if (stage_teams[award_team_number].outcome_status != 7) {
                             staff_records->record_yearly_award((Club *)*(s32 *)award_team_address, this->competition, 1052, 100);
                             competition_manager->activate_next_competition(award_stage->stage_teams[award_team_number].club->nation);
                             saved_group_number = award_group_number;
@@ -1084,8 +1084,8 @@ void EuroChampQual::finish_group_stage()
                             playoff_read_cursor = (Preferences *)playoff_read_cursor->favourite_clubs;
                         }
                         if (playoff_number >= playoff_count) {
-                            eliminated_team = (Row59_446 *)((s32)stage_4->stage_teams + team_offset);
-                            if (eliminated_team->field_37 != 7) {
+                            eliminated_team = (LeagueTableEntry *)((s32)stage_4->stage_teams + team_offset);
+                            if (eliminated_team->outcome_status != 7) {
                                 staff_records->record_yearly_award(eliminated_team->club, this->competition, 1052, 100);
                                 competition_manager->activate_next_competition((Nation *)*(s32 *)(*(s32 *)(team_offset + (s32)stage_4->stage_teams) + 83));
                             }

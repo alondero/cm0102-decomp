@@ -600,7 +600,7 @@ void draw_send_player_screen()
         ;
     }
     draw_formatted_cell(110, 145, 780, 535, 2, 0, 16, 4, light_grey_colour, text_buffer, 0);
-    s16 panel = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)pair, 1, 0, 1, 0, -1);
+    s16 panel = page_displays[current_page].display->create_area(100, 555, 790, 590, 2, (char *)pair, 1, 0, 1, 0, -1);
     format_text(text_buffer, no_label);
     ((T *)&screens)->add_button(panel, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, (u32)text_buffer, 2, 0);
     format_text(text_buffer, yes_label);
@@ -611,7 +611,7 @@ void draw_send_player_screen()
 s32 click_send_player_screen(s32 widget)
 {
     Person *person;
-    Finance2 *balance;
+    ClubAccounts *balance;
     s32 cost;
     Club *club;
     s32 person_id = screens.get_page_value(0);
@@ -625,7 +625,7 @@ s32 click_send_player_screen(s32 widget)
     if (button == 3) {
         club = person->club;
         if (club != 0 && choice != 81) {
-            balance = (Finance2 *)finance_manager->get_club_finances(club);
+            balance = (ClubAccounts *)finance_manager->get_club_finances(club);
             if (balance != 0) {
                 switch (choice) {
                 default:
@@ -720,7 +720,7 @@ ReserveFixtureManagerObject::ReserveFixtureManagerObject(s32 date)
     check_disc();
 L9_l:;
     ;
-    *(s32 *)(self + 4) = *(s32 *)&RESERVE * 107 + *(s32 *)&competitions;
+    *(s32 *)(self + 4) = (s32)&competitions[RESERVE];
 }
 
 // fn_007e6130 exact
@@ -824,25 +824,25 @@ static __forceinline void make__a3__2(u32 v4)
 
 u32 T::create_competition_children()
 {
-    RecordUtils *self = (RecordUtils *)((s32)this);
+    RecordUtils *self = (RecordUtils *)this;
     u8 frame[12];
-    *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&RESERVE * 4) = (s32)self;
+    *(s32 *)((s32)competition_objects + RESERVE * 4) = (s32)self;
     s32 first = (u32)new New0;
     self->field_a3 = first;
-    *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&_B_INTERNATIONAL * 4) = first;
+    *(s32 *)((s32)competition_objects + _B_INTERNATIONAL * 4) = first;
     s32 second = (u32)new New2;
     self->field_a7 = second;
-    *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&UNDER_21_INTERNATIONAL * 4) = second;
-    s32 table = *(s32 *)&competition_objects;
-    s32 parent = *(s32 *)(table + *(s32 *)&FRENCH_FIRST_DIVISION * 4);
+    *(s32 *)((s32)competition_objects + UNDER_21_INTERNATIONAL * 4) = second;
+    s32 table = (s32)competition_objects;
+    s32 parent = *(s32 *)(table + FRENCH_FIRST_DIVISION * 4);
     if (parent != 0) {
-        *(s32 *)(table + *(s32 *)&FRENCH_CFA * 4) = *(s32 *)(parent + 238);
-        *(s32 *)(*(s32 *)&competition_objects + *(s32 *)&FRENCH_LOWER_DIVISION * 4) = *(s32 *)(*(s32 *)(*(s32 *)&competition_objects + *(s32 *)&FRENCH_FIRST_DIVISION * 4) + 242);
-        table = *(s32 *)&competition_objects;
+        *(s32 *)(table + FRENCH_CFA * 4) = *(s32 *)(parent + 238);
+        *(s32 *)((s32)competition_objects + FRENCH_LOWER_DIVISION * 4) = *(s32 *)(*(s32 *)((s32)competition_objects + FRENCH_FIRST_DIVISION * 4) + 242);
+        table = (s32)competition_objects;
     }
-    s32 other = *(s32 *)(table + *(s32 *)&SPANISH_FIRST_DIVISION * 4);
+    s32 other = *(s32 *)(table + SPANISH_FIRST_DIVISION * 4);
     if (other != 0) {
-        *(s32 *)(table + *(s32 *)&SPANISH_LOWER_DIVISION * 4) = *(s32 *)(other + 238);
+        *(s32 *)(table + SPANISH_LOWER_DIVISION * 4) = *(s32 *)(other + 238);
     }
     return table;
 }

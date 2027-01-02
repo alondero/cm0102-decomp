@@ -31,14 +31,14 @@ void NationAwards::run_daily_awards_australia_rules(Date *date)
 }
 
 // fn_00412c20 exact
-void AustraliaRules2::present_season_awards()
+void NationAwards::present_season_awards()
 {
     Person *player = (Person *)staff_records->find_manager_of_month(AUSTRALIAN_NATIONAL_SOCCER_LEAGUE);
     if (player != 0) {
-        ((MonthAward *)*(s32 *)(this->month_awards + 4))->record_winner(player->id, player->club->id, staff_records->current_month, staff_records->current_year);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 4))->record_winner(player->id, player->club->id, staff_records->current_month, staff_records->current_year);
     }
-    ((MonthAward *)*(s32 *)(this->month_awards + 8))->pick_month_winner(this->field_a, -1);
-    ((MonthAward *)*(s32 *)(this->month_awards + 12))->pick_month_winner(this->field_a, 21);
+    ((MonthAward *)*(s32 *)((s32)this->awards + 8))->pick_month_winner((Nation *)this->month_ratings, -1);
+    ((MonthAward *)*(s32 *)((s32)this->awards + 12))->pick_month_winner((Nation *)this->month_ratings, 21);
 }
 
 // fn_00412c80 exact
@@ -106,7 +106,7 @@ AustraliaTransferRulesObject::AustraliaTransferRulesObject(u32 a, u32 b, u32 c, 
 // fn_00412db0 exact
 extern "C" s32 *memset(s32 *, s32, u32);
 
-void AwardManager2::clear_info_block(s32 value, s32 info)
+void AwardManager::clear_info_block(s32 value, s32 info)
 {
     memset((s32 *)info, -1, 42);
     *(s8 *)(info + 2) = 6;
@@ -133,8 +133,8 @@ s32 ItalyRules::check_loan_deadline(s32 first, s32 second, char *message, s32 re
 TeamAward *TeamAward::construct_team_award(s32 first_value, s32 second_value, s32 name_index, s16 value_a, s16 value_b, s32 competition_id, char *text, s32 award_value)
 {
     TeamAward *self = this;
-    self->field_0 = construct_team_award_text_1;
-    self->field_5 = (s32)&((Row101 *)all_awards)[name_index];
+    self->vtable = construct_team_award_text_1;
+    self->field_5 = (s32)&((AwardDefinition *)all_awards)[name_index];
     if (competition_id != -1) {
         self->division = &competitions[competition_id];
     } else {
@@ -149,15 +149,15 @@ TeamAward *TeamAward::construct_team_award(s32 first_value, s32 second_value, s3
 }
 
 // fn_00412ec0 exact
-void AwardManager2::ignore_call(s32 first, s32 second, s32 third)
+void AwardManager::ignore_call(s32 first, s32 second, s32 third)
 {
 }
 
 // fn_00412ed0 exact
-AwardManager2 *AwardManager2::scalar_delete(s8 flags)
+AwardManager *AwardManager::scalar_delete(s8 flags)
 {
-    AwardManager2 *self = this;
-    self->field_0 = construct_team_award_text_1;
+    AwardManager *self = this;
+    self->field_0 = (u32)construct_team_award_text_1;
     if ((s8)(flags & 1) != 0) {
         delete_object((s32)self);
     }
@@ -165,7 +165,7 @@ AwardManager2 *AwardManager2::scalar_delete(s8 flags)
 }
 
 // fn_00412ef0 exact
-void AwardManager2::reset_vtable()
+void AwardManager::reset_vtable()
 {
     u32 *dst = (u32 *)this;
     *dst = (u32)construct_team_award_text_1;
@@ -339,28 +339,28 @@ struct T {
 
 s32 T::construct_award_manager(s32 load_path)
 {
-    s32 self = (s32)this;
+    AwardManager *self = (AwardManager *)this;
     check_disc();
 L9_l:;
     ;
-    memset((s32 *)(self + 28), 0, 64);
-    *(s32 *)(self + 220) = 0;
-    *(s32 *)self = (s32)(u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)construct_award_manager_text_1)), 74);
-    *(s32 *)(self + 4) = (s32)(u32)new FileListObject((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)construct_award_manager_text_2)), 517);
-    *(s32 *)(self + 20) = 0;
-    *(s16 *)(self + 24) = 0;
-    *(s16 *)(self + 26) = 0;
+    memset((s32 *)((s32)self + 28), 0, 64);
+    self->field_dc = 0;
+    self->field_0 = (u32)new FileListObject((s32)build_file_path(data_folder, construct_award_manager_text_1), 74);
+    self->team_award_list = (u32)new FileListObject((s32)build_file_path(data_folder, construct_award_manager_text_2), 517);
+    self->shortlists = 0;
+    self->shortlist_count = 0;
+    self->field_1a = 0;
     if (load_path == 0 || ((T *)self)->load_awards(load_path) == 0) {
         ((T *)self)->create_nation_awards(0);
         free_city_table_database();
-        *(s32 *)(self + 16) = (s32)(u32)new YearRatingsObject(year_day(Date(20, 5, 2001, -1)), 0);
-        *(s32 *)(self + 12) = (s32)(u32)new YearRatingsObject(364, 0);
+        self->recent_ratings = (s32)new YearRatingsObject(year_day(Date(20, 5, 2001, -1)), 0);
+        self->year_ratings = (YearRatings *)new YearRatingsObject(364, 0);
     }
-    return self;
+    return (s32)self;
 }
 
 // fn_00413410 plays
-void AwardManager2::destroy_award_manager()
+void AwardManager::destroy_award_manager()
 {
     s32 *self = (s32 *)this;
     NationAwards *nation_awards;
@@ -518,29 +518,29 @@ struct UsaAwardsObject { u8 body[0x17]; UsaAwardsObject(u32); };  // fn_00906980
 struct WalesAwardsObject { u8 body[0x17]; WalesAwardsObject(u32); };  // fn_0090ead0
 struct WorldCupAwardsObject { u8 body[0x17]; WorldCupAwardsObject(u32); };  // fn_0092fc10
 
-void AwardManager2::create_nation_awards(char *input)
+void AwardManager::create_nation_awards(char *input)
 {
-    AwardManager2 *self = this;
+    AwardManager *self = this;
     char *stream;
-    self->nation_awards = (char *)allocate_zeroed(0x1eu, 4u);
+    self->nation_awards = (AwardManager *)allocate_zeroed(0x1eu, 4u);
     stream = input;
-    *(u32 *)self->nation_awards = (u32)new WorldCupAwardsObject((u32)stream);
+    self->nation_awards->field_0 = (u32)new WorldCupAwardsObject((u32)stream);
     if (IRISH_PLAYER_OF_THE_MONTH != 0xffffffffu) {
-        *(u32 *)((u32)self->nation_awards + 0x04u) = (u32)new InternationalAwardsObject((u32)stream);
+        self->nation_awards->team_award_list = (u32)new InternationalAwardsObject((u32)stream);
     } else {
-        *(u32 *)((u32)self->nation_awards + 0x04u) = (u32)new OldInternationalAwardsObject((u32)stream);
+        self->nation_awards->team_award_list = (u32)new OldInternationalAwardsObject((u32)stream);
     }
     if (is_continent_selected(&continents[(u32)EUROPE]) != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x08u) = (u32)new EuropeanAwardsObject((u32)stream);
+        self->nation_awards->nation_awards = (AwardManager *)new EuropeanAwardsObject((u32)stream);
     }
     if (nations[(u32)ARGENTINA].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x0cu) = (u32)new ArgentinaAwardsObject((u32)stream);
+        self->nation_awards->year_ratings = (YearRatings *)new ArgentinaAwardsObject((u32)stream);
     }
     if (nations[(u32)BELGIUM].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x10u) = (u32)new BelgiumAwardsObject((u32)stream);
+        self->nation_awards->recent_ratings = (u32)new BelgiumAwardsObject((u32)stream);
     }
     if (nations[(u32)BRAZIL].league_selected != 0) {
-        *(u32 *)((u32)self->nation_awards + 0x14u) = (u32)new BrazilAwardsObject((u32)stream);
+        self->nation_awards->shortlists = (u32)new BrazilAwardsObject((u32)stream);
     }
     if (nations[(u32)DENMARK].league_selected != 0) {
         *(u32 *)((u32)self->nation_awards + 0x18u) = (u32)new DanishAwardsObject((u32)stream);

@@ -173,50 +173,50 @@ struct FriendlyManagerObject : CompetitionObject {  // fn_005c1f80_005c22d0
 FriendlyManagerObject::FriendlyManagerObject()
     : CompetitionObject()
 {
-    s32 self = (s32)this;
-    *(s8 *)(self + 68) = -1;
+    Friendly *self = (Friendly *)this;
+    self->field_44 = -1;
     check_disc();
     ;
-    *(s32 *)(self + 4) = *(s32 *)&FRIENDLY * 107 + *(s32 *)&competitions;
-    *(s16 *)(self + 175) = *(s32 *)&competition_count_2 - 127;
+    self->competition = &competitions[FRIENDLY];
+    self->first_friendly_competition_id = competition_count_2 - 127;
     Date date(24, 5, 1998, -1);
     Date date_2(3, 0, 1998, -1);
-    *(s16 *)(self + 0x34e8) = *(s16 *)&date;
-    *(s16 *)(self + 0x34ea) = *(s16 *)&date_2;
-    *(s32 *)(self + 0x34c8) = 0;
-    *(s32 *)(self + 0x34cc) = 0;
-    *(s32 *)(self + 0x34d0) = 0;
-    *(s32 *)(self + 0x34d4) = 0;
-    *(s32 *)(self + 0x34d8) = 0;
-    *(s32 *)(self + 0x34e0) = 0;
-    *(s32 *)(self + 0x34e4) = 0;
+    self->summer_list_build_day = *(s16 *)&date;
+    self->field_34ea = *(s16 *)&date_2;
+    self->friendly_records = 0;
+    self->day_list = 0;
+    self->match_list = 0;
+    self->friendly_list = 0;
+    self->release_dates = 0;
+    self->release_date_count = 0;
+    self->release_date_capacity = 0;
     ((T *)self)->init_friendly_schedule_table();
     ((T *)self)->init_friendly_nation_list();
     ((T *)self)->init_friendly_rivals();
-    s32 memory = allocate(*(s32 *)&nation_count * 4);
-    *(s32 *)(self + 0x34f6) = memory;
+    s32 memory = allocate(nation_count * 4);
+    self->entry_lists = memory;
     if (memory == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(friendly_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 105);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else if (((T *)self)->load_friendly_state(1) == 0) {
         for (s32 i = 0; i < 127; i++) {
-            *(s32 *)(self + 277 + i * 105 - 100) = 0;
-            *(s8 *)(self + 277 + i * 105) = i;
-            *(s32 *)(self + 277 + i * 105 + 1) = 0;
+            *(s32 *)((s32)self + 277 + i * 105 - 100) = 0;
+            *(s8 *)((s32)self + 277 + i * 105) = i;
+            *(s32 *)((s32)self + 277 + i * 105 + 1) = 0;
         }
         s32 count = 0;
-        if (*(s32 *)&nation_count > 0) {
+        if (nation_count > 0) {
             do {
                 s32 value = (u32)new ListObject();
                 count++;
-                *(s32 *)(*(s32 *)(self + 0x34f6) + count * 4 - 4) = value;
-            } while (count < *(s32 *)&nation_count);
+                *(s32 *)(self->entry_lists + count * 4 - 4) = value;
+            } while (count < nation_count);
         }
     }
 }
@@ -375,7 +375,7 @@ s8 Friendly::update_friendly_day(Date *date, s32 active)
     Person *competition;
     if (active != 0) {
         s16 day = (*date).day;
-        if (day == *(u16 *)&this->field_34ea || day == this->field_34e8) {
+        if (day == *(u16 *)&this->field_34ea || day == this->summer_list_build_day) {
             competition = game_start_date_second_word;
             *(s32 *)((u8 *)&frame__28 + 24) = *(s32 *)&game_start_date;
             *(s32 *)((u8 *)&frame__28 + 28) = (s32)competition;
@@ -513,14 +513,14 @@ u32 Friendly::build_friendly_club_list()
     clubs_2 = clubs;
     for (s16 i = 0; i < club_count; i++) {
         if (is_national_team(clubs_2) == 0 && clubs_2->nation != 0) {
-            ((Row22 *)entries)[entry_count].field_0 = clubs_2->id;
-            ((Row22 *)entries)[entry_count].field_4 = 0;
-            ((Row22 *)entries)[entry_count].field_5 = clubs_2->reputation / 500;
-            ((Row22 *)entries)[entry_count].field_6 = clubs_2->nation->id;
-            ((Row22 *)entries)[entry_count].field_a = 0;
-            ((Row22 *)entries)[entry_count].field_12 = 0;
-            ((Row22 *)entries)[entry_count].field_e = -1;
-            ((Row22 *)entries)[entry_count].field_10 = -1;
+            ((FriendlyClub *)entries)[entry_count].club_id = clubs_2->id;
+            ((FriendlyClub *)entries)[entry_count].friendly_count = 0;
+            ((FriendlyClub *)entries)[entry_count].reputation_band = clubs_2->reputation / 500;
+            ((FriendlyClub *)entries)[entry_count].field_6 = clubs_2->nation->id;
+            ((FriendlyClub *)entries)[entry_count].opponents = 0;
+            ((FriendlyClub *)entries)[entry_count].booked_dates = 0;
+            ((FriendlyClub *)entries)[entry_count].earliest_day = -1;
+            ((FriendlyClub *)entries)[entry_count].latest_day = -1;
             entry_count++;
         }
         clubs_2++;
@@ -544,7 +544,7 @@ u32 Friendly::build_friendly_club_list()
     plan_friendly_matches(entries, pointers, count_2);
     plan_friendly_round(entries, pointers, count_2);
     if (entry_count > 0) {
-        s32 entry_address = (s32)&((Row22 *)entries)->field_12;
+        s32 entry_address = (s32)&((FriendlyClub *)entries)->booked_dates;
         while (count_2 != 0) {
             comp_screens = (CompScreens *)*(s32 *)(entry_address - 8);
             if (comp_screens != 0) {
@@ -582,14 +582,14 @@ struct Words2 {
     u32 at[2];
 };
 
-s32 Friendly2::is_competition_page_available(s32 club, s32 date)
+s32 Friendly::is_competition_page_available(s32 club, s32 date)
 {
     char text[8];
     Date *date_b;
-    if (club != this->field_4 && *(s32 *)club < competition_count_2 - 127) {
+    if (club != (s32)this->competition && *(s32 *)club < competition_count_2 - 127) {
         return 1;
     }
-    s32 offset = (s8)(*(s8 *)club - this->field_af) * 105 + (s32)this;
+    s32 offset = (s8)(*(s8 *)club - *(s8 *)&this->first_friendly_competition_id) * 105 + (s32)this;
     if (*(s32 *)(offset + 177) != 0) {
         date_b = (Date *)(offset + 181);
         *(Words2 *)text = *(Words2 *)date;
@@ -665,7 +665,7 @@ u32 Friendly::play_due_friendlies()
         list = 0;
         this->release_dates = 0;
         this->release_date_count = 0;
-        this->field_34e4 = 0;
+        this->release_date_capacity = 0;
     }
     return list;
 }
@@ -705,7 +705,7 @@ void T::schedule_friendly_slots(u32 friendly_entries, s32 friendly_count)
         char text_4c[24];
         u8 unused_64[12];
     } frame;
-    Friendly *self = (Friendly *)((s32)this);
+    Friendly *self = (Friendly *)this;
     s32 nations_left;
     u32 last_slot;
     u32 next_slot;
@@ -724,23 +724,23 @@ void T::schedule_friendly_slots(u32 friendly_entries, s32 friendly_count)
     s32 first_entrant_club_id;
     s32 first_entrant_club;
     s32 nation_id;
-    s32 key_nation;
+    Nation *key_nation;
     s32 first_round;
-    s32 entry_nation;
+    Nation *entry_nation;
     PlaceholderDateObject values[2];
     nation_entry = (u32)nation_season_table;
     nations_left = 35;
     while (nations_left != 0) {
-        entry_nation = *(s32 *)nation_entry;
-        if (entry_nation != 0 && *(s8 *)(entry_nation + 284) != 0) {
+        entry_nation = (Nation *)*(s32 *)nation_entry;
+        if (entry_nation != 0 && entry_nation->league_selected != 0) {
             super_cup_ref = *(s32 *)(nation_entry + 38);
             if (super_cup_ref != 0) {
-                super_cup = *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)super_cup_ref * 4);
+                super_cup = *(s32 *)((s32)competition_objects + *(s32 *)super_cup_ref * 4);
                 if (super_cup != 0 && *(s8 *)(super_cup + 67) == 1) {
-                    ((T *)(u32)(u8 *)&values)->copy_date((u32)&(Date(*(s16 *)(*(s32 *)(super_cup + 163) + 3), *(s8 *)(*(s32 *)(super_cup + 163) + 5))));
+                    ((T *)&values)->copy_date((u32)&Date(*(s16 *)(*(s32 *)(super_cup + 163) + 3), *(s8 *)(*(s32 *)(super_cup + 163) + 5)));
                     first_round = *(s32 *)(super_cup + 163);
                     if (*(s8 *)(first_round + 33) == 2) {
-                        ((T *)(u32)(u8 *)&values)->copy_date((u32)&(((Plain *)(u32)&(Date(*(s16 *)(first_round + 3), *(s8 *)(first_round + 5))))->add_days_to_date(*(s8 *)(*(s32 *)(super_cup + 163) + 34))));
+                        ((T *)&values)->copy_date((u32)&((Plain *)(u32)&Date(*(s16 *)(first_round + 3), *(s8 *)(first_round + 5)))->add_days_to_date(*(s8 *)(*(s32 *)(super_cup + 163) + 34)));
                     }
                     cup_entrants = *(s32 *)(super_cup + 167);
                     first_entrant_club = *(s32 *)cup_entrants;
@@ -769,11 +769,11 @@ void T::schedule_friendly_slots(u32 friendly_entries, s32 friendly_count)
             if ((s16)earliest_day < 3) {
                 earliest_day = 3;
             }
-            key_nation = *(s32 *)nation_entry;
+            key_nation = (Nation *)*(s32 *)nation_entry;
             *(s32 *)frame.text_4c = 0;
             *(s8 *)(frame.text_4c + 4) = 0;
             *(s8 *)(frame.text_4c + 5) = -1;
-            *(s32 *)(frame.text_4c + 6) = *(s32 *)key_nation;
+            *(s32 *)(frame.text_4c + 6) = key_nation->id;
             *(s32 *)(frame.text_4c + 10) = 0;
             *(s32 *)(frame.text_4c + 14) = 0;
             *(s32 *)(frame.text_4c + 18) = 0;
@@ -781,7 +781,7 @@ void T::schedule_friendly_slots(u32 friendly_entries, s32 friendly_count)
             found_slot = search_sorted_array((u32)frame.values_4, friendly_entries, friendly_count, 4, (u32)here::compare_friendly_by_nation);
             if (found_slot != 0) {
                 if (found_slot > friendly_entries) {
-                    nation_id = *(s32 *)*(s32 *)nation_entry;
+                    nation_id = ((Nation *)*(s32 *)nation_entry)->id;
                     do {
                         previous_slot = found_slot - 4;
                         if (*(s32 *)(*(s32 *)(found_slot - 4) + 6) != nation_id) {
@@ -796,7 +796,7 @@ void T::schedule_friendly_slots(u32 friendly_entries, s32 friendly_count)
                 if (found_slot < last_slot) {
                     do {
                         club_id = *(s32 *)*(s32 *)found_slot;
-                        if ((s32)((Club *)(*(s32 *)&clubs + club_id * 581))->nation != *(s32 *)nation_entry) {
+                        if ((s32)(&clubs[club_id])->nation != *(s32 *)nation_entry) {
                             break;
                         }
                         if (club_id == first_entrant_club_id || club_id == second_entrant_club_id) {
@@ -864,7 +864,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
         u8 unused_8c[12];
     } frame;
     u8 text[16];
-    s32 self = (s32)this;
+    Friendly *self = (Friendly *)this;
     u8 group_members[52];
 
 
@@ -879,21 +879,21 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
     u32 previous_cursor;
     s8 wanted_count;
     s8 extra_friendlies;
-    s32 member;
+    FriendlyClub *member;
     s8 max_reputation_gap;
-    s32 member_club;
-    s32 club_address;
+    Club *member_club;
+    Club *club_address;
     s32 own_club_id;
     s32 club_partway_address;
     s32 clubs_base;
-    s32 friendly_opponent;
-    s32 opponent_new_list;
-    s32 own_new_list;
+    FriendlyClub *friendly_opponent;
+    LinkedList *opponent_new_list;
+    LinkedList *own_new_list;
     s8 opponent_count_after;
     s8 opponent_count_before;
     s8 own_friendly_count;
-    s32 division;
-    s32 listed_member;
+    Competition *division;
+    FriendlyClub *listed_member;
     s32 clubs_start;
     s32 saved_season_entry;
     s32 season_entry;
@@ -909,43 +909,43 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
     s8 event_kind;
     s32 fourth_third_list;
     s32 third_opponents_address;
-    s32 third_fourth_list;
+    LinkedList *third_fourth_list;
     s32 partner_member;
     s32 fourth_partner_list;
     s32 partner_opponents_address;
-    s32 partner_fourth_list;
+    LinkedList *partner_fourth_list;
     s32 fourth_member;
     s32 first_member;
-    s32 fourth_first_list;
+    LinkedList *fourth_first_list;
     s32 first_opponents_address;
     s8 outer_index;
     s8 inner_index;
     s32 inner_member_address;
     s32 outer_member_address;
     s8 fourth_attempts;
-    s32 chosen_member;
+    FriendlyClub *chosen_member;
     u32 member_cursor;
     u32 earlier_cursor;
     s32 second_member;
     s32 third_second_list;
     s32 second_opponents_address;
-    s32 second_third_list;
+    LinkedList *second_third_list;
     s32 opening_member;
     s32 third_opening_list;
     s32 opening_opponents_address;
-    s32 opening_third_list;
+    LinkedList *opening_third_list;
     s8 third_attempts;
     s32 rival_member;
     s32 leader_member;
-    s32 rival_new_list;
+    LinkedList *rival_new_list;
     s32 leader_opponents_address;
-    s32 leader_new_list;
+    LinkedList *leader_new_list;
     s8 second_attempts;
     u32 members_end;
     s32 best_score;
     s8 member_score;
-    s32 candidate_member;
-    s32 candidate_club;
+    FriendlyClub *candidate_member;
+    Club *candidate_club;
     s8 nation_limit;
     s32 table_offset;
     s32 wanted_nation_id;
@@ -964,7 +964,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                 opening_date_word = *(s32 *)frame.text_14;
                 opening_year = *(u16 *)(frame.text_14 + 2);
                 if (opening_year >= current_year && (opening_year > current_year || (s16)opening_date_word >= *(s16 *)&game_date)) {
-                    *(Words2 *)frame.text_1c = *(Words2 *)(u32)&(((T *)((u32)&nation_season_end_dates + table_offset))->subtract_weeks_from_date(52));
+                    *(Words2 *)frame.text_1c = *(Words2 *)(u32)&((T *)((u32)&nation_season_end_dates + table_offset))->subtract_weeks_from_date(52);
                     if (date_later((u32)frame.text_1c, (u32)&game_date) == 0) {
                         keyed_nation = *(s32 *)((u32)nation_season_table + table_offset);
                         *(s32 *)frame.text_4c = 0;
@@ -996,16 +996,16 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                             members_end = entries + count * 4 - 4;
                             if (member_cursor < members_end) {
                                 do {
-                                    candidate_club = *(s32 *)g_00ae23b4 + *(s32 *)*(s32 *)member_cursor * 581;
-                                    if (*(s32 *)(candidate_club + 83) != *(s32 *)((u32)nation_season_table + table_offset) || outer_index >= nation_limit) {
+                                    candidate_club = (Club *)(*(s32 *)g_00ae23b4 + ((FriendlyClub *)*(s32 *)member_cursor)->club_id * 581);
+                                    if ((s32)candidate_club->nation != *(s32 *)((u32)nation_season_table + table_offset) || outer_index >= nation_limit) {
                                         break;
                                     }
-                                    if (here::is_managed_by_human(candidate_club, 1, 1, 0, 0) == 0) {
-                                        candidate_member = *(s32 *)member_cursor;
-                                        if (*(s32 *)(candidate_member + 18) == 0 && (*(s16 *)&game_date != ((Friendly *)self)->field_34e8 || *(s32 *)(*(s32 *)g_00ae23b4 + *(s32 *)candidate_member * 581 + 475) != INTER_TOTO_CUP)) {
-                                            member_score = random_below(*(s8 *)(candidate_member + 5));
+                                    if (here::is_managed_by_human((s32)candidate_club, 1, 1, 0, 0) == 0) {
+                                        candidate_member = (FriendlyClub *)*(s32 *)member_cursor;
+                                        if (candidate_member->booked_dates == 0 && (*(s16 *)&game_date != self->summer_list_build_day || *(s32 *)(*(s32 *)g_00ae23b4 + candidate_member->club_id * 581 + 475) != INTER_TOTO_CUP)) {
+                                            member_score = random_below(candidate_member->reputation_band);
                                             if (member_score > (s8)best_score) {
-                                                chosen_member = *(s32 *)member_cursor;
+                                                chosen_member = (FriendlyClub *)*(s32 *)member_cursor;
                                                 best_score = (u8)member_score;
                                             }
                                         }
@@ -1013,7 +1013,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                     member_cursor += 4;
                                 } while (member_cursor < members_end);
                                 if (chosen_member != 0 && random_below(10) != 0) {
-                                    *(s32 *)&group_members = chosen_member;
+                                    *(s32 *)&group_members = (s32)chosen_member;
                                     *(s32 *)((u8 *)&group_members + 4) = 0;
                                     *(s32 *)((u8 *)&group_members + 8) = 0;
                                     *(s32 *)((u8 *)&group_members + 12) = 0;
@@ -1024,20 +1024,20 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                             goto go_on_2;
                                         }
                                         second_attempts++;
-                                        *(s32 *)((u8 *)&group_members + 4) = ((T *)self)->find_friendly_opponent(chosen_member, clubs, count, (s8)(*(s8 *)(chosen_member + 5) + 1), (u32)(u8 *)&group_members);
+                                        *(s32 *)((u8 *)&group_members + 4) = ((T *)self)->find_friendly_opponent((s32)chosen_member, clubs, count, (s8)(chosen_member->reputation_band + 1), (u32)&group_members);
                                     }
                                     rival_member = *(s32 *)((u8 *)&group_members + 4);
                                 go_on_2:;
                                     leader_member = *(s32 *)&group_members;
                                     leader_opponents_address = leader_member + 10;
                                     if (*(s32 *)leader_opponents_address == 0) {
-                                        leader_new_list = (u32)new ListObject();
-                                        *(s32 *)leader_opponents_address = leader_new_list;
+                                        leader_new_list = (LinkedList *)new ListObject();
+                                        *(s32 *)leader_opponents_address = (s32)leader_new_list;
                                     }
                                     ((T *)*(s32 *)leader_opponents_address)->append_item(rival_member, 4);
                                     if (*(s32 *)(rival_member + 10) == 0) {
-                                        rival_new_list = (u32)new ListObject();
-                                        *(s32 *)(rival_member + 10) = rival_new_list;
+                                        rival_new_list = (LinkedList *)new ListObject();
+                                        *(s32 *)(rival_member + 10) = (s32)rival_new_list;
                                     }
                                     ((T *)*(s32 *)(rival_member + 10))->append_item(leader_member, 4);
                                     third_attempts = 0;
@@ -1045,14 +1045,14 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                         if (*(s32 *)((u8 *)&group_members + 8) != 0 && *(s32 *)(*(s32 *)((u8 *)&group_members + 8) + 18) == 0) {
                                             break;
                                         }
-                                        *(s32 *)((u8 *)&group_members + 8) = ((T *)self)->find_friendly_opponent(chosen_member, clubs, count, (s8)(*(s8 *)(chosen_member + 5) + 1), (u32)(u8 *)&group_members);
+                                        *(s32 *)((u8 *)&group_members + 8) = ((T *)self)->find_friendly_opponent((s32)chosen_member, clubs, count, (s8)(chosen_member->reputation_band + 1), (u32)&group_members);
                                         third_attempts++;
                                     }
                                     opening_member = *(s32 *)&group_members;
                                     opening_opponents_address = opening_member + 10;
                                     if (*(s32 *)(opening_member + 10) == 0) {
-                                        opening_third_list = (u32)new ListObject();
-                                        *(s32 *)opening_opponents_address = opening_third_list;
+                                        opening_third_list = (LinkedList *)new ListObject();
+                                        *(s32 *)opening_opponents_address = (s32)opening_third_list;
                                     }
                                     ((T *)*(s32 *)opening_opponents_address)->append_item(*(s32 *)((u8 *)&group_members + 8), 4);
                                     if (*(s32 *)(*(s32 *)((u8 *)&group_members + 8) + 10) == 0) {
@@ -1063,8 +1063,8 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                     second_member = *(s32 *)((u8 *)&group_members + 4);
                                     second_opponents_address = second_member + 10;
                                     if (*(s32 *)(second_member + 10) == 0) {
-                                        second_third_list = (u32)new ListObject();
-                                        *(s32 *)second_opponents_address = second_third_list;
+                                        second_third_list = (LinkedList *)new ListObject();
+                                        *(s32 *)second_opponents_address = (s32)second_third_list;
                                     }
                                     ((T *)*(s32 *)second_opponents_address)->append_item(*(s32 *)((u8 *)&group_members + 8), 4);
                                     if (*(s32 *)(*(s32 *)((u8 *)&group_members + 8) + 10) == 0) {
@@ -1077,15 +1077,15 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                         if (*(s32 *)((u8 *)&group_members + 12) != 0 && *(s32 *)(*(s32 *)((u8 *)&group_members + 12) + 18) == 0) {
                                             break;
                                         }
-                                        *(s32 *)((u8 *)&group_members + 12) = ((T *)self)->find_friendly_opponent(chosen_member, clubs, count, (s8)(*(s8 *)(chosen_member + 5) + 1), (u32)(u8 *)&group_members);
+                                        *(s32 *)((u8 *)&group_members + 12) = ((T *)self)->find_friendly_opponent((s32)chosen_member, clubs, count, (s8)(chosen_member->reputation_band + 1), (u32)&group_members);
                                         fourth_attempts++;
                                     }
                                     outer_index = 0;
-                                    outer_member_address = (u32)(u8 *)&group_members;
+                                    outer_member_address = (u32)&group_members;
                                     fourth_member = *(s32 *)((u8 *)&group_members + 12);
                                     do {
                                         inner_index = 0;
-                                        inner_member_address = (u32)(u8 *)&group_members;
+                                        inner_member_address = (u32)&group_members;
                                         do {
                                             if (outer_index != inner_index && *(s32 *)outer_member_address == *(s32 *)inner_member_address) {
                                                 *(s32 *)inner_member_address = 0;
@@ -1105,15 +1105,15 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                         }
                                         ((T *)*(s32 *)first_opponents_address)->append_item(fourth_member, 4);
                                         if (*(s32 *)(fourth_member + 10) == 0) {
-                                            fourth_first_list = (u32)new ListObject();
-                                            *(s32 *)(fourth_member + 10) = fourth_first_list;
+                                            fourth_first_list = (LinkedList *)new ListObject();
+                                            *(s32 *)(fourth_member + 10) = (s32)fourth_first_list;
                                         }
                                         ((T *)*(s32 *)(fourth_member + 10))->append_item(first_member, 4);
                                         partner_member = *(s32 *)((u8 *)&group_members + 4);
                                         partner_opponents_address = partner_member + 10;
                                         if (*(s32 *)(partner_member + 10) == 0) {
-                                            partner_fourth_list = (u32)new ListObject();
-                                            *(s32 *)partner_opponents_address = partner_fourth_list;
+                                            partner_fourth_list = (LinkedList *)new ListObject();
+                                            *(s32 *)partner_opponents_address = (s32)partner_fourth_list;
                                         }
                                         ((T *)*(s32 *)partner_opponents_address)->append_item(*(s32 *)((u8 *)&group_members + 12), 4);
                                         if (*(s32 *)(*(s32 *)((u8 *)&group_members + 12) + 10) == 0) {
@@ -1123,8 +1123,8 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                         ((T *)*(s32 *)(*(s32 *)((u8 *)&group_members + 12) + 10))->append_item(partner_member, 4);
                                         third_opponents_address = *(s32 *)((u8 *)&group_members + 8) + 10;
                                         if (*(s32 *)(*(s32 *)((u8 *)&group_members + 8) + 10) == 0) {
-                                            third_fourth_list = (u32)new ListObject();
-                                            *(s32 *)third_opponents_address = third_fourth_list;
+                                            third_fourth_list = (LinkedList *)new ListObject();
+                                            *(s32 *)third_opponents_address = (s32)third_fourth_list;
                                         }
                                         ((T *)*(s32 *)third_opponents_address)->append_item(*(s32 *)((u8 *)&group_members + 12), 4);
                                         if (*(s32 *)(*(s32 *)((u8 *)&group_members + 12) + 10) == 0) {
@@ -1136,7 +1136,7 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                                         if (random_below(2) == 0) {
                                             event_kind = 2;
                                         }
-                                        ((T *)self)->schedule_friendly_event((u32)(u8 *)&group_members, 4, event_kind);
+                                        ((T *)self)->schedule_friendly_event((u32)&group_members, 4, event_kind);
                                     }
                                 }
                             }
@@ -1189,58 +1189,58 @@ void T::plan_friendly_matches(s32 clubs, u32 entries, s32 count)
                         saved_season_entry = season_entry;
                         if (entry_cursor < cursor_end) {
                             do {
-                                listed_member = *(s32 *)entry_cursor;
+                                listed_member = (FriendlyClub *)*(s32 *)entry_cursor;
                                 clubs_start = *(s32 *)g_00ae23b4;
-                                if (*(s32 *)(*(s32 *)listed_member * 581 + clubs_start + 83) != *(s32 *)saved_season_entry) {
+                                if (*(s32 *)(listed_member->club_id * 581 + clubs_start + 83) != *(s32 *)saved_season_entry) {
                                     break;
                                 }
-                                if (here::is_managed_by_human(clubs_start + *(s32 *)listed_member * 581, 1, 1, 0, 0) == 0) {
+                                if (here::is_managed_by_human(clubs_start + listed_member->club_id * 581, 1, 1, 0, 0) == 0) {
                                     clubs_base = *(s32 *)g_00ae23b4;
-                                    if (*(s16 *)&game_date != (u16)*(s16 *)(self + 0x34e8) || *(s32 *)(*(s32 *)*(s32 *)entry_cursor * 581 + clubs_base + 475) != INTER_TOTO_CUP) {
-                                        member = *(s32 *)entry_cursor;
-                                        if (*(s32 *)(member + 10) == 0) {
-                                            own_club_id = *(s32 *)member;
+                                    if (*(s16 *)&game_date != (u16)(s16)self->summer_list_build_day || *(s32 *)(((FriendlyClub *)*(s32 *)entry_cursor)->club_id * 581 + clubs_base + 475) != INTER_TOTO_CUP) {
+                                        member = (FriendlyClub *)*(s32 *)entry_cursor;
+                                        if (member->opponents == 0) {
+                                            own_club_id = member->club_id;
                                             club_partway_address = clubs_base + own_club_id;
-                                            club_address = own_club_id * 580 + club_partway_address;
-                                            division = *(s32 *)(club_address + 87);
+                                            club_address = (Club *)(own_club_id * 580 + club_partway_address);
+                                            division = club_address->division;
                                             member_club = club_address;
-                                            if (division != 0 && *(s32 *)((*(s32 *)&competition_objects) + *(s32 *)division * 4) != 0 && *(s8 *)(member + 4) <= 4 && random_below(3) != 0) {
-                                                *(s32 *)frame.text_14 = ((T *)self)->pick_friendly_partner_nation(member_club);
+                                            if (division != 0 && *(s32 *)((s32)competition_objects + division->id * 4) != 0 && member->friendly_count <= 4 && random_below(3) != 0) {
+                                                *(s32 *)frame.text_14 = ((T *)self)->pick_friendly_partner_nation((s32)member_club);
                                                 if (*(s32 *)frame.text_14 != 0) {
-                                                    max_reputation_gap = *(s16 *)(member_club + 128) / 500 + (random_below(2) + 1);
+                                                    max_reputation_gap = member_club->reputation / 500 + (random_below(2) + 1);
                                                     extra_friendlies = random_below(2);
-                                                    own_friendly_count = *(s8 *)(member + 4);
+                                                    own_friendly_count = member->friendly_count;
                                                     wanted_count = extra_friendlies + 3;
                                                     *(s8 *)(frame.text_4 + 4) = 0;
                                                     if (own_friendly_count < wanted_count) {
                                                         do {
-                                                            friendly_opponent = ((T *)self)->find_friendly_opponent_in_nation(member, entries, count, max_reputation_gap, *(s32 *)frame.text_14);
+                                                            friendly_opponent = (FriendlyClub *)((T *)self)->find_friendly_opponent_in_nation((s32)member, entries, count, max_reputation_gap, *(s32 *)frame.text_14);
                                                             if (friendly_opponent == 0) {
                                                                 break;
                                                             }
                                                             opponent_count_before = *(s8 *)(frame.text_4 + 4);
                                                             opponent_count_after = opponent_count_before + 1;
-                                                            frame.values_64[opponent_count_before] = friendly_opponent;
+                                                            frame.values_64[opponent_count_before] = (s32)friendly_opponent;
                                                             *(s8 *)(frame.text_4 + 4) = opponent_count_after;
-                                                            if (*(s32 *)(member + 10) == 0) {
-                                                                own_new_list = (u32)new ListObject();
-                                                                *(s32 *)(member + 10) = own_new_list;
+                                                            if (member->opponents == 0) {
+                                                                own_new_list = (LinkedList *)new ListObject();
+                                                                member->opponents = own_new_list;
                                                             }
-                                                            ((T *)*(s32 *)(member + 10))->append_item(friendly_opponent, 4);
-                                                            if ((s32)((FriendlyClub *)friendly_opponent)->opponents == 0) {
-                                                                opponent_new_list = (u32)new ListObject();
-                                                                *(s32 *)(friendly_opponent + 10) = opponent_new_list;
+                                                            ((T *)member->opponents)->append_item((s32)friendly_opponent, 4);
+                                                            if (friendly_opponent->opponents == 0) {
+                                                                opponent_new_list = (LinkedList *)new ListObject();
+                                                                friendly_opponent->opponents = opponent_new_list;
                                                             }
-                                                            ((T *)(s32)((FriendlyClub *)friendly_opponent)->opponents)->append_item(member, 4);
-                                                            *(s8 *)(member + 4) += 1;
-                                                            ((FriendlyClub *)friendly_opponent)->friendly_count += 1;
+                                                            ((T *)friendly_opponent->opponents)->append_item((s32)member, 4);
+                                                            member->friendly_count += 1;
+                                                            friendly_opponent->friendly_count += 1;
                                                             max_reputation_gap = (s32)((double)max_reputation_gap * 0.8);
                                                             if (max_reputation_gap < 1) {
                                                                 max_reputation_gap = 10;
                                                             }
-                                                        } while (*(s8 *)(member + 4) < wanted_count);
+                                                        } while (member->friendly_count < wanted_count);
                                                         if (*(s8 *)(frame.text_4 + 4) > 1) {
-                                                            ((T *)self)->schedule_friendly_pairs(*(s32 *)entry_cursor, (u32)frame.values_64, *(s8 *)(s32 *)(frame.text_4 + 4));
+                                                            ((T *)self)->schedule_friendly_pairs(*(s32 *)entry_cursor, (u32)frame.values_64, *(s8 *)(frame.text_4 + 4));
                                                         }
                                                     }
                                                     saved_season_entry = season_entry;
@@ -1299,7 +1299,7 @@ struct T {
 
 u32 T::schedule_friendly_event(s32 clubs, s8 club_count, s8 kind)
 {
-    s32 self = (s32)this;
+    Friendly *self = (Friendly *)this;
     u8 club_list[16];
     s32 was_scheduled;
     s8 days_after;
@@ -1341,10 +1341,10 @@ u32 T::schedule_friendly_event(s32 clubs, s8 club_count, s8 kind)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(friendly_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 3864);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     case 0:
     case 3:
@@ -1357,14 +1357,14 @@ u32 T::schedule_friendly_event(s32 clubs, s8 club_count, s8 kind)
     if (latest_day >= target_day) {
         was_scheduled = 0;
     } else {
-        Date event_date = ((T *)(self + 167))->add_days_to_date(target_day);
-        if (target_day - latest_day > 6 && ((T *)(u32)(u8 *)&event_date)->weekday() != 5) {
+        Date event_date = ((T *)((s32)self + 167))->add_days_to_date(target_day);
+        if (target_day - latest_day > 6 && ((T *)&event_date)->weekday() != 5) {
             do {
-                ((T *)(u32)(u8 *)&event_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&event_date)->subtract_days_from_date(1)));
-            } while (((T *)(u32)(u8 *)&event_date)->weekday() != 5);
+                ((T *)&event_date)->copy_date((u32)&((Plain *)&event_date)->subtract_days_from_date(1));
+            } while (((T *)&event_date)->weekday() != 5);
         }
         s32 clubs_base = *(s32 *)g_00ae23b4;
-        s32 club = *(s32 *)*(s32 *)clubs * 581 + clubs_base;
+        Club *club = (Club *)(*(s32 *)*(s32 *)clubs * 581 + clubs_base);
         if (club_count > 0) {
             s32 clubs_to_copy = club_count;
             s32 list_cursor = (u32)club_list;
@@ -1378,11 +1378,11 @@ u32 T::schedule_friendly_event(s32 clubs, s8 club_count, s8 kind)
         if (kind == 1) {
             here::format_text((u32)text_buffer, (u32)schedule_friendly_event_text_1);
             g_00de1f7c = 0;
-            friendly_slot = ((T *)self)->create_friendly_slot(club, 1, (u32)(u8 *)&event_date, 0, 1, 0, 1, club_count, (u32)club_list, (u32)text_buffer);
+            friendly_slot = ((T *)self)->create_friendly_slot((s32)club, 1, (u32)&event_date, 0, 1, 0, 1, club_count, (u32)club_list, (u32)text_buffer);
         } else {
             here::format_text((u32)text_buffer, (u32)schedule_friendly_event_text_2);
             g_00de1f7c = 0;
-            friendly_slot = ((T *)self)->create_friendly_slot(club, kind, (u32)(u8 *)&event_date, 3, 1, 0, 0, club_count, (u32)club_list, (u32)text_buffer);
+            friendly_slot = ((T *)self)->create_friendly_slot((s32)club, kind, (u32)&event_date, 3, 1, 0, 0, club_count, (u32)club_list, (u32)text_buffer);
         }
         ((T *)self)->add_friendly_news_club(friendly_slot);
         if (club_count > 0) {
@@ -1417,10 +1417,10 @@ u32 T::schedule_friendly_event(s32 clubs, s8 club_count, s8 kind)
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
-                split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                split_path(friendly_source, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 3864);
                 here::show_message((u32)error_title, (u32)message_text, 0);
-                *(s32 *)&left_button_down = 0;
+                left_button_down = 0;
             }
         case 0:
         case 3:
@@ -1429,19 +1429,19 @@ u32 T::schedule_friendly_event(s32 clubs, s8 club_count, s8 kind)
             days_after = 1;
             break;
         }
-        Date end_date = ((T *)(u32)(u8 *)&event_date)->add_days_to_date(days_after);
-        Date booked_date = *(Date *)(s32 *)&event_date;
-        while (date_later((u32)(u8 *)&end_date, (u32)(u8 *)&booked_date) != 0) {
+        Date end_date = ((T *)&event_date)->add_days_to_date(days_after);
+        Date booked_date = event_date;
+        while (date_later((u32)&end_date, (u32)&booked_date) != 0) {
             if (club_count > 0) {
                 s32 clubs_to_book = club_count;
                 s32 booking_cursor = clubs;
                 do {
-                    ((T *)*(s32 *)(*(s32 *)booking_cursor + 18))->append_item((u32)(u8 *)&booked_date, 8);
+                    ((T *)*(s32 *)(*(s32 *)booking_cursor + 18))->append_item((u32)&booked_date, 8);
                     booking_cursor += 4;
                     clubs_to_book--;
                 } while (clubs_to_book != 0);
             }
-            ((T *)(u32)(u8 *)&booked_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&booked_date)->add_days_to_date(1)));
+            ((T *)&booked_date)->copy_date((u32)&((Plain *)&booked_date)->add_days_to_date(1));
         }
         was_scheduled = 1;
     }
@@ -1484,20 +1484,20 @@ inline void *operator new(unsigned int, void *place) { return place; }
 u32 T::schedule_friendly_pairs(FriendlyClub *entry, s32 opponent_entries, s8 friendly_total)
 {
     u8 text[16];
-    s32 self = (s32)this;
+    Friendly *self = (Friendly *)this;
     u8 clash_window_start[8];
     s32 opponents_left;
-    s32 new_opponent_list;
-    s32 new_club_list;
-    s32 friendly_match;
-    s32 away_club;
-    s32 home_club;
+    LinkedList *new_opponent_list;
+    LinkedList *new_club_list;
+    ClubRecords2 *friendly_match;
+    Club *away_club;
+    Club *home_club;
     s32 date_is_free;
     s32 booked_date;
     s8 date_clashes;
     s32 clash_end_second_word;
     s32 clash_end_address;
-    s32 booked_list;
+    LinkedList *booked_list;
     s16 booking_span;
     s16 earliest_day;
     s16 opponent_earliest_day;
@@ -1530,19 +1530,19 @@ u32 T::schedule_friendly_pairs(FriendlyClub *entry, s32 opponent_entries, s8 fri
     while (1) {
         if (date_attempts < 5) {
             earliest_day += here::random_below(last_start_day - earliest_day);
-            ((T *)(u32)(u8 *)&match_date)->copy_date((u32)&(((Plain *)(self + 167))->add_days_to_date(earliest_day)));
-            ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)(u32)(u8 *)&match_date)->add_days_to_date(booking_span)));
-            booked_list = (s32)entry->booked_dates;
+            ((T *)&match_date)->copy_date((u32)&((Plain *)((s32)self + 167))->add_days_to_date(earliest_day));
+            ((T *)(u8 *)&date_2)->copy_date((u32)&((Plain *)&match_date)->add_days_to_date(booking_span));
+            booked_list = entry->booked_dates;
             if (booked_list != 0) {
-                *(s32 *)(booked_list + 10) = (s32)((LinkedList *)booked_list)->head_node;
-                booked_date = ((T *)(s32)entry->booked_dates)->next_item();
+                booked_list->current_node = booked_list->head_node;
+                booked_date = ((T *)entry->booked_dates)->next_item();
                 date_is_free = 1;
                 if (booked_date != 0) {
                     do {
-                        *(Words2 *)clash_window_start = *(Words2 *)(u32)&(((T *)(u32)(u8 *)&match_date)->subtract_days_from_date(2));
+                        *(Words2 *)clash_window_start = *(Words2 *)(u32)&((T *)&match_date)->subtract_days_from_date(2);
                         date_clashes = 1;
                         if (date_earlier((u32)clash_window_start, booked_date) == 0) {
-                            Date result_2 = ((T *)(u32)(u8 *)&date_2)->add_days_to_date(2);
+                            Date result_2 = ((T *)(u8 *)&date_2)->add_days_to_date(2);
                             clash_end_address = (u32)&result_2;
                             clash_end_second_word = *(s32 *)(clash_end_address + 4);
                             *(s32 *)&(*(u8 (*)[8])(text + 8)) = *(s32 *)clash_end_address;
@@ -1555,7 +1555,7 @@ u32 T::schedule_friendly_pairs(FriendlyClub *entry, s32 opponent_entries, s8 fri
                             date_is_free = 0;
                             break;
                         }
-                        booked_date = ((T *)(s32)entry->booked_dates)->next_item();
+                        booked_date = ((T *)entry->booked_dates)->next_item();
                     } while (booked_date != 0);
                 }
                 date_attempts++;
@@ -1569,29 +1569,29 @@ u32 T::schedule_friendly_pairs(FriendlyClub *entry, s32 opponent_entries, s8 fri
             break;
         }
     }
-    home_club = *(s32 *)&clubs + entry->club_id * 581;
+    home_club = &clubs[entry->club_id];
     if (friendly_total > 0) {
         opponents_left = friendly_total;
         do {
-            away_club = *(s32 *)&clubs + *(s32 *)*(s32 *)opponent_entries * 581;
-            if (((T *)self)->can_play_friendly_on_date((u32)(u8 *)&match_date, away_club, 0) != 0) {
-                friendly_match = ((T *)self)->add_friendly_match(home_club, (u32)(u8 *)&match_date, away_club, 0);
+            away_club = &clubs[*(s32 *)*(s32 *)opponent_entries];
+            if (((T *)self)->can_play_friendly_on_date((u32)&match_date, (s32)away_club, 0) != 0) {
+                friendly_match = (ClubRecords2 *)((T *)self)->add_friendly_match((s32)home_club, (u32)&match_date, (s32)away_club, 0);
                 if (friendly_match != 0) {
-                    ((T *)self)->queue_friendly_news(friendly_match);
-                    if ((s32)entry->booked_dates == 0) {
-                        new_club_list = (u32)new ListObject();
-                        *(s32 *)((s32)entry + 18) = new_club_list;
+                    ((T *)self)->queue_friendly_news((s32)friendly_match);
+                    if (entry->booked_dates == 0) {
+                        new_club_list = (LinkedList *)new ListObject();
+                        entry->booked_dates = new_club_list;
                     }
                     if (*(s32 *)(*(s32 *)opponent_entries + 18) == 0) {
-                        new_opponent_list = (u32)new ListObject();
-                        *(s32 *)(*(s32 *)opponent_entries + 18) = new_opponent_list;
+                        new_opponent_list = (LinkedList *)new ListObject();
+                        *(s32 *)(*(s32 *)opponent_entries + 18) = (s32)new_opponent_list;
                     }
-                    ((T *)(s32)entry->booked_dates)->append_item((u32)(u8 *)&match_date, 8);
-                    ((T *)*(s32 *)(*(s32 *)opponent_entries + 18))->append_item((u32)(u8 *)&match_date, 8);
+                    ((T *)entry->booked_dates)->append_item((u32)&match_date, 8);
+                    ((T *)*(s32 *)(*(s32 *)opponent_entries + 18))->append_item((u32)&match_date, 8);
                 }
             }
             opponent_entries += 4;
-            ((T *)(u32)(u8 *)&match_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&match_date)->add_days_to_date(2)));
+            ((T *)&match_date)->copy_date((u32)&((Plain *)&match_date)->add_days_to_date(2));
             opponents_left--;
         } while (opponents_left != 0);
     }
@@ -1800,7 +1800,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
     if (previous_release_dates != 0) {
         free_memory((s32)previous_release_dates);
     }
-    this->field_34e4 = 100;
+    this->release_date_capacity = 100;
     this->release_date_count = 0;
     this->next_release_index = 0;
     new_release_dates = (char *)allocate(2000);
@@ -1873,7 +1873,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                                                             break;
                                                         }
                                                         friendly_opponent = this->find_friendly_opponent(match, clubs_2, count, range_days, 0);
-                                                        if (friendly_opponent == 0 || (match->field_5 > friendly_opponent->field_5 ? schedule_friendly_match(match, friendly_opponent, match) : schedule_friendly_match(match, match, friendly_opponent)) != 0) {
+                                                        if (friendly_opponent == 0 || (match->reputation_band > friendly_opponent->reputation_band ? schedule_friendly_match(match, friendly_opponent, match) : schedule_friendly_match(match, match, friendly_opponent)) != 0) {
                                                             range_days = (s32)((double)range_days * 0.8);
                                                             if (range_days < 1) {
                                                                 range_days = 1;
@@ -2027,7 +2027,7 @@ FriendlyClub *Friendly::find_friendly_opponent(FriendlyClub *club, char *entries
                     continue;
                 }
             }
-            if (*(s16 *)&game_date == this->field_34e8 && club_4->euro_flag == INTER_TOTO_CUP) {
+            if (*(s16 *)&game_date == this->summer_list_build_day && club_4->euro_flag == INTER_TOTO_CUP) {
                 continue;
             }
             entry_earliest = entry->earliest_day;
@@ -2139,7 +2139,7 @@ FriendlyClub *Friendly::find_friendly_opponent_in_nation(FriendlyClub *club, cha
                     break;
                 }
                 club_2 = &clubs_2[result->club_id];
-                if (result->field_5 <= max_reputation_gap && (*(s16 *)&game_date != this->field_34e8 || club_2->euro_flag != INTER_TOTO_CUP) && club_3 != club_2) {
+                if (result->reputation_band <= max_reputation_gap && (*(s16 *)&game_date != this->summer_list_build_day || club_2->euro_flag != INTER_TOTO_CUP) && club_3 != club_2) {
                     opponent_list = result->opponents;
                     if (opponent_list != 0) {
                         opponent_list->current_node = opponent_list->head_node;
@@ -2285,8 +2285,8 @@ void Friendly::queue_friendly_news(u32 entry)
         *(s8 *)((s32)entry + 24) = 2;
         if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)((s32)entry + 16)) != 0 || ((T *)news_manager)->does_club_have_human_manager(*(s32 *)((s32)entry + 20)) != 0) {
             Message news(6, 0);
-            ((NewsObject *)&news)->set_value(0, *(s32 *)*(s32 *)((s32)entry + 16));
-            ((NewsObject *)&news)->set_value(1, *(s32 *)*(s32 *)((s32)entry + 20));
+            ((NewsObject *)&news)->set_value(0, ((Club *)*(s32 *)((s32)entry + 16))->id);
+            ((NewsObject *)&news)->set_value(1, ((Club *)*(s32 *)((s32)entry + 20))->id);
             ((NewsObject *)&news)->set_value(2, *(s32 *)*(s32 *)((s32)entry + 12));
             ((NewsObject *)&news)->set_value(3, *(s16 *)entry);
             ((NewsObject *)&news)->set_value(4, *(u16 *)((s32)entry + 2));
@@ -2639,14 +2639,14 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
     Nation *nation_b;
     Nation *nation_a;
     Club *home_club;
-    home_club = (Club *)*(s32 *)((s32)date + 12);
+    home_club = (Club *)date[1].leap;
     away_club = (Club *)*(s32 *)(date + 2);
     if (home_club == away_club) {
-        away_club = (Club *)*(s32 *)((s32)date + 20);
+        away_club = (Club *)date[2].leap;
     }
     if (home_club != 0) {
         if (away_club != 0 && *(s8 *)(date + 3) == 1 && (is_managed_by_human(away_club, 0, 1, 0, 0) == 0 || allow_human != 0)) {
-            club_3 = (Club *)*(s32 *)((s32)date + 12);
+            club_3 = (Club *)date[1].leap;
             if (club_3->nation == 0 || away_club->nation == 0) {
                 *(s8 *)(date + 3) = 4;
             }
@@ -2691,12 +2691,12 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
             }
             Message message(7, 0);
             ((NewsObject *)&message)->set_value(0, ((Club *)*(s32 *)(date + 2))->id);
-            ((NewsObject *)&message)->set_value(1, ((Club *)*(s32 *)((s32)date + 20))->id);
-            ((NewsObject *)&message)->set_value(2, *(s32 *)*(s32 *)((s32)date + 12));
+            ((NewsObject *)&message)->set_value(1, ((Club *)date[2].leap)->id);
+            ((NewsObject *)&message)->set_value(2, *(s32 *)date[1].leap);
             ((NewsObject *)&message)->set_value(3, (*date).day);
             ((NewsObject *)&message)->set_value(4, (u16)date->year);
             ((NewsObject *)&message)->set_value(5, *(s8 *)(date + 3));
-            news_manager->send_to_club((char *)&message, (Club *)*(s32 *)((s32)date + 12));
+            news_manager->send_to_club((char *)&message, (Club *)date[1].leap);
         }
         if (*(s8 *)(date + 3) == 3) {
             competition = this->competition;
@@ -2770,7 +2770,7 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
                 this->friendly_list->current_node = this->friendly_list->head_node;
             }
         } else {
-            friendly_entry = find_friendly_entry((*date).day, date->year, (Club *)*(s32 *)((s32)date + 20), (Club *)*(s32 *)(date + 2));
+            friendly_entry = find_friendly_entry((*date).day, date->year, (Club *)date[2].leap, (Club *)*(s32 *)(date + 2));
             if (friendly_entry != 0) {
                 if (*(s8 *)(date + 3) == 3) {
                     *(s8 *)(friendly_entry + 24) = 3;
@@ -2983,7 +2983,7 @@ s32 Friendly::find_friendly_entry(s16 a1, s16 a2, Club *a3, Club *a4)
 }
 
 // fn_005c6830 exact
-Row25 *Friendly::find_current_page_slot()
+FriendlyTournament *Friendly::find_current_page_slot()
 {
     Friendly *base_2 = this;
     s32 table_byte = (s32)current_page;
@@ -3009,13 +3009,13 @@ Row25 *Friendly::find_current_page_slot()
         if (*(u32 *)((u32)(base + 105 * (u32)i) + 0xda) == 0) {
             continue;
         }
-        return (Row25 *)(base + 105 * (u32)i + 0xb1);
+        return (FriendlyTournament *)(base + 105 * (u32)i + 0xb1);
     }
     return 0;
 }
 
 // fn_005c68b0 exact
-Row25 *Friendly::find_news_item_for_page()
+FriendlyTournament *Friendly::find_news_item_for_page()
 {
     Friendly *self = this;
     LinkedList *list;
@@ -3037,7 +3037,7 @@ Row25 *Friendly::find_news_item_for_page()
     item = (u32 *)self->friendly_records->next_item();
     while (item) {
         if (item[3] == target && item[2]) {
-            return (Row25 *)item;
+            return (FriendlyTournament *)item;
         }
         item = (u32 *)self->friendly_records->next_item();
     }
@@ -3045,7 +3045,7 @@ Row25 *Friendly::find_news_item_for_page()
 }
 
 // fn_005c6920 exact
-Row25 *Friendly::find_fixture_for_page()
+FriendlyTournament *Friendly::find_fixture_for_page()
 {
     Friendly *self = this;
     LinkedList *list;
@@ -3066,7 +3066,7 @@ Row25 *Friendly::find_fixture_for_page()
     u32 item = self->day_list->next_item();
     while (item) {
         if (*(u32 *)item == target && *(u32 *)(item + 0x103)) {
-            return (Row25 *)item;
+            return (FriendlyTournament *)item;
         }
         item = self->day_list->next_item();
     }
@@ -3179,12 +3179,12 @@ inline s32 after(const When &a, const When &b) { if (a.year > b.year) return 1; 
 
 u32 T::can_play_friendly_on_date(s32 date, Club *club, s8 kind)
 {
-    Friendly *self = (Friendly *)((s32)this);
+    Friendly *self = (Friendly *)this;
     u8 frame__0[8];
     s32 end_year;
     s32 slot_offset;
     s8 league_index;
-    s32 nation;
+    Nation *nation;
     s8 days_before;
     Date date_2;
     Date date_3;
@@ -3210,20 +3210,20 @@ u32 T::can_play_friendly_on_date(s32 date, Club *club, s8 kind)
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(friendly_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 3864);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     go_on:;
         days_before = 1;
     go_on_2:;
-        ((T *)(u32)(u8 *)&date_2)->copy_date((u32)&(((Plain *)date)->subtract_days_from_date(1)));
-        ((T *)(u32)(u8 *)&date_3)->copy_date((u32)&(((Plain *)date)->add_days_to_date(days_before)));
-        if (kind != 0 && is_national_team((Club *)((s32)club)) == 0) {
-            nation = (s32)club->nation;
-            if (nation != 0 && ((Nation *)nation)->league_selected != 0) {
-                league_index = here::find_nation_slot_key_nation(nation);
+        ((T *)&date_2)->copy_date((u32)&((Plain *)date)->subtract_days_from_date(1));
+        ((T *)&date_3)->copy_date((u32)&((Plain *)date)->add_days_to_date(days_before));
+        if (kind != 0 && is_national_team(club) == 0) {
+            nation = club->nation;
+            if (nation != 0 && nation->league_selected != 0) {
+                league_index = here::find_nation_slot_key_nation((s32)nation);
                 end_year = *(s32 *)((u8 *)&date_3 + 2);
                 slot_offset = league_index * 72;
                 {
@@ -3241,7 +3241,7 @@ u32 T::can_play_friendly_on_date(s32 date, Club *club, s8 kind)
         }
         end_year = *(s32 *)((u8 *)&date_3 + 2);
     go_on_3:;
-        if (((T *)*(s32 *)&fixture_manager)->collect_club_fixtures(*(s32 *)&date_2, *(s32 *)((u8 *)&date_2 + 2), *(s32 *)&date_3, end_year, club->id, (u32)(u8 *)&list, -1, -2, -1) != 0) {
+        if (((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&date_2, *(s32 *)((u8 *)&date_2 + 2), *(s32 *)&date_3, end_year, club->id, (u32)&list, -1, -2, -1) != 0) {
             return 0;
         }
         return 1;
@@ -3497,16 +3497,16 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
     u8 text_2[64];
     u8 text_3[24];
     u8 text_4[32];
-    s32 self = (s32)this;
+    Friendly *self = (Friendly *)this;
     u8 frame__128[8];
     u8 frame__f0[48];
     u8 frame__d8[8];
-    s32 saved_this;
+    Friendly *saved_this;
     s32 saved_tournament_index;
     u8 text_5[8];
     s8 result;
     s32 found_tournament;
-    s32 current_second_word;
+    Person *current_second_word;
     s32 deadline_address;
     s32 current_date_word;
     u16 deadline_year;
@@ -3539,23 +3539,23 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
     s32 slot_date_word;
     s32 day_slot;
     s32 slot_leap_word;
-    s32 day_entry_list;
+    LinkedList *day_entry_list;
     s32 friendly_entry;
     s16 wanted_year;
     s16 day_after_year;
     s16 day_before_year;
     Friendly *manager_again;
-    s32 entry_other_club;
-    s32 entry_first_club;
+    Club *entry_other_club;
+    Club *entry_first_club;
     s32 match_date_word;
     s32 match_leap_word;
     s32 date_leap_again;
     s32 date_leap_copy;
     s32 entry_leap_word;
     s32 entry_date_word;
-    s32 friendly_list;
+    LinkedList *friendly_list;
     s32 other_index;
-    s32 other_start_date;
+    Date *other_start_date;
     s32 other_offset;
     s8 other_length;
     s8 new_length;
@@ -3576,7 +3576,7 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
     *(s32 *)tournament_out = 0;
     date_index = 0;
     *(s32 *)friendly_entry_out = 0;
-    *&saved_this = self;
+    saved_this = self;
     *(s32 *)day_entry_out = 0;
     if ((s16)count > 0) {
         date_word = *(s32 *)date;
@@ -3596,11 +3596,11 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
     *(s32 *)text_5 = 0;
     while (1) {
         tournament_offset = (s16)tournament_index * 105;
-        if (*(s32 *)(tournament_offset + self + 177) != 0) {
+        if (*(s32 *)(tournament_offset + (s32)self + 177) != 0) {
             club_index = 0;
             while (club_index < 4) {
-                if (*(s32 *)(tournament_offset + club_index * 4 + self + 198) == club) {
-                    tournament_type = *(s8 *)(tournament_offset + self + 189);
+                if (*(s32 *)(tournament_offset + club_index * 4 + (s32)self + 198) == club) {
+                    tournament_type = *(s8 *)(tournament_offset + (s32)self + 189);
                     switch ((s32)tournament_type) {
                     case 1:
                     case 10:
@@ -3618,10 +3618,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                         {
                             u8 file_name[256];
                             u8 file_type[256];
-                            split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                            split_path(friendly_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 3864);
                             here::show_message((u32)error_title, (u32)message_text, 0);
-                            *(s32 *)&left_button_down = 0;
+                            left_button_down = 0;
                         }
                         days_after_start = 1;
                         break;
@@ -3632,16 +3632,16 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                         days_after_start = 1;
                         break;
                     }
-                    start_date_word = *(s32 *)(tournament_offset + self + 181);
-                    start_leap_word = *(s32 *)(tournament_offset + self + 185);
+                    start_date_word = *(s32 *)(tournament_offset + (s32)self + 181);
+                    start_leap_word = *(s32 *)(tournament_offset + (s32)self + 185);
                     *(s32 *)&(*(u8 (*)[16])(text_3 + 8)) = start_date_word;
                     *(s32 *)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 4) = start_leap_word;
                     *(s32 *)&(*(u8 (*)[24])(text_4 + 8)) = start_date_word;
                     *(s32 *)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 4) = start_leap_word;
-                    ((T *)(u32)(u8 *)&(*(u8 (*)[16])(text_3 + 8)))->copy_date((u32)&(((T *)(u32)(u8 *)&(*(u8 (*)[16])(text_3 + 8)))->subtract_days_from_date(1)));
-                    ((T *)(u32)(u8 *)&(*(u8 (*)[24])(text_4 + 8)))->copy_date((u32)&(((Plain *)(u32)(u8 *)&(*(u8 (*)[24])(text_4 + 8)))->add_days_to_date(days_after_start)));
+                    ((T *)(u8 *)&(*(u8 (*)[16])(text_3 + 8)))->copy_date((u32)&((T *)(u8 *)&(*(u8 (*)[16])(text_3 + 8)))->subtract_days_from_date(1));
+                    ((T *)(u8 *)&(*(u8 (*)[24])(text_4 + 8)))->copy_date((u32)&((Plain *)(u8 *)&(*(u8 (*)[24])(text_4 + 8)))->add_days_to_date(days_after_start));
                     if (date_earlier((u32)(u8 *)&(*(u8 (*)[16])(text_3 + 8)), date) != 0 && date_later((u32)(u8 *)&(*(u8 (*)[24])(text_4 + 8)), date) != 0) {
-                        found_tournament = *(s16 *)text_5 * 105 + self;
+                        found_tournament = *(s16 *)text_5 * 105 + (s32)self;
                         *(s32 *)tournament_out = found_tournament + 177;
                         result = *(s32 *)(found_tournament + 278) == 0 ? 3 : 2;
                         return result;
@@ -3656,15 +3656,15 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
         *(s32 *)text_5 = tournament_index;
         if ((s16)tournament_index >= 127) {
             other_index = 0;
-            *&saved_tournament_index = 0;
+            saved_tournament_index = 0;
             do {
                 other_offset = (s16)other_index * 105;
-                if (*(s32 *)(other_offset + self + 177) != 0) {
+                if (*(s32 *)(other_offset + (s32)self + 177) != 0) {
                     other_club_index = 0;
                     while (other_club_index < 4) {
                         club_id_offset = other_offset + other_club_index * 4;
-                        if (*(s32 *)(club_id_offset + self + 198) == club) {
-                            other_type = *(s8 *)(other_offset + self + 189);
+                        if (*(s32 *)(club_id_offset + (s32)self + 198) == club) {
+                            other_type = *(s8 *)(other_offset + (s32)self + 189);
                             switch ((s32)other_type) {
                             case 1:
                             case 10:
@@ -3682,10 +3682,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                 {
                                     u8 file_name_1[256];
                                     u8 file_type_2[256];
-                                    split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name_1), (char *)((s32)file_type_2));
+                                    split_path(friendly_source, (char *)0, (char *)0, (char *)file_name_1, (char *)file_type_2);
                                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_1, file_type_2, 3864);
                                     here::show_message((u32)error_title, (u32)message_text, 0);
-                                    *(s32 *)&left_button_down = 0;
+                                    left_button_down = 0;
                                 }
                                 other_length = 1;
                                 break;
@@ -3713,10 +3713,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                 {
                                     u8 file_name_3[256];
                                     u8 file_type_4[256];
-                                    split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name_3), (char *)((s32)file_type_4));
+                                    split_path(friendly_source, (char *)0, (char *)0, (char *)file_name_3, (char *)file_type_4);
                                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name_3, file_type_4, 3864);
                                     here::show_message((u32)error_title, (u32)message_text, 0);
-                                    *(s32 *)&left_button_down = 0;
+                                    left_button_down = 0;
                                 }
                                 new_length = 1;
                                 break;
@@ -3727,39 +3727,39 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                 new_length = 1;
                                 break;
                             }
-                            other_start_date = other_offset + self + 181;
+                            other_start_date = (Date *)(other_offset + (s32)self + 181);
                             Date &date_2 = *new (text_4) Date(((T *)other_start_date)->subtract_days_from_date((u16)new_length + 1));
                             Date &o_frame_1a0 = *new (text_3) Date(((T *)other_start_date)->add_days_to_date((s16)(other_length + 1)));
                             if (date_earlier((u32)(u8 *)&date_2, date) != 0 && date_later((u32)(u8 *)&o_frame_1a0, date) != 0) {
                                 result = 2;
                                 return result;
                             }
-                            other_index = *&saved_tournament_index;
+                            other_index = saved_tournament_index;
                             break;
                         }
                         other_club_index++;
                     }
                 }
                 other_index++;
-                *&saved_tournament_index = other_index;
+                saved_tournament_index = other_index;
             } while ((s16)other_index < 127);
-            friendly_list = (s32)((Friendly *)self)->friendly_records;
+            friendly_list = self->friendly_records;
             if (friendly_list != 0) {
-                *(s32 *)(friendly_list + 10) = (s32)((LinkedList *)friendly_list)->head_node;
-                friendly_entry = ((T *)(s32)((Friendly *)self)->friendly_records)->next_item();
+                friendly_list->current_node = friendly_list->head_node;
+                friendly_entry = ((T *)self->friendly_records)->next_item();
                 if (friendly_entry != 0) {
                     while (1) {
-                        entry_first_club = *(s32 *)(friendly_entry + 16);
+                        entry_first_club = (Club *)*(s32 *)(friendly_entry + 16);
                         if (entry_first_club != 0) {
-                            entry_other_club = *(s32 *)(friendly_entry + 20);
+                            entry_other_club = (Club *)*(s32 *)(friendly_entry + 20);
                             if (entry_other_club != 0) {
-                                if (entry_first_club != club) {
-                                    if (entry_other_club == club) {
-                                        if (entry_first_club != club) {
+                                if ((s32)entry_first_club != club) {
+                                    if ((s32)entry_other_club == club) {
+                                        if ((s32)entry_first_club != club) {
                                             entry_other_club = entry_first_club;
                                         }
                                     } else {
-                                        friendly_entry = ((T *)(s32)((Friendly *)self)->friendly_records)->next_item();
+                                        friendly_entry = ((T *)self->friendly_records)->next_item();
                                         if (friendly_entry == 0) {
                                             break;
                                         }
@@ -3772,8 +3772,8 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                 *(s32 *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 44) = entry_leap_word;
                                 *(s32 *)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 8) = entry_date_word;
                                 *(s32 *)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 12) = entry_leap_word;
-                                ((T *)(u32)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 40))->copy_date((u32)&(((Plain *)(u32)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 40))->subtract_days_from_date(1)));
-                                ((T *)(u32)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 8))->copy_date((u32)&(((T *)(u32)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 8))->add_days_to_date(1)));
+                                ((T *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 40))->copy_date((u32)&((Plain *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 40))->subtract_days_from_date(1));
+                                ((T *)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 8))->copy_date((u32)&((T *)((u8 *)&(*(u8 (*)[16])(text_3 + 8)) + 8))->add_days_to_date(1));
                                 date_leap_copy = ((Date *)date)->leap;
                                 *(s32 *)&(*(u8 (*)[8])(text + 8)) = *(s32 *)date;
                                 *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = date_leap_copy;
@@ -3789,10 +3789,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                         *(s32 *)&frame__128 = match_date_word;
                                         *(s32 *)((u8 *)&frame__128 + 4) = match_leap_word;
                                         if (*(s16 *)((u8 *)&frame__128 + 2) == ((Date *)date)->year && (s16)match_date_word == ((Date *)date)->day) {
-                                            manager_again = (Friendly *)(*&saved_this);
-                                            if (((T *)(s32)manager_again)->can_play_friendly_on_date(date, entry_other_club, 0) == 0) {
-                                                ((T *)(s32)manager_again->friendly_records)->remove_matching_item(friendly_entry);
-                                                result = ((T *)(*(s32 *)&friendly_manager))->check_friendly_clash(club, date, tournament_out, friendly_entry_out, day_entry_out, dates, count, kind, 1);
+                                            manager_again = saved_this;
+                                            if (((T *)manager_again)->can_play_friendly_on_date(date, (s32)entry_other_club, 0) == 0) {
+                                                ((T *)manager_again->friendly_records)->remove_matching_item(friendly_entry);
+                                                result = ((T *)friendly_manager)->check_friendly_clash(club, date, tournament_out, friendly_entry_out, day_entry_out, dates, count, kind, 1);
                                                 return result;
                                             }
                                             day_before_year = *(s16 *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 42);
@@ -3808,20 +3808,20 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                         return result;
                                     }
                                 }
-                                self = *&saved_this;
+                                self = saved_this;
                             }
                         }
-                        friendly_entry = ((T *)(s32)((Friendly *)self)->friendly_records)->next_item();
+                        friendly_entry = ((T *)self->friendly_records)->next_item();
                         if (friendly_entry == 0) {
                             break;
                         }
                     }
                 }
             }
-            day_entry_list = (s32)((Friendly *)self)->day_list;
+            day_entry_list = self->day_list;
             if (day_entry_list != 0) {
-                *(s32 *)(day_entry_list + 10) = (s32)((LinkedList *)day_entry_list)->head_node;
-                day_entry = ((T *)(s32)((Friendly *)self)->day_list)->next_item();
+                day_entry_list->current_node = day_entry_list->head_node;
+                day_entry = ((T *)self->day_list)->next_item();
                 if (day_entry != 0) {
                     while (1) {
                         if (*(s32 *)day_entry == club) {
@@ -3830,7 +3830,7 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                             Date cursor_date = *(Date *)(s32 *)&date_3;
                             while (1) {
                                 cursor_year = *(s16 *)((u8 *)&cursor_date + 2);
-                                if (date_earlier((u32)(u8 *)&date_4, (u32)(u8 *)&cursor_date) == 0) {
+                                if (date_earlier((u32)(u8 *)&date_4, (u32)&cursor_date) == 0) {
                                     day_slot_count = *(s8 *)(day_entry + 8);
                                     for (i = 0; i < day_slot_count; i++) {
                                         day_slot = i * 25 + day_entry;
@@ -3854,14 +3854,14 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                                             }
                                         }
                                     }
-                                    ((T *)(u32)(u8 *)&cursor_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&cursor_date)->add_days_to_date(1)));
+                                    ((T *)&cursor_date)->copy_date((u32)&((Plain *)&cursor_date)->add_days_to_date(1));
                                 } else {
                                     break;
                                 }
                             }
-                            self = *&saved_this;
+                            self = saved_this;
                         }
-                        day_entry = ((T *)(s32)((Friendly *)self)->day_list)->next_item();
+                        day_entry = ((T *)self->day_list)->next_item();
                         if (day_entry == 0) {
                             break;
                         }
@@ -3873,12 +3873,12 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                     result = 2;
                     return result;
                 }
-                if (check_stadium != 0 && (kind == 1 || kind == 2 || kind == 0) && ((T *)(*(s32 *)&fixture_manager))->is_stadium_booked((s32)((Club *)club)->stadium, ((Date *)date)->day, ((Date *)date)->year, -1) != 0) {
+                if (check_stadium != 0 && (kind == 1 || kind == 2 || kind == 0) && ((T *)fixture_manager)->is_stadium_booked((s32)((Club *)club)->stadium, ((Date *)date)->day, ((Date *)date)->year, -1) != 0) {
                     result = 2;
                     return result;
                 }
                 today_word = *(s32 *)&game_date;
-                *(s32 *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 12) = (*(s32 *)&game_date_second_word);
+                *(s32 *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 12) = (s32)game_date_second_word;
                 *(s32 *)((u8 *)&(*(u8 (*)[56])(text_2 + 8)) + 8) = today_word;
                 Date week_before_date = ((T *)date)->subtract_days_from_date(7);
                 week_before_address = (u32)&week_before_date;
@@ -3899,16 +3899,16 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                 *(s32 *)((u8 *)&frame__f0 + 32) = *(s32 *)dates;
                 *(s32 *)((u8 *)&frame__f0 + 36) = first_date_leap_word;
                 if (date_later((u32)((u8 *)&frame__f0 + 32), date) != 0) {
-                    ((T *)(u32)(u8 *)&range_start)->copy_date(date);
-                    ((T *)(u32)(u8 *)&range_end)->copy_date((u32)&(((Plain *)dates)->subtract_days_from_date(1)));
+                    ((T *)&range_start)->copy_date(date);
+                    ((T *)&range_end)->copy_date((u32)&((Plain *)dates)->subtract_days_from_date(1));
                 } else {
                     date_count = (s16)count;
                     last_date = dates + date_count * 8 - 8;
                     *(s32 *)((u8 *)&frame__f0 + 28) = *(s32 *)(dates + date_count * 8 - 4);
                     *(s32 *)((u8 *)&frame__f0 + 24) = *(s32 *)last_date;
                     if (date_earlier((u32)((u8 *)&frame__f0 + 24), date) != 0) {
-                        ((T *)(u32)(u8 *)&range_start)->copy_date((u32)&(((Plain *)last_date)->add_days_to_date(1)));
-                        ((T *)(u32)(u8 *)&range_end)->copy_date((u32)&(((Plain *)date)->add_days_to_date(1)));
+                        ((T *)&range_start)->copy_date((u32)&((Plain *)last_date)->add_days_to_date(1));
+                        ((T *)&range_end)->copy_date((u32)&((Plain *)date)->add_days_to_date(1));
                     } else {
                         goto loop_done;
                     }
@@ -3916,12 +3916,12 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                 *(s32 *)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16) = *(s32 *)&range_start;
                 *(s32 *)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 20) = *(s32 *)((u8 *)&range_start + 4);
                 while (1) {
-                    if (date_later((u32)(u8 *)&range_end, (u32)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16)) != 0) {
+                    if (date_later((u32)&range_end, (u32)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16)) != 0) {
                         if (((T *)self)->can_play_friendly_on_date((u32)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16), club, 0) == 0) {
                             result = 2;
                             return result;
                         }
-                        ((T *)(u32)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16))->copy_date((u32)&(((Plain *)(u32)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16))->add_days_to_date(1)));
+                        ((T *)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16))->copy_date((u32)&((Plain *)((u8 *)&(*(u8 (*)[24])(text_4 + 8)) + 16))->add_days_to_date(1));
                     } else {
                         break;
                     }
@@ -3973,8 +3973,8 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                     return result;
                 }
                 current_date_word = *(s32 *)&game_date;
-                current_leap_word = (Person *)(*(s32 *)&game_date_second_word);
-                Date current_date_2 = *(Date *)(s32 *)&game_date;
+                current_leap_word = game_date_second_word;
+                Date current_date_2 = game_date;
                 Date deadline_date = ((T *)date)->subtract_days_from_date(7);
                 deadline_address = (u32)&deadline_date;
                 deadline_year = *(u16 *)(deadline_address + 2);
@@ -3993,10 +3993,10 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
                     result = 2;
                     return result;
                 }
-                current_second_word = (*(s32 *)&game_date_second_word);
+                current_second_word = game_date_second_word;
                 *(s32 *)&frame__d8 = *(s32 *)&game_date;
-                *(s32 *)((u8 *)&frame__d8 + 4) = current_second_word;
-                if (date_later((u32)(u8 *)&frame__d8, (u32)&(((T *)date)->subtract_days_from_date(7))) == 0) {
+                *(s32 *)((u8 *)&frame__d8 + 4) = (s32)current_second_word;
+                if (date_later((u32)&frame__d8, (u32)&((T *)date)->subtract_days_from_date(7)) == 0) {
                     result = 1;
                     return result;
                 }
@@ -4005,7 +4005,7 @@ u8 T::check_friendly_clash(s32 club, s32 date, s32 tournament_out, s32 friendly_
             return result;
         }
     }
-    found_tournament = *(s16 *)text_5 * 105 + self;
+    found_tournament = *(s16 *)text_5 * 105 + (s32)self;
     *(s32 *)tournament_out = found_tournament + 177;
     result = *(s32 *)(found_tournament + 278) == 0 ? 3 : 2;
     return result;
@@ -4211,7 +4211,7 @@ u32 Friendly::remove_friendly_record(Date *date, s32 clear_matches)
     if (clear_matches != 0) {
         s16 year = date->year;
         s16 day = (*date).day;
-        s32 entry = this->find_friendly_entry(day, year, (Club *)*(s32 *)((s32)date + 20), (Club *)*(s32 *)(date + 2));
+        s32 entry = this->find_friendly_entry(day, year, (Club *)date[2].leap, (Club *)*(s32 *)(date + 2));
         if (entry != 0) {
             *(s32 *)(entry + 16) = 0;
             *(s8 *)(entry + 24) = 0;
@@ -4243,7 +4243,7 @@ u32 Friendly::find_friendly_record(s32 date, Club *club)
                 fallback = record;
             }
         } else {
-            if ((s32)record->club_records == (s32)club && (record->club_record_capacity == 0 || record->club_record_count == 0) && record->field_8 != 0) {
+            if ((s32)record->club_records == (s32)club && (record->club_record_capacity == 0 || record->club_record_count == 0) && record->is_history_saved != 0) {
                 return (u32)record;
             }
         }
@@ -4333,7 +4333,7 @@ s32 Friendly::load_friendly_state(s32 flag)
             read_file((s32)&self->next_release_index, 4, 1, file);
             s32 date_count_address = (s32)&self->release_date_count;
             read_file(date_count_address, 4, 1, file);
-            s32 date_capacity_address = (s32)&self->field_34e4;
+            s32 date_capacity_address = (s32)&self->release_date_capacity;
             read_file(date_capacity_address, 4, 1, file);
             s32 date_capacity = *(s32 *)date_capacity_address;
             if (date_capacity > 0) {
@@ -4645,7 +4645,7 @@ void Friendly::save_friendly_state(s32 arg)
     write_file((s32)&this->next_release_index, 4, 1, file);
     s32 release_count_address = (s32)&this->release_date_count;
     write_file(release_count_address, 4, 1, file);
-    write_file((s32)&this->field_34e4, 4, 1, file);
+    write_file((s32)&this->release_date_capacity, 4, 1, file);
     s32 release_date_total = *(s32 *)release_count_address;
     if (release_date_total != 0) {
         release_entries = this->release_dates;
@@ -5233,7 +5233,7 @@ void Friendly::init_friendly_schedule_table()
     char *friendly_schedule_12;
     char *friendly_schedule_13;
     this->schedule_count = 200;
-    Row20_417 *table_ptr = (Row20_417 *)allocate(4000);
+    ContinentFriendlyDate *table_ptr = (ContinentFriendlyDate *)allocate(4000);
     this->friendly_schedule = table_ptr;
     if (table_ptr == 0) {
         REPORT_ERROR(friendly_source, 0x15d5);
@@ -6140,31 +6140,31 @@ void Friendly::init_friendly_schedule_table()
     friendly_record_98->continent_id = continent_52;
     friendly_record_98->competition_id = concacaf_qualifying_11;
     s32 index_1 = 105;
-    ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(6, 16, 10, 3, NORTH_AMERICA, (u32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION);
-    ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(2, 9, 5, 1, ASIA, -1);
-    ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(1, 7, 8, 1, ASIA, -1);
-    ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(2, 4, 5, 3, ASIA, (u32)WORLD_CUP_ASIAN_QUALIFYING_SECTION);
-    ((Friendly *)&this->friendly_schedule[index_1++])->set_friendly_slot(5, 13, 8, 3, ASIA, (u32)WORLD_CUP_ASIAN_QUALIFYING_SECTION);
+    (&this->friendly_schedule[index_1++])->set_friendly_slot(6, 16, 10, 3, NORTH_AMERICA, (u32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION);
+    (&this->friendly_schedule[index_1++])->set_friendly_slot(2, 9, 5, 1, ASIA, -1);
+    (&this->friendly_schedule[index_1++])->set_friendly_slot(1, 7, 8, 1, ASIA, -1);
+    (&this->friendly_schedule[index_1++])->set_friendly_slot(2, 4, 5, 3, ASIA, (u32)WORLD_CUP_ASIAN_QUALIFYING_SECTION);
+    (&this->friendly_schedule[index_1++])->set_friendly_slot(5, 13, 8, 3, ASIA, (u32)WORLD_CUP_ASIAN_QUALIFYING_SECTION);
     if (this->schedule_count < 110) {
         REPORT_ERROR(friendly_source, 0x1659);
         return;
     }
     this->schedule_count = 110;
-    this->friendly_schedule = (Row20_417 *)resize_memory_block((s32)this->friendly_schedule, 2200);
+    this->friendly_schedule = (ContinentFriendlyDate *)resize_memory_block((s32)this->friendly_schedule, 2200);
     recalc_friendly_dates();
     this->last_update_day = 400;
 }
 
 // fn_005cb9b0 exact
-u32 Friendly::set_friendly_slot(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
+u32 ContinentFriendlyDate::set_friendly_slot(u32 a, u32 b, u32 c, u32 d, u32 e, u32 f)
 {
-    Friendly *self = this;
-    self->weekday = (u8)a;
-    self->day_of_month = (u8)b;
-    self->month = (u8)c;
-    self->cycle_year = (u8)d;
-    self->continent_id = e;
-    self->competition_id = (MatchFixture *)f;
+    ContinentFriendlyDate *self = this;
+    self->field_0 = (u8)a;
+    self->field_1 = (u8)b;
+    self->field_2 = (u8)c;
+    self->field_b = (s8)(u8)d;
+    self->field_c = (s32)e;
+    self->field_10 = (s32)f;
     return e;
 }
 
@@ -6190,33 +6190,33 @@ struct T {
 
 void T::cancel_friendly_slot(MatchFixture *record)
 {
-    Friendly *self = (Friendly *)((s32)this);
-    s32 list;
+    Friendly *self = (Friendly *)this;
+    MatchFixture *list;
     s32 id;
     Club *club;
     s16 flags;
     List list_2;
     flags = record->substitute_rules & 768;
     if (flags == 256) {
-        club = (Club *)((s32)record->home_club);
+        club = record->home_club;
     } else if (flags == 512) {
-        club = (Club *)((s32)get_youth_national_team((Nation *)((s32)record->home_club->nation)));
+        club = get_youth_national_team(record->home_club->nation);
     } else {
-        ((T *)(*(s32 *)&fixture_manager))->remove_fixture((s32)record);
+        ((T *)fixture_manager)->remove_fixture((s32)record);
         return;
     }
     id = club->id;
     if (id != -1) {
         Date date(record->match_day, record->match_year);
-        ((T *)(u32)(u8 *)&date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&date)->subtract_days_from_date(1)));
-        ((T *)(*(s32 *)&fixture_manager))->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), id, (u32)(u8 *)&list_2, -1, -2, -1);
+        ((T *)&date)->copy_date((u32)&((Plain *)&date)->subtract_days_from_date(1));
+        ((T *)fixture_manager)->collect_club_fixtures(*(s32 *)&date, *(s32 *)((u8 *)&date + 2), *(s32 *)&date, *(s32 *)((u8 *)&date + 2), id, (u32)&list_2, -1, -2, -1);
         *(s32 *)((u8 *)&list_2 + 10) = *(s32 *)((u8 *)&list_2 + 2);
-        list = ((T *)(u32)(u8 *)&list_2)->next_item();
+        list = (MatchFixture *)((T *)&list_2)->next_item();
         if (list != 0) {
-            ((T *)(*(s32 *)&fixture_manager))->remove_fixture(list);
+            ((T *)fixture_manager)->remove_fixture((s32)list);
         }
     }
-    ((T *)(*(s32 *)&fixture_manager))->remove_fixture((s32)record);
+    ((T *)fixture_manager)->remove_fixture((s32)record);
 }
 
 // fn_005cbb00 plays
@@ -6373,7 +6373,7 @@ struct T {
 
 void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
 {
-    Friendly *self = (Friendly *)((s32)this);
+    Friendly *self = (Friendly *)this;
     u8 home_nation_id[4];
     u8 away_nation_id[8];
     s32 next_rank;
@@ -6383,20 +6383,20 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
     s32 outer_rank;
     s32 rank_offset;
     s32 opponent_rank;
-    s32 ranked_nation;
+    Nation *ranked_nation;
     s32 list_offset;
-    s32 opponent_nation;
+    Nation *opponent_nation;
     s32 new_fixture;
     s32 side_choice;
-    s32 opponent_team;
+    Club *opponent_team;
     s32 met_nation;
     s32 random_score;
-    s32 opponent_continent;
+    Continent *opponent_continent;
     s32 opponent_unmatched;
     s32 opponent_slot_index;
     s32 opponent_slot_continent_id;
     s32 opponent_slot_address;
-    s32 continent;
+    Continent *continent;
     s32 continent_unmatched;
     s32 slot_index;
     s32 slot_continent_id;
@@ -6404,36 +6404,36 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
     u8 slot;
     u8 competition;
     s32 fixture;
-    s32 fixtures;
+    LinkedList *fixtures;
     s32 home_id_value;
     s32 home_nation;
     s32 away_nation;
-    s32 event_date_address;
+    Date *event_date_address;
     Date window_start;
     rank_offset = 0;
     Date window_end;
-    nation_flags = allocate_zeroed(*(s32 *)&nation_count, 1);
+    nation_flags = allocate_zeroed(nation_count, 1);
     if (nation_flags == 0) {
         {
             u8 file_name[256];
             u8 file_type[256];
-            split_path((char *)((u32)friendly_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+            split_path(friendly_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
             here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 0x1738);
             here::show_message((u32)error_title, (u32)message_text, 0);
-            *(s32 *)&left_button_down = 0;
+            left_button_down = 0;
         }
     } else {
-        event_date_address = record + 3;
-        ((T *)(u32)(u8 *)&window_start)->copy_date((u32)&(((Plain *)event_date_address)->subtract_days_from_date(4)));
-        ((T *)(u32)(u8 *)&window_end)->copy_date((u32)&(((Plain *)event_date_address)->add_days_to_date(4)));
+        event_date_address = (Date *)(record + 3);
+        ((T *)&window_start)->copy_date((u32)&((Plain *)event_date_address)->subtract_days_from_date(4));
+        ((T *)&window_end)->copy_date((u32)&((Plain *)event_date_address)->add_days_to_date(4));
         while (1) {
-            if (date_earlier((u32)(u8 *)&window_end, (u32)(u8 *)&window_start) == 0) {
+            if (date_earlier((u32)&window_end, (u32)&window_start) == 0) {
                 slot = 0;
                 do {
                     competition = 0;
                     do {
-                        fixtures = ((T *)(*(s32 *)&fixture_manager))->get_fixtures_on_date((u32)(u8 *)&window_start, slot, competition);
-                        *(s32 *)(fixtures + 10) = (s32)((LinkedList *)fixtures)->head_node;
+                        fixtures = (LinkedList *)((T *)fixture_manager)->get_fixtures_on_date((u32)&window_start, slot, competition);
+                        fixtures->current_node = fixtures->head_node;
                         fixture = ((T *)fixtures)->next_item();
                         if (fixture != 0) {
                             do {
@@ -6446,8 +6446,8 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
                                         *(s32 *)&away_nation_id = *(s32 *)away_nation;
                                         *(s8 *)(home_id_value + nation_flags) = 1;
                                         *(s8 *)(*(s32 *)&away_nation_id + nation_flags) = 1;
-                                        ((T *)*(s32 *)(self->entry_lists + *(s32 *)&home_nation_id * 4))->append_item((u32)(u8 *)&away_nation_id, 4);
-                                        ((T *)*(s32 *)(self->entry_lists + *(s32 *)&away_nation_id * 4))->append_item((u32)(u8 *)&home_nation_id, 4);
+                                        ((T *)*(s32 *)(self->entry_lists + *(s32 *)&home_nation_id * 4))->append_item((u32)&away_nation_id, 4);
+                                        ((T *)*(s32 *)(self->entry_lists + *(s32 *)&away_nation_id * 4))->append_item((u32)&home_nation_id, 4);
                                     }
                                 }
                                 fixture = ((T *)fixtures)->next_item();
@@ -6457,18 +6457,18 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
                     } while (competition <= 1);
                     slot++;
                 } while (slot <= 2);
-                ((T *)(u32)(u8 *)&window_start)->copy_date((u32)&(((Plain *)(u32)(u8 *)&window_start)->add_days_to_date(1)));
+                ((T *)&window_start)->copy_date((u32)&((Plain *)&window_start)->add_days_to_date(1));
             } else {
                 break;
             }
         }
         nation_total = self->ranked_nation_count;
         if (nation_total > 0) {
-            *&nation_list_offset = 0;
-            *&next_rank = 1;
+            nation_list_offset = 0;
+            next_rank = 1;
             do {
-                ranked_nation = *(s32 *)(rank_offset + (s32)self->nations_by_reputation);
-                if (*(s8 *)(*(s32 *)ranked_nation + nation_flags) == 0) {
+                ranked_nation = (Nation *)*(s32 *)(rank_offset + (s32)self->nations_by_reputation);
+                if (*(s8 *)(ranked_nation->id + nation_flags) == 0) {
                     slot_index = 0;
                     continent_unmatched = 1;
                     if (continent_slot_count > 0) {
@@ -6478,18 +6478,18 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
                                 break;
                             }
                             slot_continent_id = *(s32 *)slot_address;
-                            if (slot_continent_id == -1 || *(s32 *)*(s32 *)(ranked_nation + 113) == slot_continent_id) {
+                            if (slot_continent_id == -1 || ranked_nation->continent->id == slot_continent_id) {
                                 continent_unmatched = 0;
                             }
                             slot_index++;
                             slot_address += 20;
                         } while (slot_index < continent_slot_count);
-                        if (continent_unmatched == 0 && !(*(s8 *)(record + 2) == 1 && (continent = *(s32 *)(ranked_nation + 113)) != 0 && *(s32 *)continent == AFRICA)) {
-                            opponent_rank = *&next_rank;
+                        if (continent_unmatched == 0 && !(*(s8 *)(record + 2) == 1 && (continent = ranked_nation->continent) != 0 && continent->id == AFRICA)) {
+                            opponent_rank = next_rank;
                             if (opponent_rank < nation_total) {
                                 while (1) {
-                                    opponent_nation = *(s32 *)((s32)self->nations_by_reputation + opponent_rank * 4);
-                                    if (*(s8 *)(*(s32 *)opponent_nation + nation_flags) == 0) {
+                                    opponent_nation = (Nation *)*(s32 *)((s32)self->nations_by_reputation + opponent_rank * 4);
+                                    if (*(s8 *)(opponent_nation->id + nation_flags) == 0) {
                                         random_score = random_below(500);
                                         opponent_slot_index = 0;
                                         opponent_unmatched = 1;
@@ -6500,34 +6500,34 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
                                                     break;
                                                 }
                                                 opponent_slot_continent_id = *(s32 *)opponent_slot_address;
-                                                if (opponent_slot_continent_id == -1 || *(s32 *)*(s32 *)(opponent_nation + 113) == opponent_slot_continent_id) {
+                                                if (opponent_slot_continent_id == -1 || opponent_nation->continent->id == opponent_slot_continent_id) {
                                                     opponent_unmatched = 0;
                                                 }
                                                 opponent_slot_index++;
                                                 opponent_slot_address += 20;
                                             } while (opponent_slot_index < continent_slot_count);
-                                            if (opponent_unmatched == 0 && !(*(s8 *)(record + 2) == 1 && (opponent_continent = *(s32 *)(opponent_nation + 113)) != 0 && *(s32 *)opponent_continent == AFRICA)) {
-                                                if ((*(s32 *)(ranked_nation + 136) >= 5 || *(s32 *)(opponent_nation + 136) >= 5) && ((T *)(s32)self)->is_friendly_rival_pair(*(s32 *)ranked_nation, *(s32 *)opponent_nation) == 0) {
-                                                    if (*(s32 *)(ranked_nation + 113) == *(s32 *)(opponent_nation + 113)) {
+                                            if (opponent_unmatched == 0 && !(*(s8 *)(record + 2) == 1 && (opponent_continent = opponent_nation->continent) != 0 && opponent_continent->id == AFRICA)) {
+                                                if ((ranked_nation->number_of_staff >= 5 || opponent_nation->number_of_staff >= 5) && ((T *)self)->is_friendly_rival_pair(ranked_nation->id, opponent_nation->id) == 0) {
+                                                    if (ranked_nation->continent == opponent_nation->continent) {
                                                         random_score += random_below(1000);
                                                     }
                                                     if (random_score > 400) {
-                                                        list_offset = *&nation_list_offset;
+                                                        list_offset = nation_list_offset;
                                                         *(s32 *)(*(s32 *)(self->entry_lists + list_offset) + 10) = *(s32 *)(*(s32 *)(self->entry_lists + list_offset) + 2);
                                                         met_nation = ((T *)*(s32 *)(self->entry_lists + list_offset))->next_item();
-                                                        while (met_nation != 0 && *(s32 *)met_nation != *(s32 *)opponent_nation) {
+                                                        while (met_nation != 0 && *(s32 *)met_nation != opponent_nation->id) {
                                                             met_nation = ((T *)*(s32 *)(self->entry_lists + list_offset))->next_item();
                                                         }
                                                         if (met_nation == 0) {
                                                             side_choice = random_below(2);
-                                                            opponent_team = (s32)get_national_team((Nation *)opponent_nation);
-                                                            new_fixture = ((T *)(s32)self)->add_friendly_match((s32)get_national_team((Nation *)ranked_nation), record + 3, opponent_team, side_choice);
+                                                            opponent_team = get_national_team(opponent_nation);
+                                                            new_fixture = ((T *)self)->add_friendly_match((s32)get_national_team(ranked_nation), record + 3, (s32)opponent_team, side_choice);
                                                             if (new_fixture != 0) {
-                                                                ((T *)(s32)self)->process_friendly_day(new_fixture, 1);
-                                                                *(s8 *)(*(s32 *)opponent_nation + nation_flags) = 1;
-                                                                *(s8 *)(nation_flags + *(s32 *)ranked_nation) = 1;
-                                                                ((T *)*(s32 *)(self->entry_lists + list_offset))->append_item(opponent_nation, 4);
-                                                                ((T *)*(s32 *)(self->entry_lists + opponent_rank * 4))->append_item(ranked_nation, 4);
+                                                                ((T *)self)->process_friendly_day(new_fixture, 1);
+                                                                *(s8 *)(opponent_nation->id + nation_flags) = 1;
+                                                                *(s8 *)(nation_flags + ranked_nation->id) = 1;
+                                                                ((T *)*(s32 *)(self->entry_lists + list_offset))->append_item((s32)opponent_nation, 4);
+                                                                ((T *)*(s32 *)(self->entry_lists + opponent_rank * 4))->append_item((s32)ranked_nation, 4);
                                                             }
                                                             break;
                                                         }
@@ -6545,10 +6545,10 @@ void T::build_friendly_day_pairs(s32 record, s16 continent_slot_count)
                         }
                     }
                 }
-                outer_rank = *&next_rank;
+                outer_rank = next_rank;
                 nation_total = self->ranked_nation_count;
-                *&next_rank = outer_rank + 1;
-                rank_offset = *&nation_list_offset += 4;
+                next_rank = outer_rank + 1;
+                rank_offset = nation_list_offset += 4;
             } while (outer_rank < nation_total);
         }
         free_memory(nation_flags);
@@ -7031,9 +7031,9 @@ void play_intro_screens()  // fn_005cccd0
 {
     u8 text[16];
     s32 i;
-    s32 shortlist_manager;
-    s32 club;
-    s32 club_address;
+    ShortlistManager *shortlist_manager;
+    Club *club;
+    Club *club_address;
     s32 sorted_club_id;
     s32 partial_club_address;
     s32 random_day_shift;
@@ -7042,8 +7042,8 @@ void play_intro_screens()  // fn_005cccd0
     u8 budget_day_counter;
     u8 next_time_of_day;
     s32 later_date_address;
-    s32 fog_manager;
-    s32 regen_manager;
+    FogOfWar *fog_manager;
+    PlayerRegen *regen_manager;
     s32 weekday_then_club_index;
     s32 squad_slots_left;
     Club *checked_club;
@@ -7070,13 +7070,13 @@ void play_intro_screens()  // fn_005cccd0
     s32 reputation_threshold;
     s16 division_reputation;
     s8 comparison_position;
-    s32 division_stats;
+    CompStats *division_stats;
     s32 division_object;
     Competition *club_division;
     s32 competition_objects_base;
     Nation *club_nation;
     u32 clubs_end;
-    u32 club_cursor;
+    Club *club_cursor;
     double position_divisor;
     s32 team_count_address;
     s32 competition_id;
@@ -7085,10 +7085,10 @@ void play_intro_screens()  // fn_005cccd0
     s32 season_club_record;
     u8 current_position;
     u8 previous_position_mark;
-    s32 rated_division_stats;
+    CompStats *rated_division_stats;
     s32 rated_competition_object;
     s32 aged_index;
-    s32 person_address;
+    Person *person_address;
     s32 previous_day_and_year;
     s16 year_now;
     s16 previous_year;
@@ -7104,15 +7104,15 @@ void play_intro_screens()  // fn_005cccd0
     s16 fixture_year;
     s32 new_person_index;
     s32 new_person_total;
-    s32 first_fixtures_competition;
+    League *first_fixtures_competition;
     Competition *member_division;
     Club *member_club;
-    s32 persons_base;
+    Person *persons_base;
     s8 no_matches_played;
     s32 announced_item;
     s16 league_team_count;
     s16 table_index;
-    s32 league_table;
+    LeagueTableEntry *league_table;
     s32 kio;
     s32 eidos;
     s32 logo;
@@ -7136,8 +7136,8 @@ void play_intro_screens()  // fn_005cccd0
     s32 logo_x;
     s32 logo_w;
     s32 start;
-    s32 sound;
-    s32 sound_c;
+    SpaCup *sound;
+    SpaCup *sound_c;
     s32 done;
     s32 start_time;
     s32 sound_b;
@@ -7148,38 +7148,38 @@ void play_intro_screens()  // fn_005cccd0
     optional_window_reset_callback = (u32)reset_optional_window;
     sound_done = 0;
     here::pump_messages();
-    logo = (s32)load_image_file((char *)((s32)build_file_path((char *)((u32)video_folder), (char *)((u32)play_intro_screens_text_1))), (char *)0);
+    logo = (s32)load_image_file(build_file_path(video_folder, play_intro_screens_text_1), (char *)0);
     if (logo != 0) {
         if (random_below(20) != 0) {
-            eidos = (s32)load_image_file((char *)((s32)build_file_path((char *)((u32)video_folder), (char *)((u32)play_intro_screens_text_2))), (char *)0);
+            eidos = (s32)load_image_file(build_file_path(video_folder, play_intro_screens_text_2), (char *)0);
             if (eidos == 0) {
                 goto go_on_2;
             }
         } else {
-            eidos = (s32)load_image_file((char *)((s32)build_file_path((char *)((u32)video_folder), (char *)((u32)play_intro_screens_text_3))), (char *)0);
+            eidos = (s32)load_image_file(build_file_path(video_folder, play_intro_screens_text_3), (char *)0);
             if (eidos == 0) {
                 goto go_on_2;
             }
         }
-        kio = (s32)load_image_file((char *)((s32)build_file_path((char *)((u32)video_folder), (char *)((u32)play_intro_screens_text_4))), (char *)0);
+        kio = (s32)load_image_file(build_file_path(video_folder, play_intro_screens_text_4), (char *)0);
         if (kio != 0) {
-            if ((*(s32 *)&sound_manager) != 0) {
-                sound_a = (u8)((T *)(*(s32 *)&sound_manager))->play_sound_file(2, (s32)build_file_path((char *)((u32)media_folder), (char *)((u32)play_intro_screens_text_5)), 0);
-                if (((T *)(*(s32 *)&sound_manager))->is_sound_playing(sound_a) != 0) {
+            if (sound_manager != 0) {
+                sound_a = (u8)((T *)sound_manager)->play_sound_file(2, (s32)build_file_path(media_folder, play_intro_screens_text_5), 0);
+                if (((T *)sound_manager)->is_sound_playing(sound_a) != 0) {
                     do {
                         here::pump_messages();
-                        if (*(s32 *)&left_button_down != 0) {
-                            ((T *)(*(s32 *)&sound_manager))->release_all_sounds();
+                        if (left_button_down != 0) {
+                            ((T *)sound_manager)->release_all_sounds();
                             free_image((char *)logo);
                             free_image((char *)eidos);
                             free_image((char *)kio);
                             free_image((char *)0);
                             goto go_on_2;
                         }
-                    } while (((T *)(*(s32 *)&sound_manager))->is_sound_playing(sound_a) != 0);
+                    } while (((T *)sound_manager)->is_sound_playing(sound_a) != 0);
                 }
-                sound_b = (u8)((T *)(*(s32 *)&sound_manager))->play_sound_file(2, (s32)build_file_path((char *)((u32)media_folder), (char *)((u32)play_intro_screens_text_6)), 0);
-                sound_done = ((T *)(*(s32 *)&sound_manager))->is_sound_playing(sound_b);
+                sound_b = (u8)((T *)sound_manager)->play_sound_file(2, (s32)build_file_path(media_folder, play_intro_screens_text_6), 0);
+                sound_done = ((T *)sound_manager)->is_sound_playing(sound_b);
             }
             logo_w = *(s32 *)logo;
             logo_h = *(s32 *)(logo + 4);
@@ -7196,13 +7196,13 @@ void play_intro_screens()  // fn_005cccd0
             }
             do {
                 if (sound_done != 0) {
-                    done = ((T *)(*(s32 *)&sound_manager))->is_sound_playing(sound_b);
+                    done = ((T *)sound_manager)->is_sound_playing(sound_b);
                 } else {
                     done = (u32)(here::get_tick_count() - start_time) < 1500;
                 }
                 if (done == 0) {
                     fade_in_screen_area(logo_x, logo_y, logo_end_x, logo_end_y, -50);
-                    sound = (*(s32 *)&sound_manager);
+                    sound = sound_manager;
                     if (sound != 0) {
                         ((T *)sound)->release_all_sounds();
                     }
@@ -7218,14 +7218,14 @@ void play_intro_screens()  // fn_005cccd0
                     if ((u32)(here::get_tick_count() - start) < 1500) {
                         do {
                             here::pump_messages();
-                        } while (*(s32 *)&left_button_down == 0 && (u32)(here::get_tick_count() - start) < 1500);
+                        } while (left_button_down == 0 && (u32)(here::get_tick_count() - start) < 1500);
                     }
                     fade_in_screen_area(eidos_x, eidos_y, eidos_end, eidos_end_y, -50);
                     goto go_on;
                 }
                 here::pump_messages();
-            } while (*(s32 *)&left_button_down == 0);
-            sound_c = (*(s32 *)&sound_manager);
+            } while (left_button_down == 0);
+            sound_c = sound_manager;
             if (sound_c != 0) {
                 ((T *)sound_c)->release_all_sounds();
             }
@@ -7243,7 +7243,7 @@ void play_intro_screens()  // fn_005cccd0
             if ((u32)(here::get_tick_count() - start_b) < 2500) {
                 do {
                     here::pump_messages();
-                    if (*(s32 *)&left_button_down != 0) {
+                    if (left_button_down != 0) {
                         fade_in_screen_area(kio_x, kio_y, kio_end, kio_end_y, -50);
                         free_image((char *)logo);
                         free_image((char *)eidos);
@@ -7267,29 +7267,29 @@ void play_intro_screens()  // fn_005cccd0
         here::close_all_screens(1);
         return;
     }
-    ((T *)(u32)(u8 *)&last_date)->copy_date((u32)&game_date);
+    ((T *)(u8 *)&last_date)->copy_date((u32)&game_date);
     if (is_starting_new_game != 0) {
         {
             List list;
-            new_person_total = *(s32 *)&person_count;
+            new_person_total = person_count;
             new_person_index = new_person_total - 16;
             if (new_person_index < new_person_total) {
                 do {
-                    persons_base = *(s32 *)&persons;
+                    persons_base = persons;
                     no_matches_played = 1;
-                    if (((Person *)(persons_base + new_person_index * 110))->classification == 1) {
-                        member_club = (Club *)((s32)((Person *)(persons_base + new_person_index * 110))->club);
+                    if ((&persons_base[new_person_index])->classification == 1) {
+                        member_club = (&persons_base[new_person_index])->club;
                         if (member_club != 0) {
-                            member_division = (Competition *)((s32)member_club->division);
+                            member_division = member_club->division;
                             if (member_division != 0) {
-                                first_fixtures_competition = *(s32 *)((*(s32 *)&competition_objects) + member_division->id * 4);
+                                first_fixtures_competition = (League *)*(s32 *)((s32)competition_objects + member_division->id * 4);
                                 if (first_fixtures_competition != 0) {
-                                    league_team_count = *(s16 *)(first_fixtures_competition + 62);
+                                    league_team_count = first_fixtures_competition->team_count;
                                     table_index = 0;
                                     if (league_team_count > 0) {
-                                        league_table = *(s32 *)(first_fixtures_competition + 177);
+                                        league_table = first_fixtures_competition->table_entries;
                                         do {
-                                            if (*(s8 *)(table_index * 59 + league_table + 17) != 0) {
+                                            if (league_table[table_index].field_11 != 0) {
                                                 no_matches_played = 0;
                                                 break;
                                             }
@@ -7299,18 +7299,18 @@ void play_intro_screens()  // fn_005cccd0
                                         no_matches_played = 1;
                                     }
                                     *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
-                                    announced_item = ((T *)(u32)(u8 *)&list)->next_item();
+                                    announced_item = ((T *)&list)->next_item();
                                     if (announced_item != 0) {
                                         do {
-                                            if (*(s32 *)announced_item == *(s32 *)*(s32 *)(first_fixtures_competition + 4)) {
+                                            if (*(s32 *)announced_item == first_fixtures_competition->competition->id) {
                                                 goto next_round;
                                             }
-                                            announced_item = ((T *)(u32)(u8 *)&list)->next_item();
+                                            announced_item = ((T *)&list)->next_item();
                                         } while (announced_item != 0);
                                     }
                                     if (no_matches_played != 0) {
                                         ((T *)first_fixtures_competition)->announce_first_fixtures(0);
-                                        ((T *)(u32)(u8 *)&list)->append_item(*(s32 *)(first_fixtures_competition + 4), 4);
+                                        ((T *)&list)->append_item((s32)first_fixtures_competition->competition, 4);
                                     }
                                 }
                             }
@@ -7318,7 +7318,7 @@ void play_intro_screens()  // fn_005cccd0
                     }
                     next_round:;
                     new_person_index++;
-                } while (new_person_index < *(s32 *)&person_count);
+                } while (new_person_index < person_count);
             }
         }
         fixture_year = 0;
@@ -7326,10 +7326,10 @@ void play_intro_screens()  // fn_005cccd0
     while (1) {
         current_year = game_year;
         if (current_year != fixture_year) {
-            ((T *)(*(s32 *)&fixture_manager))->set_fixture_year(current_year);
+            ((T *)fixture_manager)->set_fixture_year(current_year);
             fixture_year = game_year;
         }
-        managers = (HumanManager *)(*(s32 *)&human_managers);
+        managers = human_managers;
         if (managers != 0 && managers->absence_count > 0) {
             do {
                 page_index = 0;
@@ -7342,22 +7342,22 @@ void play_intro_screens()  // fn_005cccd0
                     page_index++;
                     page_depth_address += 2;
                 } while (page_index < 16);
-                ((T *)(u32)&screens)->run_screen_loop();
-            } while (((HumanManager *)(*(s32 *)&human_managers))->absence_count > 0);
+                ((T *)&screens)->run_screen_loop();
+            } while (human_managers->absence_count > 0);
         }
         new_match_day = (u32)new fn_006b3c10((u32)&game_date, time_of_day);
-        (*(s32 *)&match_day) = new_match_day;
+        match_day = (MatchDay *)new_match_day;
         ((T *)new_match_day)->show_match_day_scores();
-        ((T *)(*(s32 *)&match_day))->play_match_day();
+        ((T *)match_day)->play_match_day();
         for (competition_index = 0; competition_index < competition_count; competition_index++) {
-            competition_object = *(s32 *)((*(s32 *)&competition_objects) + competition_index * 4);
+            competition_object = *(s32 *)((s32)competition_objects + competition_index * 4);
             if (competition_object != 0) {
                 ((V14_0 *)competition_object)->call((u32)&game_date, 0);
             }
         }
-        ((T *)(*(s32 *)&staff_records))->roll_monthly_records((u32)&game_date);
-        ((T *)(*(s32 *)&match_day))->show_match_day_scores();
-        finished_match_day = (*(s32 *)&match_day);
+        ((T *)staff_records)->roll_monthly_records((u32)&game_date);
+        ((T *)match_day)->show_match_day_scores();
+        finished_match_day = (s32)match_day;
         if (finished_match_day != 0) {
             ((T *)finished_match_day)->free_match_day();
             here::delete_object(finished_match_day);
@@ -7367,32 +7367,32 @@ void play_intro_screens()  // fn_005cccd0
         *(s32 *)&(*(u8 (*)[8])(text + 8)) = previous_day_and_year;
         previous_year = *(s16 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 2);
         year_now = game_year;
-        (*(s32 *)&match_day) = 0;
+        match_day = 0;
         *(s32 *)((u8 *)&(*(u8 (*)[8])(text + 8)) + 4) = previous_leap;
         if (previous_year != year_now || (s16)previous_day_and_year != *(s16 *)&game_date || time_of_day != (*(s8 *)last_time_of_day)) {
-            person_address = *(s32 *)&persons;
-            for (aged_index = 0; aged_index < *(s32 *)&person_count; aged_index = aged_index + 1, person_address = person_address + 110) {
-                ((Person *)person_address)->age = get_age_on_date((Person *)person_address, (u32)&game_date);
+            person_address = persons;
+            for (aged_index = 0; aged_index < person_count; aged_index = aged_index + 1, person_address = person_address + 1) {
+                person_address->age = get_age_on_date(person_address, (u32)&game_date);
             }
-            ((T *)(*(s32 *)&all_transfers))->update_transfers_for_date((u32)&game_date, time_of_day);
-            ((T *)*(s32 *)&contract_manager_2)->update_contracts_daily((u32)&game_date, time_of_day, 1);
+            ((T *)all_transfers)->update_transfers_for_date((u32)&game_date, time_of_day);
+            ((T *)contract_manager_2)->update_contracts_daily((u32)&game_date, time_of_day, 1);
             if (time_of_day == 2) {
-                ((T *)(*(s32 *)&staff_note_manager))->check_due_reminders();
-                if (((T *)(u32)&game_date)->weekday() == 1) {
-                    club_cursor = *(s32 *)&clubs;
-                    clubs_end = club_cursor + *(s32 *)&club_count * 581;
-                    if (club_cursor < clubs_end) {
+                ((T *)staff_note_manager)->check_due_reminders();
+                if (((T *)&game_date)->weekday() == 1) {
+                    club_cursor = clubs;
+                    clubs_end = (u32)&club_cursor[club_count];
+                    if ((u32)club_cursor < clubs_end) {
                         do {
-                            rated_club_division = (Competition *)((s32)((Club *)club_cursor)->division);
+                            rated_club_division = club_cursor->division;
                             if (rated_club_division != 0) {
                                 competition_id = rated_club_division->id;
-                                if (competition_id != -1 && is_national_team((Club *)club_cursor) == 0) {
-                                    rated_competition_object = *(s32 *)((*(s32 *)&competition_objects) + competition_id * 4);
+                                if (competition_id != -1 && is_national_team(club_cursor) == 0) {
+                                    rated_competition_object = *(s32 *)((s32)competition_objects + competition_id * 4);
                                     if (rated_competition_object != 0) {
-                                        rated_division_stats = *(s32 *)(rated_competition_object + 8);
+                                        rated_division_stats = (CompStats *)*(s32 *)(rated_competition_object + 8);
                                         if (rated_division_stats != 0) {
-                                            season_club_record = ((T *)rated_division_stats)->find_club_record(club_cursor);
-                                            team_count_address = *(s32 *)((*(s32 *)&competition_objects) + competition_id * 4) + 62;
+                                            season_club_record = ((T *)rated_division_stats)->find_club_record((u32)club_cursor);
+                                            team_count_address = *(s32 *)((s32)competition_objects + competition_id * 4) + 62;
                                             if (season_club_record != 0 && *(s16 *)team_count_address != 0 && *(s8 *)(season_club_record + 116) != *(s8 *)(season_club_record + 117)) {
                                                 current_position = *(u8 *)(season_club_record + 115);
                                                 previous_position_mark = *(u8 *)(season_club_record + 114);
@@ -7403,7 +7403,7 @@ void play_intro_screens()  // fn_005cccd0
                                                         if (position_divisor < 100.0) {
                                                             position_divisor = 100.0;
                                                         }
-                                                        ((Club *)club_cursor)->reputation = (s32)((double)((Club *)club_cursor)->reputation * ((double)(previous_position_mark - current_position) / ((double)*(s16 *)team_count_address * position_divisor) + 1.0));
+                                                        club_cursor->reputation = (s32)((double)club_cursor->reputation * ((double)(previous_position_mark - current_position) / ((double)*(s16 *)team_count_address * position_divisor) + 1.0));
                                                     }
                                                 }
                                             }
@@ -7411,28 +7411,28 @@ void play_intro_screens()  // fn_005cccd0
                                     }
                                 }
                             }
-                            club_cursor += 581;
-                        } while (club_cursor < clubs_end);
+                            club_cursor++;
+                        } while ((u32)club_cursor < clubs_end);
                     }
                 }
                 weekday_then_club_index = *(s16 *)&game_date % 7;
                 if (weekday_then_club_index == 0) {
-                    checked_club = (Club *)(*(s32 *)&clubs);
-                    if (*(s32 *)&club_count > 0) {
+                    checked_club = clubs;
+                    if (club_count > 0) {
                         winning_run_length = 0;
                         losing_run_length = 0;
                         season_state_offset = weekday_then_club_index;
                         do {
-                            if (is_national_team((Club *)((s32)checked_club)) == 0) {
-                                club_nation = (Nation *)((s32)checked_club->nation);
-                                if (club_nation != 0 && (s32)club_nation->continent != 0) {
-                                    club_division = (Competition *)((s32)checked_club->division);
-                                    competition_objects_base = (*(s32 *)&competition_objects);
+                            if (is_national_team(checked_club) == 0) {
+                                club_nation = checked_club->nation;
+                                if (club_nation != 0 && club_nation->continent != 0) {
+                                    club_division = checked_club->division;
+                                    competition_objects_base = (s32)competition_objects;
                                     if (club_division != 0 && *(s32 *)(competition_objects_base + club_division->id * 4) != 0 || checked_club->reputation >= 0x1194) {
                                         if (club_division != 0) {
                                             division_object = *(s32 *)(competition_objects_base + club_division->id * 4);
                                             if (division_object != 0) {
-                                                division_stats = *(s32 *)(division_object + 8);
+                                                division_stats = (CompStats *)*(s32 *)(division_object + 8);
                                                 if (division_stats != 0) {
                                                     club_record = ((T *)division_stats)->find_club_record((s32)checked_club);
                                                     if (club_record != 0 && *(u8 *)(club_record + 4) > 8) {
@@ -7440,8 +7440,8 @@ void play_intro_screens()  // fn_005cccd0
                                                         comparison_position = *(s8 *)(club_record + 114);
                                                         losing_run_length = *(s32 *)(club_record + 45);
                                                         winning_run_length = *(s32 *)(club_record + 25);
-                                                        rated_division = (Competition *)((s32)checked_club->division);
-                                                        division_team_count = *(s16 *)(*(s32 *)((*(s32 *)&competition_objects) + rated_division->id * 4) + 62);
+                                                        rated_division = checked_club->division;
+                                                        division_team_count = *(s16 *)(*(s32 *)((s32)competition_objects + rated_division->id * 4) + 62);
                                                         if (division_team_count > 0) {
                                                             team_count_scale = 22.0 / (double)division_team_count;
                                                         } else {
@@ -7456,38 +7456,38 @@ void play_intro_screens()  // fn_005cccd0
                                                                 position_change_scale = pow((((double)(club_reputation - reputation_threshold) + (double)(club_reputation - 0x1388)) * 0.0002 + 1.0) * position_change_scale, 1.5);
                                                             }
                                                         }
-                                                        *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 4) = (s32)((double)(comparison_position - league_position) * position_change_scale);
-                                                        if (!(league_position >= 3 && (((V98_1 *)*(s32 *)((*(s32 *)&competition_objects) + *(s32 *)(s32)checked_club->division * 4))->call() == 0 || league_position >= 5))) {
-                                                            season_states_base = (*(s32 *)&club_season_states);
+                                                        *(s8 *)((s32)club_season_states + season_state_offset + 4) = (s32)((double)(comparison_position - league_position) * position_change_scale);
+                                                        if (!(league_position >= 3 && (((V98_1 *)*(s32 *)((s32)competition_objects + checked_club->division->id * 4))->call() == 0 || league_position >= 5))) {
+                                                            season_states_base = (s32)club_season_states;
                                                             if (*(s8 *)(season_states_base + season_state_offset + 4) < -1) {
                                                                 *(s8 *)(season_states_base + season_state_offset + 4) = -1;
                                                             }
                                                         }
                                                     } else {
-                                                        *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 4) = 0;
+                                                        *(s8 *)((s32)club_season_states + season_state_offset + 4) = 0;
                                                     }
                                                 } else {
-                                                    *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 4) = 0;
+                                                    *(s8 *)((s32)club_season_states + season_state_offset + 4) = 0;
                                                 }
                                             } else {
-                                                *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 4) = 0;
+                                                *(s8 *)((s32)club_season_states + season_state_offset + 4) = 0;
                                             }
                                         } else {
-                                            *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 4) = 0;
+                                            *(s8 *)((s32)club_season_states + season_state_offset + 4) = 0;
                                         }
-                                        squad_slot_address = (s32)checked_club + 215;
+                                        squad_slot_address = (s32)checked_club->squad;
                                         squad_slots_left = 50;
-                                        *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 5) = 0;
+                                        *(s8 *)((s32)club_season_states + season_state_offset + 5) = 0;
                                         while (squad_slots_left != 0) {
                                             person = *(s32 *)squad_slot_address;
-                                            if (person != 0 && *(s32 *)(person + 97) != 0 && *(s32 *)person < *(s32 *)&person_count) {
-                                                contract = (StaffContracts *)(((T *)*(s32 *)&contract_manager_2)->find_contract(person));
+                                            if (person != 0 && *(s32 *)(person + 97) != 0 && *(s32 *)person < person_count) {
+                                                contract = (StaffContracts *)((T *)contract_manager_2)->find_contract(person);
                                                 if (contract != 0 && contract->complaint_flags != 0) {
                                                     squad_status_bits = contract->squad_status & 240;
                                                     if (squad_status_bits == 16 || squad_status_bits == 32 || squad_status_bits == 48 || *(s16 *)(*(s32 *)(person + 97) + 13) > 0x128e || contract->happiness > 65) {
                                                         player_club = (s32)club_of((Person *)person);
-                                                        if (*(s32 *)(person + 57) == player_club && (((T *)(s32)contract)->get_concerns() != 4 || *(s8 *)(person + 91) < 10)) {
-                                                            *(s8 *)((*(s32 *)&club_season_states) + season_state_offset + 5) += 1;
+                                                        if (*(s32 *)(person + 57) == player_club && (((T *)contract)->get_concerns() != 4 || *(s8 *)(person + 91) < 10)) {
+                                                            *(s8 *)((s32)club_season_states + season_state_offset + 5) += 1;
                                                         }
                                                     }
                                                 }
@@ -7495,12 +7495,12 @@ void play_intro_screens()  // fn_005cccd0
                                                     club_manager = (s32)checked_club->manager;
                                                     if (club_manager != 0) {
                                                         if (contract != 0) {
-                                                            if (((T *)(u32)&game_date)->get_days_since(*(s32 *)(club_manager + 62), *(s32 *)(club_manager + 66)) > 100 && losing_run_length > 1 && (contract->complaint_flags & 0x10000000) == 0 && ((T *)(u32)&game_date)->get_days_since(*(s32 *)(person + 62), *(s32 *)(person + 66)) > 30 && *(s8 *)((*(s32 *)&club_season_states) + checked_club->id * 6 + 4) < -2) {
+                                                            if (((T *)&game_date)->get_days_since(*(s32 *)(club_manager + 62), *(s32 *)(club_manager + 66)) > 100 && losing_run_length > 1 && (contract->complaint_flags & 0x10000000) == 0 && ((T *)&game_date)->get_days_since(*(s32 *)(person + 62), *(s32 *)(person + 66)) > 30 && *(s8 *)((s32)club_season_states + checked_club->id * 6 + 4) < -2) {
                                                                 complaint_squad_status = contract->squad_status & 240;
-                                                                if ((complaint_squad_status == 16 || complaint_squad_status == 32 || complaint_squad_status == 48) && is_favourite_person_of((Person *)person, (Person *)((s32)checked_club->manager)) == 0) {
+                                                                if ((complaint_squad_status == 16 || complaint_squad_status == 32 || complaint_squad_status == 48) && is_favourite_person_of((Person *)person, checked_club->manager) == 0) {
                                                                     player_loyalty = *(s8 *)(person + 89);
                                                                     if (player_loyalty < 18 && player_loyalty - losing_run_length < 5 && *(s8 *)(person + 87) + losing_run_length > 15) {
-                                                                        ((T *)(s32)contract)->add_complaint(0x10000000, 0);
+                                                                        ((T *)contract)->add_complaint(0x10000000, 0);
                                                                     }
                                                                 }
                                                             }
@@ -7514,13 +7514,13 @@ void play_intro_screens()  // fn_005cccd0
                                                 if (contract != 0 && (contract->complaint_flags & 0x10000000) != 0) {
                                                     if (winning_run_length != 0) {
                                                         loyalty_rating = *(s8 *)(person + 89);
-                                                        if (loyalty_rating + winning_run_length > 15 || winning_run_length > 2 || *(s8 *)((*(s32 *)&club_season_states) + checked_club->id * 6 + 4) > 0 || random_below(loyalty_rating) > 5) {
-                                                            ((T *)(s32)contract)->clear_complaint(0x10000000);
+                                                        if (loyalty_rating + winning_run_length > 15 || winning_run_length > 2 || *(s8 *)((s32)club_season_states + checked_club->id * 6 + 4) > 0 || random_below(loyalty_rating) > 5) {
+                                                            ((T *)contract)->clear_complaint(0x10000000);
                                                         } else {
-                                                            ((T *)(*(s32 *)&manager_manager))->adjust_club_rating((s32)checked_club, -5);
+                                                            ((T *)manager_manager)->adjust_club_rating((s32)checked_club, -5);
                                                         }
                                                     } else {
-                                                        ((T *)(*(s32 *)&manager_manager))->adjust_club_rating((s32)checked_club, -5);
+                                                        ((T *)manager_manager)->adjust_club_rating((s32)checked_club, -5);
                                                     }
                                                 }
                                             }
@@ -7533,111 +7533,111 @@ void play_intro_screens()  // fn_005cccd0
                             weekday_then_club_index++;
                             season_state_offset += 6;
                             checked_club++;
-                        } while (weekday_then_club_index < *(s32 *)&club_count);
+                        } while (weekday_then_club_index < club_count);
                     }
                 }
-                ((T *)(*(s32 *)&match_weather))->update_city_weather();
-                ((T *)(*(s32 *)&injury_manager))->update_injuries_daily();
-                ((T *)(*(s32 *)&discipline_manager))->update_ruling_bodies((u32)&game_date);
-                ((T *)(*(s32 *)&uefa_seeding_2))->update_uefa_seeding(1);
-                ((T *)(*(s32 *)&award_manager))->run_daily_updates((u32)&game_date);
+                ((T *)match_weather)->update_city_weather();
+                ((T *)injury_manager)->update_injuries_daily();
+                ((T *)discipline_manager)->update_ruling_bodies((u32)&game_date);
+                ((T *)uefa_seeding_2)->update_uefa_seeding(1);
+                ((T *)award_manager)->run_daily_updates((u32)&game_date);
                 here::update_all_competitions(1);
                 update_all_persons_daily();
                 drift_ai_squad_players();
-                ((T *)(*(s32 *)&host_countries))->update_host_bids((u32)&game_date);
+                ((T *)host_countries)->update_host_bids((u32)&game_date);
                 run_daily_season_updates();
                 update_nation_coefficients();
-                ((T *)(*(s32 *)&competition_manager))->update_national_teams((u32)&game_date);
+                ((T *)competition_manager)->update_national_teams((u32)&game_date);
                 if (*(s16 *)&game_date % 30 == 0) {
-                    ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->build_transfer_lists(0);
+                    ((T *)all_transfers->player_search)->build_transfer_lists(0);
                 }
-                ((T *)(s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search)->price_transfer_lists();
-                ((T *)(*(s32 *)&finance_manager))->update_finances_for_date((u32)&game_date);
-                regen_manager = (*(s32 *)&player_regen);
+                ((T *)all_transfers->player_search)->price_transfer_lists();
+                ((T *)finance_manager)->update_finances_for_date((u32)&game_date);
+                regen_manager = player_regen;
                 ((T *)regen_manager)->process_due_retirements();
                 ((T *)regen_manager)->create_reborn_staff();
-                ((T *)(*(s32 *)&training_manager))->count_training_week((u32)&game_date);
+                ((T *)training_manager)->count_training_week((u32)&game_date);
                 if (here::is_listed_code(*(s16 *)&game_date) != 0) {
-                    ((T *)(*(s32 *)&player_regen))->collect_retiring_people();
+                    ((T *)player_regen)->collect_retiring_people();
                 }
                 here::sort_club_id_list(0);
-                ((T *)(*(s32 *)&officials_2))->clear_entries();
-                ((T *)(*(s32 *)&simulated_stats))->simulate_weekly_matches();
-                ((T *)(*(s32 *)&manager_manager))->update_managers_daily();
-                ((T *)(*(s32 *)&stadium_manager))->update_daily((u32)&game_date);
-                ((T *)(*(s32 *)&awol_manager))->update_awol_returns();
-                ((T *)(*(s32 *)&dispute_manager))->resolve_due_disputes();
+                ((T *)officials_2)->clear_entries();
+                ((T *)simulated_stats)->simulate_weekly_matches();
+                ((T *)manager_manager)->update_managers_daily();
+                ((T *)stadium_manager)->update_daily((u32)&game_date);
+                ((T *)awol_manager)->update_awol_returns();
+                ((T *)dispute_manager)->resolve_due_disputes();
                 ((T *)fine_manager)->expire_awards();
                 update_squad_relationships();
                 check_players_going_awol();
                 if (is_fog_enabled != 0) {
-                    fog_manager = (*(s32 *)&fog_of_war);
+                    fog_manager = (FogOfWar *)*(s32 *)&fog_of_war;
                     if (fog_manager != 0) {
                         ((T *)fog_manager)->update_fog_of_war();
                     }
                 }
-                if (fifa_rules_switch_enabled != 0 && fifa_transfer_rules_mode == 0 && ((T *)(u32)&game_date)->is_date_after(*(s32 *)&current_date, (*(s32 *)&run_until_date)) != 0) {
+                if (fifa_rules_switch_enabled != 0 && fifa_transfer_rules_mode == 0 && ((T *)&game_date)->is_date_after(*(s32 *)&current_date, (s32)run_until_date) != 0) {
                     fifa_transfer_rules_mode = 1;
                     (*(s8 *)max_contract_years) = 5;
                     here::post_transfer_system_news(1);
                 } else if (fifa_rules_switch_enabled != 0 && fifa_transfer_rules_mode == 0) {
-                    later_date_address = (u32)&(((T *)(u32)&current_date)->subtract_days_from_date(25));
-                    if (((T *)(u32)&game_date)->is_same_date(*(s32 *)later_date_address, *(s32 *)(later_date_address + 4)) != 0) {
+                    later_date_address = (u32)&((T *)&current_date)->subtract_days_from_date(25);
+                    if (((T *)&game_date)->is_same_date(*(s32 *)later_date_address, *(s32 *)(later_date_address + 4)) != 0) {
                         here::post_transfer_system_news(0);
                     }
                 }
             }
-            ((T *)(*(s32 *)&club_records))->post_record_news();
-            ((T *)(*(s32 *)&scout_manager))->update_player_interest();
-            ((T *)(u32)second_game_date)->copy_date((u32)&game_date);
+            ((T *)club_records)->post_record_news();
+            ((T *)*(s32 *)&scout_manager)->update_player_interest();
+            ((T *)second_game_date)->copy_date((u32)&game_date);
             (*(s8 *)last_time_of_day) = time_of_day;
         }
-        if (check_newest_managers((ClubRecords2 *)((u32)(u8 *)&last_date)) != 0) {
+        if (check_newest_managers((ClubRecords2 *)(u8 *)&last_date) != 0) {
             do {
-            } while (check_newest_managers((ClubRecords2 *)((u32)(u8 *)&last_date)) != 0);
+            } while (check_newest_managers((ClubRecords2 *)(u8 *)&last_date) != 0);
         }
         next_time_of_day = time_of_day += 1;
         if (next_time_of_day > 2) {
             time_of_day = 0;
-            ((T *)(u32)&game_date)->copy_date((u32)&(((Plain *)(u32)&game_date)->add_days_to_date(1)));
+            ((T *)&game_date)->copy_date((u32)&((Plain *)&game_date)->add_days_to_date(1));
         }
         if (computer_bids_enabled != 0 && time_of_day == 0) {
-            shortlist_manager = (s32)((TransferManager *)(*(s32 *)&all_transfers))->player_search;
+            shortlist_manager = all_transfers->player_search;
             random_day_shift = random_below(2);
-            for (i = 0; i < *(s32 *)&club_count; i++) {
-                sorted_club_id = *(s32 *)((*(s32 *)&sorted_club_ids) + i * 4);
-                partial_club_address = *(s32 *)&clubs + sorted_club_id;
-                club_address = sorted_club_id * 580 + partial_club_address;
+            for (i = 0; i < club_count; i++) {
+                sorted_club_id = *(s32 *)((s32)sorted_club_ids + i * 4);
+                partial_club_address = (s32)clubs + sorted_club_id;
+                club_address = (Club *)(sorted_club_id * 580 + partial_club_address);
                 club = club_address;
-                if (*(s32 *)(club_address + 83) != 0) {
-                    club_budget_row = (s32)((ShortlistManager *)shortlist_manager)->club_budgets + sorted_club_id * 9;
+                if (club_address->nation != 0) {
+                    club_budget_row = (s32)&shortlist_manager->club_budgets[sorted_club_id];
                     budget_day_counter = *(u8 *)(club_budget_row + 8);
                     if (budget_day_counter < 200) {
-                        ((Row9_157 *)club_budget_row)->field_8 = budget_day_counter + 1;
+                        ((ClubShortlist *)club_budget_row)->field_8 = budget_day_counter + 1;
                     }
-                    if (((T *)shortlist_manager)->count_pending_targets(club, -1) == 0 && *(s8 *)(club_budget_row + 4) == 2 || *(u8 *)(club_budget_row + 8) > random_below(70) + 30 && random_below(5) == 0) {
-                        ((T *)shortlist_manager)->rebuild_club_shortlist(club);
+                    if (((T *)shortlist_manager)->count_pending_targets((s32)club, -1) == 0 && *(s8 *)(club_budget_row + 4) == 2 || *(u8 *)(club_budget_row + 8) > random_below(70) + 30 && random_below(5) == 0) {
+                        ((T *)shortlist_manager)->rebuild_club_shortlist((s32)club);
                     }
-                    if (((Nation *)(*(s32 *)(club + 83)))->league_selected == 0) {
-                        if (((Club *)club)->reputation <= 0x186a) {
+                    if (club->nation->league_selected == 0) {
+                        if (club->reputation <= 0x186a) {
                             if ((random_day_shift + sorted_club_id) % 7 != 0) {
                                 continue;
                             }
                         }
                     } else {
-                        club_division_address = (Competition *)((s32)((Club *)club)->division);
+                        club_division_address = club->division;
                         if ((club_division_address == 0 || club_division_address->id == A_LOWER_DIVISION) && (random_day_shift + sorted_club_id) % 7 != 0) {
                             continue;
                         }
                     }
-                    ((T *)shortlist_manager)->act_on_shortlist_targets(club);
+                    ((T *)shortlist_manager)->act_on_shortlist_targets((s32)club);
                 }
             }
-            ((T *)(*(s32 *)&media_manager))->update_transfer_interests();
-            ((T *)(*(s32 *)&media_manager))->purge_old_media_entries();
+            ((T *)media_manager)->update_transfer_interests();
+            ((T *)media_manager)->purge_old_media_entries();
         }
-        ((T *)(u32)&game_date)->format_long_weekday_date((u32)text_buffer, 2000, time_of_day);
-        ((T *)(u32)&screens)->send_message_packet((u32)text_buffer, -1, 0, -1);
+        ((T *)&game_date)->format_long_weekday_date((u32)text_buffer, 2000, time_of_day);
+        ((T *)&screens)->send_message_packet((u32)text_buffer, -1, 0, -1);
         here::pump_messages();
     }
 }

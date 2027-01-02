@@ -126,7 +126,7 @@ u32 ItalyRules::set_up_transfer_windows()
     char unused_2[256];
     s32 result;
     this->window_count = 3;
-    Block223 *allocate_2 = (Block223 *)allocate(36);
+    TransferWindow *allocate_2 = (TransferWindow *)allocate(36);
     this->transfer_windows = allocate_2;
     if (allocate_2 == 0) {
         {
@@ -153,10 +153,10 @@ s32 ItalyRules::can_sign_player(Club *buyer, Person *person, Club *seller, Date 
     s32 window_info;
     window_info = 0;
     if (is_window_open(date, (u32)&window_info) != 0) {
-        if (is_date_in_window(date, this->transfer_windows) != 0 || is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) != 0) {
+        if (is_date_in_window(date, this->transfer_windows) != 0 || is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) != 0) {
             return can_register_signing(buyer, person, seller, date, reason_out);
         }
-        if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) != 0) {
+        if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) != 0) {
             if (seller != 0 && (contract_manager_2->find_contract(person) == 0 || contract_manager_2->find_contract(person)->wants_to_leave_confirmed == 0)) {
                 if (reason_out != 0) {
                     *(s16 *)reason_out = 9;
@@ -180,8 +180,8 @@ u32 ItalyRules::can_complete_transfer(ContractOffer *deal, Club *club, Date *dat
     if (club == &clubs[(s32)deal->buying_club_id]) {
         date = date_arg;
         if (is_window_open(date, (u32)&date_arg) != 0) {
-            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {
-                if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) == 0 || deal->exchange_count == 0) {
+            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) == 0) {
+                if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) == 0 || deal->exchange_count == 0) {
                     date_ptr = *(s32 *)((u32 *)&date_arg + 1);
                     if (date_ptr != 0) {
                         *(s16 *)date_ptr = 9;
@@ -200,8 +200,8 @@ u32 ItalyRules::can_complete_transfer(ContractOffer *deal, Club *club, Date *dat
     } else if (deal->club_id != 0) {
         date = date_arg;
         if (is_window_open(date, (u32)&date_arg) != 0) {
-            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {
-                if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) != 0) {
+            if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 12)) == 0) {
+                if (is_date_in_window(date, (TransferWindow *)((s32)this->transfer_windows + 24)) != 0) {
                     date_ptr = *(s32 *)((u32 *)&date_arg + 1);
                     if (date_ptr != 0) {
                         *(s16 *)date_ptr = 9;
@@ -230,7 +230,7 @@ s32 ItalyRules::can_italian_club_loan_player(Club *club, s32 person, char *reaso
     Person *person_2;
     Person **squad_slot;
     Competition *division;
-    if (is_date_in_window(&game_date, this->transfer_windows) == 0 && is_date_in_window(&game_date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {
+    if (is_date_in_window(&game_date, this->transfer_windows) == 0 && is_date_in_window(&game_date, (TransferWindow *)((s32)this->transfer_windows + 12)) == 0) {
         if (reason_text != 0) {
             get_nation_adjective(this->nation, out, 100, 2);
             format_text(reason_text, loan_window_format, 100, 100, out);

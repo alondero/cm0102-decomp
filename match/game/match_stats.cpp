@@ -20,8 +20,8 @@ MatchFixture *count_match_goals(s32 match_day_2, s32 day, MatchFixture *fixture)
             fixture->away_first_leg_goals = 0;
             fixture->home_penalties = -1;
             fixture->away_penalties = -1;
-            fixture->field_46 = 0;
-            fixture->field_45 = 0;
+            fixture->away_half_time_goals = 0;
+            fixture->home_half_time_goals = 0;
             events = *(s32 *)(match_day->matches + day * 105 + 95);
             i = 0;
             if (events != 0) {
@@ -136,7 +136,7 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
         char find_data[276];
         u8 unused_518[3464];
     } frame;
-    s32 self = (s32)this;
+    MatchStats *self = (MatchStats *)this;
 
 
 
@@ -163,28 +163,28 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
                 do {
                     if (GetDriveTypeA(drive) == 5) {
                         here::print_to_text((u32)frame.cd_executable_path, (u32)cd_executable_path_format, drive, 99, 109, 48, 49, 48, 50, 46, 101, 120, 101);
-                        if (find_first_matching_file((char *)((u32)frame.cd_executable_path), (FileSearch *)((u32)frame.find_data), 0) != 0) {
+                        if (find_first_matching_file((char *)(u32)frame.cd_executable_path, (FileSearch *)(u32)frame.find_data, 0) != 0) {
                             here::close_file_search((u32)frame.find_data);
                         } else {
                             if (save_name == 0 || ((T *)self)->load_match_stats_index(save_name) == 0) {
-                                *(s32 *)(self + 4) = capacity;
+                                self->field_4 = capacity;
                                 index_entries = (s32)allocate_object(capacity * 12);
-                                *(s32 *)self = index_entries;
+                                self->index_entries = (char *)index_entries;
                                 if (index_entries == 0) {
                                     {
                                         u8 file_name[256];
                                         u8 file_type[256];
-                                        split_path((char *)((u32)match_stats_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                                        split_path(match_stats_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                                         here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 98);
                                         here::show_message((u32)error_title, (u32)message_text, 0);
-                                        *(s32 *)&left_button_down = 0;
+                                        left_button_down = 0;
                                     }
                                     here::shut_down_game();
                                     do_nothing_at_all();
                                     here::exit_program(-1);
                                 }
-                                *(s32 *)(self + 28) = capacity;
-                                section_start_address = self + 8;
+                                self->capacity = capacity;
+                                section_start_address = (s32)self->next_slots;
                                 sections_left = 4;
                                 do {
                                     next_section_address = section_start_address + 4;
@@ -194,15 +194,15 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
                                     section_start_address = next_section_address;
                                     entry_total = next_entry_total;
                                 } while (sections_left != 0);
-                                file = (s32)open_file((char *)((s32)build_file_path((char *)((u32)data_folder), (char *)((u32)match_stats_file_name))), (char *)((u32)binary_write_mode));
+                                file = (s32)open_file(build_file_path(data_folder, match_stats_file_name), binary_write_mode);
                                 if (file == 0) {
                                     {
                                         u8 open_error_name[256];
                                         u8 open_error_type[256];
-                                        split_path((char *)((u32)match_stats_source), (char *)0, (char *)0, (char *)((s32)open_error_name), (char *)((s32)open_error_type));
+                                        split_path(match_stats_source, (char *)0, (char *)0, (char *)open_error_name, (char *)open_error_type);
                                         here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), open_error_name, open_error_type, 113);
                                         here::show_message((u32)error_title, (u32)message_text, 0);
-                                        *(s32 *)&left_button_down = 0;
+                                        left_button_down = 0;
                                     }
                                 } else {
                                     memset((s32 *)&blank_record, 0, 3450);
@@ -211,20 +211,20 @@ s32 T::init_match_stats_store(s32 save_name, s32 capacity)
                                             {
                                                 u8 write_error_name[256];
                                                 u8 write_error_type[256];
-                                                split_path((char *)((u32)match_stats_source), (char *)0, (char *)0, (char *)((s32)write_error_name), (char *)((s32)write_error_type));
+                                                split_path(match_stats_source, (char *)0, (char *)0, (char *)write_error_name, (char *)write_error_type);
                                                 here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), write_error_name, write_error_type, 126);
                                                 here::show_message((u32)error_title, (u32)message_text, 0);
-                                                *(s32 *)&left_button_down = 0;
+                                                left_button_down = 0;
                                             }
                                             here::close_file(file);
-                                            return self;
+                                            return (s32)self;
                                         }
                                     }
                                     here::close_file(file);
-                                    *(s32 *)(self + 24) = 0;
+                                    self->state = 0;
                                 }
                             }
-                            return self;
+                            return (s32)self;
                         }
                     }
                     drive_offset += 4;
@@ -430,7 +430,7 @@ u32 MatchStats::write_match_stats_record(MatchFixture *fixture, char *record, s3
             return 0;
         }
     } else {
-        s8 group = get_record_keep_group((Block229 *)fixture, record);
+        s8 group = get_record_keep_group(fixture, record);
         if (seek_in_file((s32)file, this->next_slots[group] * 3450, 0) != 0) {
             REPORT_ERROR(match_stats_source, 397);
             close_file((s32)file);
@@ -457,7 +457,7 @@ u32 MatchStats::write_match_stats_record(MatchFixture *fixture, char *record, s3
 }
 
 // fn_00729bd0 plays
-u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
+u8 MatchStats::get_record_keep_group(MatchFixture *fixture, char *record)
 {
     s8 stadium;
     s8 result;
@@ -468,7 +468,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
     Person *staff_person;
     Person *manager;
     s32 people_total = person_count;
-    home_club = fixture->field_1c;
+    home_club = fixture->home_club;
     manager = home_club->manager;
     if (manager != 0) {
         s32 manager_id = manager->id;
@@ -476,7 +476,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             return 0;
         }
     }
-    staff_person = (Person *)*(s32 *)((s32)fixture->field_20 + 207);
+    staff_person = fixture->away_club->manager;
     if (staff_person != 0) {
         s32 staff_id = staff_person->id;
         if (staff_id >= people_total - 16 && staff_id < people_total && staff_person->classification != 0) {
@@ -484,31 +484,31 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
         }
     }
     if (record[76] == 0 || is_match_engine_enabled == 0) {
-        if (fixture->field_40 == 0) {
-            if (fixture->field_3a != 1) {
+        if (fixture->home_is_first_team == 0) {
+            if (fixture->fixture_priority != 1) {
                 return 2;
             }
             return 3;
         }
         if (is_national_team(home_club) != 0) {
-            if (fixture->field_40 != 0) {
-                s16 staff_rating = fixture->field_1c->reputation;
+            if (fixture->home_is_first_team != 0) {
+                s16 staff_rating = fixture->home_club->reputation;
                 if (staff_rating * 2 >= 0x2710 || staff_rating >= 0x157c) {
                     return 0;
                 }
             }
             return 2;
         }
-        u32 match_type_index = fixture->field_3a - 1;
+        u32 match_type_index = fixture->fixture_priority - 1;
         switch ((s32)match_type_index) {
         case 0:
             return 3;
         case 7:
-            match_kind = fixture->field_32;
+            match_kind = fixture->stage_name_id;
             if (match_kind >= 1055 && match_kind <= 1062) {
                 return 0;
             }
-            group_code = fixture->field_30 - 120;
+            group_code = fixture->round_name_id - 120;
             switch ((s32)group_code) {
             case 0:
             case 1:
@@ -539,7 +539,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
         case 8:
             break;
         case 5:
-            disliked_staff = fixture->field_30;
+            disliked_staff = fixture->round_name_id;
             switch ((s32)disliked_staff) {
             case 130:
             case 131:
@@ -552,7 +552,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             case 142:
             case 143:
             case 144:
-                result = *(s16 *)&((Club *)fixture->field_14)->stadium <= 12;
+                result = fixture->competition->reputation <= 12;
                 return result;
             case 0:
             case 150:
@@ -565,7 +565,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
             }
             break;
         default:
-            stadium = *(s8 *)&((Club *)fixture->field_14)->stadium;
+            stadium = *(s8 *)&((Club *)fixture->competition)->stadium;
             if (stadium > 13) {
                 return 1;
             }
@@ -630,7 +630,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     s32 count_2;
     s32 match_player;
     s32 report_player;
-    Block94 *team_report;
+    ReportTeamStats *team_report;
     Date *date_of_birth;
     Person *person;
     s32 linked_record_id;
@@ -648,7 +648,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     s32 team_formation_base;
     s32 slot;
     s16 *slot_player_pointer;
-    Block131 *team_match_stats;
+    EngineTeamStats *team_match_stats;
     s8 own_player_shirt;
     s8 reserve;
     MatchFixture *fixture;
@@ -705,7 +705,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     record->field_a = match->fixture->match_year;
     record->attendance = match->attendance;
     zone_total_target = (s16 *)((char *)record + 22);
-    zone_total_source = match->field_200;
+    zone_total_source = match->middle_rows_counts;
     do {
         next_zone_total_source = zone_total_source + 1;
         zone_total_target[-5] = zone_total_source[-5];
@@ -726,12 +726,12 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     referee_record = match->referee;
     if (referee_record != 0 && *(s32 *)referee_record > -1) {
         if (referee_record != 0) {
-            record->field_40 = *(s32 *)referee_record;
+            record->referee_id = *(s32 *)referee_record;
         } else {
-            record->field_40 = -1;
+            record->referee_id = -1;
         }
     } else {
-        record->field_40 = -1;
+        record->referee_id = -1;
     }
     record->current_minute = match->match_clock / 11;
     record->period_end_clock = match->period_end_clock;
@@ -739,9 +739,9 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     record->field_4c = match->match_mode;
     match_period = match->match_period;
     if (match_period != 1 && match_period != 4) {
-        record->field_53 = 0;
+        record->has_shootout = 0;
     } else {
-        record->field_53 = 1;
+        record->has_shootout = 1;
     }
     match_weather->get_match_weather((MatchWeather *)((char *)record + 3446), match->fixture);
     if (events == 0) {
@@ -817,7 +817,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                     switch (event_message_code) {
                     case 8200:
                         if (stored_event_count != 50) {
-                            record->field_53 = 1;
+                            record->has_shootout = 1;
                             *pointer_7 = commentary_event->squad_index != 0 | (stored_event_count + 1) * 2;
                             *event_side_target = commentary_event->team_side;
                             *event_type_target = 8;
@@ -827,7 +827,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                         goto next_round;
                     case 8192:
                         if (stored_event_count != 50) {
-                            record->field_53 = 1;
+                            record->has_shootout = 1;
                             *pointer_7 = commentary_event->squad_index != 0 | (stored_event_count + 1) * 2;
                             *event_side_target = commentary_event->team_side;
                             *event_type_target = 7;
@@ -879,8 +879,8 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
     }
     team_index = 0;
     while (team_index < 2) {
-        team_report = (Block94 *)((s32)record + team_index * 1573 + 287);
-        team_match_stats = (Block131 *)(team_index * 54 + (s32)match + 0xf5bc);
+        team_report = (ReportTeamStats *)((s32)record + team_index * 1573 + 287);
+        team_match_stats = (EngineTeamStats *)(team_index * 54 + (s32)match + 0xf5bc);
         if (team_index == 0) {
             home_squad_kind = match->fixture->home_is_first_team;
             club = &clubs[(s32)record->home_club_id];

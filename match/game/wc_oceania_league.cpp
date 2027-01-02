@@ -321,7 +321,7 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         }
         *(s16 *)out_rounds = 1;
         *(s16 *)out_name_id = 0;
-        ScheduledRound2 *final_round = (ScheduledRound2 *)allocate(104);
+        CupRound *final_round = (CupRound *)allocate(104);
         if (final_round == 0) {
             REPORT_ERROR(wc_oceania_league_source, 267);
             return 0;
@@ -353,7 +353,7 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         }
         *(s16 *)out_rounds = 1;
         *(s16 *)out_name_id = 160;
-        RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(104);
+        CupRound *playoff = (CupRound *)allocate(104);
         if (playoff == 0) {
             REPORT_ERROR(wc_oceania_league_source, 308);
             return 0;
@@ -363,19 +363,19 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         playoff->team_count = 2;
         playoff->new_entrant_count = 2;
         playoff->round_name_id = 0;
-        playoff->round_number = 0;
-        playoff->draw_flags = 0;
-        playoff->match_flags = 0;
+        playoff->fixture_round_number = 0;
+        playoff->draw_rule_flags = 0;
+        playoff->first_match_rule_flags = 0;
         playoff->fixture_priority = 10;
         playoff->tie_count = 1;
         playoff->match_rule_flags = 3;
         playoff->first_new_entrant = 0;
         playoff->max_replays = 0;
-        playoff->leg_count = 2;
-        playoff->second_leg_gap_days = 7;
-        playoff->appearance_money = 0;
-        playoff->winner_prize = 0;
-        playoff->loser_prize = 0;
+        playoff->legs_per_tie = 2;
+        playoff->replay_delay_days = 7;
+        playoff->match_prize_money = 0;
+        playoff->winner_prize_money = 0;
+        playoff->loser_prize_money = 0;
         return (s32)playoff;
     }
     return 0;
@@ -479,7 +479,7 @@ u32 League::setup_league_table_wc_oceania_league()
     char *memory;
     this->team_count = 5;
     memory = (char *)allocate(295);
-    this->table_entries = (LeagueTableEntry4 *)memory;
+    this->table_entries = (LeagueTableEntry *)memory;
     if (memory == 0) {
         split_path(wc_oceania_league_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format, version_text(), file_name, file_type, 587);

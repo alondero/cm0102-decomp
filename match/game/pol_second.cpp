@@ -184,12 +184,12 @@ SimpleLeagueBase::~SimpleLeagueBase()
 {
     u8 *self = (u8 *)this;
     ((League *)self)->free_table(0);
-    u32 pointer = *(u32 *)(self + 186);
+    CompStats *pointer = (CompStats *)*(u32 *)(self + 186);
     if (pointer != 0) {
-        free_memory(pointer);
+        free_memory((s32)pointer);
         *(u32 *)(self + 186) = 0;
     }
-    pointer = *(u32 *)(self + 8);
+    pointer = (CompStats *)*(u32 *)(self + 8);
     if (pointer != 0) {
         ((T *)pointer)->destroy_competition_stats();
         delete_object((s32)pointer);
@@ -197,7 +197,7 @@ SimpleLeagueBase::~SimpleLeagueBase()
 }
 
 // fn_007cb4a0 exact
-RoundScheduleTable *PolSecond::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 has_table)
+CupRound *PolSecond::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 has_table)
 {
     char unused[256];
     char unused_2[256];
@@ -211,7 +211,7 @@ RoundScheduleTable *PolSecond::get_round_schedule(s8 stage, s32 round_count, s32
         }
         *(s16 *)round_count = total;
         *(s16 *)extra_count = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate((s16)total * 65);
+        LeagueRound *rounds = (LeagueRound *)allocate((s16)total * 65);
         if (rounds == 0) {
             REPORT_ERROR(pol_second_source, 168);
         } else {
@@ -332,7 +332,7 @@ RoundScheduleTable *PolSecond::get_round_schedule(s8 stage, s32 round_count, s32
             if ((s16)(last_round + 1) != (s16)total) {
                 REPORT_ERROR(pol_second_source, 339);
             }
-            return rounds;
+            return (CupRound *)rounds;
         }
     } else if (stage == 0) {
         if (has_table != 0) {
@@ -340,29 +340,29 @@ RoundScheduleTable *PolSecond::get_round_schedule(s8 stage, s32 round_count, s32
         }
         *(s16 *)round_count = 1;
         *(s16 *)extra_count = 0;
-        RoundScheduleTable *playoff = (RoundScheduleTable *)allocate(104);
+        CupRound *playoff = (CupRound *)allocate(104);
         if (playoff == 0) {
             REPORT_ERROR(pol_second_source, 357);
             return 0;
         }
         set_round_day((s32)playoff, 0, 28, 4, 1, 6, this->year);
         set_round_dates_with_time((s32)playoff, 0, 3, 5, 1, 5, 1, this->year, 0);
-        playoff->round_number = 0;
-        playoff->draw_flags = 0;
+        playoff->fixture_round_number = 0;
+        playoff->draw_rule_flags = 0;
         playoff->first_new_entrant = 0;
-        playoff->appearance_money = 0;
-        playoff->winner_prize = 0;
-        playoff->loser_prize = 0;
+        playoff->match_prize_money = 0;
+        playoff->winner_prize_money = 0;
+        playoff->loser_prize_money = 0;
         playoff->round_name_id = 160;
-        playoff->match_flags = 512;
+        playoff->first_match_rule_flags = 512;
         playoff->fixture_priority = 5;
         playoff->team_count = 4;
         playoff->tie_count = 2;
         playoff->new_entrant_count = 4;
         playoff->match_rule_flags = 3;
         playoff->max_replays = 0;
-        playoff->leg_count = 2;
-        playoff->second_leg_gap_days = 4;
+        playoff->legs_per_tie = 2;
+        playoff->replay_delay_days = 4;
         return playoff;
     }
     return 0;
@@ -385,7 +385,7 @@ u32 League::enter_division_clubs()
     }
     table = (char *)allocate(this->team_count * 59);
     s16 i = 0;
-    this->table_entries = (LeagueTableEntry4 *)table;
+    this->table_entries = (LeagueTableEntry *)table;
     if (table == 0) {
         REPORT_ERROR(pol_second_source, 409);
         return 0;
@@ -587,7 +587,7 @@ s32 PolSecond::create_playoff()
 // fn_007cc490 exact
 s32 PolSecond::award_club_outcome(Club *club, s8 fate, s8 stage, s32 value, s32 value_2, s32 value_3)
 {
-    Block146 *other_league = (Block146 *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[POLISH_FIRST_DIVISION] + 12) + 4);
+    League *other_league = (League *)*(s32 *)(*(s32 *)(((s32 *)competition_objects)[POLISH_FIRST_DIVISION] + 12) + 4);
     if (stage == -1) {
         if (fate == 5) {
             staff_records->record_league_title(club, this->competition);
@@ -620,13 +620,13 @@ s32 PolSecond::award_club_outcome(Club *club, s8 fate, s8 stage, s32 value, s32 
             }
         } else {
             for (s32 j = 0; j < other_league->team_count; j++) {
-                if (*(s32 *)(other_league->table + j * 59) == (s32)club) {
+                if (other_league->table_entries[j].club == club) {
                     if (fate == 1) {
-                        *(s8 *)(other_league->table + j * 59 + 55) = -2;
+                        other_league->table_entries[j].outcome_status = -2;
                         return POLISH_FIRST_DIVISION;
                     }
                     staff_records->record_relegation(club, &competitions[POLISH_FIRST_DIVISION]);
-                    *(s8 *)(j * 59 + other_league->table + 55) = 3;
+                    other_league->table_entries[j].outcome_status = 3;
                     return POLISH_FIRST_DIVISION;
                 }
             }

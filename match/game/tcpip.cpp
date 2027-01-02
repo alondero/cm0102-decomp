@@ -895,7 +895,7 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
         char text_ec[148];
         u8 unused_180[512];
     } frame;
-    Tcpip *self = (Tcpip *)((s32)this);
+    Tcpip *self = (Tcpip *)this;
 
 
 
@@ -927,14 +927,14 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
             address_line = 2;
             lines_per_adapter = 4;
         } else {
-            if (is_fullscreen() != 0 && init_display(800, 600, 2, (Person *)current_font, 0, (char *)((u32)window_title)) == 0 && init_display(800, 600, 2, (Person *)current_font, 1, (char *)((u32)window_title)) == 0) {
+            if (is_fullscreen() != 0 && init_display(800, 600, 2, (Person *)current_font, 0, window_title) == 0 && init_display(800, 600, 2, (Person *)current_font, 1, window_title) == 0) {
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    split_path((char *)((u32)tcpip_source), (char *)0, (char *)0, (char *)((s32)file_name), (char *)((s32)file_type));
+                    split_path(tcpip_source, (char *)0, (char *)0, (char *)file_name, (char *)file_type);
                     here::print_to_text((u32)message_text, (u32)error_format, (s32)version_text(), file_name, file_type, 999);
                     here::show_message((u32)error_title, (u32)message_text, 0);
-                    *(s32 *)&left_button_down = 0;
+                    left_button_down = 0;
                 }
                 here::shut_down_game();
                 do_nothing_at_all();
@@ -942,20 +942,20 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
             }
             address_line = 3;
             lines_per_adapter = 5;
-            s32 environment_value = (s32)get_environment_value((char *)((u32)list_network_adapters_text_5));
-            strcpy((char *)((s8 *)frame.text_24), (char *)((s8 *)environment_value));
-            strcat((char *)((s8 *)frame.text_24), (char *)((s8 *)list_network_adapters_text_6));
+            s32 environment_value = (s32)get_environment_value(list_network_adapters_text_5);
+            strcpy((char *)(s8 *)frame.text_24, (char *)environment_value);
+            strcat((char *)(s8 *)frame.text_24, list_network_adapters_text_6);
             here::run_system_command((u32)frame.text_24);
         }
     }
-    s32 file = (s32)open_file((char *)((u32)list_network_adapters_text_3), (char *)((u32)text_read_mode));
+    s32 file = (s32)open_file(list_network_adapters_text_3, text_read_mode);
     if (file != 0) {
         if ((s8)(*(s8 *)(file + 12) & 16) == 0) {
             do {
                 here::read_file_line((u32)frame.text_24, 200, file);
                 s32 has_colon = 0;
                 s16 i = 0;
-                *(s8 *)((u32)&frame.part_23 + strlen((char *)((s8 *)frame.text_24))) = 0;
+                *(s8 *)((u32)&frame.part_23 + strlen((char *)(s8 *)frame.text_24)) = 0;
                 s8 first_char = *(s8 *)frame.text_24;
                 if (first_char != 0) {
                     s8 character = first_char;
@@ -1005,7 +1005,7 @@ void T::list_network_adapters(s32 adapters, s32 count_out)
                             *(s16 *)(adapter_slot + 2) = convert_to_network_order(0);
                             s16 adapter_total = *(s16 *)count_out;
                             if (*(s32 *)(adapter_total * 32 + adapters + 4) != 0) {
-                                if (strcmp((char *)((s8 *)address_text), (char *)((s8 *)loopback_address_text)) != 0) {
+                                if (strcmp((char *)address_text, loopback_address_text) != 0) {
                                     *(s16 *)count_out = adapter_total + 1;
                                     skip_mask = 0;
                                     continue;

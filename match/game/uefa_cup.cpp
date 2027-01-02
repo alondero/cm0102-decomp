@@ -102,10 +102,10 @@ struct UefaCupObject : CupObject {  // fn_009022e0_009024f0
 UefaCupObject::UefaCupObject(u16 year, u32 competition)
     : CupObject()
 {
-    Block211 *self = (Block211 *)this;
+    UefaCup *self = (UefaCup *)this;
     UefaSeeding *seeding_object;
-    self->field_40 = year;
-    self->field_4 = competition;
+    self->year = (s16)year;
+    self->competition = (s32)competition;
     self->field_ab = 0;
     self->field_44 = -1;
     self->field_30 = 0xffffffffu;
@@ -116,14 +116,14 @@ UefaCupObject::UefaCupObject(u16 year, u32 competition)
     self->field_4a = 3;
     self->field_50 = 1;
     self->field_b1 = 0;
-    if (((Cup2 *)self)->load_from_disk(1) != 0) {
+    if (((Cup *)self)->load_from_disk(1) != 0) {
         return;
     }
     seeding_object = uefa_seeding_2;
     if (seeding_object != 0) {
         seeding_object->update_uefa_seeding(0);
     }
-    if (((UefaCup *)self)->gather_uefa_cup_entrants() == 0) {
+    if (self->gather_uefa_cup_entrants() == 0) {
         {
             char file_name[256];
             char file_type[256];
@@ -135,7 +135,7 @@ UefaCupObject::UefaCupObject(u16 year, u32 competition)
         return;
     }
     self->field_28 = 0x2dc6c0;
-    self->field_a3 = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (u32)self + 0x3a, 0);
+    self->round_table = (s32)((V3c_0 *)self)->call(0xffffffffu, (s32)&self->round_count, (u32)self + 0x3a, 0);
     if (((Cup *)self)->map_fixture_tree() == 0) {
         {
             char file_name_1[256];
@@ -148,7 +148,7 @@ UefaCupObject::UefaCupObject(u16 year, u32 competition)
         return;
     }
     seeding_object = (UefaSeeding *)new CompetitionStatsObject((u32)self);
-    self->field_8 = seeding_object;
+    self->statistics = (CompStats *)seeding_object;
     if (seeding_object == 0) {
         {
             char file_name_3[256];
@@ -159,7 +159,7 @@ UefaCupObject::UefaCupObject(u16 year, u32 competition)
             left_button_down = 0;
         }
     } else {
-        ((Cup2 *)self)->rank_teams();
+        ((Cup *)self)->rank_teams();
     }
 }
 
@@ -260,7 +260,7 @@ fn_009024f0::~fn_009024f0()
 }
 
 // fn_009025c0 exact
-RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag)
+CupRound *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_count, s32 out_flag)
 {
     char unused[256];
     char unused_2[256];
@@ -271,7 +271,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
         }
         *(s16 *)round_count = 9;
         *(s16 *)extra_count = 0;
-        RoundScheduleTable *rounds = (RoundScheduleTable *)allocate(936);
+        CupRound *rounds = (CupRound *)allocate(936);
         if (rounds == 0) {
             REPORT_ERROR(uefa_cup_source, 224);
         } else {
@@ -279,9 +279,9 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
                 set_round_day((s32)rounds, 0, 28, 5, 0, 2, this->year);
                 set_round_dates_with_time((s32)rounds, 0, 6, 6, 0, 3, 2, this->year, 0);
                 rounds->round_name_id = 160;
-                rounds->round_number = 0;
-                rounds->draw_flags = 0;
-                rounds->match_flags = 512;
+                rounds->fixture_round_number = 0;
+                rounds->draw_rule_flags = 0;
+                rounds->first_match_rule_flags = 512;
                 rounds->match_rule_flags = 3;
                 rounds->fixture_priority = 7;
                 rounds->team_count = this->late_entrant_count;
@@ -290,15 +290,15 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
                 rounds->new_entrant_count = this->late_entrant_count;
                 rounds->first_new_entrant = 0;
                 rounds->max_replays = 0;
-                rounds->leg_count = 2;
-                rounds->second_leg_gap_days = 14;
-                rounds->appearance_money = 0;
-                rounds->winner_prize = -1;
-                rounds->loser_prize = 0;
+                rounds->legs_per_tie = 2;
+                rounds->replay_delay_days = 14;
+                rounds->match_prize_money = 0;
+                rounds->winner_prize_money = -1;
+                rounds->loser_prize_money = 0;
             }
             set_round_day((s32)rounds, round, 28, 6, 0, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 10, 7, 0, 3, 2, this->year, 0);
-            ScheduledRound2 *first_qualifying = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *first_qualifying = &rounds[(s16)round];
             first_qualifying->round_name_id = 220;
             first_qualifying->fixture_round_number = round;
             first_qualifying->draw_rule_flags = 4;
@@ -318,7 +318,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             first_qualifying->loser_prize_money = 0;
             set_round_day((s32)rounds, round, 25, 7, 0, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 14, 8, 0, 3, 2, this->year, 0);
-            ScheduledRound2 *second_qualifying = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *second_qualifying = &rounds[(s16)round];
             second_qualifying->round_name_id = 10;
             second_qualifying->fixture_round_number = round;
             second_qualifying->draw_rule_flags = 4;
@@ -341,7 +341,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             second_qualifying->loser_prize_money = 0;
             set_round_day((s32)rounds, round, 29, 8, 0, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 19, 9, 0, 3, 2, this->year, 0);
-            ScheduledRound2 *first_round = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *first_round = &rounds[(s16)round];
             first_round->round_name_id = 20;
             first_round->fixture_round_number = round;
             first_round->draw_rule_flags = 4;
@@ -361,7 +361,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             round++;
             set_round_day((s32)rounds, round, 3, 10, 0, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 23, 10, 0, 3, 2, this->year, 0);
-            ScheduledRound2 *second_round = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *second_round = &rounds[(s16)round];
             second_round->round_name_id = 30;
             second_round->fixture_round_number = round;
             second_round->draw_rule_flags = 0;
@@ -383,7 +383,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             second_round->loser_prize_money = 0;
             set_round_day((s32)rounds, round, 8, 11, 0, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 1, 2, 1, 3, 2, this->year, 0);
-            ScheduledRound2 *round_entry = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *round_entry = &rounds[(s16)round];
             round_entry->round_name_id = 40;
             round_entry->fixture_round_number = round;
             round_entry->draw_rule_flags = 0;
@@ -403,7 +403,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             round++;
             set_round_day((s32)rounds, round, 9, 2, 1, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 15, 2, 1, 3, 2, this->year, 0);
-            ScheduledRound2 *quarter_round = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *quarter_round = &rounds[(s16)round];
             quarter_round->round_name_id = 120;
             quarter_round->fixture_round_number = round;
             quarter_round->draw_rule_flags = 0;
@@ -423,7 +423,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             round++;
             set_round_day((s32)rounds, round, 23, 2, 1, 4, this->year);
             set_round_dates_with_time((s32)rounds, round, 5, 3, 1, 3, 2, this->year, 0);
-            ScheduledRound2 *semi_round = (ScheduledRound2 *)((s32)rounds + (s16)round * 104);
+            CupRound *semi_round = &rounds[(s16)round];
             semi_round->round_name_id = 130;
             semi_round->fixture_round_number = round;
             semi_round->draw_rule_flags = 0;
@@ -443,7 +443,7 @@ RoundScheduleTable *UefaCup::get_round_schedule(s8 stage, s32 round_count, s32 e
             s32 final_index = round + 1;
             set_round_day((s32)rounds, final_index, 20, 3, 1, 4, this->year);
             set_round_dates_with_time((s32)rounds, final_index, 16, 4, 1, 2, 2, this->year, 4);
-            ScheduledRound2 *final_round = (ScheduledRound2 *)((s32)rounds + (s16)final_index * 104);
+            CupRound *final_round = &rounds[(s16)final_index];
             final_round->round_name_id = 150;
             final_round->fixture_round_number = final_index;
             final_round->draw_rule_flags = 0;
@@ -652,7 +652,7 @@ u32 UefaCup::set_up_rules()
 }
 
 // fn_009030e0 exact
-void Cup::award_club_outcome(Club *club, s32 outcome, s32 stage, s32 first_extra, Fixture *second_extra, Row1573_418 *third_extra)
+void Cup::award_club_outcome(Club *club, s32 outcome, s32 stage, s32 first_extra, Fixture *second_extra, MatchReportSide *third_extra)
 {
     if ((s8)outcome == 1 || (s8)outcome == 2 || (s8)outcome == -1) {
         club->euro_flag = -1;
@@ -755,7 +755,7 @@ UefaCup *UefaCup::create_uefa_seeding()
     check_disc();
 L9_l:;
     ;
-    this->field_43b = 0;
+    this->seeding_list = 0;
     this->field_43f = 0;
     memset((s32 *)(this + 1), -1, 600);
     if (load_uefa_seeding() == 0) {

@@ -41,7 +41,7 @@ namespace here {
 void Display::animate_widgets()
 {
     char out[260];
-    Guio *widget;
+    Widget *widget;
     s32 fast_tick;
     char *arguments;
     s32 slow_tick;
@@ -66,7 +66,7 @@ void Display::animate_widgets()
             do {
                 s32 text_slot = (s32)this + 0xba9de + index * 396;
                 s32 widget_flags = *(s32 *)(text_slot - 116);
-                widget = (Guio *)(text_slot - 128);
+                widget = (Widget *)(text_slot - 128);
                 if ((widget_flags & 2048) != 0 && slow_tick != 0) {
                     s8 text_char = *(s8 *)text_slot;
                     s32 count = 0;
@@ -93,7 +93,7 @@ void Display::animate_widgets()
                     s16 swapped_blink_value = widget->fill_colour;
                     widget->fill_colour = widget->text_colour;
                     widget->text_colour = swapped_blink_value;
-                    if (*(s32 *)(page_displays[current_page].display + 0x12f545) != 0) {
+                    if (page_displays[current_page].display->is_drawn != 0) {
                         draw_screen(widget->left, widget->top, widget->right, widget->bottom);
                     }
                 }

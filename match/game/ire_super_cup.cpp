@@ -160,7 +160,7 @@ IrishSuperCupObject::IrishSuperCupObject(s16 year, s32 competition)
         self->relegation_places = 0;
         self->higher_division_id = -1;
         self->lower_division_id = -1;
-        self->fixture_list = (LeagueFixtureDate *)(char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
+        self->fixture_list = (LeagueRound *)(char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
         self->team_count = 0;
         self->table_entries = 0;
         self->is_stage_created = 0;
@@ -286,17 +286,17 @@ u32 IreSuperCup::get_round_schedule(s8 stage, s32 count_out, s32 extra_out, s32 
         }
         *(s16 *)count_out = 3;
         *(s16 *)extra_out = 0;
-        s32 rounds = allocate(195);
+        LeagueRound *rounds = (LeagueRound *)allocate(195);
         if (rounds == 0) {
             REPORT_ERROR(ire_super_cup_source, 145);
         } else {
-            set_round_date(rounds, 0, 27, 5, 0, 2, 2, this->year, 0);
-            set_round_draw(rounds, 0, 0, -1, -1, -1, 0);
-            set_round_date(rounds, 1, 29, 5, 0, 4, 2, this->year, 0);
-            set_round_draw(rounds, 1, 0, -1, -1, -1, 0);
-            set_round_date(rounds, 2, 1, 6, 0, 6, 1, this->year, 0);
-            set_round_draw(rounds, 2, 0, -1, -1, -1, 0);
-            return rounds;
+            set_round_date((s32)rounds, 0, 27, 5, 0, 2, 2, this->year, 0);
+            set_round_draw((s32)rounds, 0, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 1, 29, 5, 0, 4, 2, this->year, 0);
+            set_round_draw((s32)rounds, 1, 0, -1, -1, -1, 0);
+            set_round_date((s32)rounds, 2, 1, 6, 0, 6, 1, this->year, 0);
+            set_round_draw((s32)rounds, 2, 0, -1, -1, -1, 0);
+            return (s32)rounds;
         }
     }
     return 0;
@@ -319,7 +319,7 @@ u32 League::collect_super_cup_clubs()
     s32 added = 0;
     this->team_count = 4;
     allocate_2 = (char *)allocate(236);
-    this->table_entries = (LeagueTableEntry4 *)allocate_2;
+    this->table_entries = (LeagueTableEntry *)allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(ire_super_cup_source, 181);
         return -1;
@@ -418,7 +418,7 @@ u32 IreSuperCup::set_up_rules()
     base[0xc5] = 4;
     base[0xc6] = 1;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, s32))((u8 *)vtable + 0x3c);
-    LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
+    LeagueRound *result = (LeagueRound *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = result;
     return 1;
 }
