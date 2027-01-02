@@ -3674,10 +3674,10 @@ void Finance::update_finances_for_date(Date *date)
                                 if (item_2 != 0) {
                                     do {
                                         if ((s32)item_2->favourite_staff[0] == (s32)club_4) {
-                                            fixture_manager->remove_fixture(item_2);
+                                            fixture_manager->remove_fixture((MatchFixture *)item_2);
                                             item_2->disliked_clubs[2] = (Club *)club_4->stadium;
                                             item_2->favourite_clubs[0] = (Club *)club_4->stadium->id;
-                                            fixture_manager->schedule_fixture(item_2, 1);
+                                            fixture_manager->schedule_fixture((MatchFixture *)item_2, 1);
                                         }
                                         item_2 = (Preferences *)((LinkedList *)&list)->next_item();
                                     } while (item_2 != 0);
@@ -3749,10 +3749,10 @@ void Finance::update_finances_for_date(Date *date)
                                     if (item != 0) {
                                         do {
                                             if ((s32)item->favourite_staff[0] == (s32)club_3) {
-                                                fixture_manager->remove_fixture(item);
+                                                fixture_manager->remove_fixture((MatchFixture *)item);
                                                 item->disliked_clubs[2] = (Club *)club_3->stadium;
                                                 item->favourite_clubs[0] = (Club *)club_3->stadium->id;
-                                                fixture_manager->schedule_fixture(item, 1);
+                                                fixture_manager->schedule_fixture((MatchFixture *)item, 1);
                                             }
                                             item = (Preferences *)((LinkedList *)&list_2)->next_item();
                                         } while (item != 0);

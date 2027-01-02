@@ -7848,7 +7848,7 @@ void draw_team_confirm_screen()
                 if (contract_manager_2->find_second_contract(player) != 0 && contract_manager_2->find_contract(player) != 0 && (s32)contract_manager_2->find_contract(player)->club_index == club->id && is_human_club(club) == 0) {
                     frame.future_contract_players[future_contract_count++] = (s32)player;
                 }
-                signing_rule_result = all_transfers->check_signing_rules(player, (Preferences *)match);
+                signing_rule_result = all_transfers->check_signing_rules(player, (MatchFixture *)match);
                 if (signing_rule_result != 0 && (rule_breaking_count == 0 || signing_rule_result == broken_signing_rule)) {
                     frame.rule_breaking_players[rule_breaking_count++] = (s32)player;
                     broken_signing_rule = signing_rule_result;

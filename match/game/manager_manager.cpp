@@ -5088,7 +5088,7 @@ Competition *ManagerManager::rate_club_match(Club *club, MatchSummary *match, Sc
             reaction_flags = reaction_flags ^ 40;
         }
         if ((s8)(reaction_flags & 7) == 0 || club->reputation >= (s16)((is_away == 0) * 1250 + opponent->reputation + 500) || match->field_43 != match->field_44) {
-            this->post_derby_reaction_news(club, opponent, (Preferences *)match, reaction_flags, goals_for, goals_against, extra_a, extra_b);
+            this->post_derby_reaction_news(club, opponent, (MatchFixture *)match, reaction_flags, goals_for, goals_against, extra_a, extra_b);
         }
     }
     if ((s16)(reaction_flags & 2048) == 0 && (s16)(reaction_flags & 512) == 0) {
@@ -8679,6 +8679,7 @@ void __stdcall fn_0069b780(u32 value)
 #include "match.h"
 #include "records.h"
 
+// number 0x00800000
 extern "C" u8 contract_manager_2[];
 extern "C" u8 fine_manager[];
 extern "C" u8 game_date[];
@@ -8686,7 +8687,6 @@ extern "C" u8 news_manager[];
 extern "C" u8 staff_records[];
 s32 is_human_club(s32);  // fn_0053b900
 s32 is_managed_by_human(s32, s32, u8, s32, s32);  // fn_00600a50
-void fn_00800000();  // send_signal_packet
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s32 find_contract(s32);  // fn_004cf5a0
@@ -8802,8 +8802,8 @@ void T::remove_manager(Club *club, s8 reason, s8 detail, s32 keep_confidence)
                         if ((((StaffContracts *)contract)->field_45 & 0x80000) != 0) {
                             ((T *)contract)->clear_complaint(0x80000);
                         }
-                        if ((((StaffContracts *)contract)->field_45 & (u32)fn_00800000) != 0) {
-                            ((T *)contract)->clear_complaint((u32)fn_00800000);
+                        if ((((StaffContracts *)contract)->field_45 & 0x800000) != 0) {
+                            ((T *)contract)->clear_complaint(0x800000);
                         }
                     }
                 }
@@ -13379,7 +13379,7 @@ void ManagerManager::describe_supporter_protest(NewsObject *news, s32 want_body,
 // fn_006a5fa0 exact
 struct Held0t20 { Date date; u8 rest[0x18]; Held0t20() {} ~Held0t20() {} };
 
-void ManagerManager::post_derby_reaction_news(Club *club, Club *other_club, Preferences *derby_data, s16 date_value, s32 goals_for, s32 goals_against, s32 extra_a, s32 extra_b)
+void ManagerManager::post_derby_reaction_news(Club *club, Club *other_club, MatchFixture *derby_data, s16 date_value, s32 goals_for, s32 goals_against, s32 extra_a, s32 extra_b)
 {
     ManagerManager *manager_manager_2;
     s32 person_ids[3];
@@ -13390,7 +13390,7 @@ void ManagerManager::post_derby_reaction_news(Club *club, Club *other_club, Pref
     s8 value_4 = 0;
     s8 value_5 = 0;
     s8 value_6 = 0;
-    if (club != 0 && other_club != 0 && derby_data != 0 && derby_data->disliked_clubs[1] != 0) {
+    if (club != 0 && other_club != 0 && derby_data != 0 && derby_data->competition != 0) {
         Message message(0x138c, 0);
         s8 value_count = 0;
         Held0t20 match_record;
@@ -13404,13 +13404,13 @@ void ManagerManager::post_derby_reaction_news(Club *club, Club *other_club, Pref
         ((NewsObject *)&message)->set_value(value_count++, goals_against);
         ((NewsObject *)&message)->set_value(value_count++, extra_a);
         ((NewsObject *)&message)->set_value(value_count++, extra_b);
-        ((NewsObject *)&message)->set_value(value_count++, (s32)derby_data->favourite_clubs[1]);
+        ((NewsObject *)&message)->set_value(value_count++, (s32)derby_data->field_8);
         if (goals_for > goals_against) {
             value = 1;
-            manager_manager_2->find_blamed_and_praised_players(derby_data, club, (u32)person_ids, derby_data->favourite_clubs[1], (u32)&value, (u32)&value_2, (u32)&value_3, (u32)&value_4, (u32)&value_5, (u32)&value_6);
+            manager_manager_2->find_blamed_and_praised_players(derby_data, club, (u32)person_ids, derby_data->field_8, (u32)&value, (u32)&value_2, (u32)&value_3, (u32)&value_4, (u32)&value_5, (u32)&value_6);
         } else {
             value = 0;
-            manager_manager_2->find_blamed_and_praised_players(derby_data, club, (u32)person_ids, derby_data->favourite_clubs[1], (u32)&value, (u32)&value_2, (u32)&value_3, (u32)&value_4, (u32)&value_5, (u32)&value_6);
+            manager_manager_2->find_blamed_and_praised_players(derby_data, club, (u32)person_ids, derby_data->field_8, (u32)&value, (u32)&value_2, (u32)&value_3, (u32)&value_4, (u32)&value_5, (u32)&value_6);
         }
         ((NewsObject *)&message)->set_value(value_count++, person_ids[0]);
         ((NewsObject *)&message)->set_value(value_count++, person_ids[1]);
@@ -13423,7 +13423,7 @@ void ManagerManager::post_derby_reaction_news(Club *club, Club *other_club, Pref
         ((NewsObject *)&message)->set_value(value_count++, value_4);
         ((NewsObject *)&message)->set_value(value_count++, value_5);
         ((NewsObject *)&message)->set_value(value_count++, value_6);
-        fill_match_record((MatchFixture *)derby_data, club, (MatchRecordSummary *)&match_record);
+        fill_match_record(derby_data, club, (MatchRecordSummary *)&match_record);
         write_match_record((ScoutReport *)&match_record, (NewsObject *)&message, (u32)&value_count);
         news_manager->send_to_club((char *)&message, club);
     }
@@ -15094,10 +15094,10 @@ void T::answer_association_request(Club *club, s8 request_type)
                                                 return;
                                             }
                                             memcpy((s32 *)fixture_copy, (s32 *)upcoming_fixture, 79);
-                                            fixture_manager->remove_fixture((Preferences *)upcoming_fixture);
+                                            fixture_manager->remove_fixture(upcoming_fixture);
                                             this->post_association_answer_news((s32)club, request_type, 0, 0);
-                                            fixture_manager->reschedule_fixture((Preferences *)fixture_copy);
-                                            fixture_manager->schedule_fixture((Preferences *)fixture_copy, 1);
+                                            fixture_manager->reschedule_fixture((MatchFixture *)fixture_copy);
+                                            fixture_manager->schedule_fixture((MatchFixture *)fixture_copy, 1);
                                             this->post_referee_complaint_news((s32)upcoming_fixture, club->id, called_up_count);
                                         }
                                         return;
@@ -15171,21 +15171,21 @@ struct Words2 {
     u32 at[2];
 };
 
-void ManagerManager::post_referee_complaint_news(Preferences *match_data, s32 reason, s8 outcome)
+void ManagerManager::post_referee_complaint_news(MatchFixture *match_data, s32 reason, s8 outcome)
 {
     char text[8];
     if (match_data != 0) {
         *(Words2 *)text = *(Words2 *)&game_start_date;
         if (date_later((u32)text, (u32)&game_date) == 0) {
             Message message(41, 0);
-            ((NewsObject *)&message)->set_value(0, match_data->favourite_staff[0]->id);
-            ((NewsObject *)&message)->set_value(1, match_data->favourite_staff[1]->id);
-            ((NewsObject *)&message)->set_value(2, match_data->disliked_clubs[1]->id);
+            ((NewsObject *)&message)->set_value(0, match_data->home_club->id);
+            ((NewsObject *)&message)->set_value(1, match_data->away_club->id);
+            ((NewsObject *)&message)->set_value(2, match_data->competition->id);
             ((NewsObject *)&message)->set_value(3, reason);
-            ((NewsObject *)&message)->set_value(4, *(s32 *)*(s32 *)((s32)match_data->disliked_clubs[1] + 93));
+            ((NewsObject *)&message)->set_value(4, *(s32 *)*(s32 *)((s32)match_data->competition + 93));
             ((NewsObject *)&message)->set_value(5, outcome);
-            news_manager->send_to_club((char *)&message, (Club *)match_data->favourite_staff[0]);
-            news_manager->send_to_club((char *)&message, (Club *)match_data->favourite_staff[1]);
+            news_manager->send_to_club((char *)&message, match_data->home_club);
+            news_manager->send_to_club((char *)&message, match_data->away_club);
         }
     }
 }
@@ -15349,7 +15349,7 @@ struct T {
 };
 #pragma pack(1)
 
-void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Club *club, s32 out_ids, Club *other_club, s32 is_win, s32 out_streak, s32 out_position, s32 out_form_a, s32 out_form_b, s32 out_same_division)
+void ManagerManager::find_blamed_and_praised_players(MatchFixture *derby_data, Club *club, s32 out_ids, Club *other_club, s32 is_win, s32 out_streak, s32 out_position, s32 out_form_a, s32 out_form_b, s32 out_same_division)
 {
     struct Frame {
         u8 unused[5];
@@ -15386,7 +15386,7 @@ void ManagerManager::find_blamed_and_praised_players(Preferences *derby_data, Cl
                 *(s8 *)out_position = 0;
                 *(s8 *)out_form_a = 0;
                 *(s8 *)out_form_b = 0;
-                Competition *disliked_club = (Competition *)derby_data->disliked_clubs[1];
+                Competition *disliked_club = derby_data->competition;
                 if (disliked_club != 0 && club->division == disliked_club) {
                     *(s8 *)out_same_division = 1;
                     division = club->division;

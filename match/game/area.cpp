@@ -428,6 +428,7 @@ s32 Area::draw_scrollbar_layout(s32 margin_x, s32 margin_y)
 #include "match.h"
 #include "records.h"
 
+// number 0x00800000
 extern "C" u8 error_title[];
 extern "C" u8 error_format[];
 extern "C" u8 area_source[];
@@ -437,7 +438,6 @@ void show_message(s32, s32, s32);  // fn_005e8290
 s32 version_text();  // fn_0090d130
 extern "C" void print_to_text(s32, s32, ...);  // fn_00944c9f
 extern "C" void split_path(s32, s32, s32, s32, s32);  // fn_00944cff
-void fn_00800000();  // send_signal_packet
 struct T {
     void get_popup_position(s32, s32);  // fn_00403760
 };
@@ -484,7 +484,7 @@ void T::get_popup_position(s32 out_x, s32 out_y)
         *(s32 *)out_x = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_18 + (s32)self->left - (s32)self->right;
         return;
     }
-    if ((self->bottom + ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14 - self->top < 600 || (self->flags & (u32)fn_00800000) != 0) && (self->flags & 0x400000) == 0) {
+    if ((self->bottom + ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14 - self->top < 600 || (self->flags & 0x800000) != 0) && (self->flags & 0x400000) == 0) {
         *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_14;
     } else {
         *(s32 *)out_y = ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom > 0 ? ((AreaLine *)((s32)self->rows + self->field_20e * 396))->field_1c + self->top - self->bottom : 0;

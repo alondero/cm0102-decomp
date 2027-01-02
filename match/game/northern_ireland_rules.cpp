@@ -100,12 +100,12 @@ fn_007936d0::fn_007936d0(u32 a, u32 b, u32 c, u32 d, u32 e)
 }
 
 // fn_007937f0 exact
-s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, Preferences *rules)
+s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, MatchFixture *rules)
 {
     Club *club;
     Club *disliked_club;
     Player *player;
-    disliked_club = rules->disliked_clubs[1];
+    disliked_club = (Club *)rules->competition;
     if (disliked_club != 0) {
         s32 club_id_2 = disliked_club->id;
         if (club_id_2 == NORTHERN_IRISH_CUP || club_id_2 == NORTHERN_IRISH_LEAGUE_CUP || club_id_2 == NORTHERN_IRISH_GOLD_CUP) {
@@ -121,5 +121,5 @@ s8 BrazilRules::is_cup_tied_northern_ireland_rules(Person *person, Preferences *
             }
         }
     }
-    return get_signing_block_reason(person, (MatchFixture *)rules);
+    return get_signing_block_reason(person, rules);
 }

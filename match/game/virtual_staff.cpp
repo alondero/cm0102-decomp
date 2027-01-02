@@ -254,11 +254,11 @@ void VirtualStaff::clear_virtual_squads()
 // fn_0090d2f0 plays alone
 #include "game.h"
 struct T {
-    void fill_fixture_squads(s32, s32, s8);  // fn_0090d2f0
+    void fill_fixture_squads(MatchFixture *, s32, s8);  // fn_0090d2f0
 };
 #pragma pack(1)
 
-void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
+void T::fill_fixture_squads(MatchFixture *fixture, s32 slot, s8 is_retry)
 {
     struct Frame {
         s32 first_person_id;
@@ -280,19 +280,19 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
     entry = list->next_item();
     if (entry != 0) {
         do {
-            if (fixture == *(s32 *)entry) {
+            if ((s32)fixture == *(s32 *)entry) {
                 return;
             }
             entry = list->next_item();
         } while (entry != 0);
     }
     if ((s16)slot == -1) {
-        if (is_managed_by_human(((MatchFixture *)fixture)->home_club, 0, 1, 0, 0) != 0) {
-            found_person = (s32)get_acting_manager(((MatchFixture *)fixture)->home_club);
+        if (is_managed_by_human(fixture->home_club, 0, 1, 0, 0) != 0) {
+            found_person = (s32)get_acting_manager(fixture->home_club);
             *(s16 *)&slot = *(s16 *)&person_count - *(s16 *)found_person;
             slot--;
-        } else if (is_managed_by_human(((MatchFixture *)fixture)->away_club, 0, 1, 0, 0) != 0) {
-            found_person = (s32)get_acting_manager(((MatchFixture *)fixture)->away_club);
+        } else if (is_managed_by_human(fixture->away_club, 0, 1, 0, 0) != 0) {
+            found_person = (s32)get_acting_manager(fixture->away_club);
             *(s16 *)&slot = *(s16 *)&person_count - *(s16 *)found_person;
             slot--;
         } else {
@@ -300,17 +300,17 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
         }
     }
     self->get_virtual_id_range(slot, 1, 1, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    self->create_missing_players(((MatchFixture *)fixture)->home_club, frame.first_person_id, frame.first_player_id, (MatchFixture *)fixture, ((MatchFixture *)fixture)->field_40 == 0);
+    self->create_missing_players(fixture->home_club, frame.first_person_id, frame.first_player_id, fixture, fixture->field_40 == 0);
     self->get_virtual_id_range(slot, 1, 0, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    self->create_missing_players(((MatchFixture *)fixture)->away_club, frame.first_person_id, frame.first_player_id, (MatchFixture *)fixture, ((MatchFixture *)fixture)->field_41 == 0);
-    *(s32 *)frame.text = fixture;
+    self->create_missing_players(fixture->away_club, frame.first_person_id, frame.first_player_id, fixture, fixture->field_41 == 0);
+    *(s32 *)frame.text = (s32)fixture;
     *(s16 *)&frame.text[4] = slot;
     list->append_item((u32)frame.text, 6);
     home_count = 0;
     away_count = 0;
     if (is_retry == 0) {
-        away_entry = (s32 *)((MatchFixture *)fixture)->away_club->squad;
-        home_entry = (s32 *)((MatchFixture *)fixture)->home_club->squad;
+        away_entry = (s32 *)fixture->away_club->squad;
+        home_entry = (s32 *)fixture->home_club->squad;
         for (i = 50; i != 0; i--) {
             if (*home_entry != 0) {
                 home_count++;
@@ -323,7 +323,7 @@ void T::fill_fixture_squads(s32 fixture, s32 slot, s8 is_retry)
         }
         if (home_count < 15 || away_count < 15) {
             REPORT_ERROR(virtual_staff_source, 195);
-            self->remove_fixture_squads((MatchFixture *)fixture);
+            self->remove_fixture_squads(fixture);
             ((T *)self)->fill_fixture_squads(fixture, slot, 1);
         }
     }

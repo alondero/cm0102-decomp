@@ -45,7 +45,7 @@ s8 BrazilRules::is_transfer_blocked(Person *person, MatchFixture *offer)
     Club *club;
     Club *disliked_club;
     Player *player;
-    disliked_club = ((Preferences *)offer)->disliked_clubs[1];
+    disliked_club = (Club *)offer->competition;
     if (disliked_club != 0) {
         s32 club_id_2 = disliked_club->id;
         if (club_id_2 == ENGLISH_FA_CUP || club_id_2 == ENGLISH_LEAGUE_CUP) {

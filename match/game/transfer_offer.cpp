@@ -2801,16 +2801,16 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
     StaffContracts *contract_2;
     s8 *loan;
     Club *disliked_club;
-    if (this->field_15 == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)((Preferences *)offer)->disliked_clubs[1]) == 0 && friendly_manager->is_friendly_club_valid((Competition *)((Preferences *)offer)->disliked_clubs[1]) == 0 && contract_manager_2->find_contract(person) != 0 && ((Bits0_6 *)&((Person *)contract_manager_2->find_contract(person))->nation_contract_expires.leap)->field == 5) {
+    if (this->field_15 == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)offer->competition) == 0 && friendly_manager->is_friendly_club_valid(offer->competition) == 0 && contract_manager_2->find_contract(person) != 0 && ((Bits0_6 *)&((Person *)contract_manager_2->find_contract(person))->nation_contract_expires.leap)->field == 5) {
         return 3;
     }
     loan = (s8 *)contract_manager_2->find_second_contract(person);
-    if (loan != 0 && is_human_club((Club *)((Preferences *)offer)->favourite_staff[0]) == 0) {
+    if (loan != 0 && is_human_club(offer->home_club) == 0) {
         Club *club = person->club;
-        if ((s32)club == (s32)((Preferences *)offer)->favourite_staff[0] || (s32)club == (s32)((Preferences *)offer)->favourite_staff[1]) {
+        if ((s32)club == (s32)offer->home_club || (s32)club == (s32)offer->away_club) {
             if (loan[28] == 0) {
-                disliked_club = ((Preferences *)offer)->disliked_clubs[1];
-                if ((s32)disliked_club != (s32)club->division && (s32)disliked_club != (s32)club->last_division && friendly_manager->is_friendly_club_valid((Competition *)disliked_club) == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)((Preferences *)offer)->disliked_clubs[1]) == 0) {
+                disliked_club = (Club *)offer->competition;
+                if ((s32)disliked_club != (s32)club->division && (s32)disliked_club != (s32)club->last_division && friendly_manager->is_friendly_club_valid((Competition *)disliked_club) == 0 && ((T *)reserve_fixture_manager)->fn_007e6f20((s32)offer->competition) == 0) {
                     return 10;
                 }
             }
@@ -2822,7 +2822,7 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
                 } else {
                     favourite_staff_2 = 0;
                 }
-                if (((Preferences *)offer)->favourite_staff[0] != favourite_staff_2) {
+                if ((Person *)offer->home_club != favourite_staff_2) {
                     contract = (StaffContracts *)contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
@@ -2830,7 +2830,7 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
                     } else {
                         favourite_staff = 0;
                     }
-                    if ((s32)((Preferences *)offer)->favourite_staff[1] != favourite_staff) {
+                    if ((s32)offer->away_club != favourite_staff) {
                         return 0;
                     }
                 }

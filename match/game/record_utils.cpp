@@ -937,7 +937,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                                 if (division != 0 && division->id == BELGIUM) {
                                     *(s16 *)&fixture[77] = *(s32 *)&fixture[77] & 0xff44 | 68;
                                 }
-                                fixture_manager->schedule_fixture((Preferences *)fixture, 1);
+                                fixture_manager->schedule_fixture((MatchFixture *)fixture, 1);
                             }
                         }
                         fixture_2 = (MatchFixture *)((LinkedList *)&ratings_list)->next_item();
@@ -1057,6 +1057,6 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
             fixture->field_4d = fixture->field_4d & 0xfcff;
             return;
         }
-        fixture_manager->schedule_fixture((Preferences *)fixture_2, 1);
+        fixture_manager->schedule_fixture((MatchFixture *)fixture_2, 1);
     }
 }

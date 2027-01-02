@@ -1716,6 +1716,7 @@ void ShortlistManager::set_default_shortlist_slots(ClubShortlist *record)
 }
 
 // fn_0083cb40 plays
+// number 0x00c100c0
 struct T {
     void copy_date(s32, s32);  // fn_00417c10
     s16 get_jadedness(s32);  // fn_0062c3d0
@@ -2324,7 +2325,7 @@ void ShortlistManager::fill_club_shortlist(ClubShortlist *record, Club *club, s8
         whole_frame_6 = count_9;
         if (*(s8 *)(*(u8 (*)[8])(s32)&whole_frame[8] + 4) != 0) {
             if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
-                assign_players_to_positions((u32)*(u8 (*)[400])(s32)&whole_frame[175], count_9, (u32)*(u8 (*)[96])(s32)&whole_frame[25], *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[8] + 4), 0, (u32)*(u8 (*)[200])(s32)&whole_frame[300], rating_flags | (u32)g_00c100c0, club, 0, human_manager, 1, 0, 0, 0, 0);
+                assign_players_to_positions((u32)*(u8 (*)[400])(s32)&whole_frame[175], count_9, (u32)*(u8 (*)[96])(s32)&whole_frame[25], *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[8] + 4), 0, (u32)*(u8 (*)[200])(s32)&whole_frame[300], rating_flags | 0x00c100c0, club, 0, human_manager, 1, 0, 0, 0, 0);
             } else {
                 assign_players_to_positions((u32)*(u8 (*)[400])(s32)&whole_frame[175], count_9, (u32)*(u8 (*)[96])(s32)&whole_frame[25], *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[8] + 4), 0, (u32)*(u8 (*)[200])(s32)&whole_frame[300], rating_flags | 192, club, 0, club->manager, 1, 0, 0, 0, 0);
             }

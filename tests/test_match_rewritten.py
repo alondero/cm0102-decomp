@@ -330,3 +330,27 @@ def test_a_statement_is_no_prototype():
 def test_a_virtual_method_is_not_narrowed():
     old = "    virtual void draw(s32); // fn_00401000"
     assert not rewritten.only_narrower(old, old.replace("s32", "s16"), {"00401000": ["s16"]}.get)
+
+
+def test_other_headers_with_the_same_code_without_the_optimizer_prove_it():
+    """A record more in a header makes the optimizer choose other registers in functions that have nothing to do with it"""
+    text = "void f(s32 a)\n{\n    if (a) {\n        g();\n    }\n}\n"
+    assert rewritten.judge(text, text, set(), set(), False)[0] == "open"
+    assert rewritten.judge(text, text, set(), set(), False, across=True) == ("proven", set())
+    assert rewritten.judge("", text, set(), set(), False, across=True)[0] == "open"
+
+
+def test_what_code_without_the_optimizer_does_not_show_has_to_be_the_same_in_the_headers():
+    """It calls an inline function instead of containing it, and does not use a promise that nothing is thrown or read twice"""
+    old = "struct A {\n    s32 x; // g_00400000\n};\ninline s32 twice(s32 a)\n{\n    return a * 2;\n}\n#define ONE 1\nvoid f(s32); // fn_00401000\n"
+    assert rewritten.hidden([old]) == rewritten.hidden([old + "struct B {\n    s32 y;\n};\nvoid g(s32, u8); // fn_00401100\n"])
+    for a, b in (("a * 2", "a * 3"), ("ONE 1", "ONE 2"), ("s32 x;", "volatile s32 x;"), ("f(s32);", "f(s32) throw();"), ("void f", "__declspec(noreturn) void f"),
+                 ("struct A", "#pragma pack(1)\nstruct A"), ("s32 x;", "s32 get() { return x; }"), ("s32 x;", "const s32 x;")):
+        assert rewritten.hidden([old]) != rewritten.hidden([old.replace(a, b)]), b
+
+
+def test_every_line_of_a_macro_and_of_a_function_that_gives_a_record_counts():
+    macro = "#define CLEAR(a) \\\n    a = 0; \\\n    b = 0\nvoid f(s32);\n"
+    assert rewritten.hidden([macro]) != rewritten.hidden([macro.replace("b = 0", "b = 1")])
+    gives = "struct A *first() {\n    return list;\n}\n"
+    assert rewritten.hidden([gives]) != rewritten.hidden([gives.replace("list", "other")])

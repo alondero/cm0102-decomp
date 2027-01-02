@@ -629,7 +629,7 @@ s32 ConmebolLiber::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 v
                 return 0;
             }
             if (fate == 1) {
-                staff_records->record_cup_win(club, (Preferences *)match, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)match, extra);
                 s32 club_competition = ((s32 *)competition_objects)[WORLD_CLUB_CUP];
                 s32 club_table_2 = *(s32 *)(club_competition + 167);
                 nation = ((Club *)*(s32 *)club_table_2)->nation;
@@ -643,7 +643,7 @@ s32 ConmebolLiber::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 v
                 return 0;
             }
             if (fate == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
             }
         }
     }

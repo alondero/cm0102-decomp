@@ -68,11 +68,11 @@ void FogOfWar::free_font_tables()
     }
     club = (Club *)*(s32 *)(font_table_2 + 12);
     if (club != 0) {
-        close_stream(club, &out_error);
+        close_stream((FontStream *)club, &out_error);
     }
     Finance *memory_pool = (Finance *)*(s32 *)(font_table_2 + 8);
     if (memory_pool != 0) {
-        destroy_memory_pool(memory_pool);
+        destroy_memory_pool((MemoryPool *)memory_pool);
     }
     text = (char *)*(s32 *)(font_table_2 + 4);
     if (text != 0) {
@@ -138,7 +138,7 @@ void T::update_text_style(s16 style, u8 scale)
         }
         result_2 = open_font(*(s32 *)(value_3 + 8), 2, 0, *(s32 *)(value_3 + 12), callbacks, (u32)&value);
         *(s32 *)(value_3 + 16) = result_2;
-        scaler = create_scaler((s32)((Finance *)result_2)->field_5c, result_2, (u32)&value);
+        scaler = create_scaler((s32)((FontFace *)result_2)->memory_pool, result_2, (u32)&value);
         *(s32 *)(value_3 + 20) = scaler;
         *(s16 *)(*(s32 *)(scaler + 313) + 48) = 3;
         *(s16 *)(*(s32 *)(*(s32 *)(value_3 + 20) + 313) + 50) = 1;
@@ -2132,6 +2132,7 @@ u32 Formation::get_position_mask(s16 position)
 }
 
 // fn_005b5d10 exact
+// number 0x0098ec54 0x0098ec59 0x0098ec5a 0x0098ec5c 0x0098ec5d 0x0098ec5e
 extern "C" void *memset(void *, int, u32);
 struct Point {
     s16 x;
@@ -2187,7 +2188,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (offset != 0) {
         id -= 123456789;
     }
-    if ((s32)id < (s32)g_0098ec54 || (s32)id > (s32)g_0098ec5e) {
+    if ((s32)id < 10021972 || (s32)id > 10021982) {
         if (quiet == 0) {
             char message[200];
             print_to_text(message, load_formation_text_4, path);
@@ -2196,7 +2197,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         close_file((s32)file);
         return 0;
     }
-    if ((s32)id < (s32)load_formation_text_5) {
+    if ((s32)id < 10021977) {
         if (quiet == 0) {
             char message[200];
             print_to_text(message, load_formation_text_6, path);
@@ -2226,7 +2227,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         close_file((s32)file);
         return 0;
     }
-    if ((s32)id >= (s32)load_formation_text_9) {
+    if ((s32)id >= 10021978) {
         if (read_file((s32)&self->position_mask, 4, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
@@ -2255,7 +2256,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
         swap_bytes_in_words((u16 *)self->slot_positions, 11);
     }
     update_formation_shape();
-    if ((s32)id >= (s32)g_0098ec5c) {
+    if ((s32)id >= 10021980) {
         if (read_file((s32)self + 323, 11, 1, file) != 1) {
             if (quiet == 0) {
                 char message[200];
@@ -2292,7 +2293,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if (!same) {
         swap_bytes_in_words((u16 *)((s32)self + 356), 528);
     }
-    if (id == load_formation_text_5 || id == load_formation_text_9) {
+    if ((s32)id == 10021977 || (s32)id == 10021978) {
         char changed[264];
         if (read_file((u32)changed, 264, 1, file) != 1) {
             if (quiet == 0) {
@@ -2316,7 +2317,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     } else if (!same) {
         self->tactic_flags = turned(self->tactic_flags);
     }
-    if ((s32)id < (s32)g_0098ec5e) {
+    if ((s32)id < 10021982) {
         u32 old[11];
         if (read_file((u32)old, 44, 1, file) != 1) {
             if (quiet == 0) {
@@ -2351,7 +2352,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
     if ((self->tactic_flags & 0x4000) == 0) {
         self->tactic_flags |= 0x2000;
     }
-    if ((s32)id < (s32)g_0098ec5d) {
+    if ((s32)id < 10021981) {
         self->tactic_flags |= 0x20000;
     }
     {
@@ -2375,6 +2376,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
 }
 
 // fn_005b6900 plays
+// number 0x0098ec5e
 #pragma pack(1)
 
 u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
@@ -2393,7 +2395,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
     s32 failed_restored_char;
     char *encode_cursor;
     s32 encoded_char;
-    frame.value = (u32)g_0098ec5e;
+    frame.value = 10021982;
     if (path == 0) {
         if (quiet == 0) {
             REPORT_ERROR(formation_source, 2506);
@@ -3337,6 +3339,7 @@ u32 get_point_for_position(s16 mask, s8 half, u32 point, s32 out)
 }
 
 // fn_005b8600 exact
+// number 0x0098ec59
 u32 read_formation_header(char *path, char *name, char *description, s32 encoded)
 {
     s32 header_word;
@@ -3360,7 +3363,7 @@ u32 read_formation_header(char *path, char *name, char *description, s32 encoded
                 if (encoded != 0) {
                     header_word = magic - 0x75bcd15;
                 }
-                if (header_word >= (s32)load_formation_text_5 && read_file((s32)name, 50, 1, file) == 1) {
+                if (header_word >= 10021977 && read_file((s32)name, 50, 1, file) == 1) {
                     u32 count = 0;
                     if (strlen(name) != 0) {
                         do {

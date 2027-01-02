@@ -313,8 +313,9 @@ s8 MatchMan::count_available_players()
 #include "never_set.h"
 #include "classes.h"
 void before() {}
-// number 0x00800000
+// number 0x00800000 0x00a520c2
 
+// number 0x00c520c2
 struct Bits0_1 {
     u8 field : 1;
 };
@@ -328,7 +329,6 @@ extern "C" u8 not_set_text[];
 extern "C" u8 attacking_352_formation_name[];
 extern "C" u8 formation_343_text[];
 extern "C" u8 match_man_source[];
-extern "C" u8 g_00a520c2[];
 extern "C" s32 competition_objects;
 extern "C" u8 contract_manager_2[];
 extern "C" u8 person_count[];
@@ -341,7 +341,6 @@ extern "C" s32 human_managers;
 extern "C" s32 injury_manager;
 extern "C" u8 left_button_down[];
 extern "C" s32 competition_manager;
-extern "C" u8 g_00c520c2[];
 extern "C" s32 tactics_manager;
 extern "C" s32 all_transfers;
 s8 get_table_clash_type(s32, s32);  // fn_004b02e0
@@ -1018,7 +1017,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                         }
                     }
                     if (self->field_19 == 0) {
-                        rotation_assign_flags = (u32)g_00a520c2;
+                        rotation_assign_flags = 0x00a520c2;
                     } else {
                         rotation_assign_flags = 0x8520c2;
                         if (is_managed_by_human((s32)self->club, 1, 1, 0, 0) != 0) {
@@ -1029,7 +1028,7 @@ s8 T::select_match_squad(Club *opponent, s32 mode)
                                 if (((T *)human_managers)->get_holiday_value(person_4) != 0) {
                                     rotation_assign_flags = 0x8520c2;
                                     if (((T *)human_managers)->get_match_option(3, (s32)self->club->manager) != 0) {
-                                        rotation_assign_flags = (u32)g_00c520c2;
+                                        rotation_assign_flags = 0x00c520c2;
                                     }
                                 }
                             }

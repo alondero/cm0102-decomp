@@ -790,18 +790,18 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
     s32 person_id;
     s32 player_slot;
     Club *team;
-    is_first_human = is_human_club((Club *)((Preferences *)fixture)->favourite_staff[0]);
+    is_first_human = is_human_club(fixture->home_club);
     if (is_first_human != 0) {
-        is_second_human = is_human_club((Club *)((Preferences *)fixture)->favourite_staff[1]);
+        is_second_human = is_human_club(fixture->away_club);
         if (is_second_human != 0) {
-            competition_id = ((Preferences *)fixture)->disliked_clubs[1]->id;
+            competition_id = fixture->competition->id;
             if (competition_id == _B_INTERNATIONAL) {
                 side = 0;
                 do {
                     if (side == 0) {
-                        team = (Club *)((Preferences *)fixture)->favourite_staff[0];
+                        team = fixture->home_club;
                     } else {
-                        team = (Club *)((Preferences *)fixture)->favourite_staff[1];
+                        team = fixture->away_club;
                     }
                     *(s16 *)(self[1] + team->nation->id * 110 + 2) += 1;
                     player_slot = side * 1573 + (s32)match + 400;
@@ -824,9 +824,9 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                 other_side = 0;
                 do {
                     if (other_side == 0) {
-                        other_team = (Club *)((Preferences *)fixture)->favourite_staff[0];
+                        other_team = fixture->home_club;
                     } else {
-                        other_team = (Club *)((Preferences *)fixture)->favourite_staff[1];
+                        other_team = fixture->away_club;
                     }
                     j = 0;
                     *(s16 *)(self[1] + other_team->nation->id * 110 + 2) += 1;
@@ -855,9 +855,9 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                     full_side = 0;
                     do {
                         if (full_side == 0) {
-                            full_team = (s32)((Preferences *)fixture)->favourite_staff[0];
+                            full_team = (s32)fixture->home_club;
                         } else {
-                            full_team = (s32)((Preferences *)fixture)->favourite_staff[1];
+                            full_team = (s32)fixture->away_club;
                         }
                         *(s16 *)(self[1] + ((Nation *)*(s32 *)(full_team + 83))->id * 110 + 2) += 1;
                         full_slot = full_side * 1573 + (s32)match + 400;
@@ -872,9 +872,9 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                                             full_person->second_nation = full_person->nation;
                                             full_person->nation = (Nation *)*(s32 *)(full_team + 83);
                                         }
-                                        opponent = ((Preferences *)fixture)->favourite_staff[0];
+                                        opponent = (Person *)fixture->home_club;
                                         if (full_team == (s32)opponent) {
-                                            opponent = ((Preferences *)fixture)->favourite_staff[1];
+                                            opponent = (Person *)fixture->away_club;
                                         }
                                         staff_records->record_retirement(full_person, opponent);
                                     }
@@ -894,9 +894,9 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
             }
             do {
                 if (team_index == 0) {
-                    rated_team = (Club *)((Preferences *)fixture)->favourite_staff[0];
+                    rated_team = fixture->home_club;
                 } else {
-                    rated_team = (Club *)((Preferences *)fixture)->favourite_staff[1];
+                    rated_team = fixture->away_club;
                 }
                 is_competitive = fixture->field_40;
                 if (is_youth_national_team(rated_team) == 0) {

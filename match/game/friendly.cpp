@@ -2674,7 +2674,7 @@ void Friendly::process_friendly_day(Date *date, s32 allow_human)
             *(s8 *)&fixture[66] = -1;
             *(s8 *)&fixture[61] = 0;
             *(s8 *)&fixture[62] = 0;
-            fixture_manager_2->schedule_fixture((Preferences *)fixture, 1);
+            fixture_manager_2->schedule_fixture((MatchFixture *)fixture, 1);
         }
         day_type = *(s8 *)(date + 3);
         if (day_type != 3 && day_type != 4) {
@@ -2861,7 +2861,7 @@ void Friendly::handle_friendly_entry_change(MatchFixture *entry, Club *club)
         if (is_human_club(entry->home_club) != 0) {
             cancel_friendly_slot(entry);
         } else {
-            fixture_manager->remove_fixture((Preferences *)entry);
+            fixture_manager->remove_fixture(entry);
         }
     }
 }
@@ -4034,7 +4034,7 @@ void Friendly::cancel_friendly_match(FriendlyTournament *record, s32 notify)
                                 fixture->fixture_type = FRIENDLY;
                             }
                         } else {
-                            fixture_manager->remove_fixture((Preferences *)entry);
+                            fixture_manager->remove_fixture(entry);
                             if (entry->home_goals != -1) {
                                 entry->field_42 = -1;
                                 entry->competition = this->competition;
@@ -4085,7 +4085,7 @@ u32 Friendly::free_friendly_day_list(s32 list)
                     if (entry != 0) {
                         do {
                             if ((*(u16 *)((s32)entry + 42) != game_date.day || entry->match_year != game_year) && entry->home_goals == -1 && entry->fixture_type == FRIENDLY) {
-                                fixture_manager->remove_fixture((Preferences *)entry);
+                                fixture_manager->remove_fixture(entry);
                             }
                             entry = (MatchFixture *)((LinkedList *)&club_fixtures)->next_item();
                         } while (entry != 0);

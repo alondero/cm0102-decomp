@@ -3179,7 +3179,7 @@ u32 is_player_available(Person *person, Fixture *match, Club *club, Date *date)
     if (contract_manager_2->find_second_contract(person) != 0 && contract_manager_2->find_contract(person) != 0 && (s32)contract_manager_2->find_contract(person)->club_index == club->id) {
         return 0;
     }
-    if (all_transfers->check_signing_rules(person, (Preferences *)match) != 0) {
+    if (all_transfers->check_signing_rules(person, (MatchFixture *)match) != 0) {
         return 0;
     }
     if (competition_manager->get_international_duty_team(person, date, club, 0, 0) != 0) {
@@ -3970,7 +3970,7 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                                         squad++;
                                         continue;
                                     case 1:
-                                        if (all_transfers->check_signing_rules(player, (Preferences *)match) != 0) {
+                                        if (all_transfers->check_signing_rules(player, match) != 0) {
                                             if (count != 0) {
                                                 if ((s8)is_heading_drawn == 0) {
                                                     format_text(text_buffer, club_news_title_format, club->short_name_gender, club->short_name_gender, club->short_name);
@@ -17179,19 +17179,19 @@ s8 get_player_status(Person *person, Club *club, Preferences *preferences_2)
                 status = 1;
                 return status;
             }
-            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, preferences_2) == 1) {
+            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) == 1) {
                 status = 2;
                 return status;
             }
-            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, preferences_2) == 10) {
+            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) == 10) {
                 status = 2;
                 return status;
             }
-            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, preferences_2) == 11) {
+            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) == 11) {
                 status = 3;
                 return status;
             }
-            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, preferences_2) != 0) {
+            if (preferences_2 != 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) != 0) {
                 status = 3;
                 return status;
             }

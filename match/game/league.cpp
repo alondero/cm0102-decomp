@@ -1154,7 +1154,7 @@ u32 League::make_fixture_list()
                             } else {
                                 frame.fixture[78] = frame.fixture[78] | 8;
                             }
-                            fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+                            fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
                             club_total = self->team_count;
                             match_number++;
                             matches_per_round = club_total / 2;
@@ -1281,7 +1281,7 @@ u32 League::make_fixture_list()
                                         } else {
                                             *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xf7ff;
                                         }
-                                        fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+                                        fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
                                     }
                                 }
                             }
@@ -3061,7 +3061,7 @@ s32 League::send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32
 }
 
 // fn_00686940 exact
-u32 League::award_club_outcome_2(Club *argument, s32 mode, s32 a, s32 b, Preferences *c, s32 d)
+u32 League::award_club_outcome_2(Club *argument, s32 mode, s32 a, s32 b, Fixture *c, s32 d)
 {
     League *self = this;
     Competition *competition_2;

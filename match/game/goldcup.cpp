@@ -463,15 +463,15 @@ s32 Goldcup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 round, Fix
                 return 0;
             }
             if (outcome == 1) {
-                staff_records->record_cup_win(club, (Preferences *)fixture, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)fixture, extra);
                 return 0;
             }
             if (outcome == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)fixture, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)fixture, extra);
                 return 0;
             }
             if (outcome == 3) {
-                staff_records->record_cup_third_place(club, (Preferences *)fixture, extra);
+                staff_records->record_cup_third_place(club, (MatchFixture *)fixture, extra);
             }
         }
     }
@@ -940,6 +940,7 @@ void destroy_static_array()
 }
 
 // fn_005e2620 plays
+// number 0x00ca0000
 extern "C" __declspec(dllimport) void __stdcall UpdateWindow(s32);
 extern "C" __declspec(dllimport) s32 __stdcall CreateWindowExA(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern "C" __declspec(dllimport) void __stdcall GetWindowRect(s32, s32);
@@ -1083,7 +1084,7 @@ u32 init_display(s32 width, s32 height, s32 depth, Person *charset, s32 fullscre
         screen_height_2 = GetSystemMetrics(1);
         MoveWindow(main_window, 0, 0, GetSystemMetrics(0), screen_height_2, 0);
     } else {
-        SetWindowLongA(main_window, -16, (u32)g_00ca0000);
+        SetWindowLongA(main_window, -16, 0x00ca0000);
         MoveWindow(main_window, (window_frame_width * 2 + display_width - width) / 2, (display_height + window_frame_height - window_top_height - height) / 2, window_frame_width * 2 + width, window_top_height + window_frame_height + height, 0);
     }
     ShowWindow(main_window, 5);

@@ -435,7 +435,7 @@ s32 League::award_club_outcome_rus_prm(Club *club, s32 outcome, s8 stage, s32 pl
     s16 j;
     s16 i;
     if (stage == -1) {
-        return award_club_outcome_2(club, outcome, -1, place, preferences_2, extra);
+        return award_club_outcome_2(club, outcome, -1, place, (Fixture *)preferences_2, extra);
     }
     if ((s8)outcome == 1) {
         for (i = 0; i < this->team_count; i++) {

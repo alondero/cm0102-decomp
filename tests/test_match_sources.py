@@ -569,7 +569,8 @@ def test_a_number_that_stays_in_a_register_is_not_rounded_to_a_float():
     """0085e960 cuts a price to a whole number and 00864550 multiplies one; the game keeps both as doubles where ours had floats (28 Dec)."""
     price = source("fn_0085e960").text
     points = source("fn_00864550").text
-    assert "    double price;\n" in price and "price = (price - 250.0) * 0.15 + 250.0;" in price and "= (s32)price;" in price
+    name = re.search(r"\b(\w+) = \(\1 - 250\.0\) \* 0\.15 \+ 250\.0;", price)[1]
+    assert f"\n    double {name};\n" in price and f"= (s32){name};" in price
     assert not re.search(r"\n    float days_since;", points) and "\n    double days_since;" in points
 
 
@@ -619,3 +620,22 @@ def test_a_field_does_not_hide_a_global():
     fields = {name: own[name] | own.get(base[name], set()) for name in own}
     assert len(fields) > 700 and len(named) > 3000
     assert {s.stem: found for s in stored() if (found := hidden(s.text, fields, named))} == {}
+
+
+# What the code of the game compares, stores or hands over as a number, although it would be a place in the data: where it stands, and as what
+NUMBERS = {range(0x98ec54, 0x98ec5f): ("fn_005b5d10", "fn_005b6900", "fn_005b8600"),        # 10021972 to 10021982: versions of a formation file
+           range(0xca0000, 0xca0001): ("fn_005e2620",),                                     # the style of a window with a title
+           range(0xc520c2, 0xc520c3): ("fn_006dbc50",), range(0xc100c0, 0xc100c1): ("fn_0083cb40",),     # flags for the choice of players
+           range(0xa520c2, 0xa520c3): ("fn_006dbc50",),
+           range(0x800000, 0x800001): ("fn_00403760", "fn_0069b790", "fn_006d10a0", "fn_00806450", "fn_008064d0", "fn_00867b70", "fn_00867c50",
+                                       "fn_008a5330", "fn_008ade80")}                                       # bit 23, which is also where a function begins
+
+
+def test_a_number_that_looks_like_an_address_is_a_number():
+    """It would go wrong as soon as the data moved"""
+    headers, wrong = "\n".join(match.headers()), []
+    for numbers, stems in NUMBERS.items():
+        for va in numbers:
+            names = {f"g_{va:08x}", f"fn_{va:08x}", *re.findall(rf"\b(\w+)(?:\[\w*\]|\([^;\n]*\)); // (?:fn|g)_{va:08x}\b", headers)}
+            wrong += [(stem, name) for stem in stems for name in names & set(re.findall(r"\w+", source(stem).text))]
+    assert wrong == []

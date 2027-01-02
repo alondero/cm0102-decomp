@@ -375,8 +375,8 @@ MatchDay *MatchDay::build_match_day(Date *date, s8 mode)
                                 memcpy((s32 *)postponed_copy, (s32 *)fixture_2, 79);
                                 fixture_2->home_goals = -2;
                                 match_weather->send_postponement_news(fixture_2, postponement_reason);
-                                fixture_manager->reschedule_fixture((Preferences *)postponed_copy);
-                                fixture_manager->schedule_fixture((Preferences *)postponed_copy, 1);
+                                fixture_manager->reschedule_fixture((MatchFixture *)postponed_copy);
+                                fixture_manager->schedule_fixture((MatchFixture *)postponed_copy, 1);
                             } else {
                                 officials_2->pick_match_official(fixture_2, (s32)&fixture_2->official_id);
                             }
@@ -719,7 +719,7 @@ void MatchDay::play_match_day()
                 queued_fixture = (Fixture *)(self->matches + queued_index * 105);
                 queued_home_extra_goals = queued_fixture->home_extra_time_goals;
                 if (queued_home_extra_goals != -2 && queued_home_extra_goals <= -1 && queued_fixture->field_53 != 0) {
-                    virtual_staff->fill_fixture_squads((Preferences *)&queued_fixture->field_4, -1, 0);
+                    virtual_staff->fill_fixture_squads((MatchFixture *)&queued_fixture->field_4, -1, 0);
                     new_live_progress = allocate_object(285);
                     queued_fixture->field_5b = (LiveMatchProgress *)new_live_progress;
                     if (new_live_progress == 0) {
@@ -896,14 +896,14 @@ void MatchDay::play_match_day()
                         goto again;
                     }
                     fixture_details = (Preferences *)&current_fixture->field_4;
-                    virtual_staff->fill_fixture_squads(fixture_details, -2, 0);
+                    virtual_staff->fill_fixture_squads((MatchFixture *)fixture_details, -2, 0);
                     new_engine = (MatchEng *)new fn_006b7e50();
                     current_fixture->match_engine = new_engine;
                     if (new_engine == 0) {
                         REPORT_ERROR(match_day_source, 925);
                     } else {
                         simulate_quickly = is_match_simulated_quickly((MatchFixture *)fixture_details);
-                        current_fixture->match_engine->set_up_match(fixture_details, simulate_quickly, 0, 0);
+                        current_fixture->match_engine->set_up_match((MatchFixture *)fixture_details, simulate_quickly, 0, 0);
                         engine_match_mode = current_fixture->match_engine->match_mode;
                         if (current_fixture->field_67 != 2) {
                             do {
@@ -1438,14 +1438,14 @@ u32 MatchDay::prepare_next_background_match()
                 do {
                     Fixture *match = (Fixture *)(index * 105 + this->matches);
                     if (match->home_extra_time_goals != -2 && (this->background_state != 1 || *(s32 *)(match->field_63 + 16) != (s32)ignore_absence) && is_managed_by_human(match->away_club, (s32)ignore_absence, match->away_goals, ignore_absence, (s32)ignore_absence) == 0 && is_managed_by_human(match->field_24, (s32)ignore_absence, match->field_45, ignore_absence, (s32)ignore_absence) == 0 && match->home_extra_time_goals == -1 && (s32)match->match_engine == (s32)ignore_absence && match->field_53 == ignore_absence) {
-                        virtual_staff->fill_fixture_squads((Preferences *)&match->field_4, -3, (s32)ignore_absence);
+                        virtual_staff->fill_fixture_squads((MatchFixture *)&match->field_4, -3, (s32)ignore_absence);
                         engine = (Person *)new fn_006b7e50();
                         match->match_engine = (MatchEng *)engine;
                         if (engine == ignore_absence) {
                             REPORT_ERROR(match_day_source, 1714);
                         } else {
                             fixture = (Preferences *)&match->field_4;
-                            match->match_engine->set_up_match(fixture, is_match_simulated_quickly((MatchFixture *)fixture), 0, 0);
+                            match->match_engine->set_up_match((MatchFixture *)fixture, is_match_simulated_quickly((MatchFixture *)fixture), 0, 0);
                             this->background_index = index;
                             return 1;
                         }
@@ -1623,8 +1623,8 @@ u32 MatchDay::apply_match_result(Fixture *match)
             s16 match_flags = fixture_2->field_4d;
             *(s16 *)&frame.fixture[77] = *(s16 *)&frame.fixture[77] & 0xcfff;
             ((WelCup *)cup_rules)->send_postponement_news((Fixture *)source, (s8)((u16)match_flags >> 12 & 3));
-            fixture_manager->reschedule_fixture((Preferences *)frame.fixture);
-            fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+            fixture_manager->reschedule_fixture((MatchFixture *)frame.fixture);
+            fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
         } else {
             ((V4_0 *)*(s32 *)((s32)competition_objects + fixture_2->fixture_type * 4))->call((s32)fixture_2, (s32)match_record);
         }
@@ -2005,7 +2005,7 @@ void leave_shared_match()
                                         REPORT_ERROR(match_day_source, 2635);
                                         return;
                                     }
-                                    engine->set_up_match((Preferences *)&match->field_4, 0, 0, 0);
+                                    engine->set_up_match((MatchFixture *)&match->field_4, 0, 0, 0);
                                 }
                                 if (match->field_67 != 2) {
                                     do {

@@ -725,7 +725,7 @@ u32 Cup::record_club_cup_outcome(Club *club, s8 outcome, u32 value, u32 value_2,
     Nation *nation;
     if (match->field_3a != 1 && this->stage_count == 0 && this->group_index == -1) {
         if (outcome == 1) {
-            staff_records->record_cup_win(club, (Preferences *)match, extra);
+            staff_records->record_cup_win(club, (MatchFixture *)match, extra);
             competition = this->competition;
             if (competition->id != ENGLISH_LEAGUE_CUP) {
                 nation = competition->nation;
@@ -742,11 +742,11 @@ u32 Cup::record_club_cup_outcome(Club *club, s8 outcome, u32 value, u32 value_2,
             return 0;
         }
         if (outcome == 2) {
-            staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+            staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
             return 0;
         }
         if (outcome == 3) {
-            staff_records->record_cup_third_place(club, (Preferences *)match, extra);
+            staff_records->record_cup_third_place(club, (MatchFixture *)match, extra);
             return 0;
         }
         if (outcome == 0) {
@@ -2874,7 +2874,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 *(s16 *)&fixture[42] = next_day_date.day;
                 *(s16 *)&fixture[40] = next_day_date.year;
             }
-            fixture_manager->schedule_fixture((Preferences *)fixture, 1);
+            fixture_manager->schedule_fixture((MatchFixture *)fixture, 1);
             if ((((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[28]) != 0 || ((T *)news_manager)->fn_007875e0(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(table_offset + (s32)self->round_table + 13) & 256) == 0) {
                 Message news(20, 0);
                 ((NewsObject *)&news)->set_value(0, self->competition->id);
@@ -2939,7 +2939,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                         *(s16 *)&fixture[42] = next_day_date_2.day;
                         *(s16 *)&fixture[40] = next_day_date_2.year;
                     }
-                    fixture_manager->schedule_fixture((Preferences *)fixture, 1);
+                    fixture_manager->schedule_fixture((MatchFixture *)fixture, 1);
                 }
             }
         } else {
@@ -3954,7 +3954,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
                                             news_manager->send_to_club((char *)&moved_match_news, (Club *)*(s32 *)&moved_fixture[28]);
                                             news_manager->send_to_club((char *)&moved_match_news, (Club *)*(s32 *)&moved_fixture[32]);
                                         }
-                                        fixture_manager->remove_fixture((Preferences *)moved_fixture);
+                                        fixture_manager->remove_fixture((MatchFixture *)moved_fixture);
                                         *(s16 *)&moved_fixture[42] = moved_date.day;
                                         reloaded_round_table = this->round_table;
                                         *(s16 *)&moved_fixture[40] = moved_date.year;
@@ -3965,7 +3965,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
                                         stadium_slot_address = match_day_offset + (s32)reloaded_round_table;
                                         *(s8 *)&moved_fixture[59] = *(s8 *)(stored_round_slot_address + 41);
                                         stadium_manager->assign_match_stadium(*(s32 *)(stadium_slot_address + round_offset + 35), (MatchFixture *)moved_fixture, value_3);
-                                        fixture_manager->schedule_fixture((Preferences *)moved_fixture, 1);
+                                        fixture_manager->schedule_fixture((MatchFixture *)moved_fixture, 1);
                                         if (original_date != 0) {
                                             delete_object((s32)original_date);
                                         }

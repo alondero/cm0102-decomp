@@ -4520,12 +4520,11 @@ struct Bits0_4 {
 };
 namespace here {
     void fn_005e8290(s32, s32, s32);
-    void fn_00800000();
     s32 fn_0090d130();
     void fn_00944c9f(s32, s32, ...) throw();
     void fn_00944cff(s32, s32, s32, s32, s32) throw();
 }
-// number 0x500030
+// number 0x00500030 0x00800000
 // number 0x00800000
 inline s8 allowed(s32 v3, s8 i)
 {
@@ -4781,7 +4780,7 @@ void draw_player_instructions()
     if ((instructions & 0x800000i64) != 0) {
         ((SearchEditSession *)&screens)->add_label(table, 2, 7, 545, yellow_colour, 12, 2, yellow_colour, text_buffer);
     } else {
-        ((SearchEditSession *)&screens)->add_button(table, 2, 7, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, (u32)here::fn_00800000);
+        ((SearchEditSession *)&screens)->add_button(table, 2, 7, 1, 0, 12, 2, instruction_button_colour, text_buffer, 4, 0x800000);
     }
     format_text(text_buffer, tactics_screen_text_11);
     ((SearchEditSession *)&screens)->add_label(table, 0, 8, 1, 0, 1, 3, silver_colour, text_buffer);
@@ -5325,7 +5324,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
                 set_piece_row = row;
                 column = 0;
                 do {
-                    *person_2 = tactics_manager->get_set_piece_taker((Club *)self->club, set_piece_row, column, self->field_8);
+                    *person_2 = tactics_manager->get_set_piece_taker(self->club, set_piece_row, column, self->field_8);
                     next_taker_column = column + 1;
                     person_2++;
                     column = next_taker_column;
@@ -5336,7 +5335,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
             row = 0;
             shirt_slot = (s8 *)&self->position_shirts;
             do {
-                *shirt_slot = tactics_manager->get_position_shirt((Club *)self->club, row, self->field_8);
+                *shirt_slot = tactics_manager->get_position_shirt(self->club, row, self->field_8);
                 next_position = row + 1;
                 shirt_slot++;
                 row = next_position;
@@ -5368,7 +5367,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
             piece_row = row;
             column = 0;
             do {
-                *person = tactics_manager->get_set_piece_taker((Club *)self->club, piece_row, column, self->field_8);
+                *person = tactics_manager->get_set_piece_taker(self->club, piece_row, column, self->field_8);
                 next_column = column + 1;
                 person++;
                 column = next_column;
@@ -5378,7 +5377,7 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
         row = 0;
         shirt_entry = (s8 *)&self->position_shirts;
         do {
-            *shirt_entry = tactics_manager->get_position_shirt((Club *)self->club, row, self->field_8);
+            *shirt_entry = tactics_manager->get_position_shirt(self->club, row, self->field_8);
             next_shirt = row + 1;
             shirt_entry++;
             row = next_shirt;

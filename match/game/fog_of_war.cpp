@@ -947,7 +947,7 @@ u32 FogOfWar::load_font_2(s32 size)
         char file_type[260];
     } frame;
     s32 *font_handle;
-    Finance *memory_pool;
+    MemoryPool *memory_pool;
     s32 read_ok;
     char *result;
     char *object;

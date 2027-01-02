@@ -287,7 +287,7 @@ s32 EuroChamp::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, F
             return 0;
         }
         if (stage == 1) {
-            staff_records->record_cup_win(club, (Preferences *)match_info, param_b);
+            staff_records->record_cup_win(club, (MatchFixture *)match_info, param_b);
             competition_manager->activate_next_competition(club->nation);
             *(s8 *)param_a = 3;
             return 0;
@@ -295,7 +295,7 @@ s32 EuroChamp::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, F
         if (stage != 2) {
             return 0;
         }
-        staff_records->record_cup_runner_up(club, (Preferences *)match_info, param_b);
+        staff_records->record_cup_runner_up(club, (MatchFixture *)match_info, param_b);
         competition_manager->activate_next_competition(club->nation);
     }
     ;

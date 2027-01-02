@@ -507,7 +507,7 @@ u32 SimulatedStats::simulate_weekly_matches()
                     frame.fixture[75] = -1;
                     frame.fixture[76] = -1;
                     frame.fixture[77] = 0;
-                    squad_filler->fill_fixture_squads((Preferences *)frame.fixture, -2, 0);
+                    squad_filler->fill_fixture_squads((MatchFixture *)frame.fixture, -2, 0);
                     match = (MatchEng *)new fn_006b7e50();
                     if (match == 0) {
                         REPORT_ERROR(simulated_stats_source, 350);

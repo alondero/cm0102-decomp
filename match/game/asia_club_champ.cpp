@@ -1105,15 +1105,15 @@ s32 AsiaClubChamp::award_placing_news(Club *club, s8 round, s8 stage, s32 prize,
             return -1;
         } else if (stage == 3) {
             if (round == 1) {
-                staff_records->record_cup_win(club, (Preferences *)match, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)match, extra);
                 return 0;
             }
             if (round == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
                 return 0;
             }
             if (round == 3) {
-                staff_records->record_cup_third_place(club, (Preferences *)match, extra);
+                staff_records->record_cup_third_place(club, (MatchFixture *)match, extra);
                 return 0;
             }
             return -1;

@@ -66,11 +66,11 @@ struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *fn_007e82e0(s32, s32);  // get_player_record
-    void record_scottish_cup_cards(u8 *, s32);  // fn_007e21f0
+    void record_scottish_cup_cards(u8 *, MatchFixture *);  // fn_007e21f0
 };
 extern "C" T *discipline_manager;
 
-void T::record_scottish_cup_cards(u8 *card, s32 match)
+void T::record_scottish_cup_cards(u8 *card, MatchFixture *match)
 {
     u8 count = 0;
     s8 reason = -1;
@@ -95,7 +95,7 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
             Other_ *o = discipline_manager->holder->other;
             u8 *q = o->fn_007e82e0(((PlayerCardTally *)card)->person_id, 1);
             *(u16 *)(q + 8) += 12;
-            if (o->v3(((PlayerCardTally *)card)->person_id, match)) {
+            if (o->v3(((PlayerCardTally *)card)->person_id, (s32)match)) {
                 done = 1;
             }
         }
@@ -114,7 +114,7 @@ void T::record_scottish_cup_cards(u8 *card, s32 match)
             news.fe = -1;
             news.ff = -1;
             discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, match);
+            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }

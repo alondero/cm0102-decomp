@@ -1470,20 +1470,20 @@ s32 sum_matching_sizes(char *zip_path, char *pattern); // fn_00933860
 u32 match_wildcard(char *pattern, char *name); // fn_00933a00
 u16 find_blue_zone(AutoHinter *hinter, s32 point); // fn_00933b20
 void link_stem(AutoHinter *hinter, GlyphOutline *outline, s32 coords, s32 is_x, s32 is_y, s32 first_delta, s32 second_delta, s32 third_delta, s32 fourth_delta, s32 first_point, s32 second_point); // fn_00933da0
-void place_point_between(AutoHinter *hinter, Preferences *outline, s16 is_x, u32 unused, s16 first, s16 second, s16 target); // fn_00933e50
+void place_point_between(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, u32 unused, s16 first, s16 second, s16 target); // fn_00933e50
 void balance_stem_spacing(AutoHinter *hinter, GlyphOutline *outline, s32 first, s32 second, s32 third, s32 fourth); // fn_00933fa0
 AutoHinter *reset_step_sizes(AutoHinter *object); // fn_009340a0
-void snap_point(AutoHinter *hinter, Preferences *outline, s16 is_x, s16 width_index, s16 point); // fn_009340d0
-u32 keep_point_above(AutoHinter *unused, Preferences *outline, s16 is_x, s16 floor_point, s16 point); // fn_009341e0
-u32 keep_point_below(AutoHinter *unused, Preferences *outline, s16 is_x, s16 ceiling_point, s16 point); // fn_00934220
-u32 shift_points_down(AutoHinter *unused, Preferences *outline, s16 is_x, s16 limit_point, s16 point, s16 other_point); // fn_00934260
+void snap_point(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, s16 width_index, s16 point); // fn_009340d0
+u32 keep_point_above(AutoHinter *unused, GlyphOutline *outline, s16 is_x, s16 floor_point, s16 point); // fn_009341e0
+u32 keep_point_below(AutoHinter *unused, GlyphOutline *outline, s16 is_x, s16 ceiling_point, s16 point); // fn_00934220
+u32 shift_points_down(AutoHinter *unused, GlyphOutline *outline, s16 is_x, s16 limit_point, s16 point, s16 other_point); // fn_00934260
 u32 set_stem_width_x(AutoHinter *hinter, GlyphOutline *outline, s16 width_index, u32 unused, s16 force_visible, u32 unused_a, u32 unused_b, u32 unused_c, s32 first_point, s32 second_point); // fn_009342c0
 u32 set_stem_width_y(AutoHinter *hinter, s32 outline, s16 width_index, u32 unused, s16 force_visible, u32 unused_a, u32 unused_b, u32 unused_c, s32 first_point, s32 second_point); // fn_00934380
 void round_point_if_set(AutoHinter *unused, GlyphOutline *object, u32, u32); // fn_00934440
 void snap_point_toward_width(AutoHinter *hinter, GlyphOutline *outline, u16 enabled, u32 point, s16 width_index); // fn_00934480
 void snap_point_toward_width_zipdir(AutoHinter *hinter, GlyphOutline *outline, u16 enabled, u32 point, s16 width_index); // fn_009344e0
 u32 interpolate_point(u32, u32, u32, u32, u32); // fn_00934540
-u32 interpolate_point_alt(u32, Preferences *, u32, u32, u32); // fn_00934590
+u32 interpolate_point_alt(u32, GlyphOutline *, u32, u32, u32); // fn_00934590
 void interpolate_untouched_points(AutoHinter *hinter, GlyphOutline *outline); // fn_009345e0
 void interpolate_untouched_points_zipdir(AutoHinter *hinter, GlyphOutline *outline); // fn_009347a0
 u32 call_stem_width(s32 hinter, s32 outline, s32 width_index, s32 first_point, s32 second_point, s16 is_x); // fn_00934960
@@ -1501,8 +1501,8 @@ void build_link_list(AutoHinter *hinter, StemLink *links, s32 out_count); // fn_
 u32 collect_stem_widths(AutoHinter *hinter, GlyphOutline *outline, s32 x_list, s32 x_count, s32 y_list, s32 y_count); // fn_009362b0
 u32 set_blue_zones(AutoHinter *hinter, s32 zones, s32 mode); // fn_009364c0
 u32 hint_outline(AutoHinter *hinter, GlyphOutline *outline, s32 command, s32 direction, s32 mode, s16 is_light, s16 extra_points); // fn_00936510
-u32 create_hinter(GlyphHinter *memory, s32 max_points, s16 units_per_em, s32 out_hinter); // fn_009365d0
-u32 delete_hinter(GlyphHinter *hinter); // fn_00936840
+u32 create_hinter(MemoryPool *memory, s32 max_points, s16 units_per_em, s32 out_hinter); // fn_009365d0
+u32 delete_hinter(AutoHinter *hinter); // fn_00936840
 u32 set_hinter_size(AutoHinter *hinter, s32 x_ppem, s32 y_ppem, s32 out_is_small); // fn_009368e0
 u32 scale_hinter_values(AutoHinter *hinter, s32 apply, s32 out_is_small); // fn_00936930
 s32 round_to_half_grid(s32 context, s32 distance, s32 compensation); // fn_00936e80
@@ -1513,7 +1513,7 @@ s32 round_to_pixel_center(s32 context, s32 distance, s32 compensation); // fn_00
 s32 round_nothing(s32 context, s32 distance); // fn_00936f80
 s32 super_round(BytecodeInterpreter *context, s32 distance, s32 compensation); // fn_00936f90
 s32 super_round_diagonal(BytecodeInterpreter *context, s32 distance, s32 compensation); // fn_00936ff0
-extern "C" s32 run_bytecode(Preferences *zone, s32 start, s32 end, Finance *font, s32 debug_hook); // fn_00937090
+extern "C" s32 run_bytecode(GlyphZone *zone, s32 start, s32 end, GraphicsState *font, s32 debug_hook); // fn_00937090
 void move_point_x(s32 context, GlyphZone *zone, s32 point, s32 distance); // fn_00937260
 s32 project_x(s32 dx, s32 dy); // fn_00937290
 s32 read_control_value(BytecodeInterpreter *context, s32 entry_index); // fn_009372a0
@@ -1525,14 +1525,14 @@ s32 run_instructions(GlyphInterpreter *context, u32 start, u32 end, u32 unused, 
 void set_vectors_to_y(BytecodeInterpreter *context); // fn_00937550
 void move_point_y(s32 context, GlyphZone *zone, s32 point, s32 distance); // fn_00937590
 s32 project_y(s32 context, s32 dx, s32 dy); // fn_009375c0
-void init_opcode_table(Finance *graphics); // fn_009375d0
+void init_opcode_table(GraphicsState *graphics); // fn_009375d0
 void raise_bad_opcode(s32 context); // fn_00937d70
 void set_vectors_to_x(BytecodeInterpreter *context); // fn_00937d90
 void set_projection_to_axis(BytecodeInterpreter *context); // fn_00937dd0
 void move_point_along_freedom(BytecodeInterpreter *context, GlyphZone *zone, TeamAward *point, TeamAward *distance); // fn_00937e50
 void set_freedom_to_axis(BytecodeInterpreter *context); // fn_00937f60
 u32 set_projection_to_line(BytecodeInterpreter *context); // fn_00937fd0
-s32 project_vector(StaffRecords *context, TeamAward *dx, TeamAward *dy); // fn_009380c0
+s32 project_vector(BytecodeInterpreter *context, TeamAward *dx, TeamAward *dy); // fn_009380c0
 s32 set_dual_projection_to_line(BytecodeInterpreter *context); // fn_009380f0
 s32 project_dual_vector(BytecodeInterpreter *context, TeamAward *dx, TeamAward *dy); // fn_00938250
 u32 set_freedom_to_line(BytecodeInterpreter *context); // fn_00938280
@@ -1541,17 +1541,17 @@ void set_freedom_from_stack(s32 context); // fn_009383f0
 void push_projection_vector(BytecodeInterpreter *context); // fn_00938470
 void push_projection_vector_zipdir(BytecodeInterpreter *context); // fn_009384a0
 void set_freedom_to_projection(HintingContext *context); // fn_009384d0
-s32 move_point_to_intersection(Preferences *context); // fn_009384f0
-void set_minimum_distance(Preferences *context); // fn_00938790
-void set_control_cut_in(Preferences *context); // fn_009387b0
-void set_single_width_cut_in(Preferences *context); // fn_009387d0
-void set_single_width(Preferences *context); // fn_009387f0
-void set_zone_pointers(Preferences *context); // fn_00938880
+s32 move_point_to_intersection(BytecodeInterpreter *context); // fn_009384f0
+void set_minimum_distance(BytecodeInterpreter *context); // fn_00938790
+void set_control_cut_in(BytecodeInterpreter *context); // fn_009387b0
+void set_single_width_cut_in(BytecodeInterpreter *context); // fn_009387d0
+void set_single_width(BytecodeInterpreter *context); // fn_009387f0
+void set_zone_pointers(BytecodeInterpreter *context); // fn_00938880
 void set_rounding_mode(GlyphInterpreter *context); // fn_00938930
 GraphicsState *parse_super_rounding(BytecodeInterpreter *context, s32 selector, s32 is_grid_unit); // fn_00938a10
 void duplicate_top(BytecodeInterpreter *context); // fn_00938bc0
-void clear_stack(Preferences *context); // fn_00938be0
-void push_stack_depth(Preferences *context); // fn_00938c10
+void clear_stack(BytecodeInterpreter *context); // fn_00938be0
+void push_stack_depth(BytecodeInterpreter *context); // fn_00938c10
 s32 copy_indexed_value(BytecodeInterpreter *context); // fn_00938c40
 s32 *move_indexed_value(u32); // fn_00938c60
 extern "C" void round_point_in_place(s32); // fn_00938cc0
@@ -1566,26 +1566,26 @@ extern "C" void interpolate_points_between(s32); // fn_00939540
 s8 move_point_to_stack_distance(BytecodeInterpreter *context); // fn_00939670
 s32 align_points_to_reference(BytecodeInterpreter *context); // fn_00939750
 extern "C" void align_two_points(s32); // fn_009397d0
-void set_angle_weight(Preferences *context); // fn_00939840
+void set_angle_weight(BytecodeInterpreter *context); // fn_00939840
 void flip_points(u8 *); // fn_00939860
 void set_points_on_curve(u8 *); // fn_009398a0
 BytecodeInterpreter *set_points_off_curve(BytecodeInterpreter *context); // fn_009398e0
-DomesticLeague *set_scan_control(Preferences *context); // fn_00939920
-s8 set_instruction_control(Preferences *context); // fn_009399a0
+DomesticLeague *set_scan_control(BytecodeInterpreter *context); // fn_00939920
+s8 set_instruction_control(BytecodeInterpreter *context); // fn_009399a0
 s16 adjust_angle(BytecodeInterpreter *context); // fn_00939a00
 s8 push_counted_bytes(BytecodeInterpreter *context); // fn_00939d50
 u32 push_words(HintingContext *context); // fn_00939d90
 u32 push_counted_words(BytecodeInterpreter *context); // fn_00939de0
-void write_storage(Preferences *context); // fn_00939e30
-void read_storage(Preferences *context); // fn_00939e60
+void write_storage(BytecodeInterpreter *context); // fn_00939e30
+void read_storage(BytecodeInterpreter *context); // fn_00939e60
 void write_control_value(BytecodeInterpreter *context); // fn_00939e90
-void write_control_value_units(Preferences *context); // fn_00939ef0
+void write_control_value_units(BytecodeInterpreter *context); // fn_00939ef0
 HintStackSlot *push_control_value(BytecodeInterpreter *context, u32, u32, u32); // fn_00939f20
 s32 set_point_coordinate(BytecodeInterpreter *context); // fn_00939fc0
 extern "C" void push_point_distance(s32); // fn_0093a020
 void push_pixels_per_em(BytecodeInterpreter *context); // fn_0093a0d0
-void push_point_size(Preferences *context); // fn_0093a190
-void push_scaler_info(Preferences *context); // fn_0093a1b0
+void push_point_size(BytecodeInterpreter *context); // fn_0093a190
+void push_scaler_info(BytecodeInterpreter *context); // fn_0093a1b0
 void enable_auto_flip(BytecodeInterpreter *context); // fn_0093a210
 void disable_auto_flip(BytecodeInterpreter *context); // fn_0093a220
 void pop_value(BytecodeInterpreter *context); // fn_0093a230
@@ -1605,8 +1605,8 @@ void loop_call_function(BytecodeInterpreter *context); // fn_0093ad80
 s32 run_user_instruction(BytecodeInterpreter *context); // fn_0093adf0
 s32 define_instruction(GlyphInterpreter *context); // fn_0093ae60
 void untouch_point(BytecodeInterpreter *context); // fn_0093aff0
-void set_delta_base(Preferences *context); // fn_0093b030
-void set_delta_shift(Preferences *context); // fn_0093b050
+void set_delta_base(BytecodeInterpreter *context); // fn_0093b030
+void set_delta_shift(BytecodeInterpreter *context); // fn_0093b050
 void apply_point_delta_low(BytecodeInterpreter *context); // fn_0093b070
 s32 apply_delta_exceptions(BytecodeInterpreter *context, s32 apply, s16 base, s16 shift); // fn_0093b0a0
 void apply_point_delta_middle(BytecodeInterpreter *context); // fn_0093b1f0
@@ -1615,20 +1615,20 @@ void apply_value_delta_low(BytecodeInterpreter *context); // fn_0093b250
 void add_to_control_value(BytecodeInterpreter *context, s32 zone, s32 entry_index, s32 delta); // fn_0093b280
 void apply_value_delta_middle(BytecodeInterpreter *context); // fn_0093b2a0
 void apply_value_delta_high(BytecodeInterpreter *context); // fn_0093b2d0
-u32 load_height_records(s32 records, Club *stream); // fn_0093b300
+u32 load_height_records(s32 records, FontStream *stream); // fn_0093b300
 void measure_font_metrics(FontFace *font, AutoHinter *hinter, FontMetrics *metrics, s32); // fn_0093b370
 s16 measure_reference_height(FontFace *font, char *characters, s16 want_highest); // fn_0093ba30
 u32 decode_point_delta(FontStream *stream, s32 out_x, s32 out_y); // fn_0093bbd0
-Glyph *create_empty_glyph(GlyphHinter *memory, u32 unused, s16 advance_width, s16 top_offset, s16 advance_height); // fn_0093bd70
-Glyph *load_glyph(GlyphHinter *memory, FontStream *stream, u32 unused, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height, Club *unused_two); // fn_0093be40
+Glyph *create_empty_glyph(MemoryPool *memory, u32 unused, s16 advance_width, s16 top_offset, s16 advance_height); // fn_0093bd70
+Glyph *load_glyph(MemoryPool *memory, FontStream *stream, u32 unused, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height, char *unused_two); // fn_0093be40
 void append_component_glyph(YearRatings *target, Glyph *component, s32 flags, s32 first_offset, s32 second_offset); // fn_0093c200
 u32 allocate_glyph_points(Glyph *glyph, s32 point_count); // fn_0093c590
 void destroy_glyph(u32 *); // fn_0093c5e0
 s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter); // fn_0093c680
 void sift_heap(u32 *, s32, s32, s16 *); // fn_0093d780
 void widen_advance_widths(s32 metrics, s32 unused, s16 amount, s32 factor); // fn_0093d820
-void embolden_glyph(Glyph *glyph, GlyphHinter *memory, s16 amount, s32 factor); // fn_0093d870
-extern "C" s32 create_scaler(Finance *memory, Finance *font, s32 *out_error); // fn_0093dd90
+void embolden_glyph(Glyph *glyph, MemoryPool *memory, s16 amount, s32 factor); // fn_0093d870
+extern "C" s32 create_scaler(MemoryPool *memory, FontFace *font, s32 *out_error); // fn_0093dd90
 extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s32 y_resolution, s32 *matrix, s32 unused, s32 *out_error); // fn_0093de70
 u32 prepare_hinter(GlyphScaler *scaler); // fn_0093e5b0
 void release_resources_checked(Block171 *scaler, s32 level, s32 out_error); // fn_0093e780
@@ -1638,59 +1638,59 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
 u32 scale_values(Block276 *source, Block238 *dest, s32 count, s32 scaling); // fn_0093f9a0
 extern "C" void destroy_scaler(s32 scaler, s32 *out_error); // fn_0093fa90
 GlyphHinter *apply_subpixel_filter(GlyphScaler *scaler); // fn_0093fb70
-GlyphRasterizer *rasterize_outline(GlyphHinter *memory, s16 contour_count, s32 starts, s32 ends, s32 x_points, s32 y_points, s32 on_curve, u8 grey_levels, s8 dropout_mode, s8 fill_flag, s8 smear_flag, s32 curve_limit); // fn_0093fd10
+GlyphRasterizer *rasterize_outline(MemoryPool *memory, s16 contour_count, s32 starts, s32 ends, s32 x_points, s32 y_points, s32 on_curve, u8 grey_levels, s8 dropout_mode, s8 fill_flag, s8 smear_flag, s32 curve_limit); // fn_0093fd10
 GlyphHinter *grow_edge_pool(GlyphRasterizer *raster); // fn_00940160
 void add_line_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 end_x, s32 end_y); // fn_00940290
 void add_curve_edges(GlyphRasterizer *raster, s32 start_x, s32 start_y, s32 control_x, s32 control_y, s32 end_x, s32 end_y); // fn_00940820
 void fill_bitmap(GlyphRasterizer *raster, u32 grey_levels, s8 is_lsb_first); // fn_009409b0
 void destroy_rasterizer(GlyphRasterizer *raster, u32); // fn_00941480
 u32 read_dword(FontStream *stream); // fn_00941580
-s16 read_word(Club *); // fn_009415c0
+s16 read_word(FontStream *); // fn_009415c0
 void copy_stream_bytes(FontStream *stream, s32 out, s32 count); // fn_009415e0
-u32 get_stream_length(Club *); // fn_00941620
-extern "C" Club *create_data_stream(Finance *memory, s32 *data, s32 start, s32 length, s32 is_cached, s32 *out_error); // fn_00941630
-extern "C" s32 create_file_stream(Finance *memory, s32 file, s32 length, s32 *out_error); // fn_009416c0
-u32 rewind_stream(Club *); // fn_00941730
-u32 seek_stream(Club *, s32); // fn_00941740
-extern "C" void close_stream(Club *stream, s32 *out_error); // fn_00941760
+u32 get_stream_length(FontStream *); // fn_00941620
+extern "C" FontStream *create_data_stream(MemoryPool *memory, s32 *data, s32 start, s32 length, s32 is_cached, s32 *out_error); // fn_00941630
+extern "C" s32 create_file_stream(MemoryPool *memory, s32 file, s32 length, s32 *out_error); // fn_009416c0
+u32 rewind_stream(FontStream *); // fn_00941730
+u32 seek_stream(FontStream *, s32); // fn_00941740
+extern "C" void close_stream(FontStream *stream, s32 *out_error); // fn_00941760
 u32 read_variable_integer(FontStream *stream); // fn_009417f0
-HintingContext2 *create_hinting_context(GlyphHinter *memory, FontStream *stream, FontFace *font); // fn_00941830
+HintingContext2 *create_hinting_context(MemoryPool *memory, FontStream *stream, FontFace *font); // fn_00941830
 void set_hinting_size(GlyphInterpreter *context, s32 x_ppem, s32 y_ppem); // fn_00941ba0
 s32 scale_units_by_shift(s32 graphics, s32 units); // fn_00941e80
-s32 scale_units_by_divide(Finance *graphics, s32 units); // fn_00941ea0
+s32 scale_units_by_divide(GraphicsState *graphics, s32 units); // fn_00941ea0
 void scale_units_by_fixed(GraphicsState *graphics, s32 units); // fn_00941ef0
 void run_glyph_instructions(HintingContext2 *context, Glyph *glyph); // fn_00941f10
 void destroy_hinting_context(HintingContext *context); // fn_00942140
 void prepare_scale_ratio(s32 size, s32 units_per_em, s32 out); // fn_00942200
 u32 find_font_table(FontFace *font, s32 tag); // fn_00942290
-Club *open_font_table(FontFace *font, s32 tag); // fn_009422d0
-u32 get_last_glyph_index(Preferences *); // fn_00942330
+FontStream *open_font_table(FontFace *font, s32 tag); // fn_009422d0
+u32 get_last_glyph_index(FontFace *); // fn_00942330
 Glyph *load_font_glyph(FontFace *font, s32 entry_index, s32 keep_instructions, s32 out_advance, s32 out_height); // fn_00942350
-Glyph *load_truetype_glyph(GlyphHinter *memory, FontStream *stream, s8 keep_instructions, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height); // fn_00942560
+Glyph *load_truetype_glyph(MemoryPool *memory, FontStream *stream, s8 keep_instructions, s16 side_bearing, s16 advance_width, s16 top_bearing, s16 advance_height); // fn_00942560
 u32 get_glyph_index(FontFace *font, s32 code); // fn_00942a40
-CharacterMap *load_character_map(GlyphHinter *memory, s16 platform_id, s16 encoding_id, FontStream *stream); // fn_00942c00
+CharacterMap *load_character_map(MemoryPool *memory, s16 platform_id, s16 encoding_id, FontStream *stream); // fn_00942c00
 u32 is_digit_glyph(FontFace *font, s16 glyph); // fn_00942f50
-extern "C" Finance *open_font(Finance *memory, s16 font_type, s32 font_number, Club *data, s32 *callbacks, s32 *out_error); // fn_00942ff0
+extern "C" FontFace *open_font(MemoryPool *memory, s16 font_type, s32 font_number, FontStream *data, s32 *callbacks, s32 *out_error); // fn_00942ff0
 void load_font_tables(FontFace *font, FontStream *stream, s32 font_number); // fn_009430e0
 void destroy_kerning_pairs(GlyphHinter *pairs, u32); // fn_00943960
-ListNode *load_kerning_table(GlyphHinter *memory, FontStream *stream); // fn_00943990
-u32 load_table_record(Finance *, Club *); // fn_00943b60
-TacticsScreens2 *load_metrics_header(GlyphHinter *memory, FontStream *stream); // fn_00943bb0
-Club *load_glyph_metrics(GlyphHinter *memory, Club *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
+ListNode *load_kerning_table(MemoryPool *memory, FontStream *stream); // fn_00943990
+u32 load_table_record(MemoryPool *, FontStream *); // fn_00943b60
+TacticsScreens2 *load_metrics_header(MemoryPool *memory, FontStream *stream); // fn_00943bb0
+Club *load_glyph_metrics(MemoryPool *memory, FontStream *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
 s16 get_units_per_em(FontFace *font); // fn_00943d30
 u32 get_max_point_count(FontFace *arg); // fn_00943d50
 void get_line_metrics(FontFace *font, LineMetrics *out_horizontal, LineMetrics *out_vertical); // fn_00943d70
 void destroy_character_map(FontFace *font, u32); // fn_00943ec0
 extern "C" void close_font(s32 font, s32 *out_error); // fn_00943f30
-s32 raise_font_error(Finance *pool, s32 code); // fn_00944180
-Finance *create_memory_pool(s32 out_error); // fn_009441a0
-u32 allocate_cached_block(GlyphHinter *pool, s32 size, s32 slot); // fn_00944250
-u32 release_cached_blocks(Finance *); // fn_009442c0
-u32 destroy_memory_pool(Finance *self); // fn_00944300
-void free_pool_memory(GlyphHinter *pool, u32); // fn_00944350
-u32 allocate_guarded_memory(Finance *pool, s32 size); // fn_009443a0
-u32 resize_guarded_memory(Finance *pool, Block277 *memory, s32 size); // fn_00944480
-void check_guarded_memory(Finance *pool, Club *memory); // fn_009445d0
+s32 raise_font_error(MemoryPool *pool, s32 code); // fn_00944180
+MemoryPool *create_memory_pool(s32 out_error); // fn_009441a0
+u32 allocate_cached_block(MemoryPool *pool, s32 size, s32 slot); // fn_00944250
+u32 release_cached_blocks(MemoryPool *); // fn_009442c0
+u32 destroy_memory_pool(MemoryPool *self); // fn_00944300
+void free_pool_memory(MemoryPool *pool, u32); // fn_00944350
+u32 allocate_guarded_memory(MemoryPool *pool, s32 size); // fn_009443a0
+u32 resize_guarded_memory(MemoryPool *pool, char *memory, s32 size); // fn_00944480
+void check_guarded_memory(MemoryPool *pool, char *memory); // fn_009445d0
 void sort_shorts_ascending(s32 values, s32 count); // fn_009446a0
 s32 multiply_fixed(s32 left, s32 right); // fn_009446e0
 u32 multiply_to_fraction(s32 left, s32 right); // fn_00944760

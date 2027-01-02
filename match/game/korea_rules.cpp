@@ -90,9 +90,9 @@ void KoreaRules::set_window_limits(s32 club, SquadLimits *limits)
 }
 
 // fn_0066e770 exact
-void BrazilRules::is_cup_tied_korea_rules(Person *person, Preferences *rules)
+void BrazilRules::is_cup_tied_korea_rules(Person *person, MatchFixture *rules)
 {
-    get_signing_block_reason(person, (MatchFixture *)rules);
+    get_signing_block_reason(person, rules);
 }
 
 // fn_0066e790 plays

@@ -2,9 +2,7 @@
 #include "game.h"
 
 // fn_008ade80 exact
-namespace here {
-    void fn_00800000();
-}
+// number 0x00800000
 
 u64 get_bit_of_index(s8 bit_index)
 {
@@ -78,7 +76,7 @@ u64 get_bit_of_index(s8 bit_index)
         return 0x400000;
     }
     if (bit_index == '\x17') {
-        return (u32)here::fn_00800000;
+        return 0x800000;
     }
     if (bit_index == '\x18') {
         return 0x1000000;

@@ -377,7 +377,7 @@ u32 T::fn_00929bb0()
 }
 
 // fn_00929c70 exact
-s32 WorldClubChamp::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Preferences *tie, Row1573_418 *extra)
+s32 WorldClubChamp::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_status, Fixture *tie, Row1573_418 *extra)
 {
     if (stage < 2) {
         if (outcome == 6) {
@@ -391,15 +391,15 @@ s32 WorldClubChamp::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out
     } else {
         if (stage == 2) {
             if (outcome == 1) {
-                staff_records->record_cup_win(club, tie, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)tie, extra);
                 return 0;
             }
             if (outcome == 2) {
-                staff_records->record_cup_runner_up(club, tie, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)tie, extra);
                 return 0;
             }
             if (outcome == 3) {
-                staff_records->record_cup_third_place(club, tie, extra);
+                staff_records->record_cup_third_place(club, (MatchFixture *)tie, extra);
                 return 0;
             }
             return -1;

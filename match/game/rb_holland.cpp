@@ -55,11 +55,11 @@ struct T {
     void add_ban(s32, News *);  // fn_00556940
     void send_ban_news(Row *, News *, s32);  // fn_00557280
     u8 *get_player_record(s32, s32);  // fn_007e82e0
-    void record_international_cards(u8 *, s32);  // fn_007df1c0
+    void record_international_cards(u8 *, MatchFixture *);  // fn_007df1c0
 };
 extern "C" T *discipline_manager;
 
-void T::record_international_cards(u8 *card, s32 match)
+void T::record_international_cards(u8 *card, MatchFixture *match)
 {
     u8 count = 0;
     s8 reason = -1;
@@ -94,7 +94,7 @@ void T::record_international_cards(u8 *card, s32 match)
             news.ff = 0;
             news.b2 = !card[0x48];
             discipline_manager->add_ban(((PlayerCardTally *)card)->person_id, &news);
-            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, match);
+            discipline_manager->send_ban_news(&persons[((PlayerCardTally *)card)->person_id], &news, (s32)match);
         }
     }
 }

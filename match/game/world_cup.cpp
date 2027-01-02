@@ -370,12 +370,12 @@ s32 WorldCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 out_statu
                 return 0;
             }
             if (outcome == 1) {
-                staff_records->record_cup_win(club, (Preferences *)tie, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)tie, extra);
                 *(s8 *)out_status = 4;
             } else if (outcome == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)tie, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)tie, extra);
             } else if (outcome == 3) {
-                staff_records->record_cup_third_place(club, (Preferences *)tie, extra);
+                staff_records->record_cup_third_place(club, (MatchFixture *)tie, extra);
             } else {
                 return 0;
             }

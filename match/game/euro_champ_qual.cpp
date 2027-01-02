@@ -2174,7 +2174,7 @@ void League::add_historic_result(s8 group, s16 day, s8 month, u16 year, s32 home
         frame.fixture[67] = -1;
         frame.fixture[68] = -1;
     }
-    fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+    fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
     if (frame.fixture[67] != -1) {
         ((V4_0 *)this)->call((u32)frame.fixture, 0);
         child_index = frame.fixture[66];

@@ -2,9 +2,7 @@
 #include "game.h"
 
 // fn_00806450 exact
-namespace here {
-    void fn_00800000();
-}
+// number 0x00800000
 
 void SearchFilters::construct_search_filters()
 {
@@ -12,7 +10,7 @@ void SearchFilters::construct_search_filters()
     s8 *staff_range;
     s8 *range;
     self->field_8 = 16;
-    self->field_10 = (u32)here::fn_00800000;
+    self->field_10 = 0x800000;
     s32 value = (s32)&self->field_c;
     *(s32 *)value = 0;
     self->field_14 = 0;
@@ -46,9 +44,7 @@ void SearchFilters::construct_search_filters()
 }
 
 // fn_008064d0 exact
-namespace here {
-    void fn_00800000();
-}
+// number 0x00800000
 
 void SearchFilters::reset_general_filters()
 {
@@ -65,10 +61,10 @@ void SearchFilters::reset_general_filters()
     set_filter_bit(0, 0x2000);
     set_filter_bit(0, 0x8000);
     set_filter_bit(0, 0x200000);
-    set_filter_bit(0, (u32)here::fn_00800000);
+    set_filter_bit(0, 0x800000);
     set_filter_bit(0, 0x4000000);
     this->field_8 = 16;
-    this->field_10 = (u32)here::fn_00800000;
+    this->field_10 = 0x800000;
     this->field_c = 0;
     this->field_14 = 0;
     this->nation_id = (Person *)-1;

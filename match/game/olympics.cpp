@@ -457,11 +457,11 @@ s32 Olympics::award_club_outcome(Club *club, s8 place, s8 stage, s32 unused_valu
                 return 0;
             }
             if (place == 1) {
-                staff_records->record_cup_win(club, (Preferences *)preferences_2, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)preferences_2, extra);
                 return 0;
             }
             if (place == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)preferences_2, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)preferences_2, extra);
             }
         }
     }

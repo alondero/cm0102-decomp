@@ -440,7 +440,7 @@ u32 OceaniaClubChamp::set_up_rules_2()
 }
 
 // fn_00797a90 exact
-s32 OceaniaClubChamp::award_club_outcome(Club *club, s8 place, s8 stage, s32 unused_value, Preferences *preferences_2, Row1573_418 *extra)
+s32 OceaniaClubChamp::award_club_outcome(Club *club, s8 place, s8 stage, s32 unused_value, Fixture *preferences_2, Row1573_418 *extra)
 {
     if (stage < 1) {
         if (place == 6) {
@@ -454,11 +454,11 @@ s32 OceaniaClubChamp::award_club_outcome(Club *club, s8 place, s8 stage, s32 unu
     } else {
         if (stage == 1) {
             if (place == 1) {
-                staff_records->record_cup_win(club, preferences_2, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)preferences_2, extra);
                 return 0;
             }
             if (place == 2) {
-                staff_records->record_cup_runner_up(club, preferences_2, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)preferences_2, extra);
             }
         }
     }

@@ -4999,7 +4999,7 @@ u32 TransferManager::record_match_appearances(MatchFixture *match, char *teams)
                 absent = *slot_ptr;
                 if (absent != 0 && injury_manager->get_injury_state(absent) == 0) {
                     competition = match->competition;
-                    if ((competition == 0 || discipline_manager->check_player_suspended(absent, competition, 1, 0) == 0) && competition_manager->get_international_duty_team(absent, &game_date, club, 0, 0) == 0 && (match->competition == 0 || check_signing_rules(absent, (Preferences *)match) == 0)) {
+                    if ((competition == 0 || discipline_manager->check_player_suspended(absent, competition, 1, 0) == 0) && competition_manager->get_international_duty_team(absent, &game_date, club, 0, 0) == 0 && (match->competition == 0 || check_signing_rules(absent, match) == 0)) {
                         if (contract_manager_2->find_second_contract(absent) == 0 || club_of(absent) != club) {
                             if (absent != 0 && absent->id >= person_count) {
                                 record = 0;
@@ -12231,11 +12231,11 @@ struct T {
 };
 SLOT(6, V18_0, s8, (s32, s32));
 
-s8 TransferManager::check_signing_rules(Person *person, Preferences *offer)
+s8 TransferManager::check_signing_rules(Person *person, MatchFixture *offer)
 {
     s32 whole_frame[2];
     TransferRules **rule_slot;
-    Preferences *club_prefs;
+    MatchFixture *club_prefs;
     s32 i;
     s8 area_kind;
     TransferRules *rules;
@@ -12244,12 +12244,12 @@ s8 TransferManager::check_signing_rules(Person *person, Preferences *offer)
     s32 is_human;
     club_prefs = offer;
     if (club_prefs != 0) {
-        is_human = is_human_club((Club *)club_prefs->favourite_staff[0]);
+        is_human = is_human_club(club_prefs->home_club);
         if (is_human == 0 && awol_manager->is_person_awol(person, is_human) != 0) {
             return 9;
         }
     }
-    get_offer_rule_area((MatchFixture *)club_prefs, (u32)&offer, (u32)&whole_frame[1], (u32)whole_frame);
+    get_offer_rule_area(club_prefs, (u32)&offer, (u32)&whole_frame[1], (u32)whole_frame);
     area_kind = *(s8 *)&offer;
     if (area_kind != -1) {
         nation = (Nation *)whole_frame[1];
@@ -14679,9 +14679,9 @@ void TransferManager::get_offer_rule_area(MatchFixture *offer, s32 area_kind, s3
 {
     Club *competition;
     Nation *nation;
-    competition = ((Preferences *)offer)->disliked_clubs[1];
+    competition = (Club *)offer->competition;
     if (competition->id == RESERVE) {
-        nation = (Nation *)*(s32 *)((s32)((Preferences *)offer)->favourite_staff[0] + 83);
+        nation = (Nation *)*(s32 *)((s32)offer->home_club + 83);
         *(s32 *)out_nation = (s32)nation;
         *(s32 *)out_continent = (s32)(nation != 0 ? nation->continent : 0);
         *(s8 *)area_kind = 1;
@@ -14693,9 +14693,9 @@ void TransferManager::get_offer_rule_area(MatchFixture *offer, s32 area_kind, s3
         *(s8 *)area_kind = -1;
         return;
     }
-    s8 competition_type = get_competition_nation_slot((Competition *)((Preferences *)offer)->disliked_clubs[1]);
+    s8 competition_type = get_competition_nation_slot(offer->competition);
     *(s32 *)out_nation = (s32)nation_season_table[competition_type].nation;
-    *(s32 *)out_continent = *(s32 *)((s32)((Preferences *)offer)->disliked_clubs[1] + 89);
+    *(s32 *)out_continent = *(s32 *)((s32)offer->competition + 89);
     if (competition_type != 1 && competition_type != 0) {
         if (competition_type != 3 && competition_type != 4 && competition_type != 5 && competition_type != 6 && competition_type != 7) {
             *(s8 *)area_kind = 1;

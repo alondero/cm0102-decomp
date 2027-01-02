@@ -822,7 +822,7 @@ u32 League::create_usa_fixtures()
                         *(s32 *)&frame.fixture[16] = -1;
                     }
                     stadium_manager->assign_match_stadium(*(s32 *)((s32)self->fixture_list + round_offset + 61), (MatchFixture *)(u32)frame.fixture, self->field_24);
-                    fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+                    fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
                     pairing++;
                 }
                 rotation_round_number++;
@@ -883,7 +883,7 @@ u32 League::create_usa_fixtures()
                         *(s32 *)&frame.fixture[16] = -1;
                     }
                     stadium_manager->assign_match_stadium(*(s32 *)((s32)self->fixture_list + round_offset + 61), (MatchFixture *)(u32)frame.fixture, self->field_24);
-                    fixture_manager->schedule_fixture((Preferences *)frame.fixture, 1);
+                    fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
                     pattern_slot++;
                     club_offset += 59;
                 }

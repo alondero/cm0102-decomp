@@ -85,7 +85,7 @@ class Pointed:
         self.params = {}
         if owner and m and len(m[1].split(",")) == len(owner[3]) == len(self.given):
             self.params = {name: self.record(kind) for name, (kind, _) in zip(self.given, owner[3])}
-        self.declared = {m[2]: m[1] for m in re.finditer(r"(?m)^ +(?:const )?([A-Za-z_]\w*[ *]+)(\w+)(?: = [^;]*|(?:\[\w+\])+)?;", self.body)}
+        self.declared = {m[2]: m[1] for m in re.finditer(r"(?m)^ +(?:const )?((?!(?:return|goto)\b)[A-Za-z_]\w*[ *]+)(\w+)(?: = [^;]*|(?:\[\w+\])+)?;", self.body)}
         self.declared |= {re.findall(r"\w+", p)[-1]: re.sub(r"\w+\s*$", "", p).strip() + " " for p in (m[1].split(",") if m else []) if len(re.findall(r"\w+", p)) > 1}
         self.twice = {n for n, c in collections.Counter(re.findall(r"(?m)^ +(?:const )?[A-Za-z_]\w*[ *]+(\w+)(?: = [^;]*|(?:\[\w+\])+)?;", self.body)).items() if c > 1}
 

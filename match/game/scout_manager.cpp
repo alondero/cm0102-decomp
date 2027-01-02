@@ -1768,7 +1768,7 @@ u32 ScoutManager::has_wanted_interest(Preferences *preferences_2)
                     human = is_human_club(target);
                     if ((human != 0 || all_transfers->is_work_permit_needed(person, target, human) == 0) && injury_manager->get_injury_state(person) != 2) {
                         refused = (char *)discipline_manager->check_player_suspended(person, (Competition *)preferences_2->disliked_clubs[1], 1, 0);
-                        if (refused == 0 && competition_manager->get_international_duty_team(person, &game_date, target, refused, refused) == 0 && all_transfers->check_signing_rules(person, preferences_2) == 0) {
+                        if (refused == 0 && competition_manager->get_international_duty_team(person, &game_date, target, refused, refused) == 0 && all_transfers->check_signing_rules(person, (MatchFixture *)preferences_2) == 0) {
                             return 1;
                         }
                     }

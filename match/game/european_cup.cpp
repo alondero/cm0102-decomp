@@ -656,12 +656,12 @@ s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a,
         }
         if (event == 12) {
             if (stage == 1) {
-                staff_records->record_cup_win(club, (Preferences *)match_info, param_b);
+                staff_records->record_cup_win(club, (MatchFixture *)match_info, param_b);
                 club->euro_flag = -1;
                 return 0;
             }
             if (stage == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)match_info, param_b);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)match_info, param_b);
                 club->euro_flag = -1;
                 return 0;
             }

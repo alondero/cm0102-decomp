@@ -3,7 +3,8 @@
     rewritten.py [COMMIT]                       what has other machine code than in COMMIT (HEAD), and what speaks for it
     rewritten.py read fn_... BRANCH[,..] WHY    somebody has read these branches beside the listing, and says what was checked
 
-`proven`: only the registers are others; or both texts give the same code without the optimizer, which writes down each statement as it stands;
+`proven`: only the registers are others; or both texts give the same code without the optimizer, which writes down each statement as it stands,
+with the headers of today or each with those of its time;
 or tidy/moved.py finds the same words on every path. (tidy/paths.py, which knows that two spellings are the same, finds differences but proves
 nothing any more: each of three reviews got something past it.)
 `declared`: nothing but declarations of called functions is different, and in them nothing but a parameter that got narrower, down to the width
@@ -209,10 +210,11 @@ def moved_only(old: str, new: str) -> bool:
     return False
 
 
-def judge(old: str, new: str, ran: set[int], read: set[int], kept: bool, literal: bool = False) -> tuple[str, set[int]]:
+def judge(old: str, new: str, ran: set[int], read: set[int], kept: bool, literal: bool = False, across: bool = False) -> tuple[str, set[int]]:
     """(`proven`, `played`, `read` or `open`, the branches that neither a proof nor a game speaks for). `ran` and `read` name a branch of the
-    old text by -1 less its number. `kept`: the declarations of today mean the same to the old text as those that it was written with. `literal`: both give the same code without the optimizer."""
-    if old and kept and (literal or moved_only(old, new)):
+    old text by -1 less its number. `kept`: the declarations of today mean the same to the old text as those that it was written with. `literal`: both give the same code without the optimizer.
+    `across`: they do so each with the headers of its time, and nothing else in these could matter."""
+    if old and (across or kept and (literal or moved_only(old, new))):
         return "proven", set()
     if branches.marked(new, 0) is None:
         return ("read" if 0 in read else "open"), {0}
@@ -397,6 +399,41 @@ def literal_too(kept: dict[int, str], pairs: dict[int, tuple[str, str]]) -> set[
     return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(kept[va], pairs[va][1])}
 
 
+HIDDEN = re.compile(r"\b(?:volatile|const|throw|noreturn|noalias|inline|static|explicit|virtual)\b|[{}]")
+
+
+def hidden(headers: list[str]) -> list[list[str]]:
+    """What the code of a function without the optimizer does not show of the headers: the insides of inline functions, macros, packing, and what a
+    declaration promises. Left out are records and plain declarations, whose types and places do show."""
+    out = []
+    for text in headers:
+        lines, depth, macro = [], 0, False
+        for line in code_of(text):
+            if macro or line.startswith("#"):
+                lines.append(line)
+                macro = line.endswith("\\")
+                continue
+            record = depth == 0 and "(" not in line and RECORD.match(line)
+            opened = line.count("{") - line.count("}")
+            if depth > 0 or not record and not line.startswith("}") and HIDDEN.search(line):
+                lines.append(line)                      # inside a function, or something that says more than a type
+            if not record:
+                depth = max(0, depth + opened)
+        out.append(lines)
+    return [lines for lines in out if lines]
+
+
+def literal_across(before: Path, pairs: dict[int, tuple[str, str]], kept: dict[int, str]) -> set[int]:
+    """Those whose two texts give the same code without the optimizer, each with the headers of its time"""
+    asked = {va: old for va, (old, _) in pairs.items() if old and va not in kept}
+    with play.headers_of(before):
+        then, old = hidden([match.header(name) for name in match.HEADERS if (before / name).exists()]), play.machine_code(asked, LITERAL)
+    if then != hidden([match.header(name) for name in match.HEADERS if (match.HERE / name).exists()]):
+        return set()
+    new = play.machine_code({va: pairs[va][1] for va in asked}, LITERAL)
+    return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(*pairs[va])}
+
+
 def main() -> None:
     if sys.argv[1:2] == ["read"]:
         return note(int(sys.argv[2].removeprefix("fn_"), 16), sys.argv[3], " ".join(sys.argv[4:]))
@@ -408,7 +445,7 @@ def main() -> None:
         rows |= table                           # a text that is gone has its row in the commit before
         with play.headers_of(before):
             keys = {va: play.Verdicts.key(va, old) for va, (old, _) in pairs.items()}
-        today, literal = play.answers(), literal_too(kept, pairs)
+        today, literal, across = play.answers(), literal_too(kept, pairs), literal_across(before, pairs, kept)
         stored = match.load(play.PLAYS) | match.load(match.SRC)
 
         names = [p.name for p in match.HERE.glob("*.h")]
@@ -420,7 +457,7 @@ def main() -> None:
         narrower = {va for va, (old, new) in pairs.items() if old and declared(old, new, headers, takes)}
         for va, (old, new) in sorted(pairs.items()):
             ran = branches.ran(rows, play.Verdicts.key(va, new), new, today) | {-1 - n for n in branches.ran(rows, keys[va], old, today)}
-            work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), va in kept, va in literal
+            work[va] = old, new, ran, read.get(play.Verdicts.key(va, new), set()), va in kept, va in literal, va in across
     print(f"{len(pairs)} functions have other machine code", flush=True)
     with ProcessPoolExecutor(6) as pool:
         answers = list(pool.map(answer, work.values(), chunksize=4))

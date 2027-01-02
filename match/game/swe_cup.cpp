@@ -825,11 +825,11 @@ s32 SweCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, Fixt
     } else {
         if (stage == 7) {
             if (outcome == 1) {
-                staff_records->record_cup_win(club, (Preferences *)match, extra);
+                staff_records->record_cup_win(club, (MatchFixture *)match, extra);
                 return 0;
             }
             if (outcome == 2) {
-                staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+                staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
             }
         }
     }

@@ -34,7 +34,7 @@ void RecordUtils::remove_unplayable_fixtures()
     doomed = (Preferences *)((LinkedList *)&doomed_fixtures)->next_item();
     if (doomed != 0) {
         do {
-            fixture_manager->remove_fixture(doomed);
+            fixture_manager->remove_fixture((MatchFixture *)doomed);
             doomed = (Preferences *)((LinkedList *)&doomed_fixtures)->next_item();
         } while (doomed != 0);
     }

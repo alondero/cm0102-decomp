@@ -691,12 +691,12 @@ s32 BraChampCup::award_placing_news(Club *club, s8 round, s8 stage, u32 prize, F
             return 0;
         }
         if (round == 1) {
-            staff_records->record_cup_win(club, (Preferences *)match, extra);
+            staff_records->record_cup_win(club, (MatchFixture *)match, extra);
             contract_manager->set_holder_club(club);
             return 0;
         }
         if (round == 2) {
-            staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+            staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
         }
     }
     return 0;

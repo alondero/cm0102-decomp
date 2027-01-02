@@ -122,9 +122,9 @@ s8 BrazilRules::check_player_eligibility(Person *person, MatchFixture *match)
 {
     Club *club;
     Club *disliked_club;
-    disliked_club = ((Preferences *)match)->disliked_clubs[1];
+    disliked_club = (Club *)match->competition;
     if (disliked_club != 0 && person->player != 0 && disliked_club->id != RESERVE && friendly_manager->is_friendly_club_valid((Competition *)disliked_club) == 0) {
-        s32 competition_record = ((s32 *)competition_objects)[((Preferences *)match)->disliked_clubs[1]->id];
+        s32 competition_record = ((s32 *)competition_objects)[match->competition->id];
         PlayerCompetitionTally *player_record = ((CompStats *)*(s32 *)(competition_record + 8))->find_player_record(person->player);
         if (player_record != 0) {
             club = person->club;

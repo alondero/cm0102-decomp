@@ -673,7 +673,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 SLOT(37, V94_0, void, ());
 SLOT(4, V10_1, void, (s32, s32));
 
-s32 League::award_club_outcome_ita_ser_a(Club *club, s32 outcome, s8 position, s32 arg_d, Preferences *rivals, s32 arg_f)
+s32 League::award_club_outcome_ita_ser_a(Club *club, s32 outcome, s8 position, s32 arg_d, Fixture *rivals, s32 arg_f)
 {
     char text[60];
     s16 i;
@@ -686,7 +686,7 @@ s32 League::award_club_outcome_ita_ser_a(Club *club, s32 outcome, s8 position, s
         clear_table(0);
         for (j = 0; j < this->team_count; j++) {
             if (this->table_entries[j].club == club) {
-                if (j > 0 && ((s32)this->table_entries[j - 1].club == (s32)rivals->favourite_staff[0] || (s32)this->table_entries[j - 1].club == (s32)rivals->favourite_staff[1])) {
+                if (j > 0 && ((s32)this->table_entries[j - 1].club == (s32)rivals->home_club || (s32)this->table_entries[j - 1].club == (s32)rivals->away_club)) {
                     memcpy((s32 *)text, (s32 *)&this->table_entries[j], 59);
                     memcpy((s32 *)&this->table_entries[j], (s32 *)&this->table_entries[j - 1], 59);
                     memcpy((s32 *)&this->table_entries[j - 1], (s32 *)text, 59);
@@ -696,7 +696,7 @@ s32 League::award_club_outcome_ita_ser_a(Club *club, s32 outcome, s8 position, s
                     this->table_entries[j - 1].outcome = -1;
                     break;
                 }
-                if (j < this->team_count && ((s32)this->table_entries[j + 1].club == (s32)rivals->favourite_staff[0] || (s32)this->table_entries[j + 1].club == (s32)rivals->favourite_staff[1])) {
+                if (j < this->team_count && ((s32)this->table_entries[j + 1].club == (s32)rivals->home_club || (s32)this->table_entries[j + 1].club == (s32)rivals->away_club)) {
                     this->table_entries[j].table_position = j;
                     this->table_entries[j + 1].table_position = j + 1;
                     this->table_entries[j].outcome = -1;

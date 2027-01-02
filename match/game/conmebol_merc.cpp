@@ -722,11 +722,11 @@ s32 ConmebolMerc::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 va
             return 0;
         }
         if (fate == 1) {
-            staff_records->record_cup_win(club, (Preferences *)match, extra);
+            staff_records->record_cup_win(club, (MatchFixture *)match, extra);
             return 0;
         }
         if (fate == 2) {
-            staff_records->record_cup_runner_up(club, (Preferences *)match, extra);
+            staff_records->record_cup_runner_up(club, (MatchFixture *)match, extra);
         }
     }
     return 0;

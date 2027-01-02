@@ -6277,13 +6277,13 @@ u32 T::fn_00867b50()
 #include "classes.h"
 void before() {}
 
+// number 0x00800000
 struct A1 {
     u32 prev;
     u32 handler;
     u32 state;
 };
 extern "C" u8 game_settings[];  // g_00ae3138
-void fn_00800000();  // send_signal_packet
 struct T {
     void step_amount_up(u32);  // fn_0043f4e0
     void round_wage_to_currency();  // fn_00867b70
@@ -6294,7 +6294,7 @@ void T::round_wage_to_currency()
     u32 self = (u32)this;
     u32 result;
     Money o_value(0);
-    if (*(u32 *)(*(u32 *)game_settings + 4u) & (u32)fn_00800000) {
+    if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x800000) {
         *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 52u;
         ((T *)(u32)&*(u32 *)&o_value)->step_amount_up(4);
         result = *(u32 *)&o_value;
@@ -6319,13 +6319,13 @@ void T::round_wage_to_currency()
 #include "classes.h"
 void before() {}
 
+// number 0x00800000
 struct A1 {
     u32 prev;
     u32 handler;
     u32 state;
 };
 extern "C" u8 game_settings[];  // g_00ae3138
-void fn_00800000();  // send_signal_packet
 struct T {
     void step_amount_down(u32);  // fn_0043f580
     void round_wage_to_currency_2();  // fn_00867c50
@@ -6336,7 +6336,7 @@ void T::round_wage_to_currency_2()
     u32 self = (u32)this;
     u32 result;
     Money o_value(0);
-    if (*(u32 *)(*(u32 *)game_settings + 4u) & (u32)fn_00800000) {
+    if (*(u32 *)(*(u32 *)game_settings + 4u) & 0x800000) {
         *(u32 *)&o_value = *(u32 *)(self + 0xcu) * 52u;
         ((T *)(u32)&*(u32 *)&o_value)->step_amount_down(4);
         result = *(u32 *)&o_value;
