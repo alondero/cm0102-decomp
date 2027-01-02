@@ -111,8 +111,11 @@ def takes_today() -> frozenset:
 
 @functools.cache
 def macros_today() -> dict[str, frozenset]:
-    """macro of a header -> the names in it, with those of the macros that it uses"""
-    found = {m[1]: set(NAME_IN.findall(m[2])) for m in re.finditer(r"(?m)^[ \t]*#define (\w+)((?:\\\n|[^\n])*)", headers())}
+    """macro of a header -> the names in it that stand for something outside, with those of the macros that it uses"""
+    found = {}
+    for m in re.finditer(r"(?m)^[ \t]*#define (\w+)(?:\(([^)\n]*)\))?((?:\\\n|[^\n])*)", headers()):
+        own = re.findall(r"(?:^|[{;\\])\s*(?:\w+ )+\**(\w+)(?:\[\w*\])?(?: = [^;]*)?;", m[3])              # its parameters and the variables of its block
+        found[m[1]] = set(NAME_IN.findall(m[3])) - set(NAME_IN.findall(m[2] or "")) - set(own)
     for _ in range(4):
         for names in found.values():
             names |= set().union(*(found[name] for name in names & found.keys()))
@@ -147,6 +150,9 @@ def is_place(words: list[str]) -> bool:
     """`a.b->c[1]`, `*p`, `*(T *)(...)`: something that exists already, so that a reference to it makes no object"""
     words = bare(words)
     if words[:1] == ["*"]:
+        made = bare(words[1:])
+        if made[:2] == ["new", "("] and (at := end_of(made, 1) + 1) < len(made) and NAME.match(made[at]):
+            return at + 1 == len(made) or made[at + 1] == "(" and end_of(made, at + 1) == len(made) - 1
         words, cast = words[1:], False
         while words[:1] == ["("] and (end := end_of(words, 0)) < len(words) - 1 and words[end - 1] == "*":
             words, cast = words[end + 1:], True
@@ -470,6 +476,7 @@ class Ways:
         for s in rows:
             lives.append((*lives[-1], *s.ends))
             known.append(known[-1] | self.lasting & set(s.declares))
+        self.now = known[-1]
         at = self.left(lives[-1], alive, after)
         for s, live, self.now in zip(reversed(rows), reversed(lives[:-1]), reversed(known[:-1])):
             at = self.statement(s, at, live, leave, again, cases)

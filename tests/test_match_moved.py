@@ -124,14 +124,14 @@ def test_the_second_review_is_refused(old, new):
     assert not proven(function(old), function(new))
 
 
-@pytest.mark.parametrize("value", ["(Kid)a", "*(Base *)b ? make(1) : make(2)", "*(Base *)a + *(Base *)b"])
+@pytest.mark.parametrize("value", ["(Kid)a", "*(Base *)b ? make(1) : make(2)", "*new (text) Base(a) + *(Base *)b", "*(Base *)a + *(Base *)b"])
 def test_a_name_for_a_record_needs_a_place(value):
     old, new = (f"{{\n    const Base &k = {value};\n    f(k.n);\n{one}}}\n{two}" for one, two in (("", "g(6);"), ("    g(6);\n", "")))
     assert not proven(function(old, KID), function(new, KID))
 
 
 def test_a_name_for_a_place_is_read():
-    for value in ("*(Base *)b", "*(Base *)(a + 4)", "list[a].first", "((Two *)a)->first"):
+    for value in ("*(Base *)b", "*(Base *)(a + 4)", "list[a].first", "((Two *)a)->first", "*new (text) Base(a, f(b))", "*(new (text) Base)"):
         text = function(f"Base &k = {value};\nf(k.n);", "struct Base {\n    s32 n;\n};\n")
         assert moved.alike(text, text) == ""
 
@@ -160,3 +160,20 @@ def test_a_variable_may_live_longer_but_not_shorter():
     short = "s32 *p = 0;\nif (a) {\n    s32 x[4];\n    f(x);\n    p = x;\n}\nf(p);\nreturn 0;"
     longer = "s32 *p = 0;\nif (a) {\n    s32 x[4];\n    f(x);\n    p = x;\n    f(p);\n    return 0;\n}\nf(p);\nreturn 0;"
     assert proven(function(short), function(longer)) and not proven(function(longer), function(short))
+
+
+def test_the_names_that_a_macro_brings_itself_are_no_others():
+    """`file_name` is a variable in the block of REPORT_ERROR, `line` its parameter; `left_button_down` is the game's"""
+    names = moved.macros_today()["REPORT_ERROR"]
+    assert "left_button_down" in names and not {"line", "file_name", "file_type"} & names
+    old = "s32 line = 5;\nif (a) {\n    f(line);\n}\nREPORT_ERROR(error_title, 3);"
+    assert proven(function(old), function(old))
+
+
+def test_a_variable_lives_to_the_end_of_its_block():
+    """A `return` in the block and the end of the block end the objects at the same point of the lives"""
+    old = "{\n    Held held(1);\n    s32 x[4];\n    f(x);\n    if (a) {\n        goto out;\n    }\n    g(1);\nout:;\n}"
+    new = "{\n    Held held(1);\n    s32 x[4];\n    f(x);\n    if (!a) {\n        g(1);\n    }\n}"
+    assert proven(function(old, HELD), function(new, HELD)) and proven(function(new, HELD), function(old, HELD))
+    back = "{\n    Held held(1);\n    {\n        s32 x[4];\n        f(x);\n        return 0;\n    }\n}"
+    assert proven(function(back, HELD), function(back.replace("        return 0;\n    }\n", "    }\n    return 0;\n"), HELD)) is False
