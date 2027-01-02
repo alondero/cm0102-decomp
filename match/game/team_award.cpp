@@ -124,8 +124,8 @@ TeamAward *TeamAward::construct_team_selection_award(s32 first_value, s32 second
     self->field_25c = formation;
     self->field_0 = construct_team_award_2_text_1;
     self->field_4 = 0;
-    self->field_254 = (Club *)-1;
-    self->field_258 = (Club *)-1;
+    self->member_list_first_offset = (Club *)-1;
+    self->member_list_last_offset = (Club *)-1;
     s32 entry = (s32)self + 82;
     for (s32 left = 20; left != 0; left--) {
         *(s32 *)(entry - 4) = -1;
@@ -196,7 +196,7 @@ u32 TeamAward::load_from_file(char *file)
                     }
                 }
             } else {
-                if (read_buffered((char *)&this->field_254, 4, 1, (ZipArchive *)file) != 1) {
+                if (read_buffered((char *)&this->member_list_first_offset, 4, 1, (ZipArchive *)file) != 1) {
                     {
                         char file_name_4[256];
                         {
@@ -206,7 +206,7 @@ u32 TeamAward::load_from_file(char *file)
                         }
                     }
                 } else {
-                    if (read_buffered((char *)&this->field_258, 4, 1, (ZipArchive *)file) != 1) {
+                    if (read_buffered((char *)&this->member_list_last_offset, 4, 1, (ZipArchive *)file) != 1) {
                         {
                             char file_name_5[256];
                             {
@@ -245,11 +245,11 @@ void TeamAward::save_to_file(char *file)
         REPORT_ERROR(team_award_source, 164);
         return;
     }
-    if (write_buffered((char *)&this->field_254, 4, 1, (BufferedFile *)file) != 1) {
+    if (write_buffered((char *)&this->member_list_first_offset, 4, 1, (BufferedFile *)file) != 1) {
         REPORT_ERROR(team_award_source, 171);
         return;
     }
-    if (write_buffered((char *)&this->field_258, 4, 1, (BufferedFile *)file) != 1) {
+    if (write_buffered((char *)&this->member_list_last_offset, 4, 1, (BufferedFile *)file) != 1) {
         REPORT_ERROR(team_award_source, 178);
         return;
     }
@@ -539,7 +539,7 @@ u32 TeamAward::give_team_award()
 {
     Club *club;
     Person *person;
-    award_manager->get_team_award((char *)&this->position_masks[20], (u32)&this->field_254, (u32)&this->field_258);
+    award_manager->get_team_award((char *)&this->position_masks[20], (u32)&this->member_list_first_offset, (u32)&this->member_list_last_offset);
     s32 entry = (s32)&this->position_masks[28];
     for (s32 left = 11; left != 0; left--) {
         s32 person_id = *(s32 *)(entry - 16);
@@ -586,7 +586,7 @@ char *TeamAward::list_team_award_members()
     void *self = (void *)this;
     TeamAward *base;
     base = (TeamAward *)self;
-    LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(base->field_254, base->field_258);
+    LinkedList *esi_val = (LinkedList *)award_manager->find_team_award(base->member_list_first_offset, base->member_list_last_offset);
     if ((s32)base->member_count >= (s32)base->substitute_count + 0x0b) {
         if (esi_val == 0) {
             esi_val = (LinkedList *)new ListObject();

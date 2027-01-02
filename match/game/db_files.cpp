@@ -352,8 +352,8 @@ u32 read_continent_records(char *stream, u32 is_buffered, Continent *records, Co
 {
     char scratch[512];
     u32 got;
-    u32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    u32 count = file_info->record_count;
+    switch (file_info->file_version) {
     case 1:
         break;
     default:
@@ -397,8 +397,8 @@ u32 read_nation_records(char *stream, s32 is_buffered, Nation *records, CompStat
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 355);
         shut_down_game();
@@ -437,8 +437,8 @@ u32 read_56_byte_records(char *stream, s32 is_buffered, char *records, CompStats
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    s32 version = file_info->field_3f;
+    s32 count = file_info->record_count;
+    s32 version = file_info->file_version;
     if (version <= 0 || version > 2) {
         REPORT_ERROR(db_files_source_path, 519);
         shut_down_game();
@@ -477,8 +477,8 @@ u32 read_stadium_records(char *stream, s32 is_buffered, Stadium *records, CompSt
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 573);
         shut_down_game();
@@ -517,8 +517,8 @@ u32 read_club_records(char *stream, s32 is_buffered, Club *records, CompStats *f
     char unused[256];
     char unused_2[256];
     s32 read_count;
-    u32 count = file_info->field_37;
-    s32 version = file_info->field_3f;
+    u32 count = file_info->record_count;
+    s32 version = file_info->file_version;
     switch (version) {
     default:
         REPORT_ERROR(db_files_source_path, 645);
@@ -1121,8 +1121,8 @@ u32 read_person_records(char *stream, u32 reading, Person *buffer, CompStats *re
 {
     char scratch[512];
     u32 result;
-    u32 count = record->field_37;
-    switch (record->field_3f) {
+    u32 count = record->record_count;
+    switch (record->file_version) {
     case 2:
         break;
     default:
@@ -1166,8 +1166,8 @@ u32 read_157_byte_records(char *stream, s32 is_buffered, char *records, CompStat
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 910);
         shut_down_game();
@@ -1198,8 +1198,8 @@ u32 read_non_player_records(char *stream, u32 is_buffered, NonPlayer *records, C
     u32 result;
     buf_a = (u8 *)scratch;
     buf_b = (u8 *)&scratch[256];
-    u32 count = file_info->field_37;
-    u32 mode = file_info->field_3f;
+    u32 count = file_info->record_count;
+    u32 mode = file_info->file_version;
     switch (mode) {
     case 1:
         return here::read_old_non_player_records((u32)stream, is_buffered, (u32)records, count);
@@ -1635,8 +1635,8 @@ u32 read_player_records(char *stream, s32 is_buffered, Player *records, CompStat
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    s32 version = file_info->field_3f;
+    s32 count = file_info->record_count;
+    s32 version = file_info->file_version;
     switch (version) {
     default:
         REPORT_ERROR(db_files_source_path, 1146);
@@ -2257,8 +2257,8 @@ u32 read_preference_records(char *stream, s32 is_buffered, Preferences *records,
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 1337);
         shut_down_game();
@@ -2297,8 +2297,8 @@ u32 read_staff_history_records(char *stream, s32 is_buffered, StaffHistory *reco
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 1394);
         shut_down_game();
@@ -2338,8 +2338,8 @@ u32 read_competition_records(char *stream, s32 is_buffered, Competition *records
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    s32 version = file_info->field_3f;
+    s32 count = file_info->record_count;
+    s32 version = file_info->file_version;
     switch (version) {
     default:
         REPORT_ERROR(db_files_source_path, 1449);
@@ -2516,8 +2516,8 @@ u32 read_157_byte_records_db_files(char *stream, s32 is_buffered, char *records,
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 1541);
         shut_down_game();
@@ -2555,8 +2555,8 @@ u32 read_101_byte_records(char *stream, u32 reading, char *buffer, CompStats *re
 {
     char scratch[512];
     u32 result;
-    u32 count = record->field_37;
-    switch (record->field_3f) {
+    u32 count = record->record_count;
+    switch (record->file_version) {
     case 2:
         break;
     default:
@@ -2599,8 +2599,8 @@ u32 read_58_byte_records(char *a, u32 b, char *c, CompStats *d)
 {
     char scratch[512];
     u32 result;
-    u32 count = d->field_37;
-    switch (d->field_3f) {
+    u32 count = d->record_count;
+    switch (d->file_version) {
     case 1:
         break;
     default:
@@ -2632,8 +2632,8 @@ u32 read_official_records(char *stream, s32 is_buffered, char *records, CompStat
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 1738);
         shut_down_game();
@@ -2672,8 +2672,8 @@ u32 read_colour_records(char *stream, s32 is_buffered, char *records, CompStats 
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 1801);
         shut_down_game();
@@ -2712,8 +2712,8 @@ u32 read_person_name_records(char *stream, s32 is_buffered, PersonName *records,
     s32 result;
     char unused[256];
     char unused_2[256];
-    s32 count = file_info->field_37;
-    switch (file_info->field_3f) {
+    s32 count = file_info->record_count;
+    switch (file_info->file_version) {
     default:
         REPORT_ERROR(db_files_source_path, 1850);
         shut_down_game();

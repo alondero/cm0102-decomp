@@ -20208,7 +20208,7 @@ extern u8 nation_slot_handlers[]; // g_00b63d68
 extern u8 nation_competition_counts[]; // g_00b63d6c
 extern u8 nation_competition_lists[]; // g_00b63d70
 extern u8 nation_slot_details[]; // g_00b63d74
-extern Row72_328 nation_award_days[]; // g_00b63d75
+extern NationAwardDay nation_award_days[]; // g_00b63d75
 extern u8 nation_season_active_flags[]; // g_00b63d77
 extern u8 g_00b63d7b[];
 extern u8 retirement_flags[]; // g_00b63d7d
@@ -20599,11 +20599,11 @@ extern ScoutManager scout_manager; // g_00b74448
 extern Scrman screens; // g_00b74450
 extern u8 seat_history_previous_slots[]; // g_00b74bf4
 extern ManagerPageState seat_page_history[]; // g_00b74c24
-extern Row768_12 page_managers[]; // g_00b74c26
+extern PageManager page_managers[]; // g_00b74c26
 extern s32 seat_first_oldest_page; // g_00b74c2a
 extern s32 seat_first_newest_page; // g_00b74c2e
 extern s32 seat_first_current_page; // g_00b74c32
-extern Row768_412 seat_modal_page_counts[]; // g_00b74c36
+extern SeatModalCount seat_modal_page_counts[]; // g_00b74c36
 extern s16 seat_first_stored_page_count; // g_00b74c38
 extern s32 seat_first_redraw_flag; // g_00b74c3a
 extern s32 seat_first_waiting_flag; // g_00b74c3e

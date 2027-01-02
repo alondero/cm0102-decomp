@@ -7,7 +7,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 void KeyNation::set_window_limits(s32 club, SquadLimits *limits)
 {
     memset((s32 *)limits, -1, 42);
-    limits->field_2 = 3;
+    limits->max_foreign_players = 3;
 }
 
 // fn_006670b0 exact

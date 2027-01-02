@@ -265,8 +265,8 @@ SaoPauloChampionshipBase::~SaoPauloChampionshipBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -452,7 +452,7 @@ void League::start_new_season_bra_reg_sp()
     char unused_2[256];
     CompStats *stats;
     char *schedule;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     schedule = (char *)this->fixture_list;
     if (schedule != 0) {

@@ -57,17 +57,17 @@ WcConcacafQualifyingObject::WcConcacafQualifyingObject(s16 year, s32 id)
     CompetitionBase *self = (CompetitionBase *)this;
     u8 frame[4];
     self->year = year;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->current_stage = -1;
     self->stage_count = 7;
     self->competition_id = id;
-    self->field_42 = 4;
+    self->participant_kind = 4;
     self->field_1c = -1;
     self->field_20 = WORLD_CUP_ASIAN_QUALIFYING_SECTION;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0;
     self->field_51 = 10;
     if (((Cup2 *)self)->load_from_disk(1) == 0) {
         s16 start_year = self->year;
@@ -85,7 +85,7 @@ WcConcacafQualifyingObject::WcConcacafQualifyingObject(s16 year, s32 id)
         } else {
             self->stages = 0;
         }
-        self->field_b1 = 0;
+        self->is_draw_complete = 0;
         if (((WcConcacafCup *)self)->collect_entrants() == 0) {
             REPORT_ERROR(wc_concacaf_cup_source, 94);
             return;
@@ -101,7 +101,7 @@ WcConcacafQualifyingObject::WcConcacafQualifyingObject(s16 year, s32 id)
             REPORT_ERROR(wc_concacaf_cup_source, 112);
             return;
         }
-        self->field_a3 = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->field_3a, 0);
+        self->rounds = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->stage_name_id, 0);
         if (self->year < year) {
             self->field_45 = 0;
         } else {
@@ -358,21 +358,21 @@ u32 WcConcacafCup::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id,
         set_round_day((s32)playoff, 0, 20, 4, 0, 0, self->year);
         set_round_dates_with_time((s32)playoff, 0, 3, 5, 0, 5, 1, self->year, 0);
         playoff->team_count = 6;
-        playoff->field_1c = 6;
-        playoff->field_7 = 370;
-        playoff->field_9 = 0;
-        playoff->field_b = 0;
-        playoff->field_d = 0;
-        playoff->field_17 = 10;
+        playoff->new_entrant_count = 6;
+        playoff->round_name_id = 370;
+        playoff->round_number = 0;
+        playoff->draw_flags = 0;
+        playoff->match_flags = 0;
+        playoff->fixture_priority = 10;
         playoff->tie_count = 3;
         playoff->match_rule_flags = 3;
-        playoff->field_1e = 0;
-        playoff->field_20 = 0;
-        playoff->field_21 = 2;
-        playoff->field_22 = 14;
-        playoff->field_5c = 0;
-        playoff->field_60 = 0;
-        playoff->field_64 = 0;
+        playoff->first_new_entrant = 0;
+        playoff->max_replays = 0;
+        playoff->leg_count = 2;
+        playoff->second_leg_gap_days = 14;
+        playoff->appearance_money = 0;
+        playoff->winner_prize = 0;
+        playoff->loser_prize = 0;
         return (s32)playoff;
     }
     if (stage < 6) {
@@ -940,13 +940,13 @@ void WcConcacafCup::build_first_round_groups()
         *(s32 *)(this->entrant_list + 116) = 0;
     }
     s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value_2, (u32)&value, 0);
-    this->stages->field_0 = (s32)new LeagueStageObject((s32)this, size, (s32)teams, 2, (s32)this->competition, fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 0, value, 15, 4, 0, 40, -1, 0, 2);
-    if (this->stages->field_0 == 0) {
+    this->stages->first_stage = (s32)new LeagueStageObject((s32)this, size, (s32)teams, 2, (s32)this->competition, fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 0, value, 15, 4, 0, 40, -1, 0, 2);
+    if (this->stages->first_stage == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1425);
         return;
     }
     free_memory(fixtures);
-    ((League *)this->stages->field_0)->send_group_draw_news();
+    ((League *)this->stages->first_stage)->send_group_draw_news();
     s16 second_size = this->central_host_count < 1 ? 3 : 2;
     *teams = (Club *)*(s32 *)(this->entrant_list + 104);
     *(s32 *)(this->entrant_list + 104) = 0;
@@ -957,20 +957,20 @@ void WcConcacafCup::build_first_round_groups()
         *(s32 *)(this->entrant_list + 120) = 0;
     }
     s32 second_fixtures = ((V3c_0 *)this)->call(1, (u32)&value_2, (u32)&value, 0);
-    this->stages->field_4 = (s32)new LeagueStageObject((s32)this, second_size, (s32)teams, 2, (s32)this->competition, second_fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 1, value, 15, 4, 0, 40, -1, 0, 2);
-    if (this->stages->field_4 == 0) {
+    this->stages->second_stage = (s32)new LeagueStageObject((s32)this, second_size, (s32)teams, 2, (s32)this->competition, second_fixtures, value_2, 3, 1, 10, (u32)&places, (u32)&qualifiers, this->year, 1, value, 15, 4, 0, 40, -1, 0, 2);
+    if (this->stages->second_stage == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1459);
         return;
     }
     free_memory(second_fixtures);
-    ((League *)this->stages->field_4)->send_group_draw_news();
-    if (this->stages->field_4 == 0) {
+    ((League *)this->stages->second_stage)->send_group_draw_news();
+    if (this->stages->second_stage == 0) {
         REPORT_ERROR(wc_concacaf_cup_source, 1468);
         return;
     }
     free_memory((s32)teams);
     this->current_stage = 1;
-    ((League *)this->stages->field_4)->send_group_draw_news();
+    ((League *)this->stages->second_stage)->send_group_draw_news();
 }
 
 // fn_00917060 exact
@@ -1049,14 +1049,14 @@ s32 WcConcacafCup::build_playoff()
         } while (j < this->team_count);
         zero = 0;
     }
-    teams[count] = *(s32 *)((s32)((League *)this->stages->field_0)->table_entries + 59);
-    teams[(s16)(count + 1)] = *(s32 *)((s32)((League *)this->stages->field_4)->table_entries + 59);
+    teams[count] = *(s32 *)((s32)((League *)this->stages->first_stage)->table_entries + 59);
+    teams[(s16)(count + 1)] = *(s32 *)((s32)((League *)this->stages->second_stage)->table_entries + 59);
     s32 fixtures = ((V3c_0 *)this)->call(2, (u32)&value, (u32)&value_2, (s32)zero);
-    this->stages->field_8 = (Cup *)new CupStageObject((s32)this, 6, (s32)teams, value, (s32)this->competition, fixtures, this->year, 2, 4, value_2, this->field_51, (s32)zero, (s32)zero, (s32)zero, (s32)zero);
+    this->stages->third_stage = (Cup *)new CupStageObject((s32)this, 6, (s32)teams, value, (s32)this->competition, fixtures, this->year, 2, 4, value_2, this->field_51, (s32)zero, (s32)zero, (s32)zero, (s32)zero);
     free_memory((s32)teams);
     free_memory(fixtures);
     StageList *stages = this->stages;
-    if (stages->field_8 == zero) {
+    if (stages->third_stage == zero) {
         {
             char file_name_2[256];
             char file_type_2[256];
@@ -1068,7 +1068,7 @@ s32 WcConcacafCup::build_playoff()
         return result;
     }
     this->current_stage = 2;
-    result = stages->field_8->advance_to_round((s32)zero);
+    result = stages->third_stage->advance_to_round((s32)zero);
     return result;
     return result;
 }
@@ -1091,7 +1091,7 @@ void WcConcacafCup::build_central_groups()
     s8 second[4] = {2, 0, 0, 0};
     s8 winner_count = 0;
     s8 runner_count = 0;
-    Cup *playoff = this->stages->field_8;
+    Cup *playoff = this->stages->third_stage;
     *(s8 *)&group_index = *(s8 *)&this->current_stage;
     teams = (s32 *)allocate(16);
     if (teams == 0) {
@@ -1117,7 +1117,7 @@ void WcConcacafCup::build_central_groups()
     }
     teams[1] = winners[0];
     teams[2] = playoff_winners[0];
-    teams[3] = (s32)((League *)this->stages->field_0)->table_entries->club;
+    teams[3] = (s32)((League *)this->stages->first_stage)->table_entries->club;
     s32 fixtures = ((V3c_0 *)this)->call(group_index, (u32)&value, (u32)&value_2, 0);
     ((s32 *)this->stages)[*(s8 *)&group_index] = (u32)new LeagueStageObject((s32)this, 4, (s32)teams, 2, (s32)this->competition, fixtures, value, 3, 1, 10, (u32)first, (u32)second, this->year, group_index, value_2, 15, 4, 0, 40, -1, 0, 2);
     s32 group = *(s8 *)&group_index;
@@ -1154,7 +1154,7 @@ void WcConcacafCup::build_central_groups()
     }
     teams[1] = winners[2];
     teams[2] = playoff_winners[2];
-    teams[3] = (s32)((League *)this->stages->field_4)->table_entries->club;
+    teams[3] = (s32)((League *)this->stages->second_stage)->table_entries->club;
     s32 third_fixtures = ((V3c_1 *)this)->call(*(s8 *)&group_index + 2, (u32)&value, (u32)&value_2, 0);
     ((s32 *)this->stages)[group + 2] = (u32)new LeagueStageObject((s32)this, 4, (s32)teams, 2, (s32)this->competition, third_fixtures, value, 3, 1, 10, (u32)first, (u32)second, this->year, *(s8 *)&group_index + 2, value_2, 15, 4, 0, 40, -1, 0, 2);
     free_memory((s32)teams);

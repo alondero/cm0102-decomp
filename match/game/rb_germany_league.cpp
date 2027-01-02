@@ -14,21 +14,21 @@ void RbGermanyLeague::get_german_league_name(char *out, s32 size, s32 form)
 }
 
 // fn_007de960 exact
-RbArgentina *RbArgentina::construct_croatia_rules_rb_germany_league(u32 input)
+NationRuleBook *NationRuleBook::construct_croatia_rules_rb_germany_league(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_croatia_rules_rb_germany_league_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x20;
+    self->book_name = construct_croatia_rules_rb_germany_league_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x20;
     self->field_6 = 0xa;
     u32 first = GREECE;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x20;
-    self->field_20 = 0xff;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x20;
+    self->second_book_id = 0xff;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

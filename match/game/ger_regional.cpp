@@ -7,9 +7,9 @@ SLOT(15, V3c_0, u32, (u32, void *, void *, u32));
 u32 GerRegional::set_up_rules()
 {
     u8 *self = (u8 *)this;
-    Block42 *table = ((League *)self)->vtable;
-    ((League *)self)->field_49 = 6;
-    ((League *)self)->field_4a = 3;
+    VirtualTable *table = ((League *)self)->vtable;
+    ((League *)self)->substitutes_named = 6;
+    ((League *)self)->substitutes_allowed = 3;
     ((League *)self)->prize_pool = (char *)0x7a120;
     u32 result = ((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)self)->times_played, (void *)&((League *)self)->competition_name_id, 0);
     ((League *)self)->custom_row_compare = result;
@@ -82,7 +82,7 @@ GermanRegionalLeagueObject::GermanRegionalLeagueObject(u16 year, u32 competition
     u32 frame[130];
     ((League *)pointer)->year = year;
     pointer[1] = competition;
-    ((League *)pointer)->field_50 = 0xd;
+    ((League *)pointer)->rule_book_index = 0xd;
     if (((League *)pointer)->load_stored_league(1) != 0) {
         return;
     }
@@ -245,8 +245,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -455,10 +455,10 @@ u32 GerRegional::set_up_rules_3()
         base[0xc1] = 4;
     }
     u32 global_value = GERMAN_SECOND_DIVISION;
-    Block42 *vtable = ((League *)base)->vtable;
+    VirtualTable *vtable = ((League *)base)->vtable;
     ((League *)base)->higher_division_id = global_value;
     ((League *)base)->lower_division_id = 0xffffffffu;
-    ((League *)base)->field_d9 = 0x42;
+    ((League *)base)->table_rule_flags = 0x42;
     slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->field_3c;
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = result;
@@ -476,7 +476,7 @@ void League::start_new_season_ger_regional()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -560,7 +560,7 @@ void League::build_second_regional_group(s32 group)
             } while (index < club_count - nation_count * 2);
             if (team_count >= 18) {
                 s32 row_offset = 0;
-                League *child_stage = (League *)new LeagueStageObject((s32)this, 18, teams, 2, (s32)this->competition, round_dates, whole_frame[4], this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)whole_frame, this->year, group, whole_frame[5], this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+                League *child_stage = (League *)new LeagueStageObject((s32)this, 18, teams, 2, (s32)this->competition, round_dates, whole_frame[4], this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)whole_frame, this->year, group, whole_frame[5], this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
                 s32 current_stage = (s8)group;
                 ((s32 *)this->child_stages)[current_stage] = (s32)child_stage;
                 if (((s32 *)this->child_stages)[current_stage] == 0) {

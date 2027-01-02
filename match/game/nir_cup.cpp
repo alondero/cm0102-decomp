@@ -70,11 +70,11 @@ NorthernIrishCupObject::NorthernIrishCupObject(u32 year, u32 competition)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 3;
-    self->field_4a = 3;
-    self->field_50 = 0x24;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 3;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0x24;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) == 0) {
         if (((NirCup *)self)->choose_nir_cup_entrants() == 0) {
             {
@@ -233,22 +233,22 @@ ScheduledRound2 *NirCup::get_round_schedule(s8 stage, s32 round_count, s32 stage
         } else {
             set_round_day((s32)rounds, 0, 10, 11, 0, 6, this->year);
             set_round_dates_with_time((s32)rounds, 0, 20, 0, 1, 5, 1, this->year, 0);
-            rounds->field_7 = 50;
-            rounds->field_9 = 0;
-            rounds->field_b = 8;
-            rounds->field_d = 0;
-            rounds->field_17 = 4;
+            rounds->round_name_id = 50;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 8;
+            rounds->first_match_rule_flags = 0;
+            rounds->fixture_priority = 4;
             rounds->team_count = 32;
             rounds->tie_count = 16;
-            rounds->field_1c = 32;
+            rounds->new_entrant_count = 32;
             rounds->match_rule_flags = 3;
-            rounds->field_1e = 0;
-            rounds->field_20 = 1;
-            rounds->field_21 = 1;
-            rounds->field_22 = 4;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 1;
+            rounds->legs_per_tie = 1;
+            rounds->replay_delay_days = 4;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = 0;
+            rounds->loser_prize_money = 0;
             set_round_day((s32)rounds, 1, 21, 0, 1, 6, this->year);
             set_round_dates_with_time((s32)rounds, 1, 17, 1, 1, 5, 1, this->year, 0);
             *(s16 *)((s32)rounds + 111) = 60;

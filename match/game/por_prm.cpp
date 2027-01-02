@@ -486,7 +486,7 @@ u32 League::collect_division_clubs_por_prm()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x186a0);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(0xf4240, 0);
     return 1;
 }
@@ -504,7 +504,7 @@ u32 PorPrm::set_up_rules_3()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 4;
@@ -536,7 +536,7 @@ void League::start_new_season_por_prm()
     char unused_2[256];
     CompStats *stats;
     char *rounds;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     if (((s32 *)competition_objects)[PORTUGUESE_SECOND_DIVISION_B] != 0) {
         move_reserve_teams();
     }

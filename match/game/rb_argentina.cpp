@@ -210,14 +210,14 @@ u32 T::get_pundit_name(s8 type, s16 pundit_id, s32 out, s32 out_gender)
             while (1) {
                 Pundit *pundit = (Pundit *)((RbArgentina2 *)this)->pundits->next_item();
                 if (pundit != 0) {
-                    if (pundit->field_0 != pundit_id) {
+                    if (pundit->pundit_id != pundit_id) {
                         i++;
                         if (i >= ((RbArgentina2 *)this)->pundits->item_count) {
                             break;
                         }
                     } else {
                         print_to_text((char *)out, string_format, (s32)pundit + 2);
-                        s8 pundit_gender = pundit->field_d3;
+                        s8 pundit_gender = pundit->gender;
                         *(s8 *)out_gender = pundit_gender;
                         return (u8)pundit_gender;
                     }
@@ -256,14 +256,14 @@ u32 T::get_pundit_name(s8 type, s16 pundit_id, s32 out, s32 out_gender)
             while (1) {
                 Pundit *national = (Pundit *)((RbArgentina2 *)this)->pundit_list->next_item();
                 if (national != 0) {
-                    if (national->field_0 != pundit_id) {
+                    if (national->pundit_id != pundit_id) {
                         j++;
                         if (j >= ((RbArgentina2 *)this)->pundit_list->item_count) {
                             break;
                         }
                     } else {
                         print_to_text((char *)out, string_format, (s32)national + 2);
-                        *(s8 *)out_gender = national->field_d3;
+                        *(s8 *)out_gender = national->gender;
                         return out_gender;
                     }
                 } else {
@@ -369,21 +369,21 @@ void ban_player_for_incident(Club_ *person, void *club, Item_ *offence)  // fn_0
 }
 
 // fn_007db100 exact
-RbArgentina *RbArgentina::construct_argentina_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_argentina_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_argentina_rules_text_1;
-    self->field_4 = 0;
-    self->field_5 = 3;
+    self->book_name = construct_argentina_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 3;
     self->field_6 = 0x0a;
     u32 first = ARGENTINA;
     self->nation_id = first;
     u32 second = SOUTH_AMERICA;
     self->continent_id = second;
-    self->field_1f = 3;
-    self->field_20 = 0xff;
-    self->field_21 = 2;
+    self->domestic_book_id = 3;
+    self->second_book_id = 0xff;
+    self->continental_book_id = 2;
     self->field_22 = 0;
     return self;
 }
@@ -445,7 +445,7 @@ void T::record_argentina_cards(u8 *card, MatchFixture *match)
 }
 
 // fn_007db2a0 exact
-void RbArgentina::get_argentina_rules_name(char *out, s32 size, s32 form)
+void NationRuleBook::get_argentina_rules_name(char *out, s32 size, s32 form)
 {
     char unused[256];
     char unused_2[256];
@@ -457,19 +457,19 @@ void RbArgentina::get_argentina_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007db360 exact
-RbArgentina *RbArgentina::construct_asia_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_asia_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_asia_rules_text_1;
-    self->field_4 = 2;
-    self->field_5 = 0x29;
+    self->book_name = construct_asia_rules_text_1;
+    self->scope_kind = 2;
+    self->rule_book_id = 0x29;
     self->field_6 = 0x0a;
     self->nation_id = 0xffffffffu;
     self->continent_id = ASIA;
-    *(s8 *)&self->field_1f = -1;
-    *(s8 *)&self->field_20 = -1;
-    self->field_21 = 0x29;
+    *(s8 *)&self->domestic_book_id = -1;
+    *(s8 *)&self->second_book_id = -1;
+    self->continental_book_id = 0x29;
     self->field_22 = 0;
     return self;
 }

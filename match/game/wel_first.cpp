@@ -75,7 +75,7 @@ WelshPremierDivisionObject::WelshPremierDivisionObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_50 = 40;
+    self->rule_book_index = 40;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -367,7 +367,7 @@ u32 League::setup_league_table_wel_first()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x2710);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -410,7 +410,7 @@ void League::start_new_season_wel_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Va4_0 *)this)->call();
     free_table(0);
     fixture_list = (char *)this->fixture_list;

@@ -349,77 +349,77 @@ u32 UefaSeeding::allocate_nation_places()
                 third_bonus = (u8)i;
             }
             if (nation_id == LIECHTENSTEIN) {
-                record->field_c = 0;
+                record->champions_league_places = 0;
             }
             if (i < 3) {
-                record->field_c = 4;
+                record->champions_league_places = 4;
             } else if (i < 6) {
-                record->field_c = 3;
+                record->champions_league_places = 3;
             } else if (i < 15) {
-                record->field_c = 2;
+                record->champions_league_places = 2;
             } else if (i < 48) {
-                record->field_c = 1;
+                record->champions_league_places = 1;
             } else {
-                record->field_c = 0;
+                record->champions_league_places = 0;
             }
             second_id = record->nation_id;
             if (second_id == LIECHTENSTEIN || second_id == SAN_MARINO) {
-                record->field_d = 0;
+                record->uefa_cup_places = 0;
             }
             if (i < 6) {
-                record->field_d = 3;
+                record->uefa_cup_places = 3;
             } else if (i < 8) {
-                record->field_d = 4;
+                record->uefa_cup_places = 4;
             } else if (i < 15) {
-                record->field_d = 2;
+                record->uefa_cup_places = 2;
             } else if (i < 21) {
-                record->field_d = 3;
+                record->uefa_cup_places = 3;
             } else if (i < 48) {
-                record->field_d = 2;
+                record->uefa_cup_places = 2;
             } else if (i < 50) {
-                record->field_d = 1;
+                record->uefa_cup_places = 1;
             }
             third_id = record->nation_id;
             if (third_id != MOLDOVA && third_id != SAN_MARINO && third_id != ANDORRA && third_id != BOSNIA_HERZEGOVINA && third_id != LIECHTENSTEIN) {
                 if (third_id == SCOTLAND) {
-                    record->field_e = 1;
+                    record->intertoto_places = 1;
                     continue;
                 }
                 game_year_2 = game_year;
                 if (third_id == FRANCE && game_year_2 == 2001) {
-                    record->field_e = 4;
+                    record->intertoto_places = 4;
                     continue;
                 }
                 if (third_id == GERMANY && game_year_2 == 2001) {
-                    record->field_e = 3;
+                    record->intertoto_places = 3;
                     continue;
                 }
                 portugal_id = PORTUGAL;
                 if (third_id != portugal_id && third_id != NORWAY && third_id != SPAIN && third_id != RUSSIA || game_year_2 != 2001) {
                     if (third_id == ENGLAND && game_year_2 != 2001) {
-                        record->field_e = 1;
+                        record->intertoto_places = 1;
                         continue;
                     }
                     if ((third_id == ITALY || third_id == portugal_id) && game_year_2 == 2001) {
-                        record->field_e = 1;
+                        record->intertoto_places = 1;
                         continue;
                     }
                     if (intertoto_count >= 16 && (third_id != BELGIUM || game_year_2 != 2000)) {
                         if (intertoto_count < 43) {
                             intertoto_count++;
-                            record->field_e = 1;
+                            record->intertoto_places = 1;
                             continue;
                         }
                         intertoto_count++;
-                        record->field_e = 0;
+                        record->intertoto_places = 0;
                         continue;
                     }
                     intertoto_count++;
-                    record->field_e = 2;
+                    record->intertoto_places = 2;
                     continue;
                 }
             }
-            record->field_e = 0;
+            record->intertoto_places = 0;
         } while (++i < this->nation_count);
     } else {
         third_bonus = 255;
@@ -1452,7 +1452,7 @@ u32 UefaCup::load_uefa_seeding()
     file = open_file(build_file_path(data_folder, load_uefa_seeding_text_1), binary_read_mode);
     zero = 0;
     if (file != 0) {
-        count = (char *)&this->field_438;
+        count = (char *)&this->seeding_nation_count;
         if (read_file((s32)count, 1, 1, file) != 1) {
             REPORT_ERROR(uefa_seeding_source, 1524);
             return 0;

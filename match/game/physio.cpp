@@ -88,7 +88,7 @@ void Physio::judge_player_fitness(Person *physio, Person *player, s32 out_flags,
                         *(s16 *)out_flags = (u8)flags_word | (u8)(flags_word >> 8 | 2) * 256;
                     }
                 }
-                ((PersonContractIndex *)person_contract_index)[player->id].field_c = ((PersonContractIndex *)person_contract_index)[player->id].field_c | 1;
+                ((PersonContractIndex *)person_contract_index)[player->id].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[player->id].fitness_and_cap_flags | 1;
             }
             days_at_club = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&player->joined_club, (Person *)player->joined_club.leap);
             if (player->club != physio->club && (club = club_of(player)) != physio->club) {

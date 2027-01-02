@@ -26,21 +26,21 @@ s32 RbItalyCup::is_italy_cup_near_ban(s32 record, s32 out_count, s32 out_extra, 
 }
 
 // fn_007dfd70 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_italy_cup(u32 input)
+NationRuleBook *NationRuleBook::construct_brazil_national_rules_rb_italy_cup(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_brazil_national_rules_rb_italy_cup_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x11;
+    self->book_name = construct_brazil_national_rules_rb_italy_cup_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x11;
     self->field_6 = 8;
     u32 first = ITALY;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x11;
-    self->field_20 = 0x12;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x11;
+    self->second_book_id = 0x12;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

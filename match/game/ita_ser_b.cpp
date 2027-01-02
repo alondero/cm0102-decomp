@@ -70,14 +70,14 @@ ItalianSerieBObject::ItalianSerieBObject(s16 year, s32 competition)
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 17;
+    self->rule_book_index = 17;
     if (self->load_stored_league(1) == 0) {
         *(s8 *)((s32)self + 238) = 0;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
         self->child_stages = 0;
-        self->field_4c = 1;
+        self->season_recorded = 1;
         if (((ItaSerB *)self)->set_up_rules() == 0) {
             REPORT_ERROR(ita_ser_b_source, 75);
         } else {
@@ -437,7 +437,7 @@ u32 League::pick_division_clubs_ita_ser_b()
     }
     allocation = self->get_prize_pool(0x11170);
     self->prize_pool = allocation;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     return 1;
 }
 
@@ -483,7 +483,7 @@ void League::start_new_season_ita_ser_b()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -502,7 +502,7 @@ void League::start_new_season_ita_ser_b()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(ita_ser_b_source, 524);
         return;
@@ -741,7 +741,7 @@ s32 League::award_club_outcome_ita_ser_b(Club *club, s32 outcome, s8 position, s
                 goto done;
             }
         }
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         this->is_finished = 0;
         ((V94_0 *)this)->call();
         ((V10_1 *)this)->call(0, 0);
@@ -784,10 +784,10 @@ s8 League::update_for_date_ita_ser_b(Date *date, NewsObject2 *news)
     frame.text[13] = 0;
     frame.text[14] = 0;
     s8 result = update_league_for_date(date, news);
-    if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->field_e6 != 0) {
+    if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->awaiting_next_phase != 0) {
         s32 last_index = this->team_count - 1;
         s16 count = 0;
-        this->field_4c = 0;
+        this->season_recorded = 0;
         if (last_index > 0) {
             s32 row_index = 0;
             s32 tied = 0;
@@ -809,7 +809,7 @@ s8 League::update_for_date_ita_ser_b(Date *date, NewsObject2 *news)
             }
         }
         this->is_finished = 0;
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         ((V94_1 *)this)->call();
     }
     return result;

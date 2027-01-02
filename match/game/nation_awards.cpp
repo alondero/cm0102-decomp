@@ -682,7 +682,7 @@ void T::award_best_competition_players(s32 competition_id, s32 date, s32 award, 
                             slot_offset = found * 4;
                             *(s32 *)((u32)frame.values_2 + slot_offset) = (s32)candidate;
                             if (stat_kind == 2) {
-                                *(s32 *)((u32)frame.values + slot_offset) = entry->field_e;
+                                *(s32 *)((u32)frame.values + slot_offset) = entry->goals;
                             } else {
                                 *(s32 *)((u32)frame.values + slot_offset) = 0;
                             }
@@ -843,7 +843,7 @@ void NationAwards::award_competition_players(s32 competition_id, s32 date, YearA
                             slot_offset = found * 4;
                             *(s32 *)((u32)frame.values + slot_offset) = (s32)candidate;
                             if (stat_kind == 2) {
-                                *(s32 *)((u32)frame.values_2 + slot_offset) = entry->field_e;
+                                *(s32 *)((u32)frame.values_2 + slot_offset) = entry->goals;
                             }
                             found++;
                             if (found == 3) {
@@ -1364,7 +1364,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
     s8 i;
     s32 record_offset;
     Person *person;
-    MatchScreens *match_player;
+    PlayerMatchStats *match_player;
     s32 side_offset;
     s32 byte_size;
     s32 capacity;
@@ -1413,8 +1413,8 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                 fixture = (MatchFixture *)((LinkedList *)&fixtures)->next_item();
                 if (fixture != 0) {
                     do {
-                        fixture_id = (s32)fixture->field_8;
-                        if (fixture_id == -1 || match_stats->read_match_stats_record((Club *)fixture_id, (TacticsScreens2 *)&played) == 0) {
+                        fixture_id = (s32)fixture->match_record_index;
+                        if (fixture_id == -1 || match_stats->read_match_stats_record((Club *)fixture_id, (MatchReportSheet *)&played) == 0) {
                             player_count_2 = 0;
                             player_total = 0;
                             goto skip;
@@ -1431,7 +1431,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                             side_offset = side * 1573;
                             i = 0;
                             side_offset_copy = side_offset;
-                            match_player = (MatchScreens *)((u32)&played + 400 + side_offset);
+                            match_player = (PlayerMatchStats *)((u32)&played + 400 + side_offset);
                             record_offset = player_count_2 * 11;
                             byte_size = capacity * 11;
                             next_count = player_count_2;
@@ -1497,7 +1497,7 @@ void ArgentinaRules::pick_team_of_week(s32 competition_id, TeamAward *award)
                                     }
                                 }
                                 i++;
-                                match_player = (MatchScreens *)((s32)match_player + 73);
+                                match_player = (PlayerMatchStats *)((s32)match_player + 73);
                                 next_capacity = capacity;
                                 if (i >= 20) {
                                     break;

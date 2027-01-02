@@ -14,21 +14,21 @@ void RbSpainCup::get_spain_cup_name(char *out, s32 size, s32 form)
 }
 
 // fn_007e2f80 exact
-RbArgentina *RbArgentina::construct_norway_league_rules_rb_spain_cup(u32 input)
+NationRuleBook *NationRuleBook::construct_norway_league_rules_rb_spain_cup(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_norway_league_rules_rb_spain_cup_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x1a;
+    self->book_name = construct_norway_league_rules_rb_spain_cup_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x1a;
     self->field_6 = 0xa;
     u32 first = SPAIN;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x1a;
-    self->field_20 = 0x1b;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x1a;
+    self->second_book_id = 0x1b;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

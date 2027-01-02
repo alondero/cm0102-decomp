@@ -1059,12 +1059,12 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
         result = 0;
         if (pointer != 0) {
             found_original_text = *pointer;
-            old_original_text = (char *)entry_out->field_0;
+            old_original_text = (char *)entry_out->original_text;
             if (old_original_text != 0) {
                 delete_object((s32)old_original_text);
             }
             original_copy = allocate_object(strlen(found_original_text) + 1);
-            entry_out->field_0 = (s32)original_copy;
+            entry_out->original_text = (s32)original_copy;
             strcpy(original_copy, found_original_text);
             old_second_text = (char *)entry_out->field_4;
             found_second_text = pointer[1];
@@ -1132,15 +1132,15 @@ s32 find_translation(TranslationEntry *entry_out, s32 key_text, s32 index_out)
                     break;
                 }
                 read_file((u32)translation_buffer, 1, 2048, database_file_3);
-                previous_original_text = (char *)entry_out->field_0;
+                previous_original_text = (char *)entry_out->original_text;
                 if (previous_original_text != 0) {
                     delete_object((s32)previous_original_text);
                 }
                 read_original_copy = allocate_object(strlen(translation_buffer) + 1);
-                entry_out->field_0 = (s32)read_original_copy;
+                entry_out->original_text = (s32)read_original_copy;
                 strcpy(read_original_copy, translation_buffer);
                 s16 read_index = 0;
-                loaded_text = (char *)entry_out->field_0;
+                loaded_text = (char *)entry_out->original_text;
                 if (*loaded_text != 0) {
                     compare_length = 0;
                     do {

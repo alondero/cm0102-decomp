@@ -234,8 +234,8 @@ struct MatchEvents;
 struct MatchMan;
 struct MatchOfficial;
 struct MatchOfficial2;
-struct MatchPl;
-struct MatchScreens;
+struct MatchPlayer;
+struct PlayerMatchStats;
 struct MatchStats;
 struct Media;
 struct Menubar;
@@ -300,7 +300,7 @@ struct PortugalAwards;
 struct PortugalRules;
 struct Preferences;
 struct Printouts;
-struct RbArgentina;
+struct NationRuleBook;
 struct RbArgentina2;
 struct RbAsia;
 struct RbAustralia;
@@ -395,7 +395,7 @@ struct SweSecond;
 struct SwedenAwards;
 struct Tactics;
 struct TacticsScreens;
-struct TacticsScreens2;
+struct MatchReportSheet;
 struct Tcpip;
 struct TeamAward;
 struct TrainingEditSession;
@@ -455,7 +455,7 @@ struct ClubRecordBook;
 struct RoundScheduleTable;
 struct ClubShortlist;
 struct Glyph;
-struct Row768_12;
+struct PageManager;
 struct HostedTournament;
 struct PersonContract;
 struct RecordBook;
@@ -464,7 +464,7 @@ struct PersonContractIndex;
 struct TeamEntry;
 struct Block12;
 struct LeagueTableEntry4;
-struct Block13;
+struct MatchEventRecord;
 struct ScheduledMatch;
 struct GlyphRasterizer;
 struct ClubForm;
@@ -493,7 +493,7 @@ struct SearchSlot;
 struct BelThirdRound;
 struct GlyphInterpreter;
 struct PersonTransferState;
-struct NationAwardSet;
+struct NationObjectSlots;
 struct GraphicsState;
 struct Row65_54;
 struct Row65_55;
@@ -524,7 +524,7 @@ struct LiveMatchStats;
 struct Block39;
 struct ManagerPerson;
 struct FontFace;
-struct Block42;
+struct VirtualTable;
 struct PlayerStreaks;
 struct BanRecord;
 struct Block45;
@@ -540,7 +540,7 @@ struct CareerStatTotals;
 struct Block50;
 struct FriendlyClub;
 struct SquadStatistics;
-struct Block53;
+struct ClubStreaks;
 struct Row24;
 struct PlayerStatTotals;
 struct FontMetrics;
@@ -622,7 +622,7 @@ struct Row65_184;
 struct Row65_185;
 struct ManagerSlot;
 struct MatchRecordSummary;
-struct SquadRegistrationRules;
+struct RegistrationFixture;
 struct NationCompetitionSlot;
 struct Row65_191;
 struct Row65_192;
@@ -638,14 +638,14 @@ struct Row65_201;
 struct CompetitionBase;
 struct Row65_203;
 struct Block102;
-struct RegionCompetitions;
+struct NationSeasonSetup;
 struct ClubTransferEntry;
 struct PeriodStats;
 struct PeriodStatistics2;
 struct MatchReport;
 struct PeriodStatistics;
 struct ScoutReport;
-struct Block112;
+struct BrazilCupQualifiers;
 struct Block113;
 struct NationCompetitions;
 struct CachedGlyph;
@@ -680,7 +680,7 @@ struct Block141;
 struct RecordHolder;
 struct Block143;
 struct Block144;
-struct Block145;
+struct MatchAttendance;
 struct Block146;
 struct ScreenPage;
 struct CommentaryTable;
@@ -689,7 +689,7 @@ struct ShortlistSlot2;
 struct Block150;
 struct Block151;
 struct ManagerHistory;
-struct Block153;
+struct PositionTraining;
 struct ManagerPageState;
 struct Row14_264;
 struct Block154;
@@ -733,12 +733,12 @@ struct Block196;
 struct Block197;
 struct AwardTeamPlayer;
 struct LineMetrics;
-struct Block201;
+struct NamedClub;
 struct OfficialListEntry;
 struct Block203;
 struct Block204;
-struct Block207;
-struct Row72_328;
+struct TransferOfferHead;
+struct NationAwardDay;
 struct BonusClause;
 struct SelectionRule;
 struct Row24_331;
@@ -752,11 +752,11 @@ struct OfficialMatchReport;
 struct Block217;
 struct Pundit;
 struct RecordHolder2;
-struct Block220;
+struct PlayerHistoryRecord;
 struct Block221;
 struct FriendlyTournament2;
 struct Block223;
-struct Row909;
+struct ClubSeasonRecord;
 struct ClubPayment;
 struct RatedPerformer;
 struct Block226;
@@ -767,8 +767,8 @@ struct PlotSeries;
 struct Block229;
 struct SplitSeasonStages;
 struct TransferScreenEntry;
-struct Block232;
-struct Block234;
+struct ExtendedFloat;
+struct FriendlyDay;
 struct MatchKnock;
 struct ContractOfferDetails;
 struct KerningSubtable;
@@ -814,7 +814,7 @@ struct Block273;
 struct Row59_409;
 struct NextSaleClause;
 struct Row216;
-struct Row768_412;
+struct SeatModalCount;
 struct Row14_413;
 struct PricedListEntry;
 struct TableEntry;
@@ -841,7 +841,7 @@ struct Row104_436;
 struct Row12_437;
 struct Row1600;
 struct JLeagueTableEntry;
-struct Row37_440;
+struct ShortlistEntry;
 struct HintStackSlot;
 struct Block276;
 struct Block277;
@@ -953,9 +953,9 @@ struct AfricanNationsCup {
     void set_up_area(s32 left_edge, s32 top_edge, s16 width_id, u32 left, u32 top, u32 right, u32 bottom, u8 flags, char *row_heights, u8 column_count, char *column_widths, u32 style, u16 font, s16 parent); // fn_00402ac0
 };
 struct Area {
-    Block42 *left;
+    VirtualTable *left;
     s32 top;
-    Block42 *right;
+    VirtualTable *right;
     s32 bottom;
     s32 field_10;
     s32 last_line;
@@ -965,10 +965,10 @@ struct Area {
     s32 column_edges[60];
     s32 scroll_line;
     char *saved_image;
-    s32 field_204;
+    s32 child_areas;
     AreaLine *rows;
     s16 field_20c;
-    s16 field_20e;
+    s16 hovered_row;
     u8 unknown_210[2];
     s16 row_order[1200];
     s16 field_b72;
@@ -992,7 +992,7 @@ struct Area {
     u8 visible_lines;
     u8 unknown_bad[60];
     s32 is_shown;
-    s32 field_bed;
+    s32 has_scrollbar;
     char *redraw_and_refresh(); // fn_00402d10
     void hide_and_restore(); // fn_00402d80
     void draw_area(s32 redraw); // fn_00402e70
@@ -1071,7 +1071,7 @@ struct ArgSecond {
     char *format_league_fate_news(s32 club_index, s32 fate, s32 unused_a, s32 unused_b, s32 stage_id, s32 round, s32 unused_c, s32 leg, s32 is_past, CompText *text_out); // fn_0048c6d0
     void write_outcome_news_eng_auto_cup(Club *club, s32 round, s32 stage, s32 leg, Fixture *opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_0056b2b0
     void write_outcome_news_england_awards(s32 club, s32 round, s32 stage, s32 leg, s32 opponent, s32 score, s32 venue, s32 match_info, s32 is_alternate, CompText *text); // fn_005785b0
-    s8 write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, Block145 *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_00584550
+    s8 write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, MatchAttendance *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_00584550
     void write_outcome_news_fin_first(Club *club, s32, s8, s32, s32, s32, s32, s32, s32, CompText *); // fn_00594a10
     void write_outcome_news_hol_prm(s32 club, s32 outcome, s32 stage, s32 round, s32 group, s32 extra, s32 competition_id, s32 match, s32 fixture, CompText *text); // fn_005f7110
     void write_outcome_news_intertoto_cup(Club *club_index, s32 outcome, s32 stage, s32 round, Fixture *group, s32 extra, s32 competition_kind, s32 match, s32 is_full, CompText *text); // fn_00633af0
@@ -1488,7 +1488,7 @@ struct BelFirst {
 };
 struct BelSecond {
     u8 unknown_0[4];
-    Competition *field_4;
+    Competition *competition;
     u8 unknown_8[4];
     s32 field_c;
     u8 unknown_10[28];
@@ -1723,11 +1723,11 @@ struct BraNatThird {
     s32 *stages;
     u8 unknown_10[28];
     s32 field_2c;
-    s32 field_30;
+    s32 current_stage;
     u8 unknown_34[12];
     s16 year;
     u8 unknown_42[172];
-    NationAwardSet *placed_clubs;
+    NationObjectSlots *placed_clubs;
     void set_club_position_range(Club *club, s8 stage, s8 low, u8 middle, u8 high); // fn_0042d260
     BraNatThird *delete_self(u8); // fn_0042d520
     void destroy(); // fn_0042d540
@@ -2167,7 +2167,7 @@ struct BraRegSp {
 };
 struct BrazilAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -2277,9 +2277,9 @@ struct ClubRecords {
     s32 field_18;
     Row106 *club_records;
     s32 field_20;
-    char *field_24;
+    char *pending_news;
     char *field_28;
-    char *field_2c;
+    char *pending_news_count;
     ClubRecords *construct(char *path); // fn_00444520
     void destroy(); // fn_004448a0
     u32 update_match_records(MatchFixture *match, char *stats); // fn_00444930
@@ -2303,7 +2303,7 @@ struct ClubRecords {
     ClubRecords *construct_dated_streak(); // fn_00450c60
     ClubRecords *construct_dated_count(); // fn_00450d30
     ClubRecords *construct_dated_person(); // fn_00450d40
-    Row909 *collect_record_history(Club *club, s32 out_count); // fn_00450d50
+    ClubSeasonRecord *collect_record_history(Club *club, s32 out_count); // fn_00450d50
     ClubRecords *copy_all_records(ClubRecordSet *source); // fn_00451200
     ClubRecords *copy_match_streak_record(u8 *); // fn_00451570
     u32 load(char *path); // fn_004515a0
@@ -2319,9 +2319,9 @@ struct ClubRecords2 {
     s32 field_0;
     u8 unknown_4[4];
     Club *person_id;
-    Club *field_c;
-    Club *field_10;
-    Club *field_14;
+    Club *record_club;
+    Club *home_club;
+    Club *away_club;
     s8 matches;
     s8 field_19;
     ListNode *field_1a;
@@ -2389,8 +2389,8 @@ struct ClubScreens {
     void send_player_tenure_news(Person *, Person *); // fn_00487c70
 };
 struct ClubScreens2 {
-    s32 field_0;
-    s32 field_4;
+    s32 view_flags;
+    s32 column_flags;
     s32 field_8;
     s8 field_c;
     s8 field_d;
@@ -2426,13 +2426,13 @@ struct Comp {
     s32 field_2c;
     s32 last_stage_index;
     s16 average_count;
-    s16 field_36;
+    s16 entrant_record_count;
     s16 entry_count;
     s16 competition_name_id;
-    s16 field_3c;
+    s16 total_round_count;
     s16 team_count;
     s16 season_year;
-    s8 field_42;
+    s8 team_tag_kind;
     s8 stage_kind;
     s8 group_index;
     s32 field_45;
@@ -2446,7 +2446,7 @@ struct Comp {
     u8 unknown_53[80];
     StageRound *rounds;
     s32 matches_per_team;
-    s8 field_ab;
+    s8 current_round;
     s8 round_count;
     s32 split_phase;
     s32 table;
@@ -2501,7 +2501,7 @@ struct CompScreens {
     ListNode *delete_all_items(); // fn_0068d040
 };
 struct CompStats {
-    char *field_0;
+    char *history_entries;
     s32 field_4;
     s32 field_8;
     char *club_records;
@@ -2519,12 +2519,12 @@ struct CompStats {
     s16 field_31;
     s16 field_33;
     u8 unknown_35[2];
-    s32 field_37;
+    s32 record_count;
     s32 field_3b;
-    s32 field_3f;
+    s32 file_version;
     s32 field_43;
     s32 field_47;
-    s32 field_4b;
+    s32 all_time_high_attendance;
     u8 unknown_4f[31];
     s32 field_6e;
     u8 unknown_72[31];
@@ -2619,11 +2619,11 @@ struct CompStats {
     s8 field_2ad;
     s32 field_2ae;
     s16 field_2b2;
-    s32 field_2b4;
+    s32 season_high_attendance;
     u8 unknown_2b8[31];
-    s32 field_2d7;
+    s32 season_low_attendance;
     u8 unknown_2db[31];
-    s32 field_2fa;
+    s32 season_average_attendance;
     s32 field_2fe;
     s16 field_302;
     u8 unknown_304[8];
@@ -2725,7 +2725,7 @@ struct CompStats {
     s32 field_55a;
     s32 field_55e;
     s32 has_new_record;
-    char *field_566;
+    char *temporary_club_record;
     u32 field_56a;
     u32 field_56e;
     u32 field_572;
@@ -2753,7 +2753,7 @@ struct CompStats {
     u32 field_5ca;
     CompStats *init_competition_stats(League *comp); // fn_0049ee70
     CompStats *init_record_book(); // fn_0049f160
-    u32 add_match_to_stats(MatchSummary *match, Block145 *match_info, s32 unused_a, s32 unused_b); // fn_0049f570
+    u32 add_match_to_stats(MatchSummary *match, MatchAttendance *match_info, s32 unused_a, s32 unused_b); // fn_0049f570
     u32 update_season_end_records(); // fn_004a19f0
     u32 close_stats_season(s32 save_history); // fn_004a1c50
     u32 pack_club_totals(); // fn_004a2090
@@ -2966,7 +2966,7 @@ struct ConmebolMerc {
     s16 field_b6;
     s16 field_b8;
     s32 field_ba;
-    s8 field_be;
+    s8 qualifiers_per_group;
     s8 field_bf;
     s8 field_c0;
     s8 field_c1;
@@ -3025,7 +3025,7 @@ struct ContractManager2 {
 struct Continent {
     s32 id;
     char name[26];
-    s8 field_1e;
+    s8 name_gender;
     u8 unknown_1f[159];
     double field_be;
 };
@@ -3179,7 +3179,7 @@ struct CroA2a {
     u8 unknown_c6[32];
     s32 field_e6;
     u8 unknown_ea[4];
-    s8 field_ee;
+    s8 playoff_tie_count;
     s32 load_extra_data(char *file); // fn_005152f0
     CroA2a *delete_this(u32); // fn_00515530
     void destroy_bel_first(); // fn_00515550
@@ -3253,13 +3253,13 @@ struct Cup {
     s32 field_14;
     s32 average_table;
     u8 unknown_1c[8];
-    s32 field_24;
+    s32 neutral_stadium_id;
     s32 prize_fund;
     s32 stage_count;
     s32 current_stage;
     s16 average_count;
     u8 unknown_36[4];
-    s16 field_3a;
+    s16 stage_name_id;
     s16 round_count;
     s16 team_count;
     s16 season_year;
@@ -3267,7 +3267,7 @@ struct Cup {
     s8 group_index;
     s32 is_active;
     u8 unknown_49[3];
-    s32 field_4c;
+    s32 is_season_recorded;
     s8 field_50;
     u8 unknown_51[82];
     CupRound *round_table;
@@ -3299,7 +3299,7 @@ struct Cup {
     s32 send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, Fixture *match, s32 extra); // fn_00519690
     u32 record_club_cup_outcome(Club *club, s8 outcome, u32 unused_a, u32 unused_b, Fixture *match, Row1573_418 *extra); // fn_00519890
     u32 find_match_tie(Fixture *match); // fn_00519c90
-    u32 apply_match_result(Fixture *match, Block145 *extra); // fn_0051a150
+    u32 apply_match_result(Fixture *match, MatchAttendance *extra); // fn_0051a150
     u32 draw_round(s32 round); // fn_0051c410
     u32 advance_to_round(s32 round); // fn_0051c800
     u32 schedule_tie_match(s16 round, s16 tie, s32 is_first_leg); // fn_0051cb90
@@ -3328,7 +3328,7 @@ struct Cup {
     void draw_first_group_stage(); // fn_00585290
     void draw_second_group_stage(s8 flag); // fn_00585ab0
     void draw_quarter_finals(); // fn_00586330
-    u32 record_match_result_intertoto_cup(Fixture *input, Block145 *argument); // fn_00633290
+    u32 record_match_result_intertoto_cup(Fixture *input, MatchAttendance *argument); // fn_00633290
     u32 choose_entrant_clubs(); // fn_006336c0
     void start_new_season_intertoto_cup(); // fn_00633920
     s8 update_for_date_intertoto_cup(s32 date, s32 news); // fn_00633d40
@@ -3352,7 +3352,7 @@ struct Cup2 {
     CompStats *statistics;
     s32 stages;
     u8 unknown_10[4];
-    char *field_14;
+    char *listed_entries;
     u8 unknown_18[24];
     s32 current_stage;
     s16 average_count;
@@ -3409,7 +3409,7 @@ struct CupStage {
     char *entrant_records;
     s8 field_ab;
     s8 field_ac;
-    Block45 *field_ad;
+    Block45 *round_ties;
     s8 field_b1;
     s32 has_entrant(s32 club); // fn_00522910
     MatchFixture *book_two_leg_matches(u32 round_args, u32 extra_a, u32 extra_b); // fn_00522c70
@@ -3448,14 +3448,14 @@ struct Database {
     void free_language_tables(); // fn_00544f30
 };
 struct Database2 {
-    u32 field_0;
+    u32 club_name_count;
     s32 continent_name_count;
-    s32 field_8;
+    s32 nation_competition_name_count;
     s32 nation_name_count;
     s32 city_name_count;
-    s32 field_14;
+    s32 club_competition_name_count;
     s32 stadium_name_count;
-    s32 field_1c;
+    s32 award_name_count;
     char *field_20;
     char *field_24;
     char *field_28;
@@ -3616,11 +3616,11 @@ struct Discipline {
 };
 struct TransferRules {
     char *vtable;
-    s32 field_4;
+    s32 transfer_windows;
     u8 rule_count;
     s8 field_9;
     Nation *nation;
-    s32 field_e;
+    s32 continent;
     s8 area_kind;
     s8 field_13;
     s8 field_14;
@@ -3654,21 +3654,21 @@ struct Display {
     s16 draw_order[1450];
     s16 area_order_count;
     s16 widget_order_count;
-    s32 field_12f4fa;
+    s32 is_dimmed;
     s8 hotkey;
     s16 hotkey_result;
-    s16 field_12f501;
-    s16 field_12f503;
+    s16 left_click_result;
+    s16 right_click_result;
     s32 is_local_only;
     s32 drag_mouse_x;
     s32 drag_mouse_y;
-    Block42 *hover_left;
+    VirtualTable *hover_left;
     s32 hover_top;
     s32 hover_right;
     s32 hover_bottom;
     char *drag_background;
     char *background_picture;
-    s32 field_12f529;
+    s32 print_job;
     s16 popup_area_index;
     s16 dragged_area_index;
     s16 dragged_widget_index;
@@ -3676,12 +3676,12 @@ struct Display {
     s32 field_12f535;
     s16 new_widget_count;
     s16 new_area_count;
-    s32 field_12f53d;
+    s32 is_drawing_suppressed;
     s32 field_12f541;
     s32 is_drawn;
     s32 field_12f549;
     s32 field_12f54d;
-    s32 field_12f551;
+    s32 is_awaiting_input;
     s32 is_screen_done;
     s32 screen_colour;
     s8 picture_name;
@@ -3762,7 +3762,7 @@ struct EngAutoCup {
     u8 unknown_50[1];
     s8 field_51;
     u8 unknown_52[81];
-    s32 field_a3;
+    s32 round_table;
     EntrantList *team_slots;
     s8 field_ab;
     u8 unknown_ac[1];
@@ -3801,7 +3801,7 @@ struct EngCcCup {
     u8 unknown_ac[1];
     s32 round_ties;
     s8 field_b1;
-    s8 field_b2;
+    s8 european_club_count;
     char *set_club_status(Club *club, s8 stage, s8 named_subs, s8 used_subs, s8 extra_subs); // fn_0056c240
     EngCcCup *delete_this(u32); // fn_0056c480
     void destroy_bra_cup(); // fn_0056c4a0
@@ -3858,7 +3858,7 @@ struct EngFaCup {
     s32 rounds;
     s8 field_b1;
     s8 field_b2;
-    s8 field_b3;
+    s8 english_holder_count;
     s8 field_b4;
     EngFaCup *delete_this(u8); // fn_0056f230
     void destroy_bra_cup(); // fn_0056f250
@@ -3971,7 +3971,7 @@ struct EngThird {
 };
 struct EnglandAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 award_count;
     u8 unknown_a[4];
     s32 field_e;
@@ -4046,7 +4046,7 @@ struct EuroChampQual {
     u8 unknown_b6[56];
     s32 qualifying_clubs;
     s32 qualifying_count;
-    s8 field_f6;
+    s8 host_count;
     u8 unknown_f7[8];
     s8 last_group_index;
     s8 runners_up_stage;
@@ -4056,7 +4056,7 @@ struct EuroChampQual {
     s8 get_change_for_history(Club *club); // fn_0057cd80
     char *delete_this(u8 flags); // fn_0057d080
     ScheduledRound2 *get_round_schedule(s8 stage, s32 round_count, s32 extra_days, s32 extra_out); // fn_0057d190
-    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_out, Block145 *match_info, s32 param_b); // fn_0057d5b0
+    s32 award_club_outcome(Club *club, s8 stage, s8 event, s32 flag_out, MatchAttendance *match_info, s32 param_b); // fn_0057d5b0
     s8 write_outcome_news(s32 club, s32 round, s32 stage, s16 leg, Fixture *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text); // fn_0057d700
     u32 set_up_rules(); // fn_0057e8f0
     void describe_stage(char *text, s32 text_size, s16 round, s32 unused, s8 event, HintingContext *context); // fn_0057e9d0
@@ -4238,37 +4238,37 @@ struct FinPrm {
     u32 set_up_rules(); // fn_00595c90
 };
 struct Finance {
-    s32 field_0;
+    s32 club_finance_records;
     HintingContext2 *competition;
     s32 club_id;
     Club *stages;
-    s32 field_10;
-    s32 field_14;
+    s32 highest_wage;
+    s32 wage_limit;
     Club *average_table;
-    Club *field_1c;
-    Club *field_20;
-    Club *field_24;
-    Club *field_28;
-    Club *field_2c;
+    Club *placed_club_8;
+    Club *placed_club_9;
+    Club *placed_club_10;
+    Club *placed_club_11;
+    Club *placed_club_12;
     Club *current_stage;
     Club *average_count;
-    Club *field_38;
-    Club *field_3c;
+    Club *placed_club_15;
+    Club *placed_club_16;
     Club *year;
     Club *group_index;
-    Club *field_48;
-    Club *field_4c;
-    Club *field_50;
-    Club *field_54;
-    Club *field_58;
-    GlyphHinter *field_5c;
+    Club *placed_club_19;
+    Club *placed_club_20;
+    Club *placed_club_21;
+    Club *placed_club_22;
+    Club *placed_club_23;
+    GlyphHinter *placed_club_24;
     Club *field_60;
-    Club *field_64;
-    Club *field_68;
+    Club *placed_club_26;
+    Club *placed_club_27;
     Club *field_6c;
     Club *field_70;
     Club *field_74;
-    Club *field_78;
+    Club *placed_club_31;
     Club *field_7c;
     s32 field_80;
     s32 field_84;
@@ -4286,7 +4286,7 @@ struct Finance {
     s32 field_b0;
     s32 cash_balance;
     TeamAward *field_b8;
-    TeamAward *field_bc;
+    TeamAward *month_ticket_income;
     s32 field_c0;
     s32 field_c4;
     TeamAward *field_c8;
@@ -4401,7 +4401,7 @@ struct Finance2 {
     s32 field_120;
     u8 unknown_124[4];
     s32 field_128;
-    s32 field_12c;
+    s32 period_expenditure;
     s32 field_130;
     u8 unknown_134[4];
     s32 field_138;
@@ -4435,7 +4435,7 @@ struct Finance3 {
     s64 get_transfer_funds(Person *person, s32 include_squad_value, s32 is_limited, s32 unused, s32 include_pending); // fn_00598800
 };
 struct Fine {
-    LinkedList *field_0;
+    LinkedList *player_fine_list;
     LinkedList *fines;
     char *club_fine_levels;
     char *clear_fine_tables(); // fn_005a5120
@@ -4458,7 +4458,7 @@ struct FinlandAwards {
 };
 struct FinlandAwards2 {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -4536,10 +4536,10 @@ struct FogOfWar {
     void free_font_tables(); // fn_005b1940
 };
 struct Formation {
-    s32 field_0;
-    u32 field_4;
-    u32 field_8;
-    u32 field_c;
+    s32 font_cache;
+    u32 table_checksum;
+    u32 table_offset;
+    u32 table_length;
     u8 unknown_10[35];
     s8 formation_name;
     u8 unknown_34[49];
@@ -4549,7 +4549,7 @@ struct Formation {
     u8 unknown_583[1];
     s32 tactic_flags;
     u8 unknown_588[44];
-    s32 field_5b4;
+    s32 slot_flags;
     s32 field_5b8;
     s16 field_5bc;
     s8 field_5be;
@@ -4558,7 +4558,7 @@ struct Formation {
     s32 is_side_loaded;
     s32 has_name;
     s32 field_1887;
-    u32 draw_text_line(s32 bounds, Block42 *x, s32 y, s32 flags, s32 font_size, u32 colour, s32 text, s32 clip_fn); // fn_005b0d80
+    u32 draw_text_line(s32 bounds, VirtualTable *x, s32 y, s32 flags, s32 font_size, u32 colour, s32 text, s32 clip_fn); // fn_005b0d80
     s16 measure_text_width(s32 font_size, s32 style, s32 text); // fn_005b18a0
     void update_text_style(s32 style, s32 scale); // fn_005b1a00
     Discipline *get_glyph_record(s32 flags, s32 font, s16 char_code); // fn_005b1ba0
@@ -4774,7 +4774,7 @@ struct FraThird {
 };
 struct FranceAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -4793,15 +4793,15 @@ struct FranceRules {
     void post_france_transfer_news(s32 record, s8 club, s32 date); // fn_005c1a70
 };
 struct Friendly {
-    s8 field_0;
-    s8 field_1;
-    s8 field_2;
+    s8 weekday;
+    s8 day_of_month;
+    s8 month;
     u8 unknown_3[1];
     Competition *competition;
     u8 unknown_8[3];
-    u8 field_b;
-    u32 field_c;
-    MatchFixture *field_10;
+    u8 cycle_year;
+    u32 continent_id;
+    MatchFixture *competition_id;
     u8 unknown_14[48];
     s8 field_44;
     u8 unknown_45[106];
@@ -4819,7 +4819,7 @@ struct Friendly {
     s16 field_34ea;
     Row20_417 *friendly_schedule;
     s32 schedule_count;
-    s16 field_34f4;
+    s16 last_update_day;
     s32 entry_lists;
     RoundScheduleEntry *nations_by_reputation;
     s32 ranked_nation_count;
@@ -4908,7 +4908,7 @@ struct Game {
     double get_average_rating(s8 use_second); // fn_005d5a60
 };
 struct GameConfig {
-    GameConfig *field_0;
+    GameConfig *source_config;
     s32 options;
     s32 language;
     s8 region_index;
@@ -5022,7 +5022,7 @@ struct GerSecond {
 };
 struct GermanyAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -5030,7 +5030,7 @@ struct GermanyAwards {
 };
 struct GermanyRules {
     u8 unknown_0[4];
-    s32 *field_4;
+    s32 *transfer_windows;
     s8 field_8;
     s8 field_9;
     Nation *nation;
@@ -5301,10 +5301,10 @@ struct Guio {
     char *text;
     u8 unknown_60[16];
     s16 field_70;
-    s16 field_72;
+    s16 fill_colour;
     s16 field_74;
     s16 field_76;
-    s16 field_78;
+    s16 text_colour;
     s16 linked_widget;
     s16 field_7c;
     u8 unknown_7e[2];
@@ -5795,7 +5795,7 @@ struct IreSuperCup {
 };
 struct IrelandAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -6610,7 +6610,7 @@ struct Langlib {
     Langlib *init_language_entry(); // fn_0066f4c0
 };
 struct League {
-    Block42 *vtable;
+    VirtualTable *vtable;
     Competition *competition;
     CompStats *stats;
     char *child_stages;
@@ -6619,7 +6619,7 @@ struct League {
     s32 average_table;
     s32 higher_division_id;
     s32 lower_division_id;
-    s32 field_24;
+    s32 host_stadium_id;
     char *prize_pool;
     char *stage;
     Club *current_stage;
@@ -6630,51 +6630,51 @@ struct League {
     s16 times_played;
     s16 team_count;
     s16 year;
-    s8 field_42;
+    s8 team_label_kind;
     s8 stage_type;
     s8 group_index;
     NewsObject2 *is_stage_created;
-    s8 field_49;
-    s8 field_4a;
+    s8 substitutes_named;
+    s8 substitutes_allowed;
     s8 field_4b;
-    s32 field_4c;
-    s8 field_50;
-    s8 field_51;
-    s8 field_52;
+    s32 season_recorded;
+    s8 rule_book_index;
+    s8 importance_rating;
+    s8 squad_number_flags;
     u8 unknown_53[80];
     s32 custom_row_compare;
     s16 matches_per_team;
     s16 round_count;
-    s16 field_ab;
+    s16 match_rule_flags;
     NewsObject2 *split_phase;
     LeagueTableEntry4 *table_entries;
     s8 field_b5;
     s16 draw_day;
     s16 draw_year_offset;
     LeagueFixtureDate *fixture_list;
-    s8 field_be;
-    s8 field_bf;
-    s8 field_c0;
-    s8 field_c1;
+    s8 top_zone_places;
+    s8 second_zone_places;
+    s8 lower_zone_places;
+    s8 relegation_places;
     s8 points_for_win;
     s8 points_for_draw;
-    s8 field_c4;
+    s8 fixture_priority;
     s8 sort_rules;
-    s8 field_c6;
-    s8 field_c7;
-    s8 field_c8;
+    s8 second_tie_break;
+    s8 third_tie_break;
+    s8 fourth_tie_break;
     s16 last_result_date;
     s16 field_cb;
     s32 field_cd;
-    s32 field_d1;
+    s32 last_update_date;
     s32 field_d5;
-    s16 field_d9;
+    s16 table_rule_flags;
     s16 field_db;
     s32 is_finished;
-    s8 field_e1;
+    s8 prize_payout_mode;
     s16 required_capacity;
     s16 required_seats;
-    s32 field_e6;
+    s32 awaiting_next_phase;
     s32 fixed_fixtures;
     EntrantTrio *entry_list;
     char *entrant_count;
@@ -6697,7 +6697,7 @@ struct League {
     u32 pick_league_clubs(); // fn_00405540
     void start_new_season_arg_prm(); // fn_00405720
     void create_stages(); // fn_00405950
-    s32 copy_without_stats(MatchFixture *source, Block145 *target); // fn_00405c50
+    s32 copy_without_stats(MatchFixture *source, MatchAttendance *target); // fn_00405c50
     void rank_promotion_candidates(); // fn_004068d0
     u32 pick_league_clubs_arg_second(); // fn_00407cd0
     void start_new_season_arg_second(); // fn_00407f00
@@ -6719,14 +6719,14 @@ struct League {
     void finish_lower_leagues(s32 unused); // fn_0041ee80
     u32 pick_league_clubs_bel_second(); // fn_0041fd70
     void start_new_season_bel_second(); // fn_0041ff50
-    s32 copy_to_period_table(MatchFixture *source, Block145 *target); // fn_00420110
+    s32 copy_to_period_table(MatchFixture *source, MatchAttendance *target); // fn_00420110
     u32 create_period_table(s8 period); // fn_004204d0
     void check_period_winners(); // fn_00420680
     void post_period_winner_news(u32 *, s8); // fn_00420ca0
     u32 pick_league_clubs_bel_third(); // fn_004224e0
     void start_new_season_bel_third(); // fn_004227b0
     u32 create_second_series(); // fn_00422970
-    s32 copy_to_period_table_bel_third(MatchFixture *source, Block145 *target); // fn_00422c50
+    s32 copy_to_period_table_bel_third(MatchFixture *source, MatchAttendance *target); // fn_00422c50
     s8 find_period_table(u8 period, u16 series, s32 create_missing); // fn_00422cf0
     void check_period_winners_bel_third(); // fn_00422f70
     void post_period_winner_news_belgium_awards(u32 *, s8); // fn_004242e0
@@ -6756,7 +6756,7 @@ struct League {
     void start_new_season_bra_reg_goias(); // fn_004336f0
     u32 fill_entrant_clubs_bra_reg_minas_gerais(); // fn_00434810
     void start_new_season_bra_reg_minas_gerais(); // fn_00434910
-    u32 record_match_result(MatchFixture *fixture, Block145 *option); // fn_00435130
+    u32 record_match_result(MatchFixture *fixture, MatchAttendance *option); // fn_00435130
     u32 create_stage_league(s8 stage); // fn_004351b0
     u32 fill_entrant_clubs_bra_reg_north(); // fn_00435d80
     void start_new_season_bra_reg_north(); // fn_00435e80
@@ -6764,13 +6764,13 @@ struct League {
     void start_new_season_bra_reg_northeast(); // fn_00436e90
     u32 fill_entrant_clubs_bra_reg_parana(); // fn_00437ec0
     void start_new_season_bra_reg_parana(); // fn_00438060
-    u32 record_match_result_bra_reg_parana(MatchFixture *record, Block145 *option); // fn_004386e0
+    u32 record_match_result_bra_reg_parana(MatchFixture *record, MatchAttendance *option); // fn_004386e0
     u32 create_stage_league_bra_reg_parana(s8 stage); // fn_00438760
     u32 fill_entrant_clubs_bra_reg_pern(); // fn_00439330
     void start_new_season_bra_reg_pern(); // fn_004394d0
     u32 fill_entrant_clubs_bra_reg_rio(); // fn_0043a500
     void start_new_season_bra_reg_rio(); // fn_0043a6a0
-    u32 record_match_result_bra_reg_rio(MatchFixture *record, Block145 *option); // fn_0043af20
+    u32 record_match_result_bra_reg_rio(MatchFixture *record, MatchAttendance *option); // fn_0043af20
     u32 create_stage_league_bra_reg_rio(s8 stage); // fn_0043afa0
     u32 fill_entrant_clubs_bra_reg_santa(); // fn_0043bb70
     void start_new_season_bra_reg_santa(); // fn_0043bd10
@@ -6901,7 +6901,7 @@ struct League {
     u32 choose_dutch_cup_entrants(); // fn_005f4820
     u32 fill_entrant_clubs_hol_first(); // fn_005f6240
     void start_new_season_hol_first(); // fn_005f63f0
-    s32 record_match_result_hol_first(MatchFixture *fixture, Block145 *context); // fn_005f65b0
+    s32 record_match_result_hol_first(MatchFixture *fixture, MatchAttendance *context); // fn_005f65b0
     void create_period_group(s8 period); // fn_005f6ad0
     s8 make_split_fixtures_hol_first(); // fn_005f6d20
     void send_period_winner_news(u32 *, s8); // fn_005f7330
@@ -6952,7 +6952,7 @@ struct League {
     void start_new_season_ita_ser_c2c(); // fn_0065c290
     u32 collect_division_clubs_jap_j1(); // fn_006634e0
     void start_new_season_jap_j1(); // fn_006636d0
-    u32 record_match_result_jap_j1(MatchFixture *record, Block145 *option); // fn_00663940
+    u32 record_match_result_jap_j1(MatchFixture *record, MatchAttendance *option); // fn_00663940
     u32 create_stage_league_jap_j1(s8 stage); // fn_00663c20
     u32 collect_division_clubs_jap_j2(); // fn_00665030
     void start_new_season_jap_j2(); // fn_006651f0
@@ -6979,7 +6979,7 @@ struct League {
     s8 update_table_status(); // fn_00684cd0
     u32 has_won_title(Club *club, MatchFixture *match); // fn_006854a0
     void reschedule_round(s32 date); // fn_00685640
-    u32 apply_result(MatchFixture *match, Block145 *news); // fn_00685d30
+    u32 apply_result(MatchFixture *match, MatchAttendance *news); // fn_00685d30
     void add_result_to_table(MatchFixture *match, LeagueTableEntry4 *table, s16 team_count, s32 mark_decided, s32 home_points_out, s32 away_points_out); // fn_00685f60
     s32 send_outcome_news(Club *club, s32 outcome, s32 group, s32 arg_d, s32 arg_e); // fn_00686670
     u32 record_league_outcome(Club *, s32, s32, s32, Fixture *, s32); // fn_00686940
@@ -7106,7 +7106,7 @@ struct League {
     void start_new_season_usa_mls(); // fn_00908e00
     void create_eastern_conference(); // fn_00908fc0
     void create_western_conference(); // fn_009091e0
-    s32 record_match_result_usa_mls(s32, Block145 *extra); // fn_009099d0
+    s32 record_match_result_usa_mls(s32, MatchAttendance *extra); // fn_009099d0
     s32 setup_league_table(); // fn_00912ad0
     void draw_groups_wc_asia_league(); // fn_00912bd0
     s16 get_group_size_wc_asia_league(s8 group); // fn_00912db0
@@ -7348,19 +7348,19 @@ struct ManagerManager {
 };
 struct MatchDay {
     s8 mode;
-    s32 field_1;
-    s32 field_5;
-    s32 field_9;
-    s32 field_d;
+    s32 nation_sections;
+    s32 nation_section_capacity;
+    s32 nation_section_count;
+    s32 competition_sections;
     Club *field_11;
-    Club *field_15;
+    Club *competition_section_count;
     s32 matches;
     Club *field_1d;
     Club *match_count;
     s32 progress_count;
     s8 field_29;
     s8 field_2a;
-    s32 field_2b;
+    s32 has_human_matches;
     s32 background_index;
     s8 background_state;
     Fixture *live_match;
@@ -7391,12 +7391,12 @@ struct MatchEng {
     s8 field_af;
     s8 field_b0;
     u8 unknown_b1[242];
-    s8 field_1a3;
+    s8 temperament_incident_count;
     s8 field_1a4;
     s8 field_1a5;
     s8 field_1a6;
-    s8 field_1a7;
-    s8 field_1a8;
+    s8 clean_first_touch;
+    s8 golden_goal_scored;
     s8 field_1a9;
     s8 field_1aa;
     s8 field_1ab;
@@ -7409,26 +7409,26 @@ struct MatchEng {
     s32 field_1bb;
     s32 field_1bf;
     s16 field_1c3;
-    s8 field_1c5;
+    s8 action_delay_ticks;
     s8 field_1c6;
     s8 field_1c7;
     s8 field_1c8;
     s8 field_1c9;
-    s8 field_1ca;
+    s8 kickoff_announced;
     s8 field_1cb;
     s8 field_1cc;
-    s8 field_1cd;
+    s8 keeper_parried;
     s16 field_1ce;
     s16 field_1d0;
     s16 field_1d2;
     s16 field_1d4;
     s16 field_1d6;
     s16 field_1d8;
-    s16 field_1da;
+    s16 home_defence_strength;
     s16 field_1dc;
-    s16 field_1de;
+    s16 home_midfield_strength;
     s16 field_1e0;
-    s16 field_1e2;
+    s16 home_attack_strength;
     s16 field_1e4;
     s16 field_1e6;
     s16 field_1e8;
@@ -7450,21 +7450,21 @@ struct MatchEng {
     s8 pending_foul_type;
     s8 foul_spot_column;
     s8 foul_spot_row;
-    s8 field_475d;
+    s8 foul_reason;
     s8 foul_severity;
     s16 foul_action;
-    MatchPl *offending_player;
-    MatchPl *fouled_player;
+    MatchPlayer *offending_player;
+    MatchPlayer *fouled_player;
     s8 offside_player;
     s32 field_476a;
     s32 field_476e;
     u8 unknown_4772[8];
     s32 man_of_match;
-    MatchPl *field_477e;
-    MatchPl *field_4782;
-    MatchPl *field_4786;
-    MatchPl *field_478a;
-    LinkedList *field_478e;
+    MatchPlayer *delayed_ball_player;
+    MatchPlayer *buildup_quality;
+    MatchPlayer *chance_quality;
+    MatchPlayer *field_478a;
+    LinkedList *rated_performer_list;
     MatchFixture *fixture;
     u8 unknown_4796[8945];
     s8 field_6a87;
@@ -7472,12 +7472,12 @@ struct MatchEng {
     s8 field_8d48;
     s8 field_8d49;
     s16 field_8d4a;
-    s16 field_8d4c;
-    s8 field_8d4e;
+    s16 last_shot_minute;
+    s8 last_shot_team;
     s8 home_kit_choice;
     s8 away_kit_choice;
     u8 unknown_8d51[330];
-    s8 field_8e9b;
+    s8 possession_history_index;
     u8 unknown_8e9c[1];
     s8 field_8e9d;
     s8 kicking_team;
@@ -7485,13 +7485,13 @@ struct MatchEng {
     s8 field_8ea0;
     s8 home_kicks_left;
     s8 away_kicks_left;
-    s8 field_8ea3;
+    s8 is_sudden_death;
     s8 field_8ea4;
-    s8 field_8ea5;
-    s8 field_8ea6;
+    s8 is_setting_up;
+    s8 pass_from_row;
     s8 ball_column;
     s8 ball_row;
-    s8 field_8ea9;
+    s8 ball_height;
     s8 loose_ball_power;
     s8 last_action;
     s8 field_8eac;
@@ -7499,17 +7499,17 @@ struct MatchEng {
     s8 restart_team;
     s8 upper_offside_line;
     s8 lower_offside_line;
-    s8 field_8eb1;
+    s8 set_piece_push_up;
     s8 restart_type;
     s8 match_period;
-    s8 field_8eb4;
+    s8 temperament_incident_state;
     s8 has_pending_injury;
     s8 kick_off_team;
     s8 added_time;
     s8 turn_order_count;
-    s8 field_8eb9;
+    s8 pass_from_column;
     s8 field_8eba;
-    s8 field_8ebb;
+    s8 update_period_statistics_enabled;
     s32 field_8ebc;
     s32 field_8ec0;
     s32 field_8ec4;
@@ -7519,7 +7519,7 @@ struct MatchEng {
     s16 match_clock;
     s16 field_8ed2;
     s16 period_end_clock;
-    s16 field_8ed6;
+    s16 pass_margin;
     s16 ball_direction;
     u8 unknown_8eda[40];
     s32 field_8f02[3];
@@ -7534,7 +7534,7 @@ struct MatchEng {
     s32 field_8f3e[3];
     s32 field_8f4a;
     s32 field_8f4e;
-    s32 field_8f52[3];
+    s32 home_low_rows_counts[3];
     s32 field_8f5e;
     s32 field_8f62;
     s32 field_8f66[3];
@@ -7545,7 +7545,7 @@ struct MatchEng {
     u8 unknown_904a[1];
     s8 field_904b;
     u8 unknown_904c[1];
-    Person *field_904d;
+    Person *team_manager;
     u8 unknown_9051[202];
     s8 field_911b;
     u8 unknown_911c[1];
@@ -7562,21 +7562,21 @@ struct MatchEng {
     u8 unknown_b04d[17697];
     Row216 *first_team_set_pieces;
     Row216 *second_team_set_pieces;
-    MatchPl *last_passer;
-    MatchPl *delivery_target;
+    MatchPlayer *last_passer;
+    MatchPlayer *delivery_target;
     s32 field_f57e;
-    MatchPl *ball_carrier;
-    s32 field_f586;
-    s32 field_f58a;
+    MatchPlayer *ball_carrier;
+    s32 home_nearest_player;
+    s32 away_nearest_player;
     s32 field_f58e;
     s32 field_f592;
-    MatchPl *field_f596;
-    MatchPl *field_f59a;
-    MatchPl *first_team_keeper;
-    MatchPl *second_team_keeper;
-    MatchPl *previous_passer;
-    MatchPl *pass_receiver;
-    MatchPl *blocking_player;
+    MatchPlayer *field_f596;
+    MatchPlayer *field_f59a;
+    MatchPlayer *first_team_keeper;
+    MatchPlayer *second_team_keeper;
+    MatchPlayer *previous_passer;
+    MatchPlayer *pass_receiver;
+    MatchPlayer *blocking_player;
     u8 unknown_f5b2[4];
     s32 referee;
     s16 field_f5ba;
@@ -7620,9 +7620,9 @@ struct MatchEng {
     void update_team_morale(s8 team); // fn_006bbb60
     void move_loose_ball(); // fn_006bbe40
     s8 assign_formation_markers(); // fn_006bbf60
-    MatchPl *find_pass_receiver(MatchPl *passer); // fn_006bc030
-    u32 can_player_be_targeted(MatchPl *, u32, u32); // fn_006bce20
-    u8 is_path_ahead_clear(MatchPl *player, s32 ignore_cell); // fn_006bd5b0
+    MatchPlayer *find_pass_receiver(MatchPlayer *passer); // fn_006bc030
+    u32 can_player_be_targeted(MatchPlayer *, u32, u32); // fn_006bce20
+    u8 is_path_ahead_clear(MatchPlayer *player, s32 ignore_cell); // fn_006bd5b0
     void set_crowded_half_flag(s8 team); // fn_006bd6b0
     void build_player_turn_order(); // fn_006bd760
     u8 end_match_period(); // fn_006bd930
@@ -7642,18 +7642,18 @@ struct MatchEng {
     u8 pick_weighted_creator(s8 team, s8 mode); // fn_006c23f0
     u8 pick_weighted_random_player(s8 team); // fn_006c2750
     u8 pick_weighted_defender(s8 team); // fn_006c2880
-    void get_set_piece_position(MatchPl *player, s32 out_x, s32 out_y); // fn_006c2a40
-    void get_formation_position(MatchPl *player, s32 out_x, s32 out_y, s32 unused_flag); // fn_006c2be0
-    MatchPl *get_team_player(u32, u32); // fn_006c2fe0
-    u8 is_player_nearest_to_point(MatchPl *player, s32 x, float y); // fn_006c3010
+    void get_set_piece_position(MatchPlayer *player, s32 out_x, s32 out_y); // fn_006c2a40
+    void get_formation_position(MatchPlayer *player, s32 out_x, s32 out_y, s32 unused_flag); // fn_006c2be0
+    MatchPlayer *get_team_player(u32, u32); // fn_006c2fe0
+    u8 is_player_nearest_to_point(MatchPlayer *player, s32 x, float y); // fn_006c3010
     u32 find_nearest_team_player(s8 team, s8 x, s8 y, s8 include_busy); // fn_006c30e0
-    s16 get_outfield_slot_value(MatchPl *player); // fn_006c38c0
-    s16 get_secondary_slot_value(MatchPl *player); // fn_006c38f0
-    s16 get_player_slot_value(MatchScreens *player); // fn_006c3920
+    s16 get_outfield_slot_value(MatchPlayer *player); // fn_006c38c0
+    s16 get_secondary_slot_value(MatchPlayer *player); // fn_006c38f0
+    s16 get_player_slot_value(PlayerMatchStats *player); // fn_006c3920
     float get_nearest_player_distance(s8 team, s8 x, s8 y, s8 include_busy); // fn_006c3950
     u8 count_players_near_point(s8 team, s8 x, s8 y, s8 include_busy); // fn_006c3a00
     void update_offside_lines(); // fn_006c3aa0
-    s8 get_offside_margin(MatchPl *player); // fn_006c4130
+    s8 get_offside_margin(MatchPlayer *player); // fn_006c4130
     s8 get_offside_margin_of_row(s8 side, s8 row); // fn_006c4180
     u8 is_square_free_and_onside(s8 side, s8 x, s8 y); // fn_006c41b0
     void set_up_throw_in(); // fn_006c4290
@@ -7663,15 +7663,15 @@ struct MatchEng {
     void set_up_penalty_kick(); // fn_006c50d0
     u32 set_up_kick_off(); // fn_006c51e0
     void restart_play(); // fn_006c54a0
-    MatchPl *choose_cross_or_pass_option(s8 x, s8 y, s32 out_action, s32 out_target_x, s32 out_target_y, s32 out_extra, s32 out_score, s8 flag); // fn_006c6a30
-    MatchPl *find_interceptor(MatchPl *, s32, s32, s32, s32, s32, Block96 *out_move, s32, s32); // fn_006c87e0
-    MatchPl *attempt_pass_to_square(s32 x, s8 y); // fn_006c9cd0
+    MatchPlayer *choose_cross_or_pass_option(s8 x, s8 y, s32 out_action, s32 out_target_x, s32 out_target_y, s32 out_extra, s32 out_score, s8 flag); // fn_006c6a30
+    MatchPlayer *find_interceptor(MatchPlayer *, s32, s32, s32, s32, s32, Block96 *out_move, s32, s32); // fn_006c87e0
+    MatchPlayer *attempt_pass_to_square(s32 x, s8 y); // fn_006c9cd0
     u8 is_shot_action(s32 action); // fn_006cb650
     s16 get_direction_to_square(s8 from_x, s8 from_y, s8 to_x, s8 to_y); // fn_006cb6c0
     u8 count_players_beyond_row(s8 row, s8 team, s8 skip_holder); // fn_006cb700
-    u8 get_clear_run_on_goal(MatchPl *player); // fn_006cb780
-    u8 is_crossing_position(MatchPl *player, s8 x, s8 y); // fn_006cb9b0
-    u8 is_space_ahead_of_player(MatchPl *player); // fn_006cbad0
+    u8 get_clear_run_on_goal(MatchPlayer *player); // fn_006cb780
+    u8 is_crossing_position(MatchPlayer *player, s8 x, s8 y); // fn_006cb9b0
+    u8 is_space_ahead_of_player(MatchPlayer *player); // fn_006cbad0
     u8 count_active_players(s32 team); // fn_006cbbb0
     u8 count_players_on_line(s8 x1, s8 y1, s8 x2, s8 y2); // fn_006cbc00
     u8 find_receiver_on_line(s32 x1, s32 y1, s8 x2, s8 y2); // fn_006cc070
@@ -7681,32 +7681,32 @@ struct MatchEng {
     u8 try_interception_in_square(s8 side, s32 square, s32 distance, s16 power, s8 difficulty, s8 extra, s8 mode); // fn_006cd330
     u8 try_block_in_square(s8 side, s32 square, s32 distance, s16 power, s8 mode, s8 extra_a, s8 extra_b); // fn_006cd3d0
     u8 put_ball_out_of_play(s8 last_team); // fn_006cd490
-    u8 is_player_last_defender(MatchPl *player); // fn_006cd5f0
-    void knock_ball_loose(s32 x, s32 y, s32 spread, s32 team, s32 keep_on_pitch, s32 scramble_players, MatchPl *shooter); // fn_006cd770
-    void remove_player_from_pitch(MatchPl *player, s32 is_injury); // fn_006cda20
-    void add_player_to_square(MatchPl *); // fn_006cdd00
-    void take_player_off_square(MatchPl *player, s8 replace_mode); // fn_006cdd50
+    u8 is_player_last_defender(MatchPlayer *player); // fn_006cd5f0
+    void knock_ball_loose(s32 x, s32 y, s32 spread, s32 team, s32 keep_on_pitch, s32 scramble_players, MatchPlayer *shooter); // fn_006cd770
+    void remove_player_from_pitch(MatchPlayer *player, s32 is_injury); // fn_006cda20
+    void add_player_to_square(MatchPlayer *); // fn_006cdd00
+    void take_player_off_square(MatchPlayer *player, s8 replace_mode); // fn_006cdd50
     void clear_set_piece_keeper(s8); // fn_006ce0f0
-    MatchPl *get_goalkeeper(s8 team); // fn_006ce110
+    MatchPlayer *get_goalkeeper(s8 team); // fn_006ce110
     u32 get_match_score(s8 team, s32 own_goals, s32 other_goals, Block119 *is_behind_on_aggregate, s32 is_second_leg, Block77 *away_goals_apply, s8 add_away_bonus); // fn_006ce310
     u32 update_period_statistics(s16 minute); // fn_006ce460
     u32 calculate_territory_percentages(u8); // fn_006ce9c0
-    MatchPl *pick_set_piece_taker(s32 team, s32 restart_kind, Person *excluded); // fn_006ceb90
+    MatchPlayer *pick_set_piece_taker(s32 team, s32 restart_kind, Person *excluded); // fn_006ceb90
     void add_stat_to_team(s8 team, s16 amount); // fn_006cf710
     void record_possession_square(s8 team, s8 add_entry); // fn_006cf750
-    u8 check_tackle_foul(MatchPl *, MatchPl *, s32, s32, s32, s32, s32); // fn_006cfc60
-    u8 check_player_offside(MatchPl *, u32, u32, u32); // fn_006cfca0
-    void judge_foul(MatchPl *, MatchPl *, s32, s32, s32, s32, s32, s32); // fn_006cfcd0
-    u32 judge_handball(MatchPl *, u32, u32, u32, u32, u32); // fn_006cfd10
-    u32 decide_booking(MatchPl *, s32, s32, s32); // fn_006cfd40
-    MatchPl *find_offside_player(u32, u32, u32, MatchPl *); // fn_006cfd70
+    u8 check_tackle_foul(MatchPlayer *, MatchPlayer *, s32, s32, s32, s32, s32); // fn_006cfc60
+    u8 check_player_offside(MatchPlayer *, u32, u32, u32); // fn_006cfca0
+    void judge_foul(MatchPlayer *, MatchPlayer *, s32, s32, s32, s32, s32, s32); // fn_006cfcd0
+    u32 judge_handball(MatchPlayer *, u32, u32, u32, u32, u32); // fn_006cfd10
+    u32 decide_booking(MatchPlayer *, s32, s32, s32); // fn_006cfd40
+    MatchPlayer *find_offside_player(u32, u32, u32, MatchPlayer *); // fn_006cfd70
     u8 is_set_piece_keeper(u8 *); // fn_006cfda0
-    void check_for_injuries(MatchPl *, s32, MatchPl *, s32, s32); // fn_006cfe10
-    u32 injure_player(u32 injury_type, u8 severity, MatchPl *player, u32 culprit); // fn_006d0980
+    void check_for_injuries(MatchPlayer *, s32, MatchPlayer *, s32, s32); // fn_006cfe10
+    u32 injure_player(u32 injury_type, u8 severity, MatchPlayer *player, u32 culprit); // fn_006d0980
     u32 process_pending_injuries(); // fn_006d0b60
     u32 pick_man_of_match(); // fn_006d0f80
     void push_strong_players_forward(s8 team); // fn_006d10a0
-    void process_fouls(MatchPl *player); // fn_006d1210
+    void process_fouls(MatchPlayer *player); // fn_006d1210
     void build_pitch_snapshot(s32 snapshot); // fn_006d1770
     u32 is_extra_time_allowed(); // fn_006d4250
     u8 is_friendly_match(); // fn_006d4280
@@ -7717,24 +7717,24 @@ struct MatchEng {
     s8 get_time_of_day_sign(); // fn_006d58f0
     u8 is_past_alert_minute(); // fn_006d5930
     u8 is_team_not_winning(u32 team); // fn_006d5950
-    s8 count_players_marking(MatchPl *player); // fn_006d59b0
-    MatchPl *find_marker_of_player(MatchPl *); // fn_006d5a10
-    Club *find_unmarked_team_mate(MatchPl *); // fn_006d5a70
+    s8 count_players_marking(MatchPlayer *player); // fn_006d59b0
+    MatchPlayer *find_marker_of_player(MatchPlayer *); // fn_006d5a10
+    Club *find_unmarked_team_mate(MatchPlayer *); // fn_006d5a70
     u8 get_team_formation_flag(s8 team); // fn_006d5af0
     u8 get_team_formation_flag_2(s8 team); // fn_006d5b20
 };
 struct MatchEng2 {
-    s8 field_0;
+    s8 highlight_level;
     s8 event_team_side;
-    s8 field_2;
+    s8 has_ring_wrapped;
     s8 field_3;
-    s8 field_4;
-    s8 field_5;
-    s16 field_6;
+    s8 other_side_followed;
+    s8 has_pending_lines;
+    s16 archived_event_count;
     s16 event_count;
     s16 field_a;
-    s16 field_c;
-    s16 field_e;
+    s16 read_slot;
+    s16 archive_slot;
     u8 unknown_10[1810];
     s16 field_722[4899];
     s32 field_2d68;
@@ -7748,20 +7748,20 @@ struct MatchEng2 {
     u8 field_475d;
     u8 field_475e;
     u16 field_475f;
-    MatchPl *field_4761;
-    MatchPl *field_4765;
+    MatchPlayer *field_4761;
+    MatchPlayer *field_4765;
     u8 field_4769;
-    void record_pending_foul(s32, MatchPl *, MatchPl *, s32, s32, s32, s32, s32, s32); // fn_006bb9a0
+    void record_pending_foul(s32, MatchPlayer *, MatchPlayer *, s32, s32, s32, s32, s32, s32); // fn_006bb9a0
     MatchEng2 *init_match_events(s8 play_sound); // fn_006d5bf0
     u32 replace_last_event(s32 event_id, MatchEng *engine, s32 player, s32 team, s32 other_player, s32 other_team, s32 extra); // fn_006d5d00
-    s16 pick_event_variant(Block13 *event_record, u32 conditions, s8 match_type); // fn_006d5d80
-    s16 combine_with_previous_event(Block13 *event_record, MatchEng *engine); // fn_006d60b0
+    s16 pick_event_variant(MatchEventRecord *event_record, u32 conditions, s8 match_type); // fn_006d5d80
+    s16 combine_with_previous_event(MatchEventRecord *event_record, MatchEng *engine); // fn_006d60b0
     s32 add_match_event(s16 event_id, MatchEng *engine, s8 player, s8 team, s8 other_player, s8 other_team, s32 extra); // fn_006d6f70
     s32 add_team_match_event(s32 event_id, MatchEng *engine, s32 player, s32 team, s32 extra); // fn_007002f0
 };
 struct MatchEvents {
     u8 unknown_0[5];
-    s8 field_5;
+    s8 has_pending_lines;
     s16 highlight_count;
     s16 field_8;
     s16 field_a;
@@ -7772,9 +7772,9 @@ struct MatchEvents {
     s32 field_2dac;
     u8 field_2db0;
     CommentaryLine *get_next_commentary_line(s32 out_text); // fn_006d78b0
-    u32 show_commentary_line(Block113 *record, TacticsScreens2 *, s32, s16, s32, s8, s16, s32); // fn_006d7b00
+    u32 show_commentary_line(Block113 *record, MatchReportSheet *, s32, s16, s32, s8, s16, s32); // fn_006d7b00
     u8 is_commentary_finished(s32 widgets); // fn_006d8c70
-    char *format_commentary_text(CommentaryEvent *record, TacticsScreens2 *, s32, s16); // fn_006d8d10
+    char *format_commentary_text(CommentaryEvent *record, MatchReportSheet *, s32, s16); // fn_006d8d10
     u8 save_highlight_events(s32 highlight, s8 is_human); // fn_006d98b0
     u8 load_highlight_events(s32 highlight); // fn_006d9c40
 };
@@ -7786,21 +7786,21 @@ struct MatchMan {
     Person *field_a;
     Person *field_e;
     MatchEng *match_engine;
-    s8 field_16;
+    s8 is_big_match;
     s8 field_17;
     s8 team_side;
-    s8 field_19;
-    s8 field_1a;
+    s8 is_reserve_team;
+    s8 rotation_level;
     Person *manager;
     NonPlayer *manager_attributes;
-    MatchPl *match_players;
+    MatchPlayer *match_players;
     s32 field_27;
     Formation *formation;
     Club *club;
     Club *opponent_club;
-    Preferences *field_37;
+    Preferences *fixture;
     Person *field_3b;
-    s8 set_up_match_manager(MatchEng *, Person *, s32, MatchPl *, s8, Club *club, Club *opponent, Preferences *, s32); // fn_006db500
+    s8 set_up_match_manager(MatchEng *, Person *, s32, MatchPlayer *, s8, Club *club, Club *opponent, Preferences *, s32); // fn_006db500
     Club *get_preset_tactic(); // fn_006dbb10
     s8 count_available_players(); // fn_006dbb80
     s8 select_match_squad(Club *opponent, s32 mode); // fn_006dbc50
@@ -7812,7 +7812,7 @@ struct MatchMan {
     Person *find_best_captain_person(s32 persons, s8 count); // fn_006e1940
     s8 find_best_captain_slot(); // fn_006e1a40
     void reorder_starting_eleven(); // fn_006e1aa0
-    MatchPl *find_squad_player(Person *person); // fn_006e1cd0
+    MatchPlayer *find_squad_player(Person *person); // fn_006e1cd0
 };
 struct MatchOfficial {
     MatchEng *match_engine;
@@ -7883,12 +7883,12 @@ struct MatchOfficial {
     s16 field_1bc;
     MatchOfficial *construct_match_official(); // fn_006e9460
     MatchEng *set_up_match_official(MatchEng *engine, OfficialProfile *referee); // fn_006e9470
-    u8 judge_offside(MatchPl *player, s16 action, s32 out_decision, s32 out_delay); // fn_006e9540
-    void judge_tackle_foul(MatchPl *tackler, s32 decision, u32 reason, s8 severity, s8 is_penalised, s32 out_delay); // fn_006e9630
-    u8 judge_foul_attempt(MatchPl *fouled, MatchPl *fouler, s8 action, s8 extra, s32 out_decision, s32 out_severity, s32 out_was_unnoticed); // fn_006e9820
-    void judge_dirty_play(MatchPl *fouler, MatchPl *victim, s32 decision, s8 reason, s8 severity, s8 is_violent, s32 out_delay, s8 is_reported); // fn_006ea4e0
-    MatchPl *find_offside_receiver(s8 team, s8 ball_row, s8 target_row, MatchPl *passer); // fn_006ea760
-    u32 judge_booking(MatchPl *player, s32 decision, s8 offence, s8 is_delayed); // fn_006eab60
+    u8 judge_offside(MatchPlayer *player, s16 action, s32 out_decision, s32 out_delay); // fn_006e9540
+    void judge_tackle_foul(MatchPlayer *tackler, s32 decision, u32 reason, s8 severity, s8 is_penalised, s32 out_delay); // fn_006e9630
+    u8 judge_foul_attempt(MatchPlayer *fouled, MatchPlayer *fouler, s8 action, s8 extra, s32 out_decision, s32 out_severity, s32 out_was_unnoticed); // fn_006e9820
+    void judge_dirty_play(MatchPlayer *fouler, MatchPlayer *victim, s32 decision, s8 reason, s8 severity, s8 is_violent, s32 out_delay, s8 is_reported); // fn_006ea4e0
+    MatchPlayer *find_offside_receiver(s8 team, s8 ball_row, s8 target_row, MatchPlayer *passer); // fn_006ea760
+    u32 judge_booking(MatchPlayer *player, s32 decision, s8 offence, s8 is_delayed); // fn_006eab60
     void set_up_match_player(MatchEng *engine, Person *person, s8 team, u32 shirt, u32 position_slot); // fn_006eaea0
     void clear_match_engine_pointer(); // fn_006ebd60
     u32 get_leadership_score(); // fn_006ebd70
@@ -7963,30 +7963,30 @@ struct MatchOfficial2 {
     s16 field_1ba;
     MatchOfficial2 *reset_match_player(); // fn_006eada0
 };
-struct MatchPl {
+struct MatchPlayer {
     s8 field_0;
-    u8 field_1;
+    u8 passes_attempted;
     u8 field_2;
-    s8 field_3;
-    u8 field_4;
-    u8 field_5;
-    u8 field_6;
-    s8 field_7;
-    u8 field_8;
-    s8 field_9;
-    u8 field_a;
-    u8 field_b;
-    s8 field_c;
+    s8 key_passes;
+    u8 tackles_attempted;
+    u8 tackles_won;
+    u8 key_tackles;
+    s8 headers_attempted;
+    u8 headers_won;
+    s8 key_headers;
+    u8 shots;
+    u8 shots_on_target;
+    s8 goals;
     s8 field_d;
     s8 field_e;
-    u8 field_f;
-    s8 field_10;
+    u8 goals_conceded;
+    s8 assists;
     s8 field_11;
     s8 field_12;
     s8 field_13;
     u8 dirtiness;
     u8 unknown_15[1];
-    s8 field_16;
+    s8 has_committed_foul;
     s8 rating;
     u8 unknown_18[1];
     s8 position_slot;
@@ -7999,33 +7999,33 @@ struct MatchPl {
     s8 minute_went_off;
     s8 removal_minute;
     s8 injury_minute;
-    s8 field_23;
+    s8 red_cards;
     s8 yellow_cards;
     s8 first_card_reason;
     s8 second_card_reason;
     s8 team_side;
-    s8 field_28;
-    s16 field_29;
+    s8 square_slot;
+    s16 space_rating;
     s8 busy_ticks;
-    s8 field_2c;
-    s8 field_2d;
+    s8 preferred_foot;
+    s8 weak_foot_penalty;
     s8 squad_index;
     u8 unknown_2f[1];
-    s8 field_30;
+    s8 is_debut;
     s16 match_mood;
-    s16 field_33;
+    s16 club_affinity;
     s16 rating_points;
     s16 position_fit_adjustment;
     s16 shot_power;
     s16 match_ability;
-    s16 field_3d;
-    s16 field_3f;
-    s16 field_41;
-    s16 field_43;
+    s16 club_goals;
+    s16 international_goals;
+    s16 league_goals;
+    s16 career_goals;
     s32 field_45[2];
     float condition;
     float restored_condition;
-    MatchPl *injured_by_player;
+    MatchPlayer *injured_by_player;
     float condition_recovery;
     u8 unknown_5d[12];
     Person *person;
@@ -8046,7 +8046,7 @@ struct MatchPl {
     float match_handling;
     float match_heading;
     float match_jumping;
-    float field_b1;
+    float match_long_shots;
     float match_marking;
     float match_movement;
     float field_bd;
@@ -8067,21 +8067,21 @@ struct MatchPl {
     Club *club;
     s8 has_been_praised;
     u8 unknown_fe[1];
-    s8 field_ff;
-    s8 field_100;
+    s8 foul_inclination;
+    s8 motivation_boost;
     s8 marker_count;
     s8 pitch_column;
     s8 pitch_row;
-    s8 field_104;
-    s8 field_105;
-    s8 field_106;
-    s8 field_107;
+    s8 pace_roll;
+    s8 anticipation_roll;
+    s8 decisions_roll;
+    s8 movement_roll;
     s8 field_108;
-    s8 field_109;
-    s8 field_10a;
-    s8 field_10b;
+    s8 flair_roll;
+    s8 positioning_roll;
+    s8 vision_roll;
     s8 turn_range;
-    s8 field_10d;
+    s8 work_rate_roll;
     s8 field_10e;
     s8 field_10f;
     s8 field_110;
@@ -8095,18 +8095,18 @@ struct MatchPl {
     s8 field_118;
     s8 field_119;
     s16 field_11a;
-    s16 field_11c;
+    s16 goalkeeping_skill;
     s16 field_11e;
     s16 field_120;
     s16 field_122;
     s16 field_124;
     s16 field_126;
     s16 field_128;
-    s16 field_12a;
+    s16 crossing_skill;
     s16 field_12c;
     s16 field_12e;
     s16 field_130;
-    s16 field_132;
+    s16 ball_control_skill;
     s16 field_134;
     s16 field_136;
     s16 field_138;
@@ -8131,7 +8131,7 @@ struct MatchPl {
     s16 field_15e;
     s16 field_160;
     s16 field_162;
-    s16 field_164;
+    s16 handball_skill;
     s16 field_166;
     s16 field_168;
     s16 field_16a;
@@ -8162,9 +8162,9 @@ struct MatchPl {
     s16 confidence;
     MatchEng *match_engine;
     float composure;
-    MatchPl *last_fouled_player;
-    MatchPl *field_1aa;
-    MatchPl *markers[2128];
+    MatchPlayer *last_fouled_player;
+    MatchPlayer *marked_player;
+    MatchPlayer *markers[2128];
     u8 unknown_22ee[3];
     s8 field_22f1;
     u8 unknown_22f2[27573];
@@ -8204,9 +8204,9 @@ struct MatchPl {
     s8 is_square_in_view(s32 column, s8 row, s8 use_vision, float bonus, float nearness, s32 out_blockers); // fn_006f9f90
     u8 is_square_within_turn_range(s8 column, s8 row); // fn_006fa140
     float get_distance_to_opposing_goal(); // fn_006fa1e0
-    void play_delivery_to_square(s8 action, MatchPl *target, u8 pass_data, u32 extra_a, u32 extra_b); // fn_006fa250
+    void play_delivery_to_square(s8 action, MatchPlayer *target, u8 pass_data, u32 extra_a, u32 extra_b); // fn_006fa250
     void cross_or_clear_ball(s8 ball_height, s8 unused_flag); // fn_006fa490
-    u8 pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_state, MatchPl *receiver, s32 to_column, s32 to_row); // fn_006fad40
+    u8 pass_ball_to_square(s32 from_column, s32 from_row, s32 action, s32 ball_state, MatchPlayer *receiver, s32 to_column, s32 to_row); // fn_006fad40
     u8 get_ball_column(); // fn_00700320
     u8 get_ball_row(); // fn_00700330
     u8 get_ball_height(); // fn_00700340
@@ -8221,7 +8221,7 @@ struct MatchPl {
     MatchEng2 *get_event_log(); // fn_00700410
     u32 roll_shot_save(s32 shot_column, s32 shot_row, s8 is_header, s8 shot_kind, s32 out_miss_reason, SaveTouchResult *out_touched); // fn_00700420
     s16 roll_shot_power(s32 shot_kind, s32 out_commentary_id); // fn_00700bd0
-    s32 resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_chance, MatchPl *assist_player, MatchPl *extra_player); // fn_00702050
+    s32 resolve_shot(s32 shot_kind, s32 power, s32 commentary_id, s32 is_clear_chance, MatchPlayer *assist_player, MatchPlayer *extra_player); // fn_00702050
     void add_unowned_match_event(u32, MatchEng *, u32, u32); // fn_0070a860
     void set_player_confidence(s16); // fn_0070a890
     s8 is_loose_ball_action(s16 action); // fn_0070a8c0
@@ -8243,8 +8243,8 @@ struct MatchPl {
     u8 is_square_in_shot_path(s32 column, s32 row); // fn_00713d90
     u8 check_turn_to_square(s16 action, s32 column, s32 row, s8 aim_column, s8 aim_row, float pressure, s32 out_penalty); // fn_00713e90
     void decide_off_ball_run(s32 unused_flag); // fn_00713fc0
-    u8 has_marker(MatchPl *value); // fn_00714c60
-    void remove_marker(MatchPl *target); // fn_00714ca0
+    u8 has_marker(MatchPlayer *value); // fn_00714c60
+    void remove_marker(MatchPlayer *target); // fn_00714ca0
     u8 is_ball_in_opponent_half(); // fn_00714d00
     s8 get_team_index(); // fn_00714d30
     void decide_defensive_move(); // fn_00714d40
@@ -8252,13 +8252,13 @@ struct MatchPl {
     u32 get_preferred_column(s8 base_column); // fn_00715f50
     void add_busy_time(u8); // fn_007160d0
     void set_busy_time(s32); // fn_007160e0
-    MatchPl *get_marking_target(); // fn_007160f0
+    MatchPlayer *get_marking_target(); // fn_007160f0
     u8 get_forward_run_instruction(); // fn_00716270
     s8 get_ball_instruction(); // fn_00716310
     s32 get_player_instructions(); // fn_007163c0
     s8 get_tackling_instruction(); // fn_007163f0
     void scale_composure(float factor); // fn_00716450
-    u8 roll_composure_check(s32 difficulty, MatchPl *opponent); // fn_007164b0
+    u8 roll_composure_check(s32 difficulty, MatchPlayer *opponent); // fn_007164b0
     u8 apply_temperament_incident(s32 depth); // fn_00716630
     void discipline_after_incident(); // fn_00716c90
     s8 discipline_for_offence(s32 severity); // fn_00716e10
@@ -8266,7 +8266,7 @@ struct MatchPl {
     u32 is_event_applicable(s32 event_id); // fn_00717470
     s8 has_both_flag_sets(); // fn_00717c70
 };
-struct MatchScreens {
+struct PlayerMatchStats {
     s32 competition_id;
     s32 club_id;
     s32 field_8;
@@ -8280,19 +8280,19 @@ struct MatchScreens {
     s8 field_1e;
     s8 field_1f;
     s8 field_20;
-    s8 field_21;
-    s8 field_22;
-    s8 field_23;
-    s8 field_24;
-    s8 field_25;
-    s8 field_26;
-    s8 field_27;
-    s8 field_28;
+    s8 goals;
+    s8 goals_conceded;
+    s8 penalties_taken;
+    s8 penalties_scored;
+    s8 shots;
+    s8 shots_on_target;
+    s8 assists;
+    s8 dribbles;
     s8 field_29;
     s8 field_2a;
     s8 field_2b;
-    s8 field_2c;
-    s8 field_2d;
+    s8 yellow_cards;
+    s8 red_cards;
     s8 field_2e;
     s8 field_2f;
     s8 minute_went_off;
@@ -8305,11 +8305,11 @@ struct MatchScreens {
     s16 field_38;
     s16 field_3a;
     s16 field_3c;
-    s8 field_3e;
-    s8 field_3f;
+    s8 passes_attempted;
+    s8 passes_completed;
     s8 field_40;
     s8 field_41;
-    s8 field_42;
+    s8 tackles;
     s8 field_43;
     s8 field_44;
     s8 field_45;
@@ -8321,16 +8321,16 @@ struct MatchScreens {
     u8 unknown_100[158];
     MatchEng *match_engine;
     float field_1a2;
-    MatchPl *field_1a6;
+    MatchPlayer *field_1a6;
     u8 unknown_1aa[18];
     s16 field_1bc;
-    u32 get_player_weighted_score(MatchPl *player); // fn_007165b0
+    u32 get_player_weighted_score(MatchPlayer *player); // fn_007165b0
     s16 get_field_1bc(); // fn_00717400
     s32 get_player_flags(); // fn_00717410
     s32 get_player_other_flags(); // fn_00717430
     s32 get_secondary_player_flags(); // fn_00717450
-    MatchScreens *copy_record(s32 source); // fn_0071dd70
-    MatchScreens *copy_match_header(MatchScreens *source); // fn_0071df00
+    PlayerMatchStats *copy_record(s32 source); // fn_0071dd70
+    PlayerMatchStats *copy_match_header(PlayerMatchStats *source); // fn_0071df00
 };
 struct MatchStats {
     char *index_entries;
@@ -8342,7 +8342,7 @@ struct MatchStats {
     char *free_index(); // fn_007293c0
     u32 store_match_stats(MatchEng *match, char *record); // fn_007293f0
     u32 matches_index_entry(s32 index, Club *first_club, Club *second_club, u16 day, u16 year); // fn_00729500
-    u32 read_match_stats_record(Club *, TacticsScreens2 *buffer); // fn_00729600
+    u32 read_match_stats_record(Club *, MatchReportSheet *buffer); // fn_00729600
     u32 write_match_stats_record(MatchFixture *fixture, char *record, s32 events); // fn_00729820
     u8 get_record_keep_group(Block229 *fixture, char *record); // fn_00729bd0
     u32 find_stored_fixture(Club *index, MatchFixture *fixture); // fn_00729e30
@@ -8421,17 +8421,17 @@ struct Media {
     void format_departure_comment_news(NewsObject *news, s32 full, CompText *text); // fn_0075d210
 };
 struct Menubar {
-    s8 field_0;
+    s8 menubar_mode;
     MatchDay *title;
     s8 field_5;
     Person *expiry_time;
     s16 field_a;
     s8 field_c;
     u8 unknown_d[199];
-    s16 field_d4;
-    s8 field_d6;
-    s16 field_d7;
-    s8 field_d9;
+    s16 continue_button_widget;
+    s8 continue_button_state;
+    s16 notice_button_widget;
+    s8 notice_button_kind;
     Person *field_da;
     Person *field_de;
     MatchDay *match_day;
@@ -8995,7 +8995,7 @@ struct NorthernIrelandAwards {
 };
 struct NorthernIrelandAwards2 {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -9169,7 +9169,7 @@ struct OldFinlandAwards {
 };
 struct OldFranceAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     Nation *field_a;
     u8 unknown_e[5];
@@ -9187,7 +9187,7 @@ struct OldInternationalAwards {
 };
 struct OldIrelandAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -9456,11 +9456,11 @@ struct PlayerSearch {
     s32 competition_index;
     s32 youth_search;
     Club *opposition_club;
-    s32 field_1a1;
+    s32 reported_opponent_id;
     u8 unknown_1a5[8];
     s32 next_report_date;
     s32 field_1b1;
-    s8 field_1b5;
+    s8 assignment_elapsed;
     u8 unknown_1b6[56];
     SearchResultEntry *results;
     s32 result_capacity;
@@ -9548,7 +9548,7 @@ struct PlayerStats {
     s32 field_2c;
     char *season_records;
     s32 field_34;
-    s32 field_38;
+    s32 free_area_stats_count;
     char *language_records;
     s32 field_40;
     s32 language_count;
@@ -9583,8 +9583,8 @@ struct PlayerStats2 {
     s32 area_stats_count;
     double rating_total;
     double rating_count;
-    double field_20;
-    double field_28;
+    double league_rating_total;
+    double league_rating_count;
     s32 season_records;
     u8 unknown_34[4];
     s32 field_38;
@@ -9851,7 +9851,7 @@ struct PorSuper {
 };
 struct PortugalAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -9880,10 +9880,10 @@ struct Printouts {
     u8 read_pundit_line(char *file, char *line); // fn_007da6e0
     char *read_quoted_field_rb_argentina(char *line, s32 out); // fn_007dab30
 };
-struct RbArgentina {
-    char *field_0;
-    u8 field_4;
-    u8 field_5;
+struct NationRuleBook {
+    char *book_name;
+    u8 scope_kind;
+    u8 rule_book_id;
     u8 field_6;
     LinkedList *field_7;
     char *field_b;
@@ -9891,56 +9891,56 @@ struct RbArgentina {
     s32 record_count;
     u32 nation_id;
     u32 continent_id;
-    u8 field_1f;
-    u8 field_20;
-    u8 field_21;
+    u8 domestic_book_id;
+    u8 second_book_id;
+    u8 continental_book_id;
     u8 field_22;
-    RbArgentina *construct_argentina_rules(u32); // fn_007db100
+    NationRuleBook *construct_argentina_rules(u32); // fn_007db100
     void record_argentina_cards(PlayerCardTally *card, MatchFixture *match); // fn_007db150
     void get_argentina_rules_name(char *text, s32 size, s32 form); // fn_007db2a0
-    RbArgentina *construct_asia_rules(u32); // fn_007db360
+    NationRuleBook *construct_asia_rules(u32); // fn_007db360
     void record_asia_cards(PlayerCardTally *card, MatchFixture *match); // fn_007db3b0
-    RbArgentina *construct_argentina_rules_rb_asia(u32); // fn_007db5b0
-    RbArgentina *construct_belgian_cup_rules(u32); // fn_007db8f0
-    RbArgentina *construct_belgian_cup_rules_rb_belgium_cup(u32); // fn_007dbca0
-    RbArgentina *construct_brazil_national_rules(u32); // fn_007dc080
-    RbArgentina *construct_belgian_cup_rules_rb_brazil_national(u32); // fn_007dc3c0
-    RbArgentina *construct_croatia_rules(u32); // fn_007dc700
-    RbArgentina *construct_denmark_rules(u32); // fn_007dcae0
-    RbArgentina *construct_asia_rules_rb_england(u32); // fn_007dd400
-    RbArgentina *construct_finnish_cup_rules(u32); // fn_007dd660
-    RbArgentina *construct_finnish_league_rules(u32); // fn_007dd990
-    RbArgentina *construct_france_rules(u32); // fn_007ddcc0
-    RbArgentina *construct_finnish_cup_rules_rb_france(u32); // fn_007de2e0
-    RbArgentina *construct_german_league_rules(u32); // fn_007de620
-    RbArgentina *construct_croatia_rules_rb_germany_league(u32); // fn_007de960
-    RbArgentina *construct_holland_rules(u32); // fn_007ded90
-    RbArgentina *construct_international_rules(s32 file); // fn_007df180
-    RbArgentina *construct_croatia_rules_rb_international(u32); // fn_007df480
-    RbArgentina *construct_finnish_cup_rules_rb_ireland(u32); // fn_007df960
-    RbArgentina *construct_brazil_national_rules_rb_italy_cup(u32); // fn_007dfd70
-    RbArgentina *construct_japan_cup_rules(u32); // fn_007e01b0
-    RbArgentina *construct_japan_league_rules(u32); // fn_007e0490
-    RbArgentina *construct_argentina_rules_rb_japan_league(u32); // fn_007e0730
-    RbArgentina *construct_argentina_rules_rb_korea(u32); // fn_007e0af0
-    RbArgentina *construct_finnish_cup_rules_rb_northern_ireland(u32); // fn_007e0ef0
-    RbArgentina *construct_norway_league_rules(u32); // fn_007e1150
-    RbArgentina *construct_asia_rules_rb_norway_league(u32); // fn_007e13d0
-    RbArgentina *construct_croatia_rules_rb_oceania(u32); // fn_007e1610
-    RbArgentina *construct_argentina_rules_rb_poland(u32); // fn_007e1a60
-    RbArgentina *construct_argentina_rules_rb_portugal(u32); // fn_007e1e00
-    RbArgentina *construct_finnish_cup_rules_rb_russia(u32); // fn_007e21a0
-    RbArgentina *construct_brazil_national_rules_rb_scotland_cup(u32); // fn_007e2470
-    RbArgentina *construct_south_america_rules(u32); // fn_007e29e0
-    RbArgentina *construct_finnish_cup_rules_rb_south_america(u32); // fn_007e2c30
-    RbArgentina *construct_norway_league_rules_rb_spain_cup(u32); // fn_007e2f80
-    RbArgentina *construct_finnish_cup_rules_rb_spain_league(u32); // fn_007e32d0
-    RbArgentina *construct_sweden_league_rules(u32); // fn_007e3650
-    RbArgentina *construct_finnish_cup_rules_rb_sweden_league(u32); // fn_007e3a10
-    RbArgentina *construct_brazil_national_rules_rb_turkey_cup(u32); // fn_007e3d60
-    RbArgentina *construct_usa_rules(u32); // fn_007e40f0
-    RbArgentina *construct_argentina_rules_rb_usa(u32); // fn_007e43c0
-    RbArgentina *construct_rule_book(u32); // fn_007e7760
+    NationRuleBook *construct_argentina_rules_rb_asia(u32); // fn_007db5b0
+    NationRuleBook *construct_belgian_cup_rules(u32); // fn_007db8f0
+    NationRuleBook *construct_belgian_cup_rules_rb_belgium_cup(u32); // fn_007dbca0
+    NationRuleBook *construct_brazil_national_rules(u32); // fn_007dc080
+    NationRuleBook *construct_belgian_cup_rules_rb_brazil_national(u32); // fn_007dc3c0
+    NationRuleBook *construct_croatia_rules(u32); // fn_007dc700
+    NationRuleBook *construct_denmark_rules(u32); // fn_007dcae0
+    NationRuleBook *construct_asia_rules_rb_england(u32); // fn_007dd400
+    NationRuleBook *construct_finnish_cup_rules(u32); // fn_007dd660
+    NationRuleBook *construct_finnish_league_rules(u32); // fn_007dd990
+    NationRuleBook *construct_france_rules(u32); // fn_007ddcc0
+    NationRuleBook *construct_finnish_cup_rules_rb_france(u32); // fn_007de2e0
+    NationRuleBook *construct_german_league_rules(u32); // fn_007de620
+    NationRuleBook *construct_croatia_rules_rb_germany_league(u32); // fn_007de960
+    NationRuleBook *construct_holland_rules(u32); // fn_007ded90
+    NationRuleBook *construct_international_rules(s32 file); // fn_007df180
+    NationRuleBook *construct_croatia_rules_rb_international(u32); // fn_007df480
+    NationRuleBook *construct_finnish_cup_rules_rb_ireland(u32); // fn_007df960
+    NationRuleBook *construct_brazil_national_rules_rb_italy_cup(u32); // fn_007dfd70
+    NationRuleBook *construct_japan_cup_rules(u32); // fn_007e01b0
+    NationRuleBook *construct_japan_league_rules(u32); // fn_007e0490
+    NationRuleBook *construct_argentina_rules_rb_japan_league(u32); // fn_007e0730
+    NationRuleBook *construct_argentina_rules_rb_korea(u32); // fn_007e0af0
+    NationRuleBook *construct_finnish_cup_rules_rb_northern_ireland(u32); // fn_007e0ef0
+    NationRuleBook *construct_norway_league_rules(u32); // fn_007e1150
+    NationRuleBook *construct_asia_rules_rb_norway_league(u32); // fn_007e13d0
+    NationRuleBook *construct_croatia_rules_rb_oceania(u32); // fn_007e1610
+    NationRuleBook *construct_argentina_rules_rb_poland(u32); // fn_007e1a60
+    NationRuleBook *construct_argentina_rules_rb_portugal(u32); // fn_007e1e00
+    NationRuleBook *construct_finnish_cup_rules_rb_russia(u32); // fn_007e21a0
+    NationRuleBook *construct_brazil_national_rules_rb_scotland_cup(u32); // fn_007e2470
+    NationRuleBook *construct_south_america_rules(u32); // fn_007e29e0
+    NationRuleBook *construct_finnish_cup_rules_rb_south_america(u32); // fn_007e2c30
+    NationRuleBook *construct_norway_league_rules_rb_spain_cup(u32); // fn_007e2f80
+    NationRuleBook *construct_finnish_cup_rules_rb_spain_league(u32); // fn_007e32d0
+    NationRuleBook *construct_sweden_league_rules(u32); // fn_007e3650
+    NationRuleBook *construct_finnish_cup_rules_rb_sweden_league(u32); // fn_007e3a10
+    NationRuleBook *construct_brazil_national_rules_rb_turkey_cup(u32); // fn_007e3d60
+    NationRuleBook *construct_usa_rules(u32); // fn_007e40f0
+    NationRuleBook *construct_argentina_rules_rb_usa(u32); // fn_007e43c0
+    NationRuleBook *construct_rule_book(u32); // fn_007e7760
     s32 load_rule_book(s32 file); // fn_007e78a0
 };
 struct RbArgentina2 {
@@ -10125,9 +10125,9 @@ struct RecordUtils {
 };
 struct RuleBook {
     char *field_0;
-    s8 field_4;
-    s8 field_5;
-    s8 field_6;
+    s8 ban_slot;
+    s8 body_index;
+    s8 disciplinary_strictness;
     LinkedList *pending_bans;
     SuspensionSlot *records;
     ListNode *record_capacity;
@@ -10477,7 +10477,7 @@ struct ScoThird {
 };
 struct ScotlandAwards {
     u8 unknown_0[4];
-    NationAwardSet *awards;
+    NationObjectSlots *awards;
     s16 field_8;
     u8 unknown_a[9];
     s32 field_13;
@@ -10555,7 +10555,7 @@ struct Scrman {
     s32 field_37f6;
     Person *field_37fa;
     s32 packet_buffer;
-    char *field_3802;
+    char *packet_command_count;
     u32 field_3806;
     s16 page_depths[16];
     s16 current_seat;
@@ -10654,7 +10654,7 @@ struct SearchEditSession {
     s8 current_search;
     u8 unknown_1[6880];
     s32 field_1ae1[10];
-    s32 field_1b09;
+    s32 is_modified;
     u8 unknown_1b0d[6921];
     s32 field_3616;
     s32 field_361a;
@@ -10684,11 +10684,11 @@ struct SearchEng {
     RoundScheduleEntry *results;
     s32 result_count;
     u8 unknown_3c[6821];
-    s32 field_1ae1[10];
-    s32 field_1b09;
+    s32 modified_searches[10];
+    s32 is_modified;
     u8 unknown_1b0d[6921];
     s32 field_3616;
-    s32 field_361a;
+    s32 has_undo_backup;
     u8 unknown_361e[14];
     s32 field_362c;
     s32 field_3630;
@@ -10717,11 +10717,11 @@ struct SearchFilters {
     s8 status_filter;
     s8 level_filter;
     u8 unknown_25[62];
-    s8 field_63;
-    s8 field_64;
+    s8 player_filter_count;
+    s8 player_required_count;
     u8 unknown_65[24];
-    s8 field_7d;
-    s8 field_7e;
+    s8 staff_filter_count;
+    s8 staff_required_count;
     s8 field_7f;
     void construct_search_filters(); // fn_00806450
     void reset_general_filters(); // fn_008064d0
@@ -10772,9 +10772,9 @@ struct ShortlistManager {
     s32 entry_count;
     s32 transfer_lists[15];
     s32 field_54;
-    s32 field_58[16];
+    s32 happiness_lists[16];
     s32 list_counts[16];
-    s32 field_d8;
+    s32 list_capacity;
     Row9_157 *club_budgets;
     u32 *init(char *); // fn_00839a80
     void free_tables(); // fn_00839d90
@@ -11053,34 +11053,34 @@ struct StadiumObject {
 struct StaffContracts {
     Person *person_id;
     Club *club_index;
-    s32 field_8;
+    s32 signing_on_fee;
     s32 wage;
-    s32 field_10;
-    Competition *field_14;
-    s32 field_18;
-    s8 field_1c;
+    s32 goal_bonus;
+    Competition *assist_bonus;
+    s32 clean_sheet_bonus;
+    s8 non_promotion_release_clause;
     s8 minimum_fee_release_clause;
-    s8 field_1e;
-    s8 field_1f;
-    s8 field_20;
-    Club *field_21;
+    s8 non_playing_release_clause;
+    s8 relegation_release_clause;
+    s8 manager_job_release_clause;
+    Club *release_fee;
     s16 start_date;
     u16 start_year;
-    Person *field_29;
+    Person *start_date_leap;
     s16 expiry_date;
     u16 expiry_year;
     u8 unknown_31[4];
     s8 contract_type;
     s32 field_36;
-    s8 field_3a;
-    s16 field_3b;
+    s8 squad_number;
+    s16 club_appearances;
     s8 happiness;
-    s8 field_3e;
-    s8 field_3f;
+    s8 consecutive_matches_missed;
+    s8 consecutive_matches_played;
     s32 concerns;
     s8 mood;
-    s32 field_45;
-    s8 field_49;
+    s32 complaint_flags;
+    s8 wants_to_leave_confirmed;
     Person *offer_id;
     s8 flags;
     s8 squad_status;
@@ -11139,9 +11139,9 @@ struct StaffRecords {
     char *staff_records;
     char *person_history;
     char *club_history_offsets;
-    s8 field_14;
+    s8 current_month;
     u8 unknown_15[1];
-    s16 field_16;
+    s16 current_year;
     StaffRecords *construct(char *file_name); // fn_00868390
     char *release_memory(); // fn_008687c0
     void record_league_title(Club *club, Competition *competition); // fn_00868c50
@@ -11305,8 +11305,8 @@ struct SwedenAwards {
     TeamAward *create_swedish_awards(char *file); // fn_008937b0
 };
 struct Tactics {
-    char *field_0;
-    s32 field_4;
+    char *formation_results;
+    s32 formation_result_count;
     u8 unknown_8[4];
     s32 field_c;
     s32 field_10;
@@ -11324,7 +11324,7 @@ struct Tactics {
     Formation *user_formations;
     s32 user_formation_count;
     ClubTacticsChoice *club_tactics;
-    s32 field_605;
+    s32 club_tactics_count;
     Tactics *construct_tactics(char *file); // fn_00893dc0
     void free_all_tactics(); // fn_008961e0
     u32 record_formation_results(MatchFixture *match); // fn_00896290
@@ -11358,10 +11358,10 @@ struct Tactics {
 struct TacticsScreens {
     Club *club;
     MatchEng *match_engine;
-    s32 field_8;
+    s32 is_reserve_team;
     s32 is_read_only;
     Club *opposing_club;
-    s32 field_14;
+    s32 is_half_time;
     u8 unknown_18[4];
     s32 field_1c;
     u8 unknown_20[3462];
@@ -11373,14 +11373,14 @@ struct TacticsScreens {
     s16 field_dba;
     s16 field_dbc;
     u8 unknown_dbe[35];
-    s32 field_de1;
+    s32 has_match_fixture;
     Club *opponent_club;
     s8 team_side;
     s8 match_team_index;
     s8 kit_index;
-    char *field_dec;
+    char *saved_tactics;
     s32 shirt_people[20];
-    s32 field_e40;
+    s32 is_view_only;
     u8 unknown_e44[51];
     s8 author_name;
     u8 unknown_e78[1360];
@@ -11392,9 +11392,9 @@ struct TacticsScreens {
     u8 unknown_26cf[88];
     s8 tactics_view;
     s8 saved_tactics_view;
-    s32 field_2729;
-    s32 field_272d;
-    s32 field_2731;
+    s32 ball_zone;
+    s32 previous_ball_zone;
+    s32 show_movement_lines;
     u8 unknown_2735[8938];
     s8 substitution_count;
     s32 captain_id;
@@ -11405,9 +11405,9 @@ struct TacticsScreens {
     s32 field_4a58;
     s16 field_4a5c;
     s8 field_4a5e;
-    s32 field_4a5f;
+    s32 has_unsaved_changes;
     u8 unknown_4a63[31354];
-    s8 field_c4dd;
+    s8 revert_snapshot_kind;
     s32 is_changed;
     void destroy_contents(); // fn_008a2ca0
     TacticsScreens *construct_tactics_screen(Club *club, MatchEng *match, s32 reserve, s32 read_only, Club *opponent, s32 flag_6); // fn_008a7440
@@ -11454,25 +11454,25 @@ struct TacticsScreens {
     u32 substitute_shirts(s8 on_shirt, s8 off_shirt); // fn_008ac100
     u32 apply_substitution(s8 on_shirt, s8 off_shirt); // fn_008ac3d0
 };
-struct TacticsScreens2 {
-    GlyphHinter *field_0;
+struct MatchReportSheet {
+    GlyphHinter *home_club_id;
     s32 club_id;
-    s16 field_8;
-    s16 field_a;
+    s16 match_day;
+    s16 match_year;
     s16 zone_totals[20];
     s32 attendance;
-    s32 field_38;
-    s32 field_3c;
+    s32 gate_takings;
+    s32 man_of_match_id;
     s32 referee_index;
     u8 unknown_44[8];
-    s8 field_4c;
-    s16 field_4d;
-    s16 field_4f;
+    s8 match_mode;
+    s16 current_minute;
+    s16 period_end_clock;
     s16 field_51;
-    s32 field_53;
+    s32 has_shootout;
     u8 unknown_57[200];
     s8 home_goals;
-    u8 field_120;
+    u8 home_shootout_goals;
     u8 unknown_121[49];
     s8 field_152;
     u8 unknown_153[1522];
@@ -11481,7 +11481,7 @@ struct TacticsScreens2 {
     s8 field_777;
     u8 unknown_778[1534];
     s32 weather;
-    TacticsScreens2 *copy_from(TacticsScreens2 *other); // fn_008a5010
+    MatchReportSheet *copy_from(MatchReportSheet *other); // fn_008a5010
 };
 struct Tcpip {
     char *sockets;
@@ -11534,8 +11534,8 @@ struct TeamAward {
     u8 unknown_24e[4];
     s8 member_count;
     s8 substitute_count;
-    Club *field_254;
-    Club *field_258;
+    Club *member_list_first_offset;
+    Club *member_list_last_offset;
     s8 field_25c;
     TeamAward *construct_team_award(s32 first_value, s32 second_value, s32 name_index, s16 value_a, s16 value_b, s32 competition_id, char *unused, s32 data); // fn_00412e40
     TeamAward *construct_team_selection_award(s32, s32, s32, s32, s32, s32, s8, s8, char *, s32); // fn_008af520
@@ -11560,7 +11560,7 @@ struct TrainingEditSession {
     u8 unknown_25d[1404];
     s8 current_schedule;
     s32 field_7da[10];
-    s32 field_802;
+    s32 has_unsaved_changes;
     Club *club;
     u8 unknown_80a[14];
     s8 field_818;
@@ -11578,11 +11578,11 @@ struct TrainingEditSession {
 };
 struct TrainingManager {
     s32 field_0;
-    s8 field_4;
-    s8 field_5;
-    s8 field_6;
-    s8 field_7;
-    s8 field_8;
+    s8 fitness_intensity;
+    s8 tactics_intensity;
+    s8 shooting_intensity;
+    s8 skills_intensity;
+    s8 goalkeeping_intensity;
     u8 unknown_9[12];
     s8 schedule_type;
     s16 position_flags;
@@ -11625,7 +11625,7 @@ struct TrainingManager {
     void create_default_schedules(); // fn_008b3d40
     s16 get_coaching_quality(Club *club, s8 duty); // fn_008b41d0
     void update_position_learning(Person *person); // fn_008b42d0
-    void set_learning_progress_rate(Block153 *record, s32 improving); // fn_008b4450
+    void set_learning_progress_rate(PositionTraining *record, s32 improving); // fn_008b4450
     u32 get_position_aptitude(Person *person, s16 position); // fn_008b4770
     s32 add_learning_record(s32 record); // fn_008b49b0
     u32 find_learning_records(Person *person, s32 out_first); // fn_008b4b20
@@ -11922,30 +11922,30 @@ struct TransferManager2 {
     TransferManager2 *construct_schedule_header(); // fn_008bba10
 };
 struct TransferOffer {
-    LinkedList *field_0;
+    LinkedList *linked_offers;
     LinkedList *exchange_list;
     Club *buying_club_id;
     Club *person_id;
-    s8 field_10;
+    s8 amended_by_manager;
     s8 job;
     u8 unknown_12[8];
     s8 schedule_period;
     Club *fee;
     s8 loan_flag;
     Person *offer_id;
-    Person *field_24;
+    Person *news_serial;
     s32 slot_index;
     s8 status;
-    s8 field_2d;
+    s8 is_public;
     s8 refusal_count;
-    s8 field_2f;
+    s8 is_free_signing;
     s8 completion_timing;
-    s32 field_31;
+    s32 release_clause_status;
     s32 appearance_fee;
     s8 clause_appearance_count;
-    s32 field_3a;
+    s32 clause_goal_fee;
     s8 clause_goal_count;
-    s8 field_3f;
+    s8 sell_on_percentage;
     s8 instalments;
     TransferOffer *clear_offer(); // fn_008e5680
     void load(char *file, char *offer_table); // fn_008e5790
@@ -11974,7 +11974,7 @@ struct TransferOffer2 {
     Person *field_24;
     u8 unknown_28[4];
     s8 status;
-    s8 field_2d;
+    s8 is_bid_public;
     u8 field_2e;
     s8 field_2f;
     s8 field_30;
@@ -12101,7 +12101,7 @@ struct UefaCup {
     s8 field_b1;
     s8 late_entrant_count;
     u8 unknown_b3[901];
-    s8 field_438;
+    s8 seeding_nation_count;
     s16 field_439;
     char *field_43b;
     s8 field_43f;
@@ -12451,7 +12451,7 @@ struct WcEuropeLeague {
     u8 unknown_42[120];
     s8 rounds;
     u8 unknown_bb[1];
-    s8 field_bc;
+    s8 qualifying_format;
     u8 unknown_bd[49];
     char *entrants;
     s32 entrant_count;
@@ -12862,8 +12862,8 @@ struct YearAward {
 struct YearRatings {
     char *ratings;
     u32 rating_count;
-    s32 field_8;
-    u16 field_c;
+    s32 rating_capacity;
+    u16 rating_year;
     u32 *construct_year_ratings(u16, char *); // fn_00931360
     u32 load_ratings(char *file); // fn_00931390
     void save_ratings(char *file); // fn_009314e0
@@ -12890,9 +12890,9 @@ struct Row768 {
 struct MatchFixture {
     s32 fixture_type;
     Club *stadium_id;
-    Club *field_8;
-    Club *field_c;
-    Club *field_10;
+    Club *match_record_index;
+    Club *record_home_club;
+    Club *record_away_club;
     Competition *competition;
     Stadium *stadium;
     Club *home_club;
@@ -12903,60 +12903,60 @@ struct MatchFixture {
     s16 match_day;
     s16 season_year;
     s16 official_id;
-    s16 field_30;
-    s16 field_32;
+    s16 round_name_id;
+    s16 stage_name_id;
     s16 round_number;
     u8 unknown_36[2];
     s16 match_rule_flags;
-    s8 field_3a;
+    s8 fixture_priority;
     s8 field_3b;
-    s8 field_3c;
-    s8 field_3d;
-    s8 field_3e;
+    s8 is_neutral_venue;
+    s8 home_result_code;
+    s8 away_result_code;
     s8 slot_kind;
-    s8 field_40;
-    s8 field_41;
-    s8 field_42;
+    s8 home_is_first_team;
+    s8 away_is_first_team;
+    s8 stage_index;
     s8 home_goals;
     s8 away_goals;
     s8 field_45;
     s8 field_46;
-    s8 field_47;
-    s8 field_48;
+    s8 home_extra_time_goals;
+    s8 away_extra_time_goals;
     s8 home_penalties;
     s8 away_penalties;
     s8 home_first_leg_goals;
     s8 away_first_leg_goals;
-    s16 field_4d;
+    s16 substitute_rules;
 };
 struct Fixture {
-    MatchFixture *field_0;
-    MatchFixture *field_4;
+    MatchFixture *source_fixture;
+    MatchFixture *fixture_type;
     s32 field_8;
-    Club *field_c;
-    Club *field_10;
+    Club *record_home_club;
+    Club *record_away_club;
     Competition *competition;
     s32 stadium;
     Club *home_club;
     Club *away_club;
-    Club *field_24;
-    s16 field_28;
-    s16 field_2a;
+    Club *day_away_club;
+    s16 match_year;
+    s16 match_day;
     u8 unknown_2c[4];
-    s16 field_30;
-    s16 field_32;
+    s16 round_name_id;
+    s16 stage_name_id;
     s16 round_index;
     u8 unknown_36[2];
     s16 match_flags;
     s8 field_3a;
     u8 unknown_3b[2];
-    s8 field_3d;
-    s8 field_3e;
+    s8 home_result_code;
+    s8 away_result_code;
     u8 unknown_3f[3];
     s8 stage_index;
     s8 home_goals;
     s8 away_goals;
-    s8 field_45;
+    s8 away_is_first_team;
     u8 unknown_46[1];
     s8 home_extra_time_goals;
     s8 away_extra_time_goals;
@@ -12966,38 +12966,38 @@ struct Fixture {
     s8 away_aggregate_goals;
     s8 substitute_limits;
     u8 unknown_4e[5];
-    Person *field_53;
+    Person *involves_human;
     MatchEng *match_engine;
-    LiveMatchProgress *field_5b;
+    LiveMatchProgress *live_progress;
     MatchReport *match_record;
     s32 field_63;
-    s8 field_67;
+    s8 match_state;
 };
 struct ClubBoardStanding {
-    s8 field_0;
+    s8 association_request_count;
     s8 wealth_rating;
-    s8 field_2;
-    s8 field_3;
+    s8 status_flags;
+    s8 request_flags;
     s8 board_request_count;
-    s8 field_5;
+    s8 wage_budget_increase;
     s16 confidence_rating;
-    s16 field_8;
-    s16 field_a;
-    s16 field_c;
-    s8 field_e;
-    s8 field_f;
+    s16 short_term_confidence;
+    s16 medium_term_confidence;
+    s16 long_term_confidence;
+    s8 expectation_flags;
+    s8 extra_expectation_flags;
     s16 field_10;
     s16 fan_mood;
-    s16 field_14;
+    s16 transfer_dealings_score;
     s16 field_16;
     Club *last_statement_date;
     Person *field_1c;
     u8 unknown_20[8];
     s32 granted_transfer_funds;
-    s32 field_2c;
-    double field_30;
+    s32 expected_position;
+    double transfer_spend_threshold;
     double transfer_balance;
-    s8 field_40;
+    s8 discipline_counters;
     Club *field_41;
     Person *field_45;
 };
@@ -13007,29 +13007,29 @@ struct ScheduledRound2 {
     s16 round_day;
     s8 round_year_offset;
     s8 field_6;
-    s16 field_7;
-    s16 field_9;
-    s16 field_b;
-    s16 field_d;
+    s16 round_name_id;
+    s16 fixture_round_number;
+    s16 draw_rule_flags;
+    s16 first_match_rule_flags;
     s16 match_rule_flags;
     u8 unknown_11[2];
     s32 field_13;
-    s8 field_17;
+    s8 fixture_priority;
     s16 team_count;
     s16 tie_count;
-    s16 field_1c;
-    s16 field_1e;
-    s8 field_20;
-    s8 field_21;
-    s8 field_22;
+    s16 new_entrant_count;
+    s16 first_new_entrant;
+    s8 max_replays;
+    s8 legs_per_tie;
+    s8 replay_delay_days;
     s32 field_23;
     s8 field_27;
     s8 field_28;
     s8 field_29;
     u8 unknown_2a[50];
-    s32 field_5c;
-    s32 field_60;
-    s32 field_64;
+    s32 match_prize_money;
+    s32 winner_prize_money;
+    s32 loser_prize_money;
 };
 struct AutoHinter {
     s32 start_signature;
@@ -13039,7 +13039,7 @@ struct AutoHinter {
     s32 on_curve_flags;
     s32 font_unit_x;
     s32 font_unit_y;
-    s16 field_1a;
+    s16 hint_direction;
     s32 next_points;
     s32 previous_points;
     s32 candidate_points;
@@ -13144,8 +13144,8 @@ struct AutoHinter {
     u8 unknown_3fe[32];
     s32 field_41e;
     s32 field_422;
-    s32 field_426;
-    s32 field_42a;
+    s32 trial_scale;
+    s32 attempt_count;
     s32 snap_error;
     s32 field_432;
     u8 unknown_436[8];
@@ -13160,10 +13160,10 @@ struct AutoHinter {
 struct PlayerCardTally {
     s32 person_id;
     u8 unknown_4[40];
-    u8 field_2c;
-    u8 field_2d;
-    s8 field_2e;
-    s8 field_2f;
+    u8 yellow_cards;
+    u8 red_cards;
+    s8 first_card_offence;
+    s8 second_card_offence;
     u8 unknown_30[24];
     u8 field_48;
 };
@@ -13182,7 +13182,7 @@ struct BytecodeInterpreter {
     s16 dual_projection_y;
     HintStackSlot *stack_pointer;
     s32 twilight_zone;
-    GraphicsState *field_28;
+    GraphicsState *graphics_state;
     u8 unknown_2c[4];
     TeamAward *reference_point_zero;
     TeamAward *reference_point_one;
@@ -13227,12 +13227,12 @@ struct ClubRecordBook {
     u8 unknown_68[5];
     s32 field_6d;
     u8 unknown_71[6];
-    s32 field_77;
+    s32 highest_average_attendance;
     u16 field_7b;
     u8 unknown_7d[2];
     s16 field_7f;
     u8 unknown_81[4];
-    s32 field_85;
+    s32 biggest_win_competition_id;
     s16 field_89;
     s16 field_8b;
     s8 field_8d;
@@ -13244,7 +13244,7 @@ struct ClubRecordBook {
     u8 unknown_9c[2];
     s16 field_9e;
     u8 unknown_a0[4];
-    s32 field_a4;
+    s32 biggest_league_win_competition_id;
     s16 field_a8;
     s16 field_aa;
     s8 field_ac;
@@ -13268,7 +13268,7 @@ struct ClubRecordBook {
     u8 unknown_da[2];
     s16 field_dc;
     u8 unknown_de[4];
-    s32 field_e2;
+    s32 highest_scoring_competition_id;
     s16 field_e6;
     s16 field_e8;
     s8 field_ea;
@@ -13280,7 +13280,7 @@ struct ClubRecordBook {
     u8 unknown_f9[2];
     s16 field_fb;
     u8 unknown_fd[4];
-    s32 field_101;
+    s32 highest_scoring_league_competition_id;
     s16 field_105;
     s16 field_107;
     s8 field_109;
@@ -13289,29 +13289,29 @@ struct ClubRecordBook {
     s8 field_112;
     s8 field_113;
     s32 field_114;
-    s32 field_118;
+    s32 longest_winning_run;
     u8 unknown_11c[16];
-    s32 field_12c;
+    s32 longest_losing_run;
     u8 unknown_130[16];
-    s32 field_140;
+    s32 longest_unbeaten_run;
     u8 unknown_144[16];
-    s32 field_154;
+    s32 longest_winless_run;
     u8 unknown_158[16];
-    s8 field_168;
+    s8 most_goals;
     Club *field_169;
     Club *field_16d;
     s32 field_171;
     s32 field_175;
     u8 unknown_179[8];
     u16 field_181;
-    s8 field_183;
+    s8 most_league_goals;
     Club *field_184;
     Club *field_188;
     s32 field_18c;
     s32 field_190;
     u8 unknown_194[8];
     u16 field_19c;
-    s8 field_19e;
+    s8 most_goals_in_match;
     Club *field_19f;
     Club *field_1a3;
     s32 field_1a7;
@@ -13324,14 +13324,14 @@ struct ClubRecordBook {
     u8 unknown_1c8[4];
     s32 field_1cc;
     u8 unknown_1d0[6];
-    s8 field_1d6;
+    s8 most_assists;
     Club *field_1d7;
     Club *field_1db;
     s32 field_1df;
     s32 field_1e3;
     u8 unknown_1e7[8];
     u16 field_1ef;
-    float field_1f1;
+    float best_average_rating;
     Club *field_1f5;
     Club *field_1f9;
     s32 field_1fd;
@@ -13339,14 +13339,14 @@ struct ClubRecordBook {
     u8 unknown_205[8];
     s8 field_20d;
     u16 field_20e;
-    s8 field_210;
+    s8 most_man_of_match;
     Club *field_211;
     Club *field_215;
     s32 field_219;
     s32 field_21d;
     u8 unknown_221[8];
     u16 field_229;
-    s8 field_22b;
+    s8 most_yellow_cards;
     s8 field_22c;
     Club *field_22d;
     Club *field_231;
@@ -13354,13 +13354,13 @@ struct ClubRecordBook {
     s32 field_239;
     u8 unknown_23d[8];
     u16 field_245;
-    s16 field_247;
+    s16 most_club_league_apps;
     Club *field_249;
     Club *field_24d;
     s32 field_251;
     s32 field_255;
     u8 unknown_259[8];
-    s16 field_261;
+    s16 most_club_league_goals;
     Club *field_263;
     Club *field_267;
     s32 field_26b;
@@ -13429,25 +13429,25 @@ struct RoundScheduleTable {
     u8 unknown_4[1];
     s8 field_5;
     u8 unknown_6[1];
-    s16 field_7;
-    s16 field_9;
-    s16 field_b;
-    s16 field_d;
+    s16 round_name_id;
+    s16 round_number;
+    s16 draw_flags;
+    s16 match_flags;
     s16 match_rule_flags;
-    s16 field_11;
+    s16 replay_match_flags;
     u8 unknown_13[4];
-    s8 field_17;
+    s8 fixture_priority;
     s16 team_count;
     s16 tie_count;
-    s16 field_1c;
-    s16 field_1e;
-    s8 field_20;
-    s8 field_21;
-    s8 field_22;
+    s16 new_entrant_count;
+    s16 first_new_entrant;
+    s8 max_replays;
+    s8 leg_count;
+    s8 second_leg_gap_days;
     u8 unknown_23[57];
-    s32 field_5c;
-    s32 field_60;
-    s32 field_64;
+    s32 appearance_money;
+    s32 winner_prize;
+    s32 loser_prize;
     u8 unknown_68[806];
     s16 field_38e;
     u8 unknown_390[63];
@@ -13464,8 +13464,8 @@ struct RoundScheduleTable {
     s16 field_514;
 };
 struct ClubShortlist {
-    Row37_440 *slots;
-    s8 field_4;
+    ShortlistEntry *slots;
+    s8 is_filled;
     u8 unknown_5[2];
     s8 job_type;
     s8 field_8;
@@ -13488,7 +13488,7 @@ struct Glyph {
     s32 x_points;
     s32 y_points;
     Block277 *components;
-    s32 field_58;
+    s32 component_word_count;
     s32 component_capacity;
     Club *instructions;
     s32 instruction_length;
@@ -13499,8 +13499,8 @@ struct Glyph {
     s8 field_70;
     s16 glyph_index;
 };
-struct Row768_12 {
-    s32 field_0;
+struct PageManager {
+    s32 manager;
     u8 unknown_4[764];
 };
 struct HostedTournament {
@@ -13561,20 +13561,20 @@ struct PersonContract {
 struct RecordBook {
     s8 field_0;
     s32 field_1;
-    s16 field_5;
+    s16 most_team_points;
     s32 field_7;
     u16 field_b;
-    s16 field_d;
+    s16 most_team_goals;
     s32 field_f;
     u16 field_13;
-    s16 field_15;
+    s16 most_team_goals_conceded;
     s32 field_17;
     u16 field_1b;
-    s8 field_1d;
+    s8 worst_team_yellow_cards;
     s8 field_1e;
     s32 field_1f;
     u16 field_23;
-    s32 field_25;
+    s32 highest_attendance;
     u8 unknown_29[8];
     s32 field_31;
     s16 field_35;
@@ -13583,7 +13583,7 @@ struct RecordBook {
     s32 field_3a;
     s32 field_3e;
     u8 unknown_42[6];
-    s32 field_48;
+    s32 lowest_attendance;
     u8 unknown_4c[8];
     s32 field_54;
     s16 field_58;
@@ -13592,7 +13592,7 @@ struct RecordBook {
     s32 field_5d;
     s32 field_61;
     u8 unknown_65[6];
-    s32 field_6b;
+    s32 record_average_attendance;
     s32 field_6f;
     u16 field_73;
     u8 unknown_75[2];
@@ -13619,19 +13619,19 @@ struct RecordBook {
     s8 field_ad;
     s8 field_ae;
     s32 field_af;
-    s32 field_b3;
+    s32 longest_winning_run;
     u8 unknown_b7[16];
     s32 field_c7;
-    s32 field_cb;
+    s32 longest_losing_run;
     u8 unknown_cf[16];
     s32 field_df;
-    s32 field_e3;
+    s32 longest_unbeaten_run;
     u8 unknown_e7[16];
     s32 field_f7;
-    s32 field_fb;
+    s32 longest_winless_run;
     u8 unknown_ff[16];
     s32 field_10f;
-    s8 field_113;
+    s8 top_scorer_goals;
     Club *field_114;
     Club *field_118;
     s32 field_11c;
@@ -13639,7 +13639,7 @@ struct RecordBook {
     u8 unknown_124[8];
     s32 field_12c;
     u16 field_130;
-    s8 field_132;
+    s8 most_goals_in_match;
     Club *field_133;
     Club *field_137;
     s32 field_13b;
@@ -13652,7 +13652,7 @@ struct RecordBook {
     s32 field_15c;
     s32 field_160;
     u8 unknown_164[6];
-    s8 field_16a;
+    s8 most_assists;
     Club *field_16b;
     Club *field_16f;
     s32 field_173;
@@ -13660,7 +13660,7 @@ struct RecordBook {
     u8 unknown_17b[8];
     s32 field_183;
     u16 field_187;
-    float field_189;
+    float best_average_rating;
     Club *field_18d;
     Club *field_191;
     s32 field_195;
@@ -13669,7 +13669,7 @@ struct RecordBook {
     s8 field_1a5;
     s32 field_1a6;
     u16 field_1aa;
-    s8 field_1ac;
+    s8 most_man_of_match;
     Club *field_1ad;
     Club *field_1b1;
     s32 field_1b5;
@@ -13677,7 +13677,7 @@ struct RecordBook {
     u8 unknown_1bd[8];
     s32 field_1c5;
     u16 field_1c9;
-    s8 field_1cb;
+    s8 most_yellow_cards;
     s8 field_1cc;
     Club *field_1cd;
     Club *field_1d1;
@@ -13726,9 +13726,9 @@ struct PersonContractIndex {
     s32 second_contract;
     s8 offer_count;
     s8 field_9;
-    u8 field_a;
+    u8 unsettled_level;
     s8 retirement_flags;
-    s8 field_c;
+    s8 fitness_and_cap_flags;
     s8 field_d;
     u8 unknown_e[20];
     s32 field_22;
@@ -13770,22 +13770,22 @@ struct LeagueTableEntry4 {
     s8 field_30;
     u8 unknown_31[6];
     s8 outcome;
-    s8 field_38;
-    s8 field_39;
+    s8 is_reserve_team;
+    s8 best_possible_position;
     s8 field_3a;
 };
-struct Block13 {
-    s16 field_0;
+struct MatchEventRecord {
+    s16 event_id;
     u8 unknown_2[3];
-    s8 field_5;
-    s8 field_6;
-    s8 field_7;
-    s8 field_8;
-    s32 field_9;
+    s8 player;
+    s8 team;
+    s8 other_player;
+    s8 other_team;
+    s32 extra;
 };
 struct ScheduledMatch {
     s32 fixture_type;
-    Competition *field_4;
+    Competition *league_competition;
     CompStats *field_8;
     u8 unknown_c[8];
     Competition *competition;
@@ -13801,12 +13801,12 @@ struct ScheduledMatch {
     s8 field_34;
     u8 unknown_35[3];
     s16 field_38;
-    s8 field_3a;
+    s8 fixture_category;
     s8 field_3b;
     s8 field_3c;
     u8 unknown_3d[1];
     s16 field_3e;
-    s8 field_40;
+    s8 home_uses_first_team;
     u8 unknown_41[1];
     s8 field_42;
     s8 field_43;
@@ -13876,7 +13876,7 @@ struct GlyphRasterizer {
 };
 struct ClubForm {
     s32 field_0;
-    u8 field_4;
+    u8 matches_played;
     s8 field_5;
     s32 field_6;
     u8 unknown_a[15];
@@ -13888,12 +13888,12 @@ struct ClubForm {
     u8 unknown_31[8];
     Club *field_39;
     Person *field_3d;
-    s32 field_41;
+    s32 unbeaten_run;
     s32 field_45;
     s32 field_49;
     Club *field_4d;
     Person *field_51;
-    s32 field_55;
+    s32 winless_run;
     s32 field_59;
     s32 field_5d;
     Club *field_61;
@@ -13901,19 +13901,19 @@ struct ClubForm {
     u8 field_69;
     u8 field_6a;
     u8 unknown_6b[7];
-    u8 field_72;
-    u8 field_73;
+    u8 worst_possible_position;
+    u8 best_possible_position;
     s8 league_position;
     s8 field_75;
 };
 struct GlyphScaler {
     u8 unknown_0[4];
-    GlyphHinter *field_4;
+    GlyphHinter *memory_pool;
     s32 matrix_xx;
     s32 matrix_xy;
     s32 matrix_yx;
     s32 matrix_yy;
-    s32 field_18;
+    s32 blank_glyph_cache;
     s32 is_identity_matrix;
     u8 unknown_20[116];
     s32 field_94;
@@ -13939,8 +13939,8 @@ struct GlyphScaler {
     s32 x_pixels_per_em;
     s32 y_pixels_per_em;
     u8 unknown_ee[8];
-    s32 field_f6;
-    s32 field_fa;
+    s32 x_scale;
+    s32 y_scale;
     u8 unknown_fe[36];
     s32 field_122;
     s32 cached_x_pixels_per_em;
@@ -13954,21 +13954,21 @@ struct GlyphScaler {
 };
 struct RoundSchedule2 {
     u8 unknown_0[7];
-    u16 field_7;
-    u16 field_9;
+    u16 round_name_id;
+    u16 round_number;
     u16 field_b;
-    u16 field_d;
-    u16 field_f;
+    u16 match_rule_flags;
+    u16 replay_rule_flags;
     u8 unknown_11[2];
     u32 field_13;
-    u8 field_17;
+    u8 fixture_priority;
     u16 team_count;
     u16 tie_count;
-    u16 field_1c;
-    u16 field_1e;
-    u8 field_20;
-    u8 field_21;
-    u8 field_22;
+    u16 new_entrant_count;
+    u16 first_entrant_index;
+    u8 max_replays;
+    u8 leg_count;
+    u8 replay_delay_days;
     u8 unknown_23[5];
     u32 field_28;
     u32 field_2c;
@@ -13987,7 +13987,7 @@ struct AverageTableEntry {
 struct ContractOffer {
     s32 person_id;
     s32 club_id;
-    Club *field_8;
+    Club *buying_club_id;
     Club *field_c;
     s8 field_10;
     s8 job;
@@ -14035,17 +14035,17 @@ struct MatchParticipant {
     Player *player;
 };
 struct StageList {
-    s32 field_0;
-    s32 field_4;
-    Cup *field_8;
-    s32 field_c;
+    s32 first_stage;
+    s32 second_stage;
+    Cup *third_stage;
+    s32 fourth_stage;
     WcAsiaLeague *field_10;
     WcAsiaLeague *field_14;
     WcAsiaLeague *field_18;
     Cup *field_1c;
     Cup *field_20;
-    s32 field_24;
-    s32 field_28;
+    s32 tenth_stage;
+    s32 eleventh_stage;
     Cup *field_2c;
     Cup *field_30;
     u8 unknown_34[10];
@@ -14054,30 +14054,30 @@ struct StageList {
     s32 table;
 };
 struct PlayerCompetitionTally {
-    s32 field_0;
+    s32 player_id;
     s32 person_id;
     s32 club_id;
     u8 appearances;
     s8 substitute_appearances;
-    u8 field_e;
+    u8 goals;
     u8 field_f;
     s8 field_10;
     u8 field_11;
-    u8 field_12;
+    u8 assists;
     u8 field_13;
     u8 field_14;
     u8 field_15;
     u8 field_16;
-    u8 field_17;
-    u8 field_18;
-    u8 field_19;
+    u8 yellow_cards;
+    u8 red_cards;
+    u8 man_of_match_awards;
     s16 total_match_rating;
     s8 field_1c;
-    s16 field_1d;
+    s16 passes_attempted;
     s16 field_1f;
     s16 field_21;
     s16 field_23;
-    s16 field_25;
+    s16 shots;
     s16 field_27;
     s32 minutes_played;
 };
@@ -14089,7 +14089,7 @@ struct Row80 {
     s32 field_10;
     s32 field_14;
     s32 field_18;
-    s32 field_1c;
+    s32 instalment_balance;
     s32 field_20;
     u8 unknown_24[1];
     s8 field_25;
@@ -14107,11 +14107,11 @@ struct Row80 {
 };
 struct EntrantList {
     Club *club;
-    s8 field_4;
-    s8 field_5;
+    s8 seeding;
+    s8 finishing_place;
     Club *second_club;
-    s8 field_a;
-    s8 field_b;
+    s8 second_seeding;
+    s8 second_finishing_place;
     s32 field_c;
     u8 unknown_10[2];
     s32 field_12;
@@ -14274,7 +14274,7 @@ struct Row65_39 {
     s16 field_3f;
 };
 struct NewsItem {
-    s32 field_0;
+    s32 news_type;
     u8 unknown_4[1];
     Club *field_5;
     Club *field_9;
@@ -14310,7 +14310,7 @@ struct NewsItem {
     s32 field_d6;
 };
 struct GlyphHinter {
-    GlyphHinter *field_0;
+    GlyphHinter *memory_pool;
     s32 field_4;
     s32 field_8;
     GlyphHinter *field_c;
@@ -14367,18 +14367,18 @@ struct GlyphHinter {
     s32 guard_magic;
 };
 struct ShortlistSlot {
-    s8 field_0;
+    s8 job_kind;
     s16 position_mask;
-    s32 field_3;
+    s32 required_rating;
     s32 budget;
-    s32 field_b;
-    s32 field_f;
-    s32 field_13;
-    s32 field_17;
+    s32 upgrade_need;
+    s32 target_person_id;
+    s32 holder_person_id;
+    s32 offer_id;
     s32 field_1b;
     s32 field_1f;
     u8 unknown_23[1];
-    s8 field_24;
+    s8 squad_status_flags;
 };
 struct Row65_43 {
     s16 field_0;
@@ -14492,12 +14492,12 @@ struct Row65_45 {
     s16 field_3f;
 };
 struct TransferWindowDate {
-    u8 field_0;
-    u8 field_1;
-    s8 field_2;
+    u8 nation_slot;
+    u8 window_number;
+    s8 weekday;
     u8 day;
     u8 month;
-    u8 field_5;
+    u8 is_opening_date;
 };
 struct Row65_47 {
     s16 field_0;
@@ -14540,7 +14540,7 @@ struct SearchSlot {
     s8 current_slot_index;
     s32 player_search;
     u8 unknown_5[6];
-    s8 field_b;
+    s8 search_kind;
     u8 unknown_c[29];
     s32 field_29;
     u8 unknown_2d[71];
@@ -14549,7 +14549,7 @@ struct SearchSlot {
     s8 field_13a;
     u8 unknown_13b[361];
     s8 field_2a4;
-    s32 field_2a5;
+    s32 is_saved;
     u8 unknown_2a9[7];
 };
 struct BelThirdRound {
@@ -14589,7 +14589,7 @@ struct BelThirdRound {
 };
 struct GlyphInterpreter {
     s32 instruction_pointer;
-    s32 field_4;
+    s32 opcode;
     s32 field_8;
     s32 field_c;
     s32 field_10;
@@ -14623,7 +14623,7 @@ struct PersonTransferState {
     s16 nation_games_seen_count;
     s8 caps_at_joining;
 };
-struct NationAwardSet {
+struct NationObjectSlots {
     MonthAward *field_0;
     MonthAward *field_4;
     MonthAward *field_8;
@@ -14640,7 +14640,7 @@ struct GraphicsState {
     s32 field_14;
     s32 field_18;
     s32 round_period_mask;
-    s32 field_20;
+    s32 super_round_period;
     s16 round_period;
     s16 round_phase;
     s16 round_threshold;
@@ -14828,13 +14828,13 @@ struct ClubRecordSet {
     s16 field_4;
     s8 field_6;
     u8 unknown_7[7];
-    s32 field_e;
+    s32 highest_attendance;
     u8 unknown_12[31];
-    s32 field_31;
+    s32 highest_receipts;
     u8 unknown_35[31];
     s32 field_54;
     u8 unknown_58[31];
-    s32 field_77;
+    s32 average_attendance;
     s16 field_7b;
     u8 unknown_7d[8];
     s32 field_85;
@@ -14874,7 +14874,7 @@ struct ClubRecordSet {
     u8 unknown_205[8];
     s8 field_20d;
     s16 field_20e;
-    s8 field_210;
+    s8 most_man_of_match;
     u8 unknown_211[24];
     s16 field_229;
     s8 field_22b;
@@ -14924,7 +14924,7 @@ struct KnockoutStage {
     s8 field_ab;
     s8 field_ac;
     s32 round_ties;
-    Row59_446 *field_b1;
+    Row59_446 *stage_teams;
     u8 unknown_b5[9];
     s8 field_be;
     s8 field_bf;
@@ -14947,7 +14947,7 @@ struct Row18 {
     Club *field_6;
     s8 field_a;
     u8 unknown_b[1];
-    Club *field_c;
+    Club *third_club;
     u8 unknown_10[2];
 };
 struct RoundScheduleEntry {
@@ -14980,7 +14980,7 @@ struct CupTie {
     u8 unknown_4[2];
     s16 field_6;
     s16 field_8;
-    s16 field_a;
+    s16 home_source_tie;
     s16 field_c;
     s16 field_e;
     s16 field_10;
@@ -15481,25 +15481,25 @@ struct RoundSchedule3 {
 };
 struct PlayerSearchOptions {
     s32 option_flags;
-    s32 field_4;
+    s32 sort_column_flags;
     s8 sort_role;
     s8 sort_attribute;
-    s32 field_a;
+    s32 is_reverse_sort;
     s16 current_page;
 };
 struct MatchSummary {
     u32 competition_id;
     u8 unknown_4[16];
-    Competition *field_14;
+    Competition *competition;
     s32 field_18;
-    Club *field_1c;
+    Club *home_club;
     Club *field_20;
     u8 unknown_24[12];
-    s32 field_30;
+    s32 stage_code;
     s8 field_34;
     u8 unknown_35[3];
     s16 field_38;
-    s8 field_3a;
+    s8 fixture_category;
     u8 unknown_3b[5];
     u8 field_40;
     u8 unknown_41[2];
@@ -15529,8 +15529,8 @@ struct LiveMatchStats {
     s16 field_51;
     s32 field_53;
     u8 unknown_57[208];
-    u8 field_127;
-    u8 field_128;
+    u8 home_shots;
+    u8 home_shots_on_target;
     s8 field_129;
     s8 field_12a;
     s8 field_12b;
@@ -15545,8 +15545,8 @@ struct LiveMatchStats {
     s16 field_138;
     s16 field_13a;
     u8 unknown_13c[1552];
-    u8 field_74c;
-    u8 field_74d;
+    u8 away_shots;
+    u8 away_shots_on_target;
     s8 field_74e;
     s8 field_74f;
     s8 field_750;
@@ -15688,7 +15688,7 @@ struct ManagerPerson {
     Club *club;
     u8 unknown_3d[1];
     Club *appointment_date;
-    Person *field_42;
+    Person *appointment_date_high;
     u8 unknown_46[25];
     s8 field_5f;
     u8 unknown_60[1];
@@ -15703,7 +15703,7 @@ struct FontFace {
     GlyphInterpreter *hinting_context;
     s32 field_8;
     s32 head_table;
-    s32 field_10;
+    s32 max_profile_table;
     s32 glyph_locations;
     s32 horizontal_header;
     s32 vertical_header;
@@ -15715,7 +15715,7 @@ struct FontFace {
     s16 field_32;
     s16 field_34;
     s16 field_36;
-    s32 field_38;
+    s32 blue_zone_cache;
     s32 field_3c;
     s32 field_40;
     s32 field_44;
@@ -15726,8 +15726,8 @@ struct FontFace {
     s32 field_60;
     s32 field_64;
 };
-struct Block42 {
-    u32 field_0;
+struct VirtualTable {
+    u32 deleting_destructor;
     u8 unknown_4[16];
     u32 field_14;
     u8 unknown_18[36];
@@ -15744,19 +15744,19 @@ struct PlayerStreaks {
     u8 unknown_10[4];
     s8 field_14;
     u8 unknown_15[4];
-    s32 field_19;
+    s32 win_run;
     s16 field_1d;
     s16 field_1f;
     u8 unknown_21[12];
-    s32 field_2d;
+    s32 losing_run;
     s16 field_31;
     s16 field_33;
     u8 unknown_35[12];
-    s32 field_41;
+    s32 unbeaten_run;
     s16 field_45;
     s16 field_47;
     u8 unknown_49[12];
-    s32 field_55;
+    s32 winless_run;
     s16 field_59;
     s16 field_5b;
     u8 unknown_5d[12];
@@ -15802,7 +15802,7 @@ struct ClubAccounts2 {
     s32 field_80;
     s32 field_84;
     s32 field_88;
-    s32 field_8c;
+    s32 monthly_expense;
     s32 field_90;
     s32 field_94;
     s32 field_98;
@@ -15833,14 +15833,14 @@ struct ClubAccounts2 {
 struct PendingRetirement {
     s32 person_id;
     s32 club_id;
-    s16 field_8;
-    s16 field_a;
+    s16 announcement_day;
+    s16 announcement_year;
     u8 unknown_c[4];
-    s16 field_10;
-    s16 field_12;
+    s16 retirement_day;
+    s16 retirement_year;
     u8 unknown_14[4];
-    s8 field_18;
-    s8 field_19;
+    s8 reason;
+    s8 is_announced;
 };
 struct Row65_89 {
     s16 field_0;
@@ -16046,7 +16046,7 @@ struct Block50 {
     s8 field_4c;
     s8 field_4d;
     u8 unknown_4e[13];
-    s32 field_5b;
+    s32 live_progress;
     u8 unknown_5f[2];
     s32 field_61;
 };
@@ -16058,15 +16058,15 @@ struct FriendlyClub {
     LinkedList *opponents;
     s16 earliest_day;
     s16 latest_day;
-    LinkedList *field_12;
+    LinkedList *booked_dates;
 };
 struct SquadStatistics {
     s8 player_count;
     s8 field_1;
     s32 field_2;
-    s32 field_6;
+    s32 squad_average_age;
     s32 total_wage;
-    s32 field_e;
+    s32 selected_wage_total;
     s32 average_wage;
     s32 field_16;
     Person *field_1a;
@@ -16085,29 +16085,29 @@ struct SquadStatistics {
     s8 field_43;
     s8 field_44;
 };
-struct Block53 {
+struct ClubStreaks {
     u8 unknown_0[16];
     s8 field_10;
     s8 field_11;
     s16 field_12;
     s32 field_14;
-    s32 field_18;
+    s32 win_run;
     s16 field_1c;
     s16 field_1e;
     u8 unknown_20[12];
-    s32 field_2c;
+    s32 losing_run;
     s16 field_30;
     s16 field_32;
     u8 unknown_34[12];
-    s32 field_40;
+    s32 unbeaten_run;
     s16 field_44;
     s16 field_46;
     u8 unknown_48[12];
-    s32 field_54;
+    s32 winless_run;
     s16 field_58;
     s16 field_5a;
     u8 unknown_5c[12];
-    s16 field_68;
+    s16 seasons_tracked;
 };
 struct Row24 {
     Club *field_0;
@@ -16150,11 +16150,11 @@ struct FontMetrics {
     s16 field_c;
 };
 struct CharacterMap {
-    GlyphHinter *field_0;
+    GlyphHinter *memory_pool;
     s16 field_4;
-    s16 field_6;
-    GlyphHinter *field_8;
-    GlyphHinter *field_c;
+    s16 encoding_count;
+    GlyphHinter *encoding_records;
+    GlyphHinter *table_data;
     s32 data_length;
     s16 subtable_index;
     s16 map_format;
@@ -16162,7 +16162,7 @@ struct CharacterMap {
 };
 struct ClubEuropeanStatus {
     s32 european_competition_id;
-    s8 field_4;
+    s8 league_overachievement;
     s8 field_5;
 };
 struct NationSeasonEntry {
@@ -16200,9 +16200,9 @@ struct Block60 {
     s8 field_29;
     s8 field_2a;
     u8 unknown_2b[14];
-    Club *field_39;
+    Club *bidding_club;
     u8 unknown_3d[21];
-    s8 field_52;
+    s8 short_name_gender;
 };
 struct AwardWinners {
     u16 year;
@@ -16298,7 +16298,7 @@ struct TrainingViewState {
     s8 sort_attribute_id;
     s32 is_sort_reversed;
     s32 field_9;
-    s8 field_d;
+    s8 side_flags;
 };
 struct UsaMlsRound {
     s16 field_0;
@@ -16375,14 +16375,14 @@ struct MatchReportPlayer {
     s8 field_2b;
 };
 struct Block66 {
-    Person *field_0;
+    Person *person;
     s32 field_4;
 };
 struct CupRound {
     s16 day;
     s8 year_offset;
-    s16 field_3;
-    s8 field_5;
+    s16 match_day;
+    s8 match_year_offset;
     u8 unknown_6[1];
     s16 round_name_id;
     u8 unknown_9[2];
@@ -16395,8 +16395,8 @@ struct CupRound {
     u8 unknown_19[1];
     s16 tie_count;
     u8 unknown_1c[4];
-    s8 field_20;
-    s8 field_21;
+    s8 replay_count;
+    s8 leg_count;
     u8 field_22;
     u8 unknown_23[57];
     s32 field_5c;
@@ -16404,7 +16404,7 @@ struct CupRound {
 };
 struct FontStream {
     s32 base_address;
-    s32 field_4;
+    s32 position;
     s32 field_8;
     s32 field_c;
     u8 field_10;
@@ -17083,8 +17083,8 @@ struct PlayerFitness {
     s32 injury_index;
     s8 recurring_type;
     s8 recurring_level;
-    Club *field_14;
-    Club *field_18;
+    Club *injury_history_first_offset;
+    Club *injury_history_last_offset;
     u8 unknown_1c[1];
     s8 field_1d;
     u8 field_1e;
@@ -17116,7 +17116,7 @@ struct ContractOffer2 {
     Person *field_4a;
     s8 offer_flags;
     u8 unknown_4f[1];
-    s8 field_50;
+    s8 outcome_state;
     u8 unknown_51[8];
     s32 transfer_id;
     s32 field_5d;
@@ -17265,8 +17265,8 @@ struct OfficialRecord {
     u8 unknown_10[6];
     s32 nation;
     u8 unknown_1a[4];
-    s16 field_1e;
-    s16 field_20;
+    s16 current_ability;
+    s16 potential_ability;
     s16 field_22;
     s8 field_24;
     s8 field_25;
@@ -17330,8 +17330,8 @@ struct Block77 {
     s32 field_5;
     s16 field_9;
     u8 unknown_b[2];
-    MatchPl *field_d;
-    MatchPl *field_11;
+    MatchPlayer *field_d;
+    MatchPlayer *field_11;
     s32 field_15;
     s32 field_19;
 };
@@ -17425,14 +17425,14 @@ struct MatchOverview {
 };
 struct AreaLine {
     u8 unknown_0[16];
-    s32 field_10;
-    s32 field_14;
+    s32 left;
+    s32 top;
     s32 field_18;
-    s32 field_1c;
+    s32 bottom;
     u8 unknown_20[4];
     s32 first_line;
     u8 unknown_28[82];
-    s16 field_7a;
+    s16 linked_table;
     s16 field_7c;
     u8 unknown_7e[270];
 };
@@ -17475,9 +17475,9 @@ struct Block81 {
     s8 field_34;
 };
 struct Row9_157 {
-    s32 field_0;
+    s32 shortlist_slots;
     u8 unknown_4[1];
-    s16 field_5;
+    s16 spending_reputation;
     u8 unknown_7[1];
     s8 field_8;
 };
@@ -17558,10 +17558,10 @@ struct Block83 {
     s8 field_34;
 };
 struct CupEntrant {
-    Club *field_0;
+    Club *club;
     s8 field_4;
     s8 field_5;
-    s32 field_6;
+    s32 second_club;
     s8 field_a;
     s8 field_b;
     u8 unknown_c[100];
@@ -17703,7 +17703,7 @@ struct BufferedFile {
     s32 field_c;
     u8 unknown_10[4];
     s32 run_length;
-    s8 field_18;
+    s8 run_byte;
     s32 field_19;
     u8 unknown_1d[12];
     s32 field_29;
@@ -17731,15 +17731,15 @@ struct Row65_167 {
     u8 unknown_40[1];
 };
 struct MatchWeather {
-    s8 field_0;
-    s8 field_1;
+    s8 wind_strength;
+    s8 precipitation_kind;
     s8 temperature;
-    s8 field_3;
+    s8 winter_weather_variant;
 };
 struct Row101 {
     Row101 *field_0;
     u8 unknown_4[51];
-    s8 field_37;
+    s8 name_gender;
     u8 unknown_38[27];
     s32 field_53;
     s32 field_57;
@@ -17796,11 +17796,11 @@ struct Block89 {
     s32 field_2627a4;
 };
 struct GlyphStemLink {
-    s16 field_0;
+    s16 point_index;
     u8 unknown_2[2];
-    s16 field_4;
+    s16 blue_zone_index;
     u8 unknown_6[2];
-    s16 field_8;
+    s16 partner_link_index;
     s16 field_a;
     s8 flags;
 };
@@ -17810,7 +17810,7 @@ struct OfficialStats {
     s16 field_8;
     s16 mark_total;
     s16 match_count;
-    s8 field_e;
+    s8 strictness_band;
     s8 field_f;
     s8 last_mark;
 };
@@ -17826,9 +17826,9 @@ struct NationRankingHistory {
 struct PlayerInjury {
     s8 injury_type;
     u8 unknown_1[39];
-    s16 field_28;
+    s16 duration_days;
     s16 field_2a;
-    s16 field_2c;
+    s16 days_remaining;
     s16 field_2e;
 };
 struct MatchPerformance {
@@ -18113,7 +18113,7 @@ struct Row65_185 {
 };
 struct ManagerSlot {
     u8 unknown_0[39425];
-    s32 field_9a01;
+    s32 holiday_setting;
     s8 field_9a05;
     s8 field_9a06;
     u8 unknown_9a07[94];
@@ -18139,15 +18139,15 @@ struct ManagerSlot {
 };
 struct MatchRecordSummary {
     u8 unknown_0[8];
-    s32 field_8;
-    s16 field_c;
-    s16 field_e;
+    s32 competition_id;
+    s16 stage_name_id;
+    s16 round_name_id;
     s8 venue;
     s32 club_id;
     Club *opponent_club;
     s8 goals_for;
     s8 goals_against;
-    Club *field_1b;
+    Club *match_report_index;
     u8 unknown_1f[48];
     s8 field_4f;
     s32 field_50;
@@ -18161,9 +18161,9 @@ struct MatchRecordSummary {
     s32 field_62;
     s8 field_66;
 };
-struct SquadRegistrationRules {
+struct RegistrationFixture {
     u8 unknown_0[20];
-    s32 field_14;
+    s32 competition;
     u8 unknown_18[4];
     Club *field_1c;
     Person *field_20;
@@ -18173,7 +18173,7 @@ struct SquadRegistrationRules {
     u8 unknown_34[6];
     s8 field_3a;
     u8 unknown_3b[5];
-    s8 field_40;
+    s8 home_uses_first_team;
     s8 field_41;
     u8 unknown_42[11];
     s8 bench_size_bits;
@@ -18484,7 +18484,7 @@ struct MatchIncident {
     s32 field_8;
     s8 field_c;
     u8 unknown_d[1];
-    s8 field_e;
+    s8 needs_manager_response;
     s32 field_f;
     s16 incident_type;
     s32 field_15;
@@ -18531,24 +18531,24 @@ struct CompetitionBase {
     s32 stage_count;
     s32 current_stage;
     u8 unknown_34[6];
-    s16 field_3a;
+    s16 stage_name_id;
     u8 unknown_3c[4];
     s16 year;
-    s8 field_42;
+    s8 participant_kind;
     u8 unknown_43[1];
-    s8 field_44;
+    s8 group_index;
     s32 field_45;
-    s8 field_49;
-    s8 field_4a;
+    s8 substitutes_named;
+    s8 substitutes_allowed;
     u8 unknown_4b[5];
-    s8 field_50;
+    s8 discipline_rules_id;
     s8 field_51;
     u8 unknown_52[81];
-    s32 field_a3;
+    s32 rounds;
     u8 unknown_a7[4];
-    s8 field_ab;
+    s8 current_round;
     u8 unknown_ac[5];
-    s8 field_b1;
+    s8 is_draw_complete;
     u8 unknown_b2[8];
     s8 field_ba;
 };
@@ -18590,35 +18590,35 @@ struct Block102 {
     u8 unknown_53[4];
     Competition *field_57;
 };
-struct RegionCompetitions {
+struct NationSeasonSetup {
     u8 unknown_0[12];
     s32 competition_count;
-    NationAwardSet *competitions;
+    NationObjectSlots *competitions;
     u8 unknown_14[1];
-    s16 field_15;
+    s16 new_season_day;
     u8 unknown_17[4];
-    s16 field_1b;
+    s16 new_season_year;
     s8 field_1d;
     u8 unknown_1e[8];
-    s32 field_26;
+    s32 super_cup;
     u8 unknown_2a[8];
-    s16 field_32;
-    s8 field_34;
-    s16 field_35;
-    s16 field_37;
+    s16 start_day;
+    s8 start_month;
+    s16 start_year;
+    s16 start_weekday;
     u8 unknown_39[8];
-    s16 field_41;
-    s8 field_43;
-    s16 field_44;
-    s16 field_46;
+    s16 end_day;
+    s8 end_month;
+    s16 end_year;
+    s16 end_weekday;
 };
 struct ClubTransferEntry {
     u8 unknown_0[4];
-    LinkedList *field_4;
+    LinkedList *exchange_players;
     s32 club_id;
     s32 field_c;
     u8 unknown_10[1];
-    s8 field_11;
+    s8 new_job;
 };
 struct PeriodStats {
     s8 field_0;
@@ -18667,7 +18667,7 @@ struct MatchReport {
     u8 unknown_44[8];
     s8 field_4c;
     s16 current_minute;
-    s16 field_4f;
+    s16 period_end_clock;
     s16 field_51;
     s32 field_53;
     s8 field_57;
@@ -18722,10 +18722,10 @@ struct ScoutReport {
     s32 field_62;
     s8 field_66;
 };
-struct Block112 {
-    s32 field_0;
+struct BrazilCupQualifiers {
+    s32 northern_qualifier;
     u8 unknown_4[2];
-    s32 field_6;
+    s32 goias_qualifier;
     u8 unknown_a[2];
     s32 field_c;
     u8 unknown_10[2];
@@ -18739,14 +18739,14 @@ struct Block112 {
     u8 unknown_28[2];
     s32 field_2a;
     u8 unknown_2e[2];
-    s32 field_30;
+    s32 bahia_qualifier;
 };
 struct Block113 {
     s16 field_0;
-    s16 field_2;
+    s16 event_text_index;
     u8 unknown_4[1];
     s8 field_5;
-    s8 field_6;
+    s8 team_side;
     s8 field_7;
     s8 field_8;
     s32 field_9;
@@ -18758,29 +18758,29 @@ struct NationCompetitions {
     s32 competition_count;
     s32 *competitions;
     u8 unknown_14[1];
-    s16 field_15;
+    s16 rollover_day;
     u8 unknown_17[4];
-    s16 field_1b;
-    s8 field_1d;
+    s16 rollover_year;
+    s8 season_length_years;
     u8 unknown_1e[8];
     s32 super_cup;
     u8 unknown_2a[8];
-    s16 field_32;
-    s8 field_34;
-    s16 field_35;
-    s16 field_37;
+    s16 start_day;
+    s8 start_month;
+    s16 start_year;
+    s16 start_weekday;
     u8 unknown_39[8];
-    s16 field_41;
-    s8 field_43;
-    s16 field_44;
-    s16 field_46;
+    s16 end_day;
+    s8 end_month;
+    s16 end_year;
+    s16 end_weekday;
 };
 struct CachedGlyph {
     s32 field_0;
     s32 field_4;
     s32 field_8;
     s32 field_c;
-    s32 field_10;
+    s32 bitmap_height;
     s32 bitmap;
     s32 field_18;
     s16 style_flags;
@@ -18813,9 +18813,9 @@ struct Row65_218 {
 struct SquadLimits {
     s8 field_0;
     u8 unknown_1[1];
-    s8 field_2;
+    s8 max_foreign_players;
     u8 unknown_3[2];
-    s8 field_5;
+    s8 max_non_eu_players;
     s8 field_6;
     u8 unknown_7[1];
     s8 field_8;
@@ -18829,11 +18829,11 @@ struct StaffCareerRecord {
     u8 unknown_0[74];
     s32 club_id;
     u8 unknown_4e[16];
-    s32 field_5e;
+    s32 longest_spell_club_id;
     Club *field_62;
     Person *field_66;
     u8 unknown_6a[8];
-    s32 field_72;
+    s32 shortest_spell_club_id;
     s16 field_76;
     s16 field_78;
     Person *field_7a;
@@ -18948,12 +18948,12 @@ struct GlyphCache {
 };
 struct TournamentSetup {
     u8 unknown_0[200];
-    s8 field_c8;
+    s8 competition_type;
     s8 field_c9;
     s8 field_ca;
     s16 field_cb;
-    s16 field_cd;
-    s16 field_cf;
+    s16 decider;
+    s16 team_count;
 };
 struct SuspensionSlot {
     s32 banned_player;
@@ -18981,12 +18981,12 @@ struct Block126 {
 struct NationUefaPlaces {
     s32 nation_id;
     u8 unknown_4[8];
-    s8 field_c;
-    s8 field_d;
-    s8 field_e;
+    s8 champions_league_places;
+    s8 uefa_cup_places;
+    s8 intertoto_places;
 };
 struct Block129 {
-    s32 field_0;
+    s32 record_value;
     u8 field_4;
     u8 field_5;
     s32 field_6;
@@ -19014,7 +19014,7 @@ struct Block129 {
 struct OppositionForm {
     s8 field_0;
     s8 field_1;
-    s8 field_2;
+    s8 has_creative_attack;
     u8 unknown_3[1];
     s8 field_4;
     s8 field_5;
@@ -19023,7 +19023,7 @@ struct OppositionForm {
     u8 unknown_8[1];
     s8 field_9;
     u8 unknown_a[1];
-    s8 field_b;
+    s8 is_hard_working;
     s8 field_c;
 };
 struct Block131 {
@@ -19135,7 +19135,7 @@ struct MatchRecordNews {
 struct LeagueFixtureDate {
     s16 day;
     s16 year_offset;
-    s8 field_4;
+    s8 slot_kind;
     u8 unknown_5[4];
     s8 field_9;
     u8 unknown_a[1];
@@ -19156,21 +19156,21 @@ struct CupCompetition {
     s32 current_stage;
     u8 unknown_34[12];
     s16 season_year;
-    s8 field_42;
+    s8 participant_kind;
     s8 field_43;
     s8 group_index;
     u8 unknown_45[4];
-    s8 field_49;
-    s8 field_4a;
+    s8 substitutes_named;
+    s8 substitutes_allowed;
     u8 unknown_4b[5];
-    s8 field_50;
+    s8 discipline_rules_id;
     s8 field_51;
     u8 unknown_52[81];
     CompStats *rounds;
     u8 unknown_a7[4];
     s8 current_round;
     u8 unknown_ac[5];
-    s8 field_b1;
+    s8 is_draw_complete;
     s32 entrant_clubs;
 };
 struct ClubAccounts {
@@ -19212,8 +19212,8 @@ struct Block138 {
 };
 struct PendingFoul {
     u8 unknown_0[177];
-    MatchPl *field_b1;
-    MatchPl *field_b5;
+    MatchPlayer *offending_player;
+    MatchPlayer *field_b5;
     s8 severity;
     s8 field_ba;
 };
@@ -19355,12 +19355,12 @@ struct Block144 {
     s16 field_18;
     s16 field_1a;
 };
-struct Block145 {
+struct MatchAttendance {
     s16 field_0;
     u8 unknown_2[46];
     s16 field_30;
     s16 field_32;
-    s32 field_34;
+    s32 attendance;
     s32 field_38;
     s32 field_3c;
     u8 unknown_40[12];
@@ -19446,7 +19446,7 @@ struct Block150 {
     s32 field_0;
     u8 unknown_4[52];
     CityLocation *field_38;
-    s32 field_3c;
+    s32 capacity;
     u8 unknown_40[25];
     Continent *field_59;
     Nation *nation;
@@ -19454,7 +19454,7 @@ struct Block150 {
     s16 reputation;
 };
 struct Block151 {
-    s32 field_0;
+    s32 nation;
     s32 field_4;
     u8 unknown_8[4];
     s32 field_c;
@@ -19477,8 +19477,8 @@ struct Block151 {
 };
 struct ManagerHistory {
     u8 unknown_0[74];
-    s32 field_4a;
-    Club *field_4e;
+    s32 current_club_id;
+    Club *current_spell_start;
     Person *field_52;
     u8 unknown_56[8];
     s32 field_5e;
@@ -19489,14 +19489,14 @@ struct ManagerHistory {
     u8 unknown_7a[58];
     s8 field_b4;
 };
-struct Block153 {
+struct PositionTraining {
     s32 field_0;
     s16 field_4;
     u8 unknown_6[1];
-    s8 field_7;
+    s8 learning_rate;
 };
 struct ManagerPageState {
-    s16 field_0;
+    s16 seat_person_id;
     u8 unknown_2[766];
 };
 struct Row14_264 {
@@ -19537,29 +19537,29 @@ struct ContinentSetup {
     s32 competition_count;
     s32 *club_competitions;
     u8 unknown_14[1];
-    s16 field_15;
+    s16 rollover_day;
     u8 unknown_17[4];
-    s16 field_1b;
-    s8 field_1d;
+    s16 rollover_year;
+    s8 season_length_years;
     u8 unknown_1e[8];
-    s32 field_26;
+    s32 super_cup;
     u8 unknown_2a[8];
-    s16 field_32;
-    s8 field_34;
-    s16 field_35;
-    s16 field_37;
+    s16 start_day;
+    s8 start_month;
+    s16 start_year;
+    s16 start_weekday;
     u8 unknown_39[8];
-    s16 field_41;
-    s8 field_43;
-    s16 field_44;
-    s16 field_46;
+    s16 end_day;
+    s8 end_month;
+    s16 end_year;
+    s16 end_weekday;
 };
 struct Block156 {
     s8 schedule;
     s16 field_1;
     s8 field_3;
     s8 field_4;
-    s8 field_5;
+    s8 training_change_flags;
 };
 struct LeagueTableEntry3 {
     u8 unknown_0[4];
@@ -19567,9 +19567,9 @@ struct LeagueTableEntry3 {
     u8 unknown_5[12];
     s8 field_11;
     u8 unknown_12[3];
-    s8 field_15;
+    s8 goals_for;
     u8 unknown_16[1];
-    s8 field_17;
+    s8 goals_against;
     u8 unknown_18[1];
     s16 points;
     u8 unknown_1b[28];
@@ -19635,7 +19635,7 @@ struct PlayoffStages {
     Cup *second_final_cup;
 };
 struct StemLink {
-    s8 field_0;
+    s8 link_kind;
     s8 field_1;
     s8 field_2;
     s8 field_3;
@@ -19722,17 +19722,17 @@ struct Row73_285 {
 };
 struct SearchResultEntry {
     Club *field_0;
-    Club *field_4;
-    s32 field_8;
+    Club *second_name_id;
+    s32 common_name_id;
     s32 person_id;
     u8 unknown_10[16];
-    s8 field_20;
-    s32 field_21;
-    s32 field_25;
-    s8 field_29;
-    s8 field_2a;
+    s8 report_flags;
+    s32 current_rating;
+    s32 potential_rating;
+    s8 current_stars;
+    s8 potential_stars;
     s8 field_2b;
-    s8 field_2c;
+    s8 staff_note_rating;
 };
 struct CupCompetitionBase {
     u8 unknown_0[4];
@@ -19746,7 +19746,7 @@ struct CupCompetitionBase {
     u32 field_2c;
     u32 current_stage;
     u8 unknown_34[6];
-    u16 field_3a;
+    u16 stage_name_id;
     u8 unknown_3c[4];
     u16 year;
     u8 field_42;
@@ -19815,7 +19815,7 @@ struct AwardPageState {
 struct OfficialProfile {
     u32 id;
     u8 unknown_4[26];
-    s16 field_1e;
+    s16 current_ability;
     u8 unknown_20[4];
     s8 field_24;
     s8 field_25;
@@ -20075,7 +20075,7 @@ struct Block196 {
     s32 field_ba966;
     s8 field_ba96a;
     u8 unknown_ba96b[3];
-    Block42 *field_ba96e;
+    VirtualTable *field_ba96e;
     s32 field_ba972;
     s32 field_ba976;
     s32 field_ba97a;
@@ -20084,7 +20084,7 @@ struct Block196 {
     u8 unknown_ba986[40];
     s32 field_ba9ae;
     u8 unknown_ba9b2[40];
-    s16 field_ba9da;
+    s16 popup_area_index;
     u8 unknown_ba9dc[266];
     s32 field_baae6;
 };
@@ -20115,8 +20115,8 @@ struct AwardTeamPlayer {
     float rating;
 };
 struct LineMetrics {
-    GlyphHinter *field_0;
-    s16 field_4;
+    GlyphHinter *is_present;
+    s16 ascender;
     s16 field_6;
     s16 field_8;
     s16 field_a;
@@ -20125,15 +20125,15 @@ struct LineMetrics {
     s16 field_14;
     s16 field_16;
 };
-struct Block201 {
+struct NamedClub {
     TransferOffer *field_0;
     u8 unknown_4[51];
     s8 field_37;
     u8 unknown_38[26];
-    s8 field_52;
+    s8 short_name_gender;
 };
 struct OfficialListEntry {
-    u32 field_0;
+    u32 official_id;
     u32 field_4;
     u32 field_8;
     u8 unknown_c[8];
@@ -20142,7 +20142,7 @@ struct OfficialListEntry {
     u32 field_1a;
     u16 field_1e;
     u16 field_20;
-    u16 field_22;
+    u16 reputation;
     u8 field_24;
     u8 field_25;
     u8 field_26;
@@ -20172,7 +20172,7 @@ struct Block203 {
 };
 struct Block204 {
     u8 unknown_0[4];
-    LinkedList *field_4;
+    LinkedList *exchange_list;
     u8 unknown_8[19];
     s32 field_1b;
     u8 unknown_1f[17];
@@ -20185,22 +20185,22 @@ struct Block204 {
     s8 field_3f;
     s8 field_40;
 };
-struct Block207 {
-    LinkedList *field_0;
+struct TransferOfferHead {
+    LinkedList *linked_offers;
     u8 unknown_4[8];
     s32 field_c;
     u8 unknown_10[28];
-    s8 field_2c;
+    s8 status;
     u8 unknown_2d[1];
     u8 field_2e;
 };
-struct Row72_328 {
-    u16 field_0;
+struct NationAwardDay {
+    u16 award_day;
     u8 unknown_2[70];
 };
 struct BonusClause {
     u8 unknown_0[4];
-    s32 field_4;
+    s32 club_id;
     s8 field_8;
     s32 receiving_club_id;
     u8 unknown_d[15];
@@ -20211,7 +20211,7 @@ struct BonusClause {
     s32 field_21;
 };
 struct SelectionRule {
-    s8 field_0;
+    s8 rule_kind;
     s8 field_1;
     s8 field_2;
     s8 field_3;
@@ -20353,12 +20353,12 @@ struct Block217 {
     s8 field_42;
 };
 struct Pundit {
-    s16 field_0;
+    s16 pundit_id;
     u8 unknown_2[200];
     s8 pundit_type;
     s32 city_id;
     s32 nation_id;
-    s8 field_d3;
+    s8 gender;
 };
 struct RecordHolder2 {
     s32 person_id;
@@ -20370,15 +20370,15 @@ struct RecordHolder2 {
     s32 field_18;
     s8 field_1c;
 };
-struct Block220 {
+struct PlayerHistoryRecord {
     s32 field_0;
     s32 field_4;
     s32 field_8;
     s32 field_c;
     s32 field_10;
     s32 field_14;
-    Club *field_18;
-    s32 field_1c;
+    Club *history_first_offset;
+    s32 history_last_offset;
     s16 field_20;
     s16 field_22;
     s8 field_24;
@@ -20416,15 +20416,15 @@ struct FriendlyTournament2 {
 };
 struct Block223 {
     s8 field_0;
-    s8 field_1;
+    s8 window_number;
     u8 unknown_2[2];
     s8 field_4;
     s8 field_5;
     u8 unknown_6[4];
     s8 field_a;
 };
-struct Row909 {
-    u16 field_0;
+struct ClubSeasonRecord {
+    u16 season_year;
     u8 unknown_2[907];
 };
 struct ClubPayment {
@@ -20514,14 +20514,14 @@ struct TransferScreenEntry {
     s32 field_18;
     s8 field_1c;
 };
-struct Block232 {
-    s32 field_0;
-    s32 field_4;
-    s32 field_8;
+struct ExtendedFloat {
+    s32 mantissa_low;
+    s32 mantissa_high;
+    s32 sign_exponent;
 };
-struct Block234 {
-    Club *field_0;
-    Club *field_4;
+struct FriendlyDay {
+    Club *club;
+    Club *nation;
     s8 field_8;
 };
 struct MatchKnock {
@@ -20594,8 +20594,8 @@ struct Block241 {
 struct CardTally {
     u8 unknown_0[8];
     s16 disciplinary_points;
-    u8 field_a;
-    s8 field_b;
+    u8 past_points_ban_counts;
+    s8 points_ban_count;
 };
 struct Row28 {
     s32 field_0;
@@ -20650,7 +20650,7 @@ struct Block243 {
 };
 struct SquadContract {
     s32 person_id;
-    s32 field_4;
+    s32 club_id;
     u8 unknown_8[45];
     s8 squad_flags;
     u8 unknown_36[26];
@@ -20682,7 +20682,7 @@ struct PlayerLimitRule {
     s8 rule_type;
     s8 field_1;
     u8 unknown_2[3];
-    s8 field_5;
+    s8 max_players;
 };
 struct FontDirectory {
     GlyphHinter *field_0;
@@ -20696,7 +20696,7 @@ struct FontDirectory {
 struct Block250 {
     Club *field_0;
     u8 unknown_4[51];
-    s8 field_37;
+    s8 outcome_status;
     u8 unknown_38[1];
     s8 field_39;
     s8 field_3a;
@@ -20712,7 +20712,7 @@ struct PlayerCondition {
     u8 unknown_1e[1];
 };
 struct TranslationEntry {
-    s32 field_0;
+    s32 original_text;
     s32 field_4;
     s32 field_8;
 };
@@ -20739,7 +20739,7 @@ struct Block255 {
 struct CityWeather {
     s8 field_0;
     s8 rain;
-    s8 field_2;
+    s8 temperature;
     s8 field_3;
 };
 struct Block257 {
@@ -20761,7 +20761,7 @@ struct Block257 {
 struct Block258 {
     u8 field_0;
     s8 field_1;
-    u16 field_2;
+    u16 matches_remaining;
 };
 struct AsiaClubCupLayout {
     u8 unknown_0[8];
@@ -20864,12 +20864,12 @@ struct LiveMatchProgress {
     u8 unknown_9[252];
     s8 field_105;
     s8 field_106;
-    s8 field_107;
-    s8 field_108;
+    s8 seats_updated_count;
+    s8 pause_count;
     s32 delay_duration;
     s32 last_update_time;
     s32 field_111;
-    s32 field_115;
+    s32 redraw_pending;
     s32 field_119;
 };
 struct SweCupLayout {
@@ -20890,7 +20890,7 @@ struct SweCupLayout {
 };
 struct Row59_404 {
     u8 unknown_0[5];
-    s32 field_5;
+    s32 head_to_head;
     s32 field_9;
     u8 unknown_d[46];
 };
@@ -20951,8 +20951,8 @@ struct Row216 {
     u8 field_a6;
     u8 unknown_a7[49];
 };
-struct Row768_412 {
-    s16 field_0;
+struct SeatModalCount {
+    s16 modal_page_count;
     u8 unknown_2[766];
 };
 struct Row14_413 {
@@ -21005,7 +21005,7 @@ struct Row1573_418 {
 };
 struct Row37_419 {
     u8 unknown_0[15];
-    s32 field_f;
+    s32 person_id;
     u8 unknown_13[16];
     s8 field_23;
     s8 field_24;
@@ -21043,7 +21043,7 @@ struct Row104_424 {
     u8 unknown_9[15];
     s8 field_18;
     u8 unknown_19[1];
-    s16 field_1a;
+    s16 tie_count;
     u8 unknown_1c[76];
 };
 struct CoachAssignment {
@@ -21151,15 +21151,15 @@ struct JLeagueTableEntry {
     s8 outcome;
     u8 unknown_38[3];
 };
-struct Row37_440 {
-    s8 field_0;
-    s16 field_1;
+struct ShortlistEntry {
+    s8 job_kind;
+    s16 position_mask;
     u8 unknown_3[32];
     s8 field_23;
-    s8 field_24;
+    s8 squad_status_flags;
 };
 struct HintStackSlot {
-    TeamAward *field_0;
+    TeamAward *stack_value;
     s32 field_4;
 };
 struct Block276 {
@@ -21182,7 +21182,7 @@ struct CityLocation {
     double map_y;
 };
 struct Row59_446 {
-    Club *field_0;
+    Club *club;
     u8 unknown_4[51];
     s8 field_37;
     u8 unknown_38[3];

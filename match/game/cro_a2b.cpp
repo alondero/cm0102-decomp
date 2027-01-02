@@ -8,8 +8,8 @@ SLOT(37, V94_1, void, ());
 s8 League::update_for_date_cro_a2b(Date *date, NewsObject2 *news)
 {
     s8 result = update_league_for_date(date, news);
-    if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->field_e6 != 0) {
-        this->field_4c = 0;
+    if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->awaiting_next_phase != 0) {
+        this->season_recorded = 0;
         for (s16 i = 0; i < this->team_count - 1; i++) {
             s32 entry_address = (s32)&this->table_entries[i];
             if (*(s16 *)(entry_address + 25) == *(s16 *)(entry_address + 84) && (*(s8 *)(entry_address + 55) != 3 || *(s8 *)(entry_address + 114) != 3)) {
@@ -20,7 +20,7 @@ s8 League::update_for_date_cro_a2b(Date *date, NewsObject2 *news)
             }
         }
         this->is_finished = 0;
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         ((V94_1 *)this)->call();
     }
     return result;
@@ -87,10 +87,10 @@ CroatianSecondBObject::CroatianSecondBObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 33;
+    self->rule_book_index = 33;
     if (self->load_stored_league(1) == 0) {
         *(s8 *)&self->entry_list = 0;
-        self->field_4c = 1;
+        self->season_recorded = 1;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
@@ -304,22 +304,22 @@ ScheduledRound2 *CroA2b::get_round_schedule(s8 stage, s32 out_team_count, s32 ou
         }
         set_round_day((s32)playoff_round, 0, 7, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)playoff_round, 0, 13, 4, 1, 5, 1, this->year, 0);
-        playoff_round->field_7 = 160;
-        playoff_round->field_9 = 0;
-        playoff_round->field_b = 0;
-        playoff_round->field_d = 512;
-        playoff_round->field_17 = 5;
+        playoff_round->round_name_id = 160;
+        playoff_round->fixture_round_number = 0;
+        playoff_round->draw_rule_flags = 0;
+        playoff_round->first_match_rule_flags = 512;
+        playoff_round->fixture_priority = 5;
         playoff_round->team_count = this->playoff_tie_count * 2;
         playoff_round->tie_count = this->playoff_tie_count;
-        playoff_round->field_1c = this->playoff_tie_count * 2;
+        playoff_round->new_entrant_count = this->playoff_tie_count * 2;
         playoff_round->match_rule_flags = 3;
-        playoff_round->field_1e = 0;
-        playoff_round->field_20 = 0;
-        playoff_round->field_21 = 2;
-        playoff_round->field_22 = 4;
-        playoff_round->field_5c = 0;
-        playoff_round->field_60 = 0;
-        playoff_round->field_64 = 0;
+        playoff_round->first_new_entrant = 0;
+        playoff_round->max_replays = 0;
+        playoff_round->legs_per_tie = 2;
+        playoff_round->replay_delay_days = 4;
+        playoff_round->match_prize_money = 0;
+        playoff_round->winner_prize_money = 0;
+        playoff_round->loser_prize_money = 0;
         return playoff_round;
     }
     return 0;
@@ -372,7 +372,7 @@ u32 League::pick_league_clubs_cro_a2b()
     }
     allocated = self->get_prize_pool(0x2710);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x4e20, 0);
     return 1;
 }
@@ -390,7 +390,7 @@ u32 CroA2b::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 4;
@@ -407,7 +407,7 @@ u32 CroA2b::set_up_rules()
     s[0x4a] = 3;
     ((League *)s)->lower_division_id = 0xffffffffu;
     s[0x49] = 7;
-    ((League *)s)->field_e6 = 1;
+    ((League *)s)->awaiting_next_phase = 1;
     ((League *)s)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     return 1;
 }
@@ -423,7 +423,7 @@ void League::start_new_season_cro_a2b()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -442,7 +442,7 @@ void League::start_new_season_cro_a2b()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(cro_a2b_source, 439);
         return;

@@ -58,10 +58,10 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                 s32 new_record = (u32)new New0;
                 *(s32 *)((s32)self + 1382) = new_record;
                 if (((V84_1 *)stage)->call(club) != 0) {
-                    *(s8 *)out_first = *(s8 *)((s32)self->field_566 + 116);
-                    *(s8 *)out_second = *(s8 *)((s32)self->field_566 + 115);
-                    *(s8 *)out_third = *(s8 *)((s32)self->field_566 + 117);
-                    s32 filled_record = (s32)self->field_566;
+                    *(s8 *)out_first = *(s8 *)((s32)self->temporary_club_record + 116);
+                    *(s8 *)out_second = *(s8 *)((s32)self->temporary_club_record + 115);
+                    *(s8 *)out_third = *(s8 *)((s32)self->temporary_club_record + 117);
+                    s32 filled_record = (s32)self->temporary_club_record;
                     if (filled_record != 0) {
                         ((T *)(filled_record + 25))->do_nothing();
                         delete_object(filled_record);
@@ -70,7 +70,7 @@ u32 T::get_club_status_values(s32 club, s32 out_first, s32 out_second, s32 out_t
                     result = 1;
                     return result;
                 }
-                s32 unused_record = (s32)self->field_566;
+                s32 unused_record = (s32)self->temporary_club_record;
                 if (unused_record != 0) {
                     ((T *)(unused_record + 25))->do_nothing();
                     delete_object(unused_record);

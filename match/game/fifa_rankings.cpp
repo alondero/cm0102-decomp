@@ -91,7 +91,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     } else {
                         tier_gap_code = (u8)(ranking_tier_2 <= ranking_tier ? 0 : -1);
                     }
-                    s8 override_home_goals = match->field_47;
+                    s8 override_home_goals = match->home_extra_time_goals;
                     if (override_home_goals == -1) {
                         home_goals = match->home_goals;
                     } else {
@@ -100,7 +100,7 @@ void FifaRankings::add_match_ranking_points(MatchFixture *match)
                     if (override_home_goals == -1) {
                         away_goals = match->away_goals;
                     } else {
-                        away_goals = match->field_48;
+                        away_goals = match->away_extra_time_goals;
                     }
                     match_competition = match->competition;
                     if (match_competition->id == FIFA_WORLD_CUP) {

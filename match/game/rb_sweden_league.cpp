@@ -29,21 +29,21 @@ s32 RbSwedenLeague::is_sweden_league_near_ban(s32 record, s32 out_count, s32 out
 }
 
 // fn_007e3a10 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_sweden_league(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_sweden_league(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_finnish_cup_rules_rb_sweden_league_text_1;
-    self->field_4 = 1;
-    self->field_5 = 0x26;
+    self->book_name = construct_finnish_cup_rules_rb_sweden_league_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x26;
     self->field_6 = 0x0a;
     u32 value = TURKEY;
     self->nation_id = value;
     value = EUROPE;
     self->continent_id = value;
-    self->field_20 = 0x26;
-    self->field_1f = 0x25;
-    self->field_21 = 1;
+    self->second_book_id = 0x26;
+    self->domestic_book_id = 0x25;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

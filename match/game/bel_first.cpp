@@ -62,9 +62,9 @@ BelgianFirstDivisionObject::BelgianFirstDivisionObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 4;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->rule_book_index = 4;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -345,7 +345,7 @@ u32 League::pick_league_clubs_bel_first()
     }
     allocated = self->get_prize_pool(0x4e20);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0xc350, 0);
     return 1;
 }
@@ -363,7 +363,7 @@ u32 BelFirst::set_up_rules()
     base[0xc2] = 3;
     base[0xc3] = 1;
     base[0xc4] = 2;
-    ((League *)base)->field_ab = 0;
+    ((League *)base)->match_rule_flags = 0;
     ((League *)base)->field_db = 0;
     base[0xc5] = 3;
     base[0xc6] = 1;
@@ -379,7 +379,7 @@ u32 BelFirst::set_up_rules()
     ((League *)base)->lower_division_id = global_value;
     vtable = (u8 *)((League *)base)->vtable;
     base[0x42] = 1;
-    ((League *)base)->field_d9 = 0x43;
+    ((League *)base)->table_rule_flags = 0x43;
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
     ((League *)base)->fixture_list = result;
     return 1;
@@ -400,7 +400,7 @@ void League::start_new_season_bel_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     apply_promotion_and_relegation();
     ((T *)this)->split_second_division();

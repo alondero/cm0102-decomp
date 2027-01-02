@@ -236,20 +236,20 @@ void *EngFaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *extra_days, 
         } else {
             set_round_day((s32)pvVar2, 0, 9, 9, 0, 5, (s32)self->year);
             set_round_dates_with_time((s32)pvVar2, 0, 0x10, 9, 0, 5, 1, (s32)self->year, 0);
-            pvVar2->field_7 = 0xdc;
-            pvVar2->field_9 = 0;
+            pvVar2->round_name_id = 0xdc;
+            pvVar2->round_number = 0;
             pvVar2->field_b = 0;
-            pvVar2->field_d = 0;
-            pvVar2->field_17 = 4;
+            pvVar2->match_rule_flags = 0;
+            pvVar2->fixture_priority = 4;
             pvVar2->team_count = 0x38;
             pvVar2->tie_count = 0x1c;
-            pvVar2->field_1c = 0x38;
-            pvVar2->field_f = 3;
+            pvVar2->new_entrant_count = 0x38;
+            pvVar2->replay_rule_flags = 3;
             pvVar2->field_13 = 0;
-            pvVar2->field_1e = 0;
-            pvVar2->field_20 = 1;
-            pvVar2->field_21 = 0;
-            pvVar2->field_22 = 10;
+            pvVar2->first_entrant_index = 0;
+            pvVar2->max_replays = 1;
+            pvVar2->leg_count = 0;
+            pvVar2->replay_delay_days = 10;
             *(u32 *)((u32)pvVar2 + 0x5c) = 0;
             *(u32 *)((u32)pvVar2 + 0x60) = 10000;
             *(u32 *)((u32)pvVar2 + 100) = 0;
@@ -287,9 +287,9 @@ void *EngFaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *extra_days, 
                 *(u16 *)((u32)pvVar2 + 0xec) = 0;
                 *(u16 *)((u32)pvVar2 + 0xee) = 0;
             } else {
-                *(s16 *)((u32)pvVar2 + 0xe8) = self->field_b3 * 6 + 0x28;
-                *(s16 *)((u32)pvVar2 + 0xea) = self->field_b3 * 3 + 0x14;
-                *(s16 *)((u32)pvVar2 + 0xec) = self->field_b3 * 6;
+                *(s16 *)((u32)pvVar2 + 0xe8) = self->english_holder_count * 6 + 0x28;
+                *(s16 *)((u32)pvVar2 + 0xea) = self->english_holder_count * 3 + 0x14;
+                *(s16 *)((u32)pvVar2 + 0xec) = self->english_holder_count * 6;
                 *(u16 *)((u32)pvVar2 + 0xee) = 0x6c;
             }
             *(u8 *)((u32)pvVar2 + 0xf0) = 1;
@@ -313,10 +313,10 @@ void *EngFaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *extra_days, 
                 *(u16 *)((u32)pvVar2 + 0x154) = 0x2b;
                 *(u16 *)((u32)pvVar2 + 0x156) = 0x6c;
             } else {
-                *(s16 *)((u32)pvVar2 + 0x150) = (0x10 - self->field_b3) * 4;
-                *(s16 *)((u32)pvVar2 + 0x152) = (0x10 - self->field_b3) * 2;
-                *(s16 *)((u32)pvVar2 + 0x154) = self->field_b3 * -7 + 0x2c;
-                *(s16 *)((u32)pvVar2 + 0x156) = (self->field_b3 + 0x12) * 6;
+                *(s16 *)((u32)pvVar2 + 0x150) = (0x10 - self->english_holder_count) * 4;
+                *(s16 *)((u32)pvVar2 + 0x152) = (0x10 - self->english_holder_count) * 2;
+                *(s16 *)((u32)pvVar2 + 0x154) = self->english_holder_count * -7 + 0x2c;
+                *(s16 *)((u32)pvVar2 + 0x156) = (self->english_holder_count + 0x12) * 6;
             }
             *(u8 *)((u32)pvVar2 + 0x158) = 1;
             *(u8 *)((u32)pvVar2 + 0x159) = 1;
@@ -331,8 +331,8 @@ void *EngFaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *extra_days, 
             *(u16 *)((u32)pvVar2 + 0x1ab) = 0;
             *(u16 *)((u32)pvVar2 + 0x1ad) = 0;
             *(u8 *)((u32)pvVar2 + 0x1b7) = 4;
-            *(s16 *)((u32)pvVar2 + 0x1b8) = (0x10 - self->field_b3) * 2;
-            *(s16 *)((u32)pvVar2 + 0x1ba) = 0x10 - self->field_b3;
+            *(s16 *)((u32)pvVar2 + 0x1b8) = (0x10 - self->english_holder_count) * 2;
+            *(s16 *)((u32)pvVar2 + 0x1ba) = 0x10 - self->english_holder_count;
             *(u16 *)((u32)pvVar2 + 0x1bc) = 0;
             *(u16 *)((u32)pvVar2 + 0x1af) = 3;
             *(u32 *)((u32)pvVar2 + 0x1b3) = 0;
@@ -352,10 +352,10 @@ void *EngFaCup::get_round_schedule(s8 stage, u16 *round_count, u16 *extra_days, 
             *(u8 *)((u32)pvVar2 + 0x21f) = 4;
             *(u16 *)((u32)pvVar2 + 0x220) = 0x10;
             *(u16 *)((u32)pvVar2 + 0x222) = 8;
-            *(s16 *)((u32)pvVar2 + 0x224) = (s16)self->field_b3;
+            *(s16 *)((u32)pvVar2 + 0x224) = (s16)self->english_holder_count;
             *(u16 *)((u32)pvVar2 + 0x217) = 3;
             *(u32 *)((u32)pvVar2 + 0x21b) = 0;
-            *(s16 *)((u32)pvVar2 + 0x226) = (s16)(self->team_count - (s16)self->field_b3);
+            *(s16 *)((u32)pvVar2 + 0x226) = (s16)(self->team_count - (s16)self->english_holder_count);
             *(u8 *)((u32)pvVar2 + 0x228) = 1;
             *(u8 *)((u32)pvVar2 + 0x229) = 1;
             *(u8 *)((u32)pvVar2 + 0x22a) = 10;
@@ -1126,7 +1126,7 @@ extern "C" s32 abs(s32);
 
 s32 EngFaCup::load_extra_data(char *file)
 {
-    read_file((s32)&this->field_b3, 1, 1, file);
+    read_file((s32)&this->english_holder_count, 1, 1, file);
     read_file((s32)&this->field_b4, 1, 1, file);
     if (abs(save_version) > 0x3e001) {
         read_file((s32)&this->field_b2, 1, 1, file);
@@ -1139,7 +1139,7 @@ s32 EngFaCup::load_extra_data(char *file)
 // fn_005708a0 exact
 void EngFaCup::save_extra_data(char *file)
 {
-    write_file((s32)&this->field_b3, 1, 1, file);
+    write_file((s32)&this->english_holder_count, 1, 1, file);
     write_file((s32)&this->field_b4, 1, 1, file);
     write_file((s32)&this->field_b2, 1, 1, file);
 }

@@ -63,15 +63,15 @@ GreekSuperCupObject::GreekSuperCupObject(u16 year, u32 competition)
     u32 scratch[130];
     self->year = year;
     self->competition_id = competition;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->stage_count = 0;
     self->current_stage = 0xffffffffu;
-    self->field_42 = 1;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0x20;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0x20;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -86,7 +86,7 @@ GreekSuperCupObject::GreekSuperCupObject(u16 year, u32 competition)
         }
         return;
     }
-    self->field_a3 = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (s32)&self->field_3a, 0);
+    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         {
             char file_name_1[256];
@@ -224,22 +224,22 @@ RoundScheduleTable *GreSuper::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_day((s32)rounds, 0, 5, 6, 0, 5, this->year);
             set_round_dates_with_time((s32)rounds, 0, 2, 7, 0, 2, 2, this->year, 4);
             rounds->team_count = 2;
-            rounds->field_1c = 2;
-            rounds->field_7 = 0;
-            rounds->field_9 = 0;
-            rounds->field_b = 0;
-            rounds->field_d = 3;
-            rounds->field_17 = 6;
+            rounds->new_entrant_count = 2;
+            rounds->round_name_id = 0;
+            rounds->round_number = 0;
+            rounds->draw_flags = 0;
+            rounds->match_flags = 3;
+            rounds->fixture_priority = 6;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
-            rounds->field_11 = 0;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_21 = 1;
-            rounds->field_22 = 0;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->replay_match_flags = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->leg_count = 1;
+            rounds->second_leg_gap_days = 0;
+            rounds->appearance_money = 0;
+            rounds->winner_prize = 0;
+            rounds->loser_prize = 0;
             return rounds;
         }
     }
@@ -283,10 +283,10 @@ u32 GreSuper::select_super_cup_entrants()
             return 0;
         }
     }
-    this->entry_records->field_4 = 0;
-    this->entry_records->field_5 = 0;
-    this->entry_records->field_a = 0;
-    this->entry_records->field_b = 0;
+    this->entry_records->seeding = 0;
+    this->entry_records->finishing_place = 0;
+    this->entry_records->second_seeding = 0;
+    this->entry_records->second_finishing_place = 0;
     return 1;
 }
 

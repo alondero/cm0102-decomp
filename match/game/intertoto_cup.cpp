@@ -248,7 +248,7 @@ fn_006331c0::~fn_006331c0()
 }
 
 // fn_00633290 exact
-u32 Cup::record_match_result_intertoto_cup(Fixture *input, Block145 *argument)
+u32 Cup::record_match_result_intertoto_cup(Fixture *input, MatchAttendance *argument)
 {
     Cup *self = this;
     s8 b;
@@ -482,7 +482,7 @@ void Cup::start_new_season_intertoto_cup()
     CompStats *statistics;
     char *entrants;
     entrants = (char *)this->entrants;
-    this->field_4c = 0;
+    this->is_season_recorded = 0;
     if (entrants != 0) {
         free_memory((s32)entrants);
         this->entrants = 0;
@@ -565,12 +565,12 @@ s32 IntertotoCup::award_club_outcome(Club *club, s8 outcome, s32 stage, s32 roun
         s16 fixture_round = fixture->round_number;
         s16 next_round = fixture_round + 1;
         if (next_round < round_total) {
-            staff_records->add_club_achievement(club, this->competition, fixture->field_32, *(s16 *)(this->field_a3 + next_round * 104 + 7), (s8)(fixture_round * 99 / (round_total - 1) + 1));
+            staff_records->add_club_achievement(club, this->competition, fixture->stage_name_id, *(s16 *)(this->field_a3 + next_round * 104 + 7), (s8)(fixture_round * 99 / (round_total - 1) + 1));
             return 0;
         }
     } else {
         if (outcome == -1 || outcome == 2) {
-            staff_records->record_monthly_award(club, this->competition, 0, fixture->field_30, here::interpolate_percentage(20, 80, fixture->round_number, this->round_count));
+            staff_records->record_monthly_award(club, this->competition, 0, fixture->round_name_id, here::interpolate_percentage(20, 80, fixture->round_number, this->round_count));
             club->euro_flag = -1;
         }
     }
@@ -607,10 +607,10 @@ s8 Cup::update_for_date_intertoto_cup(s32 date, s32 news)
                             *(s32 *)entry_slot = *(s32 *)entrant_slot;
                             *(s8 *)(entry_slot + 4) = 0;
                             *(s8 *)(entry_slot + 5) = 0;
-                            *(s32 *)((s32)uefa_cup_comp->entry_records + uefa_cup_comp->field_36 * 6) = *(s32 *)entry_slot;
+                            *(s32 *)((s32)uefa_cup_comp->entry_records + uefa_cup_comp->entrant_record_count * 6) = *(s32 *)entry_slot;
                             flag_set = 1;
-                            *(s8 *)((s32)uefa_cup_comp->entry_records + uefa_cup_comp->field_36 * 6 + 4) = 4;
-                            uefa_cup_comp->field_36 += 1;
+                            *(s8 *)((s32)uefa_cup_comp->entry_records + uefa_cup_comp->entrant_record_count * 6 + 4) = 4;
+                            uefa_cup_comp->entrant_record_count += 1;
                         }
                         count++;
                     } while (count < this->team_count);

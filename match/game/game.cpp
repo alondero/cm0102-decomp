@@ -133,7 +133,7 @@ u32 update_all_competitions(s8 flag)
             table = (char *)competition_objects;
             u32 receiver = ((u32 *)table)[index];
             if (receiver != 0) {
-                Block42 *vtable = (Block42 *)*(u32 *)receiver;
+                VirtualTable *vtable = (VirtualTable *)*(u32 *)receiver;
                 method = (u32 (__fastcall *)(u32, u32, s32))vtable->field_14;
                 ((V14_0 *)receiver)->call((u32)&game_date, (s32)flag);
             }
@@ -1732,7 +1732,7 @@ void update_all_persons_daily()  // fn_005ce2d0
                         } else if (club == 0) {
                             goto go_on_31;
                         }
-                        if (((T *)injury_manager)->get_current_injury(person) == 0 || ((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->field_2c <= 30) {
+                        if (((T *)injury_manager)->get_current_injury(person) == 0 || ((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->days_remaining <= 30) {
                             if (contract_3 != 0) {
                                 if (((Bits0_4 *)(*(s32 *)person * 79 + person_contract_index + 11))->field == 0 && (*(s16 *)(player + 11) > 0x1676 && *(s32 *)(contract_3 + 69) != 0 || ((Bits0_1 *)(contract_3 + 78))->field != 0) && random_below(20) == 0) {
                                     if (((Bits0_1 *)(contract_3 + 78))->field != 0) {
@@ -2187,7 +2187,7 @@ void update_all_persons_daily()  // fn_005ce2d0
                                     job_for_listing = *(s8 *)(person + 61);
                                     if (job_for_listing != 12 && job_for_listing != 8 && job_for_listing != 6 && job_for_listing != 9) {
                                         injury_manager_check = injury_manager;
-                                        if (injury_manager_check != 0 && ((T *)injury_manager_check)->get_injury_state(person) == 2 && ((T *)injury_manager)->get_current_injury(person) != 0 && ((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->field_2c > 14) {
+                                        if (injury_manager_check != 0 && ((T *)injury_manager_check)->get_injury_state(person) == 2 && ((T *)injury_manager)->get_current_injury(person) != 0 && ((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->days_remaining > 14) {
                                             ((T *)contract_3)->clear_complaint(16);
                                             goto go_on_31;
                                         }
@@ -2344,7 +2344,7 @@ void update_all_persons_daily()  // fn_005ce2d0
                                             *(Words2 *)(*(u8 (*)[8])(whole_frame + 60)) = *(Words2 *)(u32)&(((T *)(contract_3 + 37))->add_days_to_date((s16)(*(s8 *)(person + 89) * 20 + 250)));
                                             if (date_earlier((u32)(*(u8 (*)[8])(whole_frame + 60)), (u32)game_date) != 0 && (s8)(~*(s32 *)(contract_3 + 69) & 1) != 0 && has_contract_status_flags(person, 0) == 0 && (s8)(*(s8 *)(contract_3 + 79) & 240) != 112 && random_below(50) == 0) {
                                                 current_injury_manager = injury_manager;
-                                                if ((current_injury_manager == 0 || ((T *)current_injury_manager)->get_current_injury(person) == 0 || ((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->field_2c <= 60) && ((T *)all_transfers)->get_agreed_future_move(person, 0) == 0 && ((T *)all_transfers)->is_player_listed(person) == 0) {
+                                                if ((current_injury_manager == 0 || ((T *)current_injury_manager)->get_current_injury(person) == 0 || ((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->days_remaining <= 60) && ((T *)all_transfers)->get_agreed_future_move(person, 0) == 0 && ((T *)all_transfers)->is_player_listed(person) == 0) {
                                                     may_offer_new_contract = 1;
                                                 } else {
                                                     may_offer_new_contract = 0;
@@ -3694,7 +3694,7 @@ void update_all_persons_daily()  // fn_005ce2d0
                                     hurt_by_injury = 0;
                                     if (((T *)injury_check_manager)->get_current_injury(person) != 0) {
                                         hurt_by_injury = 0;
-                                        if (random_below(((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->field_2c) > 30) {
+                                        if (random_below(((PlayerInjury *)(((T *)injury_manager)->get_current_injury(person)))->days_remaining) > 30) {
                                             result_3 = random_below(-5);
                                             if (random_below(10) == 0) {
                                                 result_12 -= random_below(2);
@@ -4373,7 +4373,7 @@ void run_daily_season_updates()
         s32 entry_offset = entry * 9;
         Block151 *record = (Block151 *)((u32)nation_season_table + entry_offset * 8);
         if (game_date.day == *(u16 *)((u32)nation_award_days + entry_offset * 8)) {
-            s32 season_nation = record->field_0;
+            s32 season_nation = record->nation;
             if (season_nation == 0 || *(s8 *)(season_nation + 284) != 0) {
                 s16 game_year_2 = record->field_35;
                 if (game_year_2 != game_year) {
@@ -4400,7 +4400,7 @@ void run_daily_season_updates()
                 ScheduledMatch *competition = (ScheduledMatch *)((s32 *)record->field_10)[index];
                 if (competition != 0 && ((Vc_0 *)competition)->call() != 0 && ((V2c_1 *)competition)->call() == 0) {
                     ScheduledMatch *fixture = competition;
-                    if (has_club_league_table(competition->field_4->id) != 0) {
+                    if (has_club_league_table(competition->league_competition->id) != 0) {
                         do {
                             update_match_attendance(fixture);
                             s32 away_club_index = (s32)fixture->away_club;
@@ -4411,7 +4411,7 @@ void run_daily_season_updates()
                         } while (fixture != 0);
                     }
                     ((V8_2 *)competition)->call();
-                    discipline_manager->update_competition_body(competition->field_4);
+                    discipline_manager->update_competition_body(competition->league_competition);
                     game_date_2 = (Club *)*(s32 *)&game_date;
                     person = game_date_second_word;
                     *(s32 *)&frame__0 = (s32)game_date_2;
@@ -4697,7 +4697,7 @@ void update_match_attendance(ScheduledMatch *fixture)
     } else {
         away_competition_object = 0;
     }
-    fixture_competition = fixture->field_4;
+    fixture_competition = fixture->league_competition;
     comp_stats = fixture->field_8;
     if (fixture_competition != 0 && fixture_competition->nation != 0) {
         nation_id = fixture_competition->nation->id;
@@ -4723,12 +4723,12 @@ void update_match_attendance(ScheduledMatch *fixture)
         for (i = 0; i < *(s32 *)out_count; i++) {
             club_form = (ClubForm *)(*(s32 *)&out_count[4] + i * 118);
             club = &clubs[club_form->field_0];
-            if ((s8)club_form->field_73 == 1 && ((V98_0 *)fixture)->call() == 0) {
-                value_35 = club_form->field_72 - club_form->field_73 + 1;
+            if ((s8)club_form->best_possible_position == 1 && ((V98_0 *)fixture)->call() == 0) {
+                value_35 = club_form->worst_possible_position - club_form->best_possible_position + 1;
                 if (value_35 < 0) {
                     value_35 = 0;
                 }
-                opening_competition_reputation = fixture->field_4->reputation;
+                opening_competition_reputation = fixture->league_competition->reputation;
                 if (club->owns_stadium != 0) {
                     attendance_increase = (double)(opening_competition_reputation * 200 + value_35 * 200);
                 } else {
@@ -4736,13 +4736,13 @@ void update_match_attendance(ScheduledMatch *fixture)
                 }
             } else {
                 if (((V98_0 *)fixture)->call() == 0) {
-                    value_33 = club_form->field_73;
+                    value_33 = club_form->best_possible_position;
                     if (value_33 < 3) {
-                        value_32 = club_form->field_72 - value_33 + 1;
+                        value_32 = club_form->worst_possible_position - value_33 + 1;
                         if (value_32 < 0) {
                             value_32 = 0;
                         }
-                        early_competition_reputation = fixture->field_4->reputation;
+                        early_competition_reputation = fixture->league_competition->reputation;
                         if (club->owns_stadium != 0) {
                             attendance_increase = (double)(early_competition_reputation * 125 + value_32 * 125);
                             goto go_on_5;
@@ -4751,9 +4751,9 @@ void update_match_attendance(ScheduledMatch *fixture)
                         goto go_on_5;
                     }
                 }
-                if (((V98_0 *)fixture)->call() != 0 && club_form->field_73 <= fixture->field_be) {
+                if (((V98_0 *)fixture)->call() != 0 && club_form->best_possible_position <= fixture->field_be) {
                     if (home_competition_object != 0) {
-                        home_reputation_gap = *(s16 *)(*(s32 *)(home_competition_object + 4) + 105) - fixture->field_4->reputation;
+                        home_reputation_gap = *(s16 *)(*(s32 *)(home_competition_object + 4) + 105) - fixture->league_competition->reputation;
                         if (home_reputation_gap < 1) {
                             home_reputation_gap = 1;
                         }
@@ -4790,29 +4790,29 @@ void update_match_attendance(ScheduledMatch *fixture)
                 }
                 value_26 = fixture->field_bf;
                 if (value_26 != 0) {
-                    value_23 = club_form->field_73;
+                    value_23 = club_form->best_possible_position;
                     if (value_23 <= value_26) {
-                        value_22 = club_form->field_72 - value_23;
+                        value_22 = club_form->worst_possible_position - value_23;
                         if (value_22 > 0) {
                             value_21 = value_22;
-                            bonus_competition_reputation = fixture->field_4->reputation;
+                            bonus_competition_reputation = fixture->league_competition->reputation;
                             if (club->owns_stadium != 0) {
                                 *(s32 *)&out_count[8] = bonus_competition_reputation * value_21 * 75;
                                 random_roll = random_below((s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]));
-                                *(s32 *)&out_count[8] = fixture->field_4->reputation * value_21 * 75;
+                                *(s32 *)&out_count[8] = fixture->league_competition->reputation * value_21 * 75;
                                 owned_stadium_base_bonus = *(s32 *)&out_count[8];
                                 *(s32 *)&out_count[8] = random_roll;
                                 club->attendance += *(s32 *)&out_count[8] + (s32)((double)owned_stadium_base_bonus * *(double *)&out_count[12]);
                             } else {
                                 *(s32 *)&out_count[8] = bonus_competition_reputation * value_21 * 25;
                                 result = random_below((s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]));
-                                *(s32 *)&out_count[8] = fixture->field_4->reputation * value_21 * 10;
+                                *(s32 *)&out_count[8] = fixture->league_competition->reputation * value_21 * 10;
                                 value_20 = *(s32 *)&out_count[8];
                                 *(s32 *)&out_count[8] = result;
                                 club->attendance += *(s32 *)&out_count[8] + (s32)((double)value_20 * *(double *)&out_count[12]);
                             }
                         } else {
-                            value_19 = fixture->field_4->reputation * 25;
+                            value_19 = fixture->league_competition->reputation * 25;
                             if (club->owns_stadium != 0) {
                                 *(s32 *)&out_count[8] = value_19 * 2;
                                 level_random_range = (double)*(s32 *)&out_count[8];
@@ -4830,9 +4830,9 @@ void update_match_attendance(ScheduledMatch *fixture)
                         goto go_on_6;
                     }
                 }
-                if (((V9c_1 *)fixture)->call() != 0 && club_form->field_73 > fixture->field_3e - fixture->field_c1) {
+                if (((V9c_1 *)fixture)->call() != 0 && club_form->best_possible_position > fixture->field_3e - fixture->field_c1) {
                     if (away_competition_object != 0) {
-                        away_reputation_gap = *(s16 *)(away_competition_object[1] + 105) - fixture->field_4->reputation;
+                        away_reputation_gap = *(s16 *)(away_competition_object[1] + 105) - fixture->league_competition->reputation;
                         if (away_reputation_gap > -1) {
                             away_reputation_gap = -1;
                         }
@@ -4872,16 +4872,16 @@ void update_match_attendance(ScheduledMatch *fixture)
                     }
                     goto go_on_6;
                 }
-                value_8 = club_form->field_72 - club_form->field_73 + 1;
+                value_8 = club_form->worst_possible_position - club_form->best_possible_position + 1;
                 if (value_8 <= 0) {
-                    small_club_competition_reputation = fixture->field_4->reputation;
+                    small_club_competition_reputation = fixture->league_competition->reputation;
                     if (club->reputation <= (s16)(small_club_competition_reputation * 500)) {
                         *(s32 *)&out_count[8] = small_club_competition_reputation * value_8 * 5;
                         random_range = (double)*(s32 *)&out_count[8];
                         goto go_on_3;
                     }
                 }
-                range_competition_reputation = fixture->field_4->reputation;
+                range_competition_reputation = fixture->league_competition->reputation;
                 value_7 = value_8;
                 if (club->owns_stadium != 0) {
                     *(s32 *)&out_count[8] = range_competition_reputation * value_7 * 10;
@@ -4897,7 +4897,7 @@ void update_match_attendance(ScheduledMatch *fixture)
                     *(s32 *)&out_count[8] = club_form->field_6 / form_divisor + club->attendance * 4;
                     club->attendance = (s32)((double)*(s32 *)&out_count[8] * 0.2);
                 }
-                floor_competition_reputation = fixture->field_4->reputation;
+                floor_competition_reputation = fixture->league_competition->reputation;
                 if (floor_competition_reputation < 5) {
                     *(s32 *)&out_count[8] = floor_competition_reputation * 250;
                     reputation_attendance_floor = (s32)((double)*(s32 *)&out_count[8] * *(double *)&out_count[12]);
@@ -4919,7 +4919,7 @@ void update_match_attendance(ScheduledMatch *fixture)
                     club->max_attendance = reputation_attendance_floor;
                 }
                 go_on_4:;
-                cap_competition_reputation = fixture->field_4->reputation;
+                cap_competition_reputation = fixture->league_competition->reputation;
                 if (cap_competition_reputation > 12) {
                     reputation_attendance_cap = cap_competition_reputation * 0x1388;
                 } else if (cap_competition_reputation > 7) {

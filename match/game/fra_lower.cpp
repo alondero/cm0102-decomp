@@ -87,7 +87,7 @@ FrenchLowerDivisionObject::FrenchLowerDivisionObject(s16 year)
     s32 division_offset = division_id * 27;
     self->stage = 0;
     Competition *competition_2 = (Competition *)(division_offset * 4 + (s32)competitions_2 - division_id);
-    self->field_50 = -1;
+    self->rule_book_index = -1;
     self->competition = competition_2;
     self->group_index = -1;
     self->current_stage = (Club *)-1;

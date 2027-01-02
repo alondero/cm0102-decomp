@@ -15,8 +15,8 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
     if (match != 0) {
         ground = match->stadium;
         if (ground != 0 && ground->is_covered == 0) {
-            roll = ((u16)match->match_day + (s32)match->field_10 + (s32)match->field_c + match->fixture_type) % 20;
-            if (weather->field_1 == 5) {
+            roll = ((u16)match->match_day + (s32)match->record_away_club + (s32)match->record_home_club + match->fixture_type) % 20;
+            if (weather->precipitation_kind == 5) {
                 temperature = weather->temperature;
                 if (temperature >= 1 && temperature < 29) {
                     if (ground->undersoil_heating != 0) {
@@ -31,9 +31,9 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
                     return 8;
                 }
             }
-            if (!(weather->field_1 != 1)) {
+            if (!(weather->precipitation_kind != 1)) {
                 temperature_two = weather->temperature;
-                if (!(temperature_two < weather->field_1 || temperature_two >= 29)) {
+                if (!(temperature_two < weather->precipitation_kind || temperature_two >= 29)) {
                     if (ground->undersoil_heating == 0) {
                         goto done;
                     }
@@ -49,7 +49,7 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
                     return 0;
                 }
             }
-            if (weather->field_1 == 2 || weather->field_1 == 3) {
+            if (weather->precipitation_kind == 2 || weather->precipitation_kind == 3) {
                 temperature_three = weather->temperature;
                 if (temperature_three >= 1 && temperature_three < 29) {
                     if (ground->undersoil_heating != 0) {
@@ -70,7 +70,7 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
                     return 0;
                 }
             }
-            if (weather->field_1 == 4) {
+            if (weather->precipitation_kind == 4) {
                 temperature_four = weather->temperature;
                 if (temperature_four >= 1 && temperature_four < 29) {
                     if (ground->undersoil_heating != 0) {
@@ -89,7 +89,7 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
                 }
             }
             temperature_five = weather->temperature;
-            if (temperature_five < 1 && (weather->field_1 == 1 || weather->field_1 == 8)) {
+            if (temperature_five < 1 && (weather->precipitation_kind == 1 || weather->precipitation_kind == 8)) {
                 if (ground->undersoil_heating != 0) {
                     return 2;
                 }
@@ -102,7 +102,7 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
                 }
                 return 16;
             }
-            if (weather->field_1 == 9) {
+            if (weather->precipitation_kind == 9) {
                 if (ground->undersoil_heating != 0 && ground->capacity > 0x7530) {
                     goto done;
                 }
@@ -114,7 +114,7 @@ u8 Weather::get_pitch_condition(MatchWeather *weather, MatchFixture *match)
                 }
                 return 32;
             }
-            if (weather->field_1 == 0 && temperature_five >= 29) {
+            if (weather->precipitation_kind == 0 && temperature_five >= 29) {
                 if (ground->capacity > 0x88b8) {
                     return 4;
                 }
@@ -336,9 +336,9 @@ WelshCupObject::WelshCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_50 = 0x28;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->discipline_rules_id = 0x28;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }

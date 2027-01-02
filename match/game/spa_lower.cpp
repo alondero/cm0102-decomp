@@ -65,7 +65,7 @@ SpanishLowerDivisionObject::SpanishLowerDivisionObject(u16 arg)
     u32 *self = (u32 *)this;
     ((League *)self)->year = arg;
     self[1] = (u32)&competitions[(u32)SPANISH_LOWER_DIVISION];
-    ((League *)self)->field_50 = -1;
+    ((League *)self)->rule_book_index = -1;
     if (!((League *)self)->load_stored_league(1)) {
         ((League *)self)->group_index = -1;
         self[12] = 0xffffffffu;
@@ -831,7 +831,7 @@ u32 SpaLower::set_up_rules()
     ((League *)base)->higher_division_id = global_value;
     base[0x4a] = 3;
     ((League *)base)->lower_division_id = 0xffffffffu;
-    ((League *)base)->field_d9 = 0x43;
+    ((League *)base)->table_rule_flags = 0x43;
     base[0x49] = 7;
     LeagueFixtureDate *call_result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = call_result;
@@ -848,7 +848,7 @@ void League::start_new_season_spa_lower()
     char unused_2[256];
     CompStats *stats;
     char *block;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     block = (char *)this->fixture_list;
     if (block != 0) {

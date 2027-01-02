@@ -38,10 +38,10 @@ s8 BrazilRules::is_transfer_blocked_european_awards(Person *person, MatchFixture
             return get_signing_block_reason(person, offer);
         }
         if (competition == INTER_TOTO_CUP) {
-            if (here::strip_stage_code_digit(offer->field_30) != 150) {
+            if (here::strip_stage_code_digit(offer->round_name_id) != 150) {
                 return get_signing_block_reason(person, offer);
             }
-        } else if (here::strip_stage_code_digit(offer->field_30) == 230 || here::strip_stage_code_digit(offer->field_30) == 160) {
+        } else if (here::strip_stage_code_digit(offer->round_name_id) == 230 || here::strip_stage_code_digit(offer->round_name_id) == 160) {
             return 0;
         }
         if ((s8)(person->squad_selected_for - 2) != 0) {

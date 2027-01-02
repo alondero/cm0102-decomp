@@ -333,7 +333,7 @@ u32 T::matches_index_entry(s32 index, s32 first_club, s32 second_club, s16 day, 
 }
 
 // fn_00729600 exact
-u32 MatchStats::read_match_stats_record(Club *index, TacticsScreens2 *buffer)
+u32 MatchStats::read_match_stats_record(Club *index, MatchReportSheet *buffer)
 {
     MatchStats *self = this;
     char scratch[512];
@@ -437,7 +437,7 @@ u32 MatchStats::write_match_stats_record(MatchFixture *fixture, char *record, s3
         REPORT_ERROR(match_stats_source, 370);
         return 0;
     }
-    s32 slot = (s32)fixture->field_8;
+    s32 slot = (s32)fixture->match_record_index;
     if (slot != -1) {
         if (seek_in_file((s32)file, slot * 3450, 0) != 0) {
             REPORT_ERROR(match_stats_source, 383);
@@ -451,7 +451,7 @@ u32 MatchStats::write_match_stats_record(MatchFixture *fixture, char *record, s3
             close_file((s32)file);
             return 0;
         }
-        fixture->field_8 = (Club *)this->next_slots[group];
+        fixture->match_record_index = (Club *)this->next_slots[group];
         s32 slot_number = this->next_slots[group] += 1;
         if (slot_number == (group + 1) * this->capacity / 4) {
             this->next_slots[group] = slot_number - this->capacity / 4;
@@ -463,9 +463,9 @@ u32 MatchStats::write_match_stats_record(MatchFixture *fixture, char *record, s3
         return 0;
     }
     close_file((s32)file);
-    s32 index_entry = (s32)this->index_entries + (s32)fixture->field_8 * 12;
-    *(s32 *)index_entry = (s32)fixture->field_c;
-    *(s32 *)(index_entry + 4) = (s32)fixture->field_10;
+    s32 index_entry = (s32)this->index_entries + (s32)fixture->match_record_index * 12;
+    *(s32 *)index_entry = (s32)fixture->record_home_club;
+    *(s32 *)(index_entry + 4) = (s32)fixture->record_away_club;
     *(s16 *)(index_entry + 8) = fixture->match_day;
     *(s16 *)(index_entry + 10) = fixture->match_year;
     return 1;
@@ -713,8 +713,8 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         REPORT_ERROR(match_stats_source, 709);
         return 0;
     }
-    record->home_club_id = match->fixture->field_c;
-    record->away_club_id = match->fixture->field_10;
+    record->home_club_id = match->fixture->record_home_club;
+    record->away_club_id = match->fixture->record_away_club;
     record->field_8 = match->fixture->match_day;
     zones_left = 5;
     record->field_a = match->fixture->match_year;
@@ -749,7 +749,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         record->field_40 = -1;
     }
     record->current_minute = match->match_clock / 11;
-    record->field_4f = match->period_end_clock;
+    record->period_end_clock = match->period_end_clock;
     record->field_51 = match->field_8ed2;
     record->field_4c = match->match_mode;
     match_period = match->match_period;
@@ -763,14 +763,14 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         record->gate_takings = finance_manager->get_match_takings(match->fixture, record->attendance);
     }
     commentary = match->commentary;
-    if (commentary != 0 && commentary->field_6 > 0) {
+    if (commentary != 0 && commentary->archived_event_count > 0) {
         event_minute_target = (s8 *)((char *)record + 90);
         event_type_target = (s8 *)((char *)record + 89);
         event_side_target = (s8 *)((char *)record + 88);
         pointer_7 = &record->field_57;
         event_index = 0;
         do {
-            if ((s16)event_index >= 0 && (s16)event_index < commentary->field_6) {
+            if ((s16)event_index >= 0 && (s16)event_index < commentary->archived_event_count) {
                 commentary_event = (CommentaryEvent *)((s32)commentary + (s16)event_index * 14 + 1824);
             } else {
                 commentary_event = 0;
@@ -874,7 +874,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
             event_minute_target += 4;
             next_round:;
             event_index++;
-        } while (event_index < commentary->field_6);
+        } while (event_index < commentary->archived_event_count);
         if (stored_event_count > 0) {
             event_entry_pointer = (s32)&record->field_57;
             here::sort_array(event_entry_pointer, stored_event_count, 4, (u32)compare_media_responses);
@@ -897,14 +897,14 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         team_report = (Block94 *)((s32)record + team_index * 1573 + 287);
         team_match_stats = (Block131 *)(team_index * 54 + (s32)match + 0xf5bc);
         if (team_index == 0) {
-            value_17 = match->fixture->field_40;
+            value_17 = match->fixture->home_is_first_team;
             club = &clubs[(s32)record->home_club_id];
             is_reserve_side = value_17 == 0;
             if (value_17 == 0) {
                 goto go_on_5;
             }
         } else {
-            value_16 = match->fixture->field_41;
+            value_16 = match->fixture->away_is_first_team;
             club = &clubs[(s32)record->away_club_id];
             is_reserve_side = value_16 == 0;
             if (value_16 == 0) {
@@ -963,10 +963,10 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
             fixture = match->fixture;
             if ((s8)team_index != 0) {
                 shirt_club = fixture->away_club;
-                reserve = fixture->field_41 == 0;
+                reserve = fixture->away_is_first_team == 0;
             } else {
                 shirt_club = fixture->home_club;
-                reserve = fixture->field_40 == 0;
+                reserve = fixture->home_is_first_team == 0;
             }
             own_player_shirt = tactics_manager->find_captain_shirt(shirt_club, reserve, 0);
             team_report->field_34 = *(s8 *)((s32)match + own_player_shirt * 446 + (s8)team_index * 0x22d8 + 0x4796);
@@ -1006,21 +1006,21 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
         while (count_2 < 20) {
             if ((s8)uses_squad_numbers != 0) {
                 if (((Block66 *)match_player)->field_4 != 0) {
-                    shirt_number = abs(((T *)squad_numbers)->get_club_squad_number((s32)((Block66 *)match_player)->field_0, (s32)club));
+                    shirt_number = abs(((T *)squad_numbers)->get_club_squad_number((s32)((Block66 *)match_player)->person, (s32)club));
                     ((MatchReportPlayer *)report_player)->squad_number = shirt_number;
                     if ((s8)shirt_number == 0) {
-                        squad_numbers->give_free_squad_number(club, ((Block66 *)match_player)->field_0);
-                        ((MatchReportPlayer *)report_player)->squad_number = abs(((T *)squad_numbers)->get_club_squad_number((s32)((Block66 *)match_player)->field_0, (s32)club));
+                        squad_numbers->give_free_squad_number(club, ((Block66 *)match_player)->person);
+                        ((MatchReportPlayer *)report_player)->squad_number = abs(((T *)squad_numbers)->get_club_squad_number((s32)((Block66 *)match_player)->person, (s32)club));
                     }
                 } else {
                     ((MatchReportPlayer *)report_player)->squad_number = 0;
                 }
-            } else if (((Block66 *)match_player)->field_0 != 0) {
+            } else if (((Block66 *)match_player)->person != 0) {
                 ((MatchReportPlayer *)report_player)->squad_number = count_2 + 1;
             } else {
                 ((MatchReportPlayer *)report_player)->squad_number = 0;
             }
-            match_person = ((Block66 *)match_player)->field_0;
+            match_person = ((Block66 *)match_player)->person;
             if (match_person != 0) {
                 person_id = match_person->id;
             } else {
@@ -1040,7 +1040,7 @@ u32 MatchStats::build_match_record(MatchEng *match, MatchReport *record, s32 eve
                 *(s32 *)(report_player - 20) = *(s32 *)(match_player - 12);
                 *(s32 *)(report_player - 16) = *(s32 *)(match_player - 8);
                 *(s32 *)(report_player - 12) = *(s32 *)(match_player - 4);
-                person = ((Block66 *)match_player)->field_0;
+                person = ((Block66 *)match_player)->person;
                 if (person != 0) {
                     date_of_birth = &person->date_of_birth;
                 } else {

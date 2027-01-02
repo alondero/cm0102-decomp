@@ -62,7 +62,7 @@ SouthKoreanLeagueObject::SouthKoreanLeagueObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 42;
+    self->rule_book_index = 42;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -362,7 +362,7 @@ u32 League::collect_division_clubs_kor_league()
         return 0;
     }
     self->prize_pool = self->get_prize_pool(10000);
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     return 1;
 }
 
@@ -405,7 +405,7 @@ void League::start_new_season_kor_league()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Va4_0 *)this)->call();
     free_table(0);
     fixture_list = (char *)this->fixture_list;

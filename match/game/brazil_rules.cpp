@@ -68,7 +68,7 @@ void ArgentinaRules::refresh_own_award(TeamAward *award)
 {
     Finance *windows;
     windows = (Finance *)this->windows;
-    if ((s32)award == windows->field_0 || (s32)award == windows->field_14 || (s32)award == (s32)windows->field_28 || (s32)award == (s32)windows->field_38 || (s32)award == (s32)windows->field_48 || (s32)award == (s32)windows->field_58 || (s32)award == (s32)windows->field_68 || (s32)award == (s32)windows->field_78 || (s32)award == *(s32 *)&windows->field_88 || award == windows->field_98 || award == windows->field_a8 || award == windows->field_b8 || award == windows->field_c8 || award == windows->field_d8) {
+    if ((s32)award == windows->club_finance_records || (s32)award == windows->wage_limit || (s32)award == (s32)windows->placed_club_11 || (s32)award == (s32)windows->placed_club_15 || (s32)award == (s32)windows->placed_club_19 || (s32)award == (s32)windows->placed_club_23 || (s32)award == (s32)windows->placed_club_27 || (s32)award == (s32)windows->placed_club_31 || (s32)award == *(s32 *)&windows->field_88 || award == windows->field_98 || award == windows->field_a8 || award == windows->field_b8 || award == windows->field_c8 || award == windows->field_d8) {
         pick_team_of_week(award->division->id, award);
     }
 }
@@ -162,7 +162,7 @@ void BrazilRules::set_squad_limits(Competition *competition, SquadLimits *limits
 {
     memset((s32 *)limits, -1, 42);
     if (competition != 0 && competition->id != RESERVE) {
-        limits->field_2 = 2;
+        limits->max_foreign_players = 2;
     }
 }
 

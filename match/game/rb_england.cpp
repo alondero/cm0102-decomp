@@ -35,19 +35,19 @@ s32 RbEngland::is_england_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007dd400 exact
-RbArgentina *RbArgentina::construct_asia_rules_rb_england(u32 input)
+NationRuleBook *NationRuleBook::construct_asia_rules_rb_england(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_asia_rules_rb_england_text_1;
-    self->field_4 = 2;
-    self->field_5 = 1;
+    self->book_name = construct_asia_rules_rb_england_text_1;
+    self->scope_kind = 2;
+    self->rule_book_id = 1;
     self->field_6 = 0x0a;
     self->nation_id = 0xffffffffu;
     self->continent_id = EUROPE;
-    *(s8 *)&self->field_1f = -1;
-    *(s8 *)&self->field_20 = -1;
-    self->field_21 = 1;
+    *(s8 *)&self->domestic_book_id = -1;
+    *(s8 *)&self->second_book_id = -1;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

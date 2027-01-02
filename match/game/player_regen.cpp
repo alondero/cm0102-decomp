@@ -289,7 +289,7 @@ void PlayerRegen::collect_retiring_people()
                 }
                 if (i >= count) {
                     contract = contract_manager_2->find_contract(person);
-                    if (contract == 0 || contract->field_49 == 0) {
+                    if (contract == 0 || contract->wants_to_leave_confirmed == 0) {
                         if (decide_retirement(person, (PendingRetirement *)&retirement_record) != 0) {
                             add_retirement((PendingRetirement *)&retirement_record);
                         } else if (decide_unused_retirement(person, (PendingRetirement *)&retirement_record) != 0) {
@@ -328,7 +328,7 @@ void PlayerRegen::schedule_initial_retirements()
             s32 person_id = person->id;
             if (person_id < person_count - 16 && (s8)(((PersonContractIndex *)person_contract_index)[person_id].retirement_flags & 48) == 0) {
                 StaffContracts *contract = contract_manager_2->find_contract(person);
-                if ((contract == 0 || contract->field_49 == 0) && decide_initial_retirement(person, (PendingRetirement *)&o_frame_c) != 0) {
+                if ((contract == 0 || contract->wants_to_leave_confirmed == 0) && decide_initial_retirement(person, (PendingRetirement *)&o_frame_c) != 0) {
                     add_retirement((PendingRetirement *)&o_frame_c);
                 }
             }
@@ -1127,7 +1127,7 @@ s8 PlayerRegen::place_player_at_club(Person *person, Club *club)
     StaffContracts *contract_3 = contract_manager_2->find_contract(person);
     if (contract_3 != 0) {
         contract_3->set_demanded_wage((s32 *)person);
-        contract_3->field_3a = 0;
+        contract_3->squad_number = 0;
         if (is_managed_by_human(club, 1, 1, 0, 0) == 0) {
             u16 player_value = game_year + 5;
             if (contract_3->expiry_year > player_value) {
@@ -1300,7 +1300,7 @@ u8 PlayerRegen::decide_retirement(Person *person, PendingRetirement *retirement)
         } else if (player_data != 0) {
             goto otherwise;
         }
-        retirement->field_18 = 32;
+        retirement->reason = 32;
     } else {
         goto otherwise;
     }
@@ -1310,7 +1310,7 @@ again_2:;
     saved_retires = retire_flag;
     retires = retire_flag;
     retiring_id = person->id;
-    retirement->field_19 = 0;
+    retirement->is_announced = 0;
     retirement->person_id = retiring_id;
     person_club = person->club;
     if (person_club != 0) {
@@ -1320,10 +1320,10 @@ again_2:;
     }
     club = person->club;
     if (club == 0 && person->nation == 0) {
-        retirement->field_8 = *(s32 *)&game_date + 1;
-        retirement->field_a = game_year;
-        retirement->field_10 = *(s32 *)&game_date + 1;
-        retirement->field_12 = game_year;
+        retirement->announcement_day = *(s32 *)&game_date + 1;
+        retirement->announcement_year = game_year;
+        retirement->retirement_day = *(s32 *)&game_date + 1;
+        retirement->retirement_year = game_year;
         return retires;
     }
     if (club == 0) {
@@ -1344,12 +1344,12 @@ again_2:;
         } else {
             first_year = game_year;
         }
-        first_date_address = (s32)&retirement->field_8;
-        retirement->field_a = first_year;
+        first_date_address = (s32)&retirement->announcement_day;
+        retirement->announcement_year = first_year;
         *(s16 *)first_date_address = first_day;
         nation_offset = nation_slot * 72;
         second_day = random_below(30) + *(s16 *)((u32)nation_award_days + nation_offset);
-        second_date_address = (s32)&retirement->field_10;
+        second_date_address = (s32)&retirement->retirement_day;
         *(s16 *)second_date_address = second_day;
         if (second_day > 365) {
             *(s16 *)second_date_address = random_below(30);
@@ -1365,7 +1365,7 @@ again_2:;
                 second_year = game_year;
             }
         }
-        retirement->field_12 = second_year;
+        retirement->retirement_year = second_year;
         *(Words2 *)scratch_words = *(Words2 *)second_date_address;
         if (date_earlier((u32)scratch_words, first_date_address) != 0) {
             ((T *)second_date_address)->copy_date((u32)scratch_words, first_date_address);
@@ -1380,17 +1380,17 @@ again_2:;
     retire_day = random_below(20) + *(s32 *)&game_date;
     if (retire_day > 365) {
         early_year_day = random_below(10);
-        retirement->field_10 = early_year_day;
+        retirement->retirement_day = early_year_day;
         next_year = game_year + 1;
-        retirement->field_12 = next_year;
-        retirement->field_8 = early_year_day;
-        retirement->field_a = next_year;
+        retirement->retirement_year = next_year;
+        retirement->announcement_day = early_year_day;
+        retirement->announcement_year = next_year;
         return retire_flag;
     }
-    retirement->field_8 = retire_day;
-    retirement->field_a = game_year;
-    retirement->field_10 = retire_day;
-    retirement->field_12 = game_year;
+    retirement->announcement_day = retire_day;
+    retirement->announcement_year = game_year;
+    retirement->retirement_day = retire_day;
+    retirement->retirement_year = game_year;
     retires = saved_retires;
     return retires;
 otherwise:;
@@ -1402,7 +1402,7 @@ otherwise:;
         peak_age = 30;
     }
     if (age > peak_age) {
-        if (age > 33 && (contract == 0 || contract->field_45 != 0 && (player_data->attacker == 20 || player_data->attacking_midfielder == 20 || (s8)(contract->squad_status & 240) == 112))) {
+        if (age > 33 && (contract == 0 || contract->complaint_flags != 0 && (player_data->attacker == 20 || player_data->attacking_midfielder == 20 || (s8)(contract->squad_status & 240) == 112))) {
             peak_age--;
         }
         if (person->club != 0 && contract != 0) {
@@ -1422,32 +1422,32 @@ otherwise:;
         reputation = (s32)((1.0 - ((double)age - (double)peak_age_value) * 0.075) * (double)scratch_words[0]);
         if (age > 45) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (age > 34 && person->club == 0 && ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) > 65) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (age > peak_age + 2 && age > 31) {
-            if (contract != 0 && contract->field_3e > 5) {
+            if (contract != 0 && contract->consecutive_matches_missed > 5) {
                 retire_flag = 1;
-                retirement->field_18 = 1;
+                retirement->reason = 1;
                 goto again_2;
             }
         }
         late_age_limit = peak_age + 3;
         if (age > late_age_limit && person->club == 0) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         happiness_value = morale;
         if (age > late_age_limit && contract != 0 && ((T *)contract)->get_days_until_expiry() < 300) {
             if (happiness_value < 50 && (person->non_player != 0 || person->ambition > random_below(20) && (double)person->player->current_ability < (double)person->player->potential_ability * 0.85)) {
                 retire_flag = 1;
-                retirement->field_18 = 1;
+                retirement->reason = 1;
                 goto again_2;
             }
         }
@@ -1468,17 +1468,17 @@ otherwise:;
         }
         if (random_below(3) == 0) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (person->club != 0 && happiness_value < 0) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (reputation < 3500) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         return retires;
@@ -1490,22 +1490,22 @@ otherwise:;
         }
         if (current_ability < 10) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (reputation < 1500) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (current_club != 0 && happiness_value < 0) {
             retire_flag = 1;
-            retirement->field_18 = 1;
+            retirement->reason = 1;
             goto again_2;
         }
         if (current_club == 0) {
             if (random_below(player_record->stamina * 25) == 0) {
-                retirement->field_18 = 2;
+                retirement->reason = 2;
                 goto again;
             }
         }
@@ -1587,7 +1587,7 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
                 break;
             }
         }
-        out_record->field_18 = 32;
+        out_record->reason = 32;
     } else {
         if (player_data->goalkeeper >= 15) {
             peak_age = 34;
@@ -1608,12 +1608,12 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
         values[0] = current_reputation;
         s16 adjusted_reputation = (s32)((double)decline_factor * (double)values[0]);
         if (age > 45) {
-            out_record->field_18 = 1;
+            out_record->reason = 1;
         } else {
             current_club = person->club;
             if (current_club != 0 ? current_club->division == 0 : (home_nation = person->nation) != 0 && home_nation->league_selected == 0) {
                 if (random_below(3) != 0 || person->club != 0 && contract_happiness < 0) {
-                    out_record->field_18 = 1;
+                    out_record->reason = 1;
                 } else {
                     return result;
                 }
@@ -1626,9 +1626,9 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
                     return 0;
                 }
                 if (current_ability < 10 || adjusted_reputation < 1500 || current_club != 0 && contract_happiness < 0) {
-                    out_record->field_18 = 1;
+                    out_record->reason = 1;
                 } else if (current_club == 0 && random_below(player_data->stamina * 25) == 0) {
-                    out_record->field_18 = 2;
+                    out_record->reason = 2;
                 } else {
                     return result;
                 }
@@ -1639,7 +1639,7 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
     s8 retire_flag = retire_result;
     result = retire_result;
     s32 retiring_person_id = person->id;
-    out_record->field_19 = 0;
+    out_record->is_announced = 0;
     out_record->person_id = retiring_person_id;
     record_club = person->club;
     if (record_club != 0) {
@@ -1649,10 +1649,10 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
     }
     employer_club = person->club;
     if (employer_club == 0 && person->nation == 0) {
-        out_record->field_8 = *(s32 *)&game_date + 1;
-        out_record->field_a = game_year;
-        out_record->field_10 = *(s32 *)&game_date + 1;
-        out_record->field_12 = game_year;
+        out_record->announcement_day = *(s32 *)&game_date + 1;
+        out_record->announcement_year = game_year;
+        out_record->retirement_day = *(s32 *)&game_date + 1;
+        out_record->retirement_year = game_year;
         return retire_result;
     }
     if (employer_club == 0) {
@@ -1668,24 +1668,24 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
         } else {
             retire_year = game_year;
         }
-        s32 date_slot = (s32)&out_record->field_8;
-        out_record->field_a = retire_year;
+        s32 date_slot = (s32)&out_record->announcement_day;
+        out_record->announcement_year = retire_year;
         *(s16 *)date_slot = retire_day;
         s32 nation_offset = nation_slot * 72;
         s16 second_day = random_below(30) + *(s16 *)((u32)nation_award_days + nation_offset);
-        s32 second_date_slot = (s32)&out_record->field_10;
+        s32 second_date_slot = (s32)&out_record->retirement_day;
         *(s16 *)second_date_slot = second_day;
         if (second_day > 365) {
             *(s16 *)second_date_slot = random_below(30);
             if (*(s8 *)((u32)retirement_flags + nation_offset) != 0) {
-                out_record->field_12 = game_year + 2;
+                out_record->retirement_year = game_year + 2;
             } else {
-                out_record->field_12 = game_year + 1;
+                out_record->retirement_year = game_year + 1;
             }
         } else if (*(s8 *)((u32)retirement_flags + nation_offset) != 0) {
-            out_record->field_12 = game_year + 1;
+            out_record->retirement_year = game_year + 1;
         } else {
-            out_record->field_12 = game_year;
+            out_record->retirement_year = game_year;
         }
         *(Words2 *)values = *(Words2 *)second_date_slot;
         if (date_earlier((u32)values, date_slot) != 0) {
@@ -1698,10 +1698,10 @@ u8 PlayerRegen::decide_initial_retirement(Person *person, PendingRetirement *out
         }
         return result;
     }
-    out_record->field_8 = *(s32 *)&game_date + 1;
-    out_record->field_a = game_year;
-    out_record->field_10 = *(s32 *)&game_date + 1;
-    out_record->field_12 = game_year;
+    out_record->announcement_day = *(s32 *)&game_date + 1;
+    out_record->announcement_year = game_year;
+    out_record->retirement_day = *(s32 *)&game_date + 1;
+    out_record->retirement_year = game_year;
     result = retire_flag;
     return result;
 }
@@ -1728,10 +1728,10 @@ PendingRetirement *PlayerRegen::find_retirement(Person *person, s32 internationa
         while (i < this->retirement_count) {
             if (person->id == record->person_id) {
                 if (international_only != 0) {
-                    if (record->field_18 == 8) {
+                    if (record->reason == 8) {
                         return record;
                     }
-                } else if (record->field_19 != 0) {
+                } else if (record->is_announced != 0) {
                     return record;
                 }
                 return 0;
@@ -1838,18 +1838,18 @@ u8 PlayerRegen::decide_unused_retirement(Person *person, PendingRetirement *out_
             return 0;
         }
         out_record->person_id = person->id;
-        out_record->field_18 = 16;
-        out_record->field_19 = 0;
+        out_record->reason = 16;
+        out_record->is_announced = 0;
         club = person->club;
         if (club != 0) {
             out_record->club_id = club->id;
         } else {
             out_record->club_id = -1;
         }
-        out_record->field_8 = *(s16 *)&game_date;
-        out_record->field_a = game_year;
-        out_record->field_10 = *(s16 *)&game_date;
-        out_record->field_12 = game_year;
+        out_record->announcement_day = *(s16 *)&game_date;
+        out_record->announcement_year = game_year;
+        out_record->retirement_day = *(s16 *)&game_date;
+        out_record->retirement_year = game_year;
         return 1;
     }
     return 0;
@@ -2014,12 +2014,12 @@ void T::add_retirement(PendingRetirement *record)
     }
     ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].person_id = record->person_id;
     ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].club_id = record->club_id;
-    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].field_18 = record->field_18;
-    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].field_8 = record->field_8;
-    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].field_a = record->field_a;
-    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].field_10 = record->field_10;
-    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].field_12 = record->field_12;
-    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].field_19 = record->field_19;
+    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].reason = record->reason;
+    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].announcement_day = record->announcement_day;
+    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].announcement_year = record->announcement_year;
+    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].retirement_day = record->retirement_day;
+    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].retirement_year = record->retirement_year;
+    ((PlayerRegen *)this)->retirements[((PlayerRegen *)this)->retirement_count].is_announced = record->is_announced;
     ((PlayerRegen *)this)->retirement_count += 1;
 }
 
@@ -2040,11 +2040,11 @@ void PlayerRegen::remove_retirement(PendingRetirement *record)
             } while (index < this->retirement_count - 1);
         }
         this->retirements[this->retirement_count - 1].person_id = -1;
-        this->retirements[this->retirement_count - 1].field_18 = 0;
-        this->retirements[this->retirement_count - 1].field_8 = 0;
-        this->retirements[this->retirement_count - 1].field_a = 0;
-        this->retirements[this->retirement_count - 1].field_10 = 0;
-        this->retirements[this->retirement_count - 1].field_12 = 0;
+        this->retirements[this->retirement_count - 1].reason = 0;
+        this->retirements[this->retirement_count - 1].announcement_day = 0;
+        this->retirements[this->retirement_count - 1].announcement_year = 0;
+        this->retirements[this->retirement_count - 1].retirement_day = 0;
+        this->retirements[this->retirement_count - 1].retirement_year = 0;
         this->retirement_count--;
     }
 }
@@ -2865,7 +2865,7 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
     {
         char arguments_3[400];
         format_name_by_indexes(other_first_name_id, other_second_name_id, other_common_name_id, arguments_3, 400, 1, person_index);
-        if (club != 0 && (manager = club->manager) != 0 && (s32)manager == page_managers[current_page].field_0) {
+        if (club != 0 && (manager = club->manager) != 0 && (s32)manager == page_managers[current_page].manager) {
             if (retirement_kind == 16) {
                 person_12 = &persons[person_index];
                 if (person_12->non_player != 0) {
@@ -3819,9 +3819,9 @@ void PlayerRegen::rebirth_as_new_player(Person *person)
         person->player = (Player *)((s32)players_2 + player_offset * 10);
         ((PersonContractIndex *)person_contract_index)[person->id].retirement_flags = ((PersonContractIndex *)person_contract_index)[person->id].retirement_flags | 64;
         ((PersonContractIndex *)person_contract_index)[person->id].field_d = 0;
-        ((PersonContractIndex *)person_contract_index)[person->id].field_c = ((PersonContractIndex *)person_contract_index)[person->id].field_c & 253;
+        ((PersonContractIndex *)person_contract_index)[person->id].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[person->id].fitness_and_cap_flags & 253;
         ((PersonContractIndex *)person_contract_index)[person->id].retirement_flags = ((Bits0_7 *)&((PersonContractIndex *)person_contract_index)[person->id].retirement_flags)->field;
-        ((PersonContractIndex *)person_contract_index)[person->id].field_c = ((PersonContractIndex *)person_contract_index)[person->id].field_c & 254;
+        ((PersonContractIndex *)person_contract_index)[person->id].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[person->id].fitness_and_cap_flags & 254;
         ((PersonContractIndex *)person_contract_index)[person->id].field_9 = -100;
         fog_of_war_2 = (FogOfWar *)*(s32 *)&fog_of_war;
         if (fog_of_war_2 != 0 && is_fog_enabled != 0) {

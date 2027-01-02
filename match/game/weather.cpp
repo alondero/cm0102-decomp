@@ -246,11 +246,11 @@ CityWeather *Weather::update_city_weather()
                 } else if (rain > 100) {
                     *(s8 *)rain_slot = 100;
                 }
-                s32 temperature_ptr = (s32)&self->city_weather[i].field_2;
+                s32 temperature_ptr = (s32)&self->city_weather[i].temperature;
                 *(s8 *)temperature_ptr = (s32)((double)((s16)random_below(100) + *(s8 *)temperature_ptr) * 0.5);
                 CityWeather *base_three = self->city_weather;
-                s8 temperature = base_three[i].field_2;
-                s32 temperature_slot = (s32)&base_three[i].field_2;
+                s8 temperature = base_three[i].temperature;
+                s32 temperature_slot = (s32)&base_three[i].temperature;
                 if (temperature < 0) {
                     *(s8 *)temperature_slot = 0;
                 } else if (temperature > 100) {
@@ -307,7 +307,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
         }
         s32 climate = this->climates;
         if (city != 0) {
-            out_weather->field_3 = this->city_weather[city->id].field_3;
+            out_weather->winter_weather_variant = this->city_weather[city->id].field_3;
             s32 climate_index = *(s32 *)&city->name[48];
             if (climate_index >= 0 && climate_index < this->climate_count) {
                 climate = this->climates + climate_index * 110;
@@ -324,7 +324,7 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
                 }
             }
         } else {
-            out_weather->field_3 = 0;
+            out_weather->winter_weather_variant = 0;
         }
         if (match != 0) {
             day = match->match_day;
@@ -341,40 +341,40 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
             season = day >= *(s16 *)(climate + 87) ? 3 : 2;
         }
         if (city == 0) {
-            out_weather->field_0 = (s32)city;
-            out_weather->field_1 = (s32)city;
+            out_weather->wind_strength = (s32)city;
+            out_weather->precipitation_kind = (s32)city;
             temperature = get_temperature(2, match);
         } else {
             thresholds = (s8 *)(climate + season * 19);
-            s8 wind_roll = this->city_weather[city->id].field_2;
+            s8 wind_roll = this->city_weather[city->id].temperature;
             if (wind_roll < thresholds[32]) {
-                out_weather->field_0 = 0;
+                out_weather->wind_strength = 0;
             } else if (wind_roll < thresholds[33]) {
-                out_weather->field_0 = 1;
+                out_weather->wind_strength = 1;
             } else if (wind_roll < thresholds[34]) {
-                out_weather->field_0 = 2;
+                out_weather->wind_strength = 2;
             } else if (wind_roll < thresholds[35]) {
-                out_weather->field_0 = 3;
+                out_weather->wind_strength = 3;
             } else {
-                out_weather->field_0 = wind_roll < thresholds[36] ? 4 : 0;
+                out_weather->wind_strength = wind_roll < thresholds[36] ? 4 : 0;
             }
             s8 rain_roll = this->city_weather[city->id].rain;
             if (rain_roll >= thresholds[37]) {
                 if (rain_roll < *(s8 *)(climate + season * 19 + 38)) {
-                    out_weather->field_1 = 1;
+                    out_weather->precipitation_kind = 1;
                 } else if (rain_roll < thresholds[39]) {
-                    out_weather->field_1 = 2;
+                    out_weather->precipitation_kind = 2;
                 } else if (rain_roll < thresholds[40]) {
-                    out_weather->field_1 = 3;
+                    out_weather->precipitation_kind = 3;
                 } else if (rain_roll < thresholds[41]) {
-                    out_weather->field_1 = 5;
+                    out_weather->precipitation_kind = 5;
                 } else {
-                    out_weather->field_1 = 0;
+                    out_weather->precipitation_kind = 0;
                 }
             } else {
-                out_weather->field_1 = 0;
+                out_weather->precipitation_kind = 0;
             }
-            s8 temperature_roll = this->city_weather[city->id].field_2;
+            s8 temperature_roll = this->city_weather[city->id].temperature;
             if (temperature_roll < thresholds[42]) {
                 temperature = get_temperature(1, match);
             } else if (temperature_roll < thresholds[43]) {
@@ -395,46 +395,46 @@ void Weather::get_match_weather(MatchWeather *out_weather, MatchFixture *match)
         }
         out_weather->temperature = temperature;
         if (temperature < 0) {
-            s8 weather_class = out_weather->field_1;
+            s8 weather_class = out_weather->precipitation_kind;
             if (weather_class == 1) {
-                out_weather->field_1 = 6;
+                out_weather->precipitation_kind = 6;
             } else if (weather_class == 2) {
-                s32 value_4 = out_weather->field_3;
+                s32 value_4 = out_weather->winter_weather_variant;
                 switch (value_4) {
                 case 0:
-                    out_weather->field_1 = 6;
+                    out_weather->precipitation_kind = 6;
                     break;
                 case 1:
-                    out_weather->field_1 = 7;
+                    out_weather->precipitation_kind = 7;
                     break;
                 default:
-                    out_weather->field_1 = 8;
+                    out_weather->precipitation_kind = 8;
                     break;
                 }
             } else if (weather_class == 3) {
-                s32 value_3 = out_weather->field_3;
+                s32 value_3 = out_weather->winter_weather_variant;
                 switch (value_3) {
                 case 0:
-                    out_weather->field_1 = 6;
+                    out_weather->precipitation_kind = 6;
                     break;
                 case 1:
-                    out_weather->field_1 = 7;
+                    out_weather->precipitation_kind = 7;
                     break;
                 default:
-                    out_weather->field_1 = 8;
+                    out_weather->precipitation_kind = 8;
                     break;
                 }
             } else if (weather_class == 5) {
-                s32 weather_kind = out_weather->field_3;
+                s32 weather_kind = out_weather->winter_weather_variant;
                 switch (weather_kind) {
                 case 1:
-                    out_weather->field_1 = 7;
+                    out_weather->precipitation_kind = 7;
                     break;
                 default:
-                    out_weather->field_1 = 9;
+                    out_weather->precipitation_kind = 9;
                     break;
                 case 0:
-                    out_weather->field_1 = 8;
+                    out_weather->precipitation_kind = 8;
                     break;
                 }
             }

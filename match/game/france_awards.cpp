@@ -42,7 +42,7 @@ MonthAward *FranceAwards::create_france_awards(char *file_name_2)
     s32 year = this->field_13;
     s32 index = 0;
     this->field_8 = 21;
-    NationAwardSet *table = (NationAwardSet *)allocate(84);
+    NationObjectSlots *table = (NationObjectSlots *)allocate(84);
     this->awards = table;
     if (table == 0) {
         {

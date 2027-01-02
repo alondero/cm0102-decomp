@@ -728,12 +728,12 @@ u32 restore_lost_surfaces(); // fn_005e2e50
 u32 is_fullscreen(); // fn_005e2ea0
 char *present_screen_area(s32 left, s32 top, s32 right, s32 bottom); // fn_005e2eb0
 void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps); // fn_005e30e0
-char *clip_rect_to_screen(Block42 *x1, s32 y1, Block42 *x2, s32 y2, s32 *rect); // fn_005e3680
-char *draw_line(s32 x1, s32 y1, Block42 *x2, s32 y2, s32 style, s32 colour); // fn_005e3730
+char *clip_rect_to_screen(VirtualTable *x1, s32 y1, VirtualTable *x2, s32 y2, s32 *rect); // fn_005e3680
+char *draw_line(s32 x1, s32 y1, VirtualTable *x2, s32 y2, s32 style, s32 colour); // fn_005e3730
 void draw_box(s32 left, s32 top, s32 right, s32 bottom, s8 style, s32 colour); // fn_005e3b50
-void draw_mask(Block42 *x, s32 y, s16 colour, s32 mask); // fn_005e3ce0
+void draw_mask(VirtualTable *x, s32 y, s16 colour, s32 mask); // fn_005e3ce0
 char *copy_screen_area(s32 left, s32 top, s32 right, s32 bottom, char *reuse); // fn_005e3dd0
-void draw_saved_image(Block42 *x, s32 y, char *image); // fn_005e3fd0
+void draw_saved_image(VirtualTable *x, s32 y, char *image); // fn_005e3fd0
 char *load_image_file(char *path, char *reuse); // fn_005e40d0
 void free_image(char *); // fn_005e42b0
 void dim_screen_area(s32 left, s32 top, s32 right, s32 bottom); // fn_005e42e0
@@ -744,7 +744,7 @@ void split_pixel_colour(u32, u32, u32, u32, Preferences *); // fn_005e49f0
 u32 load_fonts(Person *); // fn_005e4a60
 u32 load_font(s16 slot, char *path); // fn_005e4ba0
 void expand_to_wide_text(s32 out, char *text); // fn_005e5060
-void draw_glyph_text(Block42 *x, s32 y, s16 font, s32 colour, char *text, s32 marked_index); // fn_005e5160
+void draw_glyph_text(VirtualTable *x, s32 y, s16 font, s32 colour, char *text, s32 marked_index); // fn_005e5160
 s32 note_marked_position(s16 position); // fn_005e5aa0
 s32 get_text_width(u16 font, char *text); // fn_005e5ad0
 u32 get_font_height(s16 font); // fn_005e5cd0
@@ -896,18 +896,18 @@ void react_to_match_result(Club *, Club *opponent_club, MatchFixture *fixture, s
 u32 did_club_win_fixture(MatchFixture *fixture, Club *club); // fn_006b7cf0
 s32 compare_player_turn_order(s32 left, s32 right); // fn_006bd840
 s32 rate_match_performances(MatchEng *engine); // fn_006d1cc0
-MatchPerformance *update_player_reputation(MatchPerformance *record, Person *person, Club *club, Person *opponent, SquadRegistrationRules *fixture, float rating, s8 extra_a, s8 extra_b); // fn_006d26b0
+MatchPerformance *update_player_reputation(MatchPerformance *record, Person *person, Club *club, Person *opponent, RegistrationFixture *fixture, float rating, s8 extra_a, s8 extra_b); // fn_006d26b0
 void update_manager_reputation(MatchMan *record, Club *club, Person *opponent, Block241 *fixture, float rating, s8 is_league, s8 update_world); // fn_006d3610
 u32 update_club_reputation(MatchEng *engine, s8 team, float rating, s8 is_league, s8 apply_bonus); // fn_006d3de0
 s8 count_distinct_colour_pairs(s32, Person *, u8); // fn_006d47e0
 void free_commentary_texts(); // fn_006d5b50
 void load_commentary_config(); // fn_006d9e50
-void format_team_player_name(TacticsScreens2 *, s32, s32, char *, s32, s32, s32, s32); // fn_006db2d0
+void format_team_player_name(MatchReportSheet *, s32, s32, char *, s32, s32, s32, s32); // fn_006db2d0
 s32 compare_substitutes(s32 left, s32 right); // fn_006e0df0
 s32 compare_players_by_condition(s32 left, s32 right); // fn_006e0fe0
-s16 rate_captain_suitability(Person *person, MatchPl *player, Club *club); // fn_006e1cf0
+s16 rate_captain_suitability(Person *person, MatchPlayer *player, Club *club); // fn_006e1cf0
 s32 assign_players_to_positions(s32, s32, s32, s32, s32, s32, s32, Club *, MatchMan *, Person *, s32, char *, char *, s32, char *); // fn_006e2000
-u32 rate_player_for_position(Person *person, Player *player, MatchPl *match_player, s32 position, s32 flags, Club *club, MatchMan *manager, Person *staff, s32 slot, s32 wanted_first, s32 wanted_second, s32 wanted_third, s32 style, s32 role, Club *preselected); // fn_006e2f20
+u32 rate_player_for_position(Person *person, Player *player, MatchPlayer *match_player, s32 position, s32 flags, Club *club, MatchMan *manager, Person *staff, s32 slot, s32 wanted_first, s32 wanted_second, s32 wanted_third, s32 style, s32 role, Club *preselected); // fn_006e2f20
 u32 rate_player_for_selection(Person *person, s32 position, s32 flags, Club *club, s32 slot, Person *staff); // fn_006e6340
 u32 estimate_player_ability(Person *judge, Person *person, Club *club, s8 want_current, s16 known_percent); // fn_006e86d0
 void enforce_team_selection_rules(Club *club, Person *staff, SelectionRule *rule, s32 flags, s8 slot_count, s8 extra_count, s8 reserve_count, s32 selected, s32 extras, char *reserves, s32 squad, s32 positions, s32 fixed_slots, s32 fixed_flags, s32 roles, MatchMan *manager); // fn_006e8910
@@ -1209,41 +1209,41 @@ u32 load_saved_game(char *path); // fn_0082a9c0
 u32 save_game(char *path, s32 mode); // fn_0082e430
 u32 close_all_screens(s32 full); // fn_0082ff40
 u32 set_start_date(); // fn_00830520
-s32 create_world_cup_comps(RegionCompetitions *continent); // fn_00830620
-s32 create_other_international_comps(RegionCompetitions *continent); // fn_00830ac0
-s32 create_world_club_comps(RegionCompetitions *continent); // fn_00830fe0
+s32 create_world_cup_comps(NationSeasonSetup *continent); // fn_00830620
+s32 create_other_international_comps(NationSeasonSetup *continent); // fn_00830ac0
+s32 create_world_club_comps(NationSeasonSetup *continent); // fn_00830fe0
 s32 create_european_club_comps(ContinentSetup *continent); // fn_008312e0
 s32 create_north_american_club_comps(ContinentSetup *continent); // fn_00831650
 s32 create_south_american_club_comps(ContinentSetup *continent); // fn_008318f0
 s32 create_asian_club_comps(ContinentSetup *continent); // fn_00831ba0
 s32 create_oceanian_club_comps(ContinentSetup *continent); // fn_00831eb0
-s32 create_argentine_comps(RegionCompetitions *nation); // fn_00832100
-s32 create_australian_comps(RegionCompetitions *nation); // fn_00832380
-s32 create_belgian_comps(RegionCompetitions *nation); // fn_008325d0
-s32 create_brazilian_comps(RegionCompetitions *nation); // fn_00832980
-s32 create_croatian_comps(RegionCompetitions *nation); // fn_008330b0
-s32 create_danish_comps(RegionCompetitions *nation); // fn_00833400
+s32 create_argentine_comps(NationSeasonSetup *nation); // fn_00832100
+s32 create_australian_comps(NationSeasonSetup *nation); // fn_00832380
+s32 create_belgian_comps(NationSeasonSetup *nation); // fn_008325d0
+s32 create_brazilian_comps(NationSeasonSetup *nation); // fn_00832980
+s32 create_croatian_comps(NationSeasonSetup *nation); // fn_008330b0
+s32 create_danish_comps(NationSeasonSetup *nation); // fn_00833400
 s32 create_english_comps(NationCompetitions *nation); // fn_00833750
-s32 create_finnish_comps(RegionCompetitions *nation); // fn_00833cf0
-s32 create_french_comps(RegionCompetitions *nation); // fn_00833ff0
+s32 create_finnish_comps(NationSeasonSetup *nation); // fn_00833cf0
+s32 create_french_comps(NationSeasonSetup *nation); // fn_00833ff0
 s32 create_german_comps(NationCompetitions *nation); // fn_008343f0
-s32 create_greek_comps(RegionCompetitions *nation); // fn_008347c0
-s32 create_dutch_comps(RegionCompetitions *nation); // fn_00834b10
-s32 create_irish_comps(RegionCompetitions *nation); // fn_00834e60
+s32 create_greek_comps(NationSeasonSetup *nation); // fn_008347c0
+s32 create_dutch_comps(NationSeasonSetup *nation); // fn_00834b10
+s32 create_irish_comps(NationSeasonSetup *nation); // fn_00834e60
 s32 create_italian_comps(NationCompetitions *nation); // fn_00835320
-s32 create_japanese_comps(RegionCompetitions *nation); // fn_00835900
-s32 create_northern_irish_comps(RegionCompetitions *nation); // fn_00835c90
-s32 create_norwegian_comps(RegionCompetitions *nation); // fn_00836050
-s32 create_polish_comps(RegionCompetitions *nation); // fn_00836350
+s32 create_japanese_comps(NationSeasonSetup *nation); // fn_00835900
+s32 create_northern_irish_comps(NationSeasonSetup *nation); // fn_00835c90
+s32 create_norwegian_comps(NationSeasonSetup *nation); // fn_00836050
+s32 create_polish_comps(NationSeasonSetup *nation); // fn_00836350
 s32 create_portuguese_comps(NationCompetitions *nation); // fn_008366e0
-s32 create_russian_comps(RegionCompetitions *nation); // fn_00836ac0
-s32 create_scottish_comps(RegionCompetitions *nation); // fn_00836dc0
-s32 create_south_korean_comps(RegionCompetitions *nation); // fn_00837200
+s32 create_russian_comps(NationSeasonSetup *nation); // fn_00836ac0
+s32 create_scottish_comps(NationSeasonSetup *nation); // fn_00836dc0
+s32 create_south_korean_comps(NationSeasonSetup *nation); // fn_00837200
 s32 create_spanish_comps(NationCompetitions *nation); // fn_00837560
 s32 create_swedish_comps(NationCompetitions *nation); // fn_008379f0
-s32 create_turkish_comps(RegionCompetitions *nation); // fn_00837d70
-s32 create_american_comps(RegionCompetitions *nation); // fn_008380c0
-s32 create_welsh_comps(RegionCompetitions *nation); // fn_008383b0
+s32 create_turkish_comps(NationSeasonSetup *nation); // fn_00837d70
+s32 create_american_comps(NationSeasonSetup *nation); // fn_008380c0
+s32 create_welsh_comps(NationSeasonSetup *nation); // fn_008383b0
 u32 build_competition_index(); // fn_008386f0
 u32 resume_all_human_managers(); // fn_008387e0
 u32 start_network_game(s32 joining, char *game_name); // fn_008388e0
@@ -1675,7 +1675,7 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number); // f
 void destroy_kerning_pairs(GlyphHinter *pairs, u32); // fn_00943960
 ListNode *load_kerning_table(MemoryPool *memory, FontStream *stream); // fn_00943990
 u32 load_table_record(MemoryPool *, FontStream *); // fn_00943b60
-TacticsScreens2 *load_metrics_header(MemoryPool *memory, FontStream *stream); // fn_00943bb0
+MatchReportSheet *load_metrics_header(MemoryPool *memory, FontStream *stream); // fn_00943bb0
 Club *load_glyph_metrics(MemoryPool *memory, FontStream *stream, s32 glyph_count, s32 metric_count); // fn_00943c80
 s16 get_units_per_em(FontFace *font); // fn_00943d30
 u32 get_max_point_count(FontFace *arg); // fn_00943d50

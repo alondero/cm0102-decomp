@@ -7,12 +7,12 @@ SLOT(15, V3c_0, u32, (u32, void *, void *, u32));
 u32 DenFirst::set_up_rules()
 {
     u8 *self = (u8 *)this;
-    Block42 *table = ((League *)self)->vtable;
+    VirtualTable *table = ((League *)self)->vtable;
     ((League *)self)->prize_pool = (char *)0xc3500;
     u32 result = ((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)self)->times_played, (void *)&((League *)self)->competition_name_id, 0);
     ((League *)self)->custom_row_compare = result;
-    ((League *)self)->field_49 = 4;
-    ((League *)self)->field_4a = 3;
+    ((League *)self)->substitutes_named = 4;
+    ((League *)self)->substitutes_allowed = 3;
     return 1;
 }
 
@@ -77,7 +77,7 @@ DanishFirstDivisionObject::DanishFirstDivisionObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 8;
+    self->rule_book_index = 8;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -359,7 +359,7 @@ u32 League::pick_division_clubs()
     }
     allocation = self->get_prize_pool(0x2710);
     self->prize_pool = allocation;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     return 1;
 }
 
@@ -376,7 +376,7 @@ u32 DenFirst::set_up_rules_3()
     self[0xc2] = 3;
     self[0xc3] = 1;
     self[0xc4] = 2;
-    ((League *)self)->field_ab = 0;
+    ((League *)self)->match_rule_flags = 0;
     ((League *)self)->field_db = 0;
     self[0x42] = 1;
     self[0xc5] = 1;
@@ -389,7 +389,7 @@ u32 DenFirst::set_up_rules_3()
     ((League *)self)->higher_division_id = DANISH_PREMIER_DIVISION;
     ((League *)self)->lower_division_id = DANISH_SECOND_DIVISION;
     self[0x4a] = 3;
-    Block42 *vtable = ((League *)self)->vtable;
+    VirtualTable *vtable = ((League *)self)->vtable;
     self[0x49] = 4;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, u32))((u32)vtable + 0x3c);
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)self)->round_count, (void *)&((League *)self)->competition_name_id, 0);
@@ -407,7 +407,7 @@ void League::start_new_season_den_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

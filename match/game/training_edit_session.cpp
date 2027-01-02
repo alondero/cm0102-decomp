@@ -258,7 +258,7 @@ void TrainingEditSession::set_current_schedule(Club *schedule)
 {
     memcpy((s32 *)(this->current_schedule * 155 + (s32)this + 250), (s32 *)schedule, 155);
     this->field_7da[this->current_schedule] = 1;
-    this->field_802 = 1;
+    this->has_unsaved_changes = 1;
 }
 
 // fn_008b0ce0 exact
@@ -267,7 +267,7 @@ extern "C" s32 *memcpy(s32 *, s32 *, u32);
 void TrainingEditSession::set_coach_assignments(CoachAssignment *assignments)
 {
     memcpy((s32 *)((s32)this + 1955), (s32 *)assignments, 54);
-    this->field_802 = 1;
+    this->has_unsaved_changes = 1;
 }
 
 // fn_008b0d10 exact
@@ -306,7 +306,7 @@ void TrainingEditSession::set_player_schedule(Person *person, s8 schedule)
             }
         } else {
             *(s8 *)(i * 5 + (s32)this + 4) = schedule;
-            this->field_802 = 1;
+            this->has_unsaved_changes = 1;
             return;
         }
     }
@@ -324,7 +324,7 @@ u32 TrainingEditSession::load_current_schedule(char *path)
         return loaded;
     }
     this->field_7da[this->current_schedule] = 1;
-    this->field_802 = 1;
+    this->has_unsaved_changes = 1;
     ((T *)human_managers)->remember_recent_file((s32)path, 0, 3);
     return 1;
 }

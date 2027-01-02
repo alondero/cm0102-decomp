@@ -804,7 +804,7 @@ s32 compare_by_division(s32 left, s32 right)
     left_club = left_person->club;
     right_person = &people[*(s32 *)(right + 12)];
     right_club = right_person->club;
-    manager = (ManagerPerson *)page_managers[current_page].field_0;
+    manager = (ManagerPerson *)page_managers[current_page].manager;
     if (!(left_club != 0 && (left_division = left_club->division) != 0 && (team = manager->club) != 0 && left_division->nation == team->nation)) {
         if (left_club != 0 && (left_nation = left_club->nation) != 0) {
             left_name = left_nation->short_name;
@@ -4251,7 +4251,7 @@ void draw_manager_status()
         }
         kind = 0;
         if (human_managers->absence_count == 0 && away_passwords_blank != 0) {
-            if (screens.get_person_ready_flag((Person *)page_managers[current_page].field_0) != 0) {
+            if (screens.get_person_ready_flag((Person *)page_managers[current_page].manager) != 0) {
                 format_text(text_buffer, waiting_text_2);
                 ((SearchEditSession *)&screens)->add_button(table, 1, 0, 112, grey_colour, 12, 3, light_grey_colour, text_buffer, 25, 0);
             } else {
@@ -4411,7 +4411,7 @@ void open_new_manager_name_screen()
     s32 nation_id;
     u32 language;
     s32 i;
-    if (page_managers[current_page].field_0 == 0) {
+    if (page_managers[current_page].manager == 0) {
         people = persons;
         if (people == 0) {
             REPORT_ERROR(setup_source, 0x39b3);
@@ -4428,7 +4428,7 @@ void open_new_manager_name_screen()
         }
         manager = 0;
     go_on:;
-        page_managers[current_page].field_0 = (s32)manager;
+        page_managers[current_page].manager = (s32)manager;
         manager->first_name->name[0] = 0;
         manager->second_name->name[0] = 0;
         manager->common_name->name[0] = 0;
@@ -4518,7 +4518,7 @@ s16 draw_manager_name_entry()
     *(s8 *)((u8 *)&frame.row_data + 1) = 1;
     s8 active_field = screens.get_page_value(0);
     screens.get_page_value(1);
-    manager = (s32 *)page_managers[current_page].field_0;
+    manager = (s32 *)page_managers[current_page].manager;
     show_random_background();
     format_text(title_text, game_title_text);
     screens.draw_title_bar(red_colour, light_grey_colour, title_text);
@@ -4613,13 +4613,13 @@ s32 run_manager_name_input(s32 key)
             return -11;
         }
         if (action == 27) {
-            *(s8 *)(page_managers[current_page_2].field_0 + 95) = 0;
+            *(s8 *)(page_managers[current_page_2].manager + 95) = 0;
             s16 current_page_3 = current_page;
             if (((s16 *)seat_page_depths)[current_page_3] > 1) {
-                screens.close_player_seat((Person *)page_managers[current_page_3].field_0, -1);
+                screens.close_player_seat((Person *)page_managers[current_page_3].manager, -1);
                 return 0;
             }
-            page_managers[current_page_3].field_0 = 0;
+            page_managers[current_page_3].manager = 0;
             return -9;
         }
         if (action == -3) {
@@ -4823,7 +4823,7 @@ s32 draw_nation_selection()
     frame.row_data[3] = 1;
     page_value = screens.get_page_value(3);
     *(s32 *)&frame.row_data[4] = page_value;
-    manager_address = page_managers[current_page].field_0;
+    manager_address = page_managers[current_page].manager;
     show_random_background();
     format_text(title_text, game_title_text);
     screens.draw_title_bar(red_colour, light_grey_colour, title_text);
@@ -5131,7 +5131,7 @@ void draw_take_control_confirm()
     *(s8 *)&button_style = 3;
     *(s8 *)((u8 *)&button_style + 1) = 1;
     club = (Club *)screens.get_page_value(0);
-    manager = (Person *)page_managers[current_page].field_0;
+    manager = (Person *)page_managers[current_page].manager;
     set_club_background(club, 0, 0);
     format_person_name(manager, text_buffer, 2000, 1);
     screens.draw_title_bar(red_colour, light_grey_colour, text_buffer);
@@ -5171,7 +5171,7 @@ s32 run_take_control_input(s32 key)
     }
     s32 last_action = row_first_or_usual((u32)&screens, (s16)key);
     if (last_action == 33) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         club = (Club *)screens.get_page_value(0);
         if (is_managed_by_human(club, 1, 1, 0, 0) != 0) {
             format_person_name(club->manager, frame.out, 200, 1);
@@ -5302,8 +5302,8 @@ s32 run_enter_password_input(s32 key)
         }
         human_managers->set_absence_value(0, manager);
         human_managers->set_holiday_value(0, manager);
-        if (page_managers[current_page].field_0 == 0) {
-            page_managers[current_page].field_0 = (s32)manager;
+        if (page_managers[current_page].manager == 0) {
+            page_managers[current_page].manager = (s32)manager;
             password_callback = (u32)return_to_manager_screen;
             resume_control_callback = (u32)end_manager_turn;
             return -9;
@@ -5394,8 +5394,8 @@ s32 run_resume_control_input(s32 key)
         }
         human_managers->set_absence_value(0, manager);
         human_managers->set_holiday_value(0, manager);
-        if (page_managers[current_page].field_0 == 0) {
-            page_managers[current_page].field_0 = (s32)manager;
+        if (page_managers[current_page].manager == 0) {
+            page_managers[current_page].manager = (s32)manager;
             password_callback = (u32)return_to_manager_screen;
             resume_control_callback = (u32)end_manager_turn;
             return -9;
@@ -6553,7 +6553,7 @@ u32 give_manager_club_control(Person *manager, Club *club)
     friendly_manager->clear_friendly_club(club);
     manager_manager->appoint_manager(club, manager);
     if (is_game_in_progress == 0) {
-        manager_manager->club_records[club->id].field_2 = manager_manager->club_records[club->id].field_2 & 254;
+        manager_manager->club_records[club->id].status_flags = manager_manager->club_records[club->id].status_flags & 254;
     }
     return 1;
 }
@@ -12720,7 +12720,7 @@ struct WcSouthAmericanQualifyingObject { u8 body[0xf0]; WcSouthAmericanQualifyin
 struct WcOceaniaQualifyingObject { u8 body[0xf7]; WcOceaniaQualifyingObject(s16, s32); };  // fn_0091df90
 struct WcAsianQualifyingObject { u8 body[0xfb]; WcAsianQualifyingObject(s16, s32); };  // fn_00911bf0
 
-s32 create_world_cup_comps(RegionCompetitions *continent)
+s32 create_world_cup_comps(NationSeasonSetup *continent)
 {
     char file_name[256];
     char file_type[256];
@@ -12730,17 +12730,17 @@ s32 create_world_cup_comps(RegionCompetitions *continent)
         REPORT_ERROR(setup_source, 0x2ede);
         return 0;
     }
-    continent->field_32 = 1;
-    continent->field_35 = game_year;
-    continent->field_34 = 6;
-    continent->field_37 = 5;
-    continent->field_41 = 1;
-    continent->field_44 = game_year;
-    continent->field_43 = 6;
-    continent->field_46 = 5;
+    continent->start_day = 1;
+    continent->start_year = game_year;
+    continent->start_month = 6;
+    continent->start_weekday = 5;
+    continent->end_day = 1;
+    continent->end_year = game_year;
+    continent->end_month = 6;
+    continent->end_weekday = 5;
     continent->competition_count = 7;
     list = (char *)allocate_zeroed(28, 1);
-    continent->competitions = (NationAwardSet *)list;
+    continent->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2efb, world_cup_comps_text_1);
@@ -12757,10 +12757,10 @@ s32 create_world_cup_comps(RegionCompetitions *continent)
     *(s32 *)((s32)continent->competitions + 20) = (s32)new WcOceaniaQualifyingObject(year = game_year, (s32)&competitions[(s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION]);
     *(s32 *)((s32)continent->competitions + 24) = (s32)new WcSouthAmericanQualifyingObject(year = game_year, (s32)&competitions[WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION]);
     Date date(25, 6, 2001, -1);
-    continent->field_15 = date.day;
-    continent->field_1b = 1996;
+    continent->new_season_day = date.day;
+    continent->new_season_year = 1996;
     continent->field_1d = 2;
-    continent->field_26 = 0;
+    continent->super_cup = 0;
     return 1;
 }
 
@@ -12774,7 +12774,7 @@ struct ConfederationsCupObject { u8 body[0xf6]; ConfederationsCupObject(s16, s32
 struct CopaAmericaObject { u8 body[0xf6]; CopaAmericaObject(s16, s32); };  // fn_005e0660
 struct OlympicFootballTournamentObject { u8 body[0xf6]; OlympicFootballTournamentObject(s16, s32); };  // fn_0079f530
 
-s32 create_other_international_comps(RegionCompetitions *continent)
+s32 create_other_international_comps(NationSeasonSetup *continent)
 {
     s16 year;
     char file_name[256];
@@ -12784,17 +12784,17 @@ s32 create_other_international_comps(RegionCompetitions *continent)
         REPORT_ERROR(setup_source, 0x2f22);
         return 0;
     }
-    continent->field_32 = 1;
-    continent->field_35 = game_year;
-    continent->field_34 = 6;
-    continent->field_37 = 5;
-    continent->field_41 = 1;
-    continent->field_44 = game_year;
-    continent->field_43 = 6;
-    continent->field_46 = 5;
+    continent->start_day = 1;
+    continent->start_year = game_year;
+    continent->start_month = 6;
+    continent->start_weekday = 5;
+    continent->end_day = 1;
+    continent->end_year = game_year;
+    continent->end_month = 6;
+    continent->end_weekday = 5;
     continent->competition_count = 8;
     list = (char *)allocate_zeroed(32, 1);
-    continent->competitions = (NationAwardSet *)list;
+    continent->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2f3e, other_international_comps_text_1);
@@ -12816,10 +12816,10 @@ s32 create_other_international_comps(RegionCompetitions *continent)
         continent->competition_count -= 1;
     }
     Date date(15, 7, 2001, -1);
-    continent->field_15 = date.day;
-    continent->field_1b = 2001;
+    continent->new_season_day = date.day;
+    continent->new_season_year = 2001;
     continent->field_1d = 2;
-    continent->field_26 = 0;
+    continent->super_cup = 0;
     return 1;
 }
 
@@ -12829,7 +12829,7 @@ struct InterAmericanCupObject { u8 body[0xb2]; InterAmericanCupObject(Yr, s32); 
 struct WorldClubCupObject { u8 body[0xb2]; WorldClubCupObject(Yr, s32); };  // fn_0092b4b0
 struct WorldClubChampionshipObject { u8 body[0xf6]; WorldClubChampionshipObject(Yr, s32); };  // fn_00929140
 
-s32 create_world_club_comps(RegionCompetitions *continent)
+s32 create_world_club_comps(NationSeasonSetup *continent)
 {
     char file_name[256];
     char file_type[256];
@@ -12839,21 +12839,21 @@ s32 create_world_club_comps(RegionCompetitions *continent)
         REPORT_ERROR(setup_source, 0x2f69);
         result = 0;
     } else {
-        continent->field_32 = 1;
-        continent->field_35 = game_year;
-        continent->field_34 = 6;
-        continent->field_37 = 5;
-        continent->field_41 = 1;
-        continent->field_44 = game_year;
-        continent->field_43 = 6;
-        continent->field_46 = 5;
+        continent->start_day = 1;
+        continent->start_year = game_year;
+        continent->start_month = 6;
+        continent->start_weekday = 5;
+        continent->end_day = 1;
+        continent->end_year = game_year;
+        continent->end_month = 6;
+        continent->end_weekday = 5;
         if (INTER_AMERICAN_CUP == -1) {
             continent->competition_count = 2;
         } else {
             continent->competition_count = 3;
         }
         list = (char *)allocate_zeroed(continent->competition_count * 4, 1);
-        continent->competitions = (NationAwardSet *)list;
+        continent->competitions = (NationObjectSlots *)list;
         if (list == 0) {
             split_path(setup_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x2f88, world_club_comps_text_1);
@@ -12868,10 +12868,10 @@ s32 create_world_club_comps(RegionCompetitions *continent)
                 continent->competitions->field_8 = (MonthAward *)new InterAmericanCupObject(Yr(game_year), (s32)&competitions[INTER_AMERICAN_CUP]);
             }
             Date date(20, 5, 2001, -1);
-            continent->field_15 = date.day;
-            continent->field_1b = 2001;
+            continent->new_season_day = date.day;
+            continent->new_season_year = 2001;
             continent->field_1d = 1;
-            continent->field_26 = 0;
+            continent->super_cup = 0;
             result = 1;
         }
     }
@@ -12896,14 +12896,14 @@ s32 create_european_club_comps(ContinentSetup *continent)
         REPORT_ERROR(setup_source, 0x2fac);
         return 0;
     } else {
-        continent->field_32 = 23;
-        continent->field_35 = game_year;
-        continent->field_34 = 5;
-        continent->field_37 = -1;
-        continent->field_41 = 20;
-        continent->field_44 = game_year;
-        continent->field_43 = 4;
-        continent->field_46 = 5;
+        continent->start_day = 23;
+        continent->start_year = game_year;
+        continent->start_month = 5;
+        continent->start_weekday = -1;
+        continent->end_day = 20;
+        continent->end_year = game_year;
+        continent->end_month = 4;
+        continent->end_weekday = 5;
         if (is_continent_selected((Continent *)continent->continent) != 0) {
             continent->competition_count = 4;
             list = (char *)allocate_zeroed(16, 1);
@@ -12925,10 +12925,10 @@ s32 create_european_club_comps(ContinentSetup *continent)
             continent->club_competitions = 0;
         }
         Date date(21, 5, 2001, -1);
-        continent->field_15 = date.day;
-        continent->field_1b = 2001;
-        continent->field_1d = 1;
-        continent->field_26 = 0;
+        continent->rollover_day = date.day;
+        continent->rollover_year = 2001;
+        continent->season_length_years = 1;
+        continent->super_cup = 0;
         return 1;
     }
 }
@@ -12948,14 +12948,14 @@ s32 create_north_american_club_comps(ContinentSetup *continent)
         REPORT_ERROR(setup_source, 0x2ff9);
         return 0;
     } else {
-        continent->field_32 = 1;
-        continent->field_35 = game_year;
-        continent->field_34 = 6;
-        continent->field_37 = 5;
-        continent->field_41 = 1;
-        continent->field_44 = game_year;
-        continent->field_43 = 6;
-        continent->field_46 = 5;
+        continent->start_day = 1;
+        continent->start_year = game_year;
+        continent->start_month = 6;
+        continent->start_weekday = 5;
+        continent->end_day = 1;
+        continent->end_year = game_year;
+        continent->end_month = 6;
+        continent->end_weekday = 5;
         s16 year = game_start_year;
         if (is_continent_selected((Continent *)continent->continent) != 0) {
             continent->competition_count = 2;
@@ -12976,10 +12976,10 @@ s32 create_north_american_club_comps(ContinentSetup *continent)
             continent->club_competitions = 0;
         }
         Date date(21, 1, 2001, -1);
-        continent->field_15 = date.day;
-        continent->field_1b = 2001;
-        continent->field_1d = 1;
-        continent->field_26 = 0;
+        continent->rollover_day = date.day;
+        continent->rollover_year = 2001;
+        continent->season_length_years = 1;
+        continent->super_cup = 0;
         return 1;
     }
 }
@@ -13000,14 +13000,14 @@ s32 create_south_american_club_comps(ContinentSetup *continent)
         REPORT_ERROR(setup_source, 0x3045);
         result = 0;
     } else {
-        continent->field_32 = 1;
-        continent->field_35 = game_year;
-        continent->field_34 = 6;
-        continent->field_37 = 5;
-        continent->field_41 = 1;
-        continent->field_44 = game_year;
-        continent->field_46 = 5;
-        continent->field_43 = 6;
+        continent->start_day = 1;
+        continent->start_year = game_year;
+        continent->start_month = 6;
+        continent->start_weekday = 5;
+        continent->end_day = 1;
+        continent->end_year = game_year;
+        continent->end_weekday = 5;
+        continent->end_month = 6;
         if (is_continent_selected((Continent *)continent->continent) != 0) {
             continent->competition_count = 2;
             list = (char *)allocate_zeroed(4, 2);
@@ -13027,10 +13027,10 @@ s32 create_south_american_club_comps(ContinentSetup *continent)
             continent->club_competitions = 0;
         }
         Date date(10, 0, 2001, -1);
-        continent->field_15 = date.day;
-        continent->field_1b = 2001;
-        continent->field_1d = 1;
-        continent->field_26 = 0;
+        continent->rollover_day = date.day;
+        continent->rollover_year = 2001;
+        continent->season_length_years = 1;
+        continent->super_cup = 0;
         result = 1;
     }
     return result;
@@ -13053,14 +13053,14 @@ s32 create_asian_club_comps(ContinentSetup *continent)
         REPORT_ERROR(setup_source, 0x308d);
         result = 0;
     } else {
-        continent->field_32 = 1;
-        continent->field_35 = game_year;
-        continent->field_34 = 6;
-        continent->field_37 = 5;
-        continent->field_41 = 1;
-        continent->field_44 = game_year;
-        continent->field_46 = 5;
-        continent->field_43 = 6;
+        continent->start_day = 1;
+        continent->start_year = game_year;
+        continent->start_month = 6;
+        continent->start_weekday = 5;
+        continent->end_day = 1;
+        continent->end_year = game_year;
+        continent->end_weekday = 5;
+        continent->end_month = 6;
         if (is_continent_selected((Continent *)continent->continent) != 0) {
             continent->competition_count = 3;
             list = (char *)allocate_zeroed(12, 1);
@@ -13084,10 +13084,10 @@ s32 create_asian_club_comps(ContinentSetup *continent)
             value = -1;
         }
         Date date(28, 7, 2001, value);
-        continent->field_15 = date.day;
-        continent->field_1b = 2001;
-        continent->field_1d = 1;
-        continent->field_26 = 0;
+        continent->rollover_day = date.day;
+        continent->rollover_year = 2001;
+        continent->season_length_years = 1;
+        continent->super_cup = 0;
         result = 1;
     }
     return result;
@@ -13108,14 +13108,14 @@ s32 create_oceanian_club_comps(ContinentSetup *continent)
         REPORT_ERROR(setup_source, 0x30d6);
         result = 0;
     } else {
-        continent->field_32 = 1;
-        continent->field_35 = game_year;
-        continent->field_34 = 6;
-        continent->field_37 = 5;
-        continent->field_41 = 1;
-        continent->field_44 = game_year;
-        continent->field_46 = 5;
-        continent->field_43 = 6;
+        continent->start_day = 1;
+        continent->start_year = game_year;
+        continent->start_month = 6;
+        continent->start_weekday = 5;
+        continent->end_day = 1;
+        continent->end_year = game_year;
+        continent->end_weekday = 5;
+        continent->end_month = 6;
         if (is_continent_selected((Continent *)continent->continent) != 0) {
             continent->competition_count = 1;
             list = (char *)allocate_zeroed(4, 1);
@@ -13134,10 +13134,10 @@ s32 create_oceanian_club_comps(ContinentSetup *continent)
             continent->club_competitions = 0;
         }
         Date date(21, 6, 2001, -1);
-        continent->field_15 = date.day;
-        continent->field_1b = 2001;
-        continent->field_1d = 1;
-        continent->field_26 = 0;
+        continent->rollover_day = date.day;
+        continent->rollover_year = 2001;
+        continent->season_length_years = 1;
+        continent->super_cup = 0;
         result = 1;
     }
     return result;
@@ -13149,7 +13149,7 @@ struct ArgentinePremierDivisionObject { u8 body[0xee]; ArgentinePremierDivisionO
 struct ArgentineSecondDivisionObject { u8 body[0xf2]; ArgentineSecondDivisionObject(Yr, s32); };  // fn_00406bf0
 void before() {}
 
-s32 create_argentine_comps(RegionCompetitions *nation)
+s32 create_argentine_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13159,18 +13159,18 @@ s32 create_argentine_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x311f);
         result = 0;
     } else {
-        nation->field_37 = 5;
-        nation->field_32 = 23;
-        nation->field_34 = 7;
-        nation->field_35 = game_year;
-        nation->field_46 = 6;
-        nation->field_41 = 19;
-        nation->field_43 = 6;
-        nation->field_44 = game_year + 1;
+        nation->start_weekday = 5;
+        nation->start_day = 23;
+        nation->start_month = 7;
+        nation->start_year = game_year;
+        nation->end_weekday = 6;
+        nation->end_day = 19;
+        nation->end_month = 6;
+        nation->end_year = game_year + 1;
         s16 year = game_year;
         nation->competition_count = 2;
         list = (char *)allocate_zeroed(8, 1);
-        nation->competitions = (NationAwardSet *)list;
+        nation->competitions = (NationObjectSlots *)list;
         if (list == 0) {
             split_path(setup_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x313c, argentine_comps_text_1);
@@ -13182,10 +13182,10 @@ s32 create_argentine_comps(RegionCompetitions *nation)
             nation->competitions->field_0 = (MonthAward *)new ArgentinePremierDivisionObject(Yr(year), (s32)&competitions[ARGENTINE_PREMIER_DIVISION]);
             nation->competitions->field_4 = (MonthAward *)new ArgentineSecondDivisionObject(Yr(year), (s32)&competitions[ARGENTINE_SECOND_DIVISION]);
             Date date(1, 7, 2001, -1);
-            nation->field_15 = date.day;
-            nation->field_1b = year;
+            nation->new_season_day = date.day;
+            nation->new_season_year = year;
             nation->field_1d = 1;
-            nation->field_26 = 0;
+            nation->super_cup = 0;
             return 1;
         }
     }
@@ -13195,7 +13195,7 @@ s32 create_argentine_comps(RegionCompetitions *nation)
 // fn_00832380 exact
 struct AustralianSoccerLeagueObject { u8 body[0xee]; AustralianSoccerLeagueObject(u16, s32); };  // fn_00410e90
 
-s32 create_australian_comps(RegionCompetitions *nation)
+s32 create_australian_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13204,18 +13204,18 @@ s32 create_australian_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3160);
         return 0;
     }
-    nation->field_32 = 2;
-    nation->field_37 = 5;
-    nation->field_34 = 9;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 10;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 2;
+    nation->start_weekday = 5;
+    nation->start_month = 9;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 10;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 1;
     list = (char *)allocate_zeroed(4, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x317d, australian_comps_text_1);
@@ -13226,10 +13226,10 @@ s32 create_australian_comps(RegionCompetitions *nation)
     }
     nation->competitions->field_0 = (MonthAward *)new AustralianSoccerLeagueObject(year, (s32)&competitions[AUSTRALIAN_NATIONAL_SOCCER_LEAGUE]);
     Date date(20, 6, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13240,7 +13240,7 @@ struct BelgianSuperCupObject { u8 body[0xb2]; BelgianSuperCupObject(u16, s32); }
 struct BelgianFirstDivisionObject { u8 body[0xee]; BelgianFirstDivisionObject(u16, s32); };  // fn_0041dd40
 struct BelgianSecondDivisionObject { u8 body[0xf9]; BelgianSecondDivisionObject(u16, s32); };  // fn_0041f030
 
-s32 create_belgian_comps(RegionCompetitions *nation)
+s32 create_belgian_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13249,18 +13249,18 @@ s32 create_belgian_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x31a1);
         return 0;
     }
-    nation->field_32 = 3;
-    nation->field_37 = 5;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 6;
-    nation->field_41 = 1;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 3;
+    nation->start_weekday = 5;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 6;
+    nation->end_day = 1;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 5;
     list = (char *)allocate_zeroed(20, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x31be, belgian_comps_text_1);
@@ -13275,10 +13275,10 @@ s32 create_belgian_comps(RegionCompetitions *nation)
     nation->competitions->field_c = (s32)new BelgianCupObject(year, (s32)&competitions[BELGIAN_CUP]);
     nation->competitions->field_10 = (s32)new BelgianSuperCupObject(year, (s32)&competitions[BELGIAN_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = (s32)&competitions[BELGIAN_SUPER_CUP];
+    nation->super_cup = (s32)&competitions[BELGIAN_SUPER_CUP];
     return 1;
 }
 
@@ -13305,7 +13305,7 @@ struct SaoPauloChampionshipObject { u8 body[0xee]; SaoPauloChampionshipObject(s3
 struct BrazilianThirdDivisionObject { u8 body[0xf2]; BrazilianThirdDivisionObject(s32, s32); };  // fn_0042d2c0
 void before() {}
 
-s32 create_brazilian_comps(RegionCompetitions *nation)
+s32 create_brazilian_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13317,17 +13317,17 @@ s32 create_brazilian_comps(RegionCompetitions *nation)
     } else {
         Date date = ((T *)&game_start_date)->add_weeks_to_date(4);
         s32 year = *(s32 *)&date.year;
-        nation->field_37 = 6;
-        nation->field_32 = 18;
-        nation->field_34 = 0;
-        nation->field_35 = year;
-        nation->field_46 = 6;
-        nation->field_41 = 14;
-        nation->field_43 = 11;
-        nation->field_44 = year;
+        nation->start_weekday = 6;
+        nation->start_day = 18;
+        nation->start_month = 0;
+        nation->start_year = year;
+        nation->end_weekday = 6;
+        nation->end_day = 14;
+        nation->end_month = 11;
+        nation->end_year = year;
         nation->competition_count = 17;
         list = (char *)allocate_zeroed(68, 1);
-        nation->competitions = (NationAwardSet *)list;
+        nation->competitions = (NationObjectSlots *)list;
         if (list == 0) {
             split_path(setup_source, 0, 0, file_name, file_type);
             print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3205, norwegian_comps_text_1);
@@ -13354,10 +13354,10 @@ s32 create_brazilian_comps(RegionCompetitions *nation)
             *(s32 *)((s32)nation->competitions + 60) = (s32)new BrazilianCupObject(year, (s32)&competitions[BRAZILIAN_CUP]);
             *(s32 *)((s32)nation->competitions + 64) = (s32)new BrazilianChampionsCupObject(year, (s32)&competitions[BRAZILIAN_CHAMPIONS_CUP]);
             Date date_2(12, 0, 2001, -1);
-            nation->field_15 = date_2.day;
-            nation->field_1b = year;
+            nation->new_season_day = date_2.day;
+            nation->new_season_year = year;
             nation->field_1d = 1;
-            nation->field_26 = 0;
+            nation->super_cup = 0;
             result = 1;
         }
     }
@@ -13370,7 +13370,7 @@ struct CroatianFirstLeagueObject { u8 body[0xef]; CroatianFirstLeagueObject(u16,
 struct CroatianSecondAObject { u8 body[0xef]; CroatianSecondAObject(u16, s32); };  // fn_00515310
 struct CroatianSecondBObject { u8 body[0xef]; CroatianSecondBObject(u16, s32); };  // fn_00516430
 
-s32 create_croatian_comps(RegionCompetitions *nation)
+s32 create_croatian_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13379,18 +13379,18 @@ s32 create_croatian_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3239);
         return 0;
     }
-    nation->field_32 = 24;
-    nation->field_37 = 5;
-    nation->field_34 = 6;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 14;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 24;
+    nation->start_weekday = 5;
+    nation->start_month = 6;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 14;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3256, croatian_comps_text_1);
@@ -13404,10 +13404,10 @@ s32 create_croatian_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new CroatianSecondBObject(year, (s32)&competitions[CROATIAN_A2_B_DIVISION]);
     nation->competitions->field_c = (s32)new CroatianCupObject(year, (s32)&competitions[CROATIAN_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13417,7 +13417,7 @@ struct DanishFirstDivisionObject { u8 body[0xee]; DanishFirstDivisionObject(u16,
 struct DanishPremierDivisionObject { u8 body[0xee]; DanishPremierDivisionObject(u16, s32); };  // fn_005525e0
 struct DanishSecondDivisionObject { u8 body[0xee]; DanishSecondDivisionObject(u16, s32); };  // fn_00553e80
 
-s32 create_danish_comps(RegionCompetitions *nation)
+s32 create_danish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13426,18 +13426,18 @@ s32 create_danish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x327e);
         return 0;
     }
-    nation->field_32 = 27;
-    nation->field_37 = 6;
-    nation->field_34 = 6;
-    nation->field_35 = game_year;
-    nation->field_46 = 6;
-    nation->field_41 = 14;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 27;
+    nation->start_weekday = 6;
+    nation->start_month = 6;
+    nation->start_year = game_year;
+    nation->end_weekday = 6;
+    nation->end_day = 14;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x329a, croatian_comps_setup_text_1);
@@ -13451,10 +13451,10 @@ s32 create_danish_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new DanishSecondDivisionObject(year, (s32)&competitions[DANISH_SECOND_DIVISION]);
     nation->competitions->field_c = (s32)new DanishCupObject(year, (s32)&competitions[DANISH_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13572,7 +13572,7 @@ struct FinnishCupObject { u8 body[0xb2]; FinnishCupObject(u16, s32); };  // fn_0
 struct FinnishPremierDivisionObject { u8 body[0xee]; FinnishPremierDivisionObject(u16, s32); };  // fn_00595170
 struct FinnishFirstDivisionObject { u8 body[0xfe]; FinnishFirstDivisionObject(u16, s32); };  // fn_00592eb0
 
-s32 create_finnish_comps(RegionCompetitions *nation)
+s32 create_finnish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13581,18 +13581,18 @@ s32 create_finnish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3311);
         return 0;
     }
-    nation->field_37 = 5;
-    nation->field_32 = 29;
-    nation->field_34 = 3;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 6;
-    nation->field_41 = 12;
-    nation->field_43 = 10;
-    nation->field_44 = game_year + 1;
+    nation->start_weekday = 5;
+    nation->start_day = 29;
+    nation->start_month = 3;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 6;
+    nation->end_day = 12;
+    nation->end_month = 10;
+    nation->end_year = game_year + 1;
     s16 year = game_start_year;
     nation->competition_count = 3;
     list = (char *)allocate_zeroed(12, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x332d, finnish_comps_text_1);
@@ -13605,10 +13605,10 @@ s32 create_finnish_comps(RegionCompetitions *nation)
     nation->competitions->field_4 = (MonthAward *)new FinnishFirstDivisionObject(year, (s32)&competitions[FINNISH_FIRST_DIVISION]);
     nation->competitions->field_8 = (MonthAward *)new FinnishCupObject(year, (s32)&competitions[FINNISH_CUP]);
     Date date(27, 11, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 0;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13620,7 +13620,7 @@ struct FrenchSecondDivisionObject { u8 body[0xee]; FrenchSecondDivisionObject(u1
 struct FrenchNationalDivisionObject { u8 body[0xee]; FrenchNationalDivisionObject(u16, s32); };  // fn_005bfb40
 struct FrenchFirstDivisionObject { u8 body[0xf6]; FrenchFirstDivisionObject(u16, s32); };  // fn_005bb160
 
-s32 create_french_comps(RegionCompetitions *nation)
+s32 create_french_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13629,18 +13629,18 @@ s32 create_french_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3352);
         return 0;
     }
-    nation->field_32 = 9;
-    nation->field_37 = 5;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 24;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 9;
+    nation->start_weekday = 5;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 24;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 6;
     list = (char *)allocate_zeroed(24, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, list, list, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x336e, french_comps_text_1);
@@ -13656,10 +13656,10 @@ s32 create_french_comps(RegionCompetitions *nation)
     nation->competitions->field_10 = (s32)new FrenchLeagueCupObject(year, (s32)&competitions[FRENCH_LEAGUE_CUP]);
     *(s32 *)((s32)nation->competitions + 20) = (s32)new FrenchChampionsTrophyObject(year, (s32)&competitions[FRENCH_CHAMPIONS_TROPHY]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = (s32)&competitions[FRENCH_CHAMPIONS_TROPHY];
+    nation->super_cup = (s32)&competitions[FRENCH_CHAMPIONS_TROPHY];
     return 1;
 }
 
@@ -13679,14 +13679,14 @@ s32 create_german_comps(NationCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3397);
         return 0;
     }
-    nation->field_32 = 10;
-    nation->field_37 = 5;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 14;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 10;
+    nation->start_weekday = 5;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 14;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
         nation->competition_count = 5;
@@ -13713,9 +13713,9 @@ s32 create_german_comps(NationCompetitions *nation)
     nation->competitions[count++] = (s32)new GermanCupObject(year, (s32)&competitions[GERMAN_CUP]);
     nation->competitions[count++] = (s32)new GermanLeagueCupObject(year, (s32)&competitions[GERMAN_LEAGUE_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
-    nation->field_1d = 1;
+    nation->rollover_day = date.day;
+    nation->rollover_year = year;
+    nation->season_length_years = 1;
     nation->super_cup = 0;
     return 1;
 }
@@ -13726,7 +13726,7 @@ struct GreekPremierDivisionObject { u8 body[0xee]; GreekPremierDivisionObject(u1
 struct GreekSecondDivisionObject { u8 body[0xee]; GreekSecondDivisionObject(u16, s32); };  // fn_005eb2b0
 struct GreekCupObject { u8 body[0xf6]; GreekCupObject(u16, s32); };  // fn_005e88a0
 
-s32 create_greek_comps(RegionCompetitions *nation)
+s32 create_greek_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13735,18 +13735,18 @@ s32 create_greek_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x33e1);
         return 0;
     }
-    nation->field_32 = 15;
-    nation->field_37 = 5;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 21;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 15;
+    nation->start_weekday = 5;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 21;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x33fd, german_comps_text_1);
@@ -13760,10 +13760,10 @@ s32 create_greek_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new GreekCupObject(year, (s32)&competitions[GREEK_CUP]);
     nation->competitions->field_c = (s32)new GreekSuperCupObject(year, (s32)&competitions[GREEK_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13773,7 +13773,7 @@ struct DutchPremierDivisionObject { u8 body[0xee]; DutchPremierDivisionObject(u1
 struct DutchTotoDivisionObject { u8 body[0xf2]; DutchTotoDivisionObject(u16, s32); };  // fn_005f5490
 struct DutchAmstelCupObject { u8 body[0xf6]; DutchAmstelCupObject(s16, s32); };  // fn_005f3450
 
-s32 create_dutch_comps(RegionCompetitions *nation)
+s32 create_dutch_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13782,18 +13782,18 @@ s32 create_dutch_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3423);
         return 0;
     }
-    nation->field_37 = 5;
-    nation->field_32 = 16;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 7;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_weekday = 5;
+    nation->start_day = 16;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 7;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x343f, croatian_comps_3_text_1);
@@ -13807,10 +13807,10 @@ s32 create_dutch_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new DutchAmstelCupObject(year, (s32)&competitions[DUTCH_AMSTEL_CUP]);
     nation->competitions->field_c = (s32)new DutchSuperCupObject(year, (s32)&competitions[DUTCH_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13824,7 +13824,7 @@ struct IrishFirstDivisionObject { u8 body[0xee]; IrishFirstDivisionObject(u16, s
 struct IrishSuperCupObject { u8 body[0xee]; IrishSuperCupObject(s16, s32); };  // fn_0063acd0
 struct IrishLeagueCupObject { u8 body[0xf6]; IrishLeagueCupObject(u16, s32); };  // fn_00636dd0
 
-s32 create_irish_comps(RegionCompetitions *nation)
+s32 create_irish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13833,18 +13833,18 @@ s32 create_irish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3466);
         return 0;
     }
-    nation->field_32 = 1;
-    nation->field_37 = 6;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 6;
-    nation->field_41 = 23;
-    nation->field_43 = 3;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 1;
+    nation->start_weekday = 6;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 6;
+    nation->end_day = 23;
+    nation->end_month = 3;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 8;
     list = (char *)allocate_zeroed(32, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3482, irish_comps_text_1);
@@ -13862,10 +13862,10 @@ s32 create_irish_comps(RegionCompetitions *nation)
     *(s32 *)((s32)nation->competitions + 24) = (s32)new IrishMunsterCupObject(year, (s32)&competitions[IRISH_MUNSTER_SENIOR_CUP]);
     *(s32 *)((s32)nation->competitions + 28) = (s32)new IrishLeinsterCupObject(year, (s32)&competitions[IRISH_LEINSTER_SENIOR_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = (s32)&competitions[IRISH_SUPER_CUP];
+    nation->super_cup = (s32)&competitions[IRISH_SUPER_CUP];
     *(s32 *)((s32)nation + 30) = (s32)&competitions[IRISH_SENIOR_CHALLENGE_CUP];
     return 1;
 }
@@ -13892,14 +13892,14 @@ s32 create_italian_comps(NationCompetitions *nation)
         REPORT_ERROR(setup_source, 0x34af);
         return 0;
     }
-    nation->field_34 = 8;
-    nation->field_37 = 6;
-    nation->field_32 = 6;
-    nation->field_35 = game_year;
-    nation->field_46 = 6;
-    nation->field_41 = 8;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_month = 8;
+    nation->start_weekday = 6;
+    nation->start_day = 6;
+    nation->start_year = game_year;
+    nation->end_weekday = 6;
+    nation->end_day = 8;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
         nation->competition_count = 11;
@@ -13932,9 +13932,9 @@ s32 create_italian_comps(NationCompetitions *nation)
     nation->competitions[count++] = (s32)new ItalianSuperCupObject(year, (s32)&competitions[ITALIAN_SUPER_CUP]);
     nation->competitions[count++] = (s32)new ItalianSerieCSuperCupObject(year, (s32)&competitions[ITALIAN_SERIE_C1_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
-    nation->field_1d = 1;
+    nation->rollover_day = date.day;
+    nation->rollover_year = year;
+    nation->season_length_years = 1;
     nation->super_cup = (s32)&competitions[ITALIAN_SUPER_CUP];
     return 1;
 }
@@ -13946,7 +13946,7 @@ struct JapaneseSuperCupObject { u8 body[0xb2]; JapaneseSuperCupObject(u16, s32);
 struct JapaneseJLeagueOneObject { u8 body[0xee]; JapaneseJLeagueOneObject(u16, s32); };  // fn_00662b30
 struct JapaneseJLeagueTwoObject { u8 body[0xee]; JapaneseJLeagueTwoObject(u16, s32); };  // fn_006644c0
 
-s32 create_japanese_comps(RegionCompetitions *nation)
+s32 create_japanese_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -13955,18 +13955,18 @@ s32 create_japanese_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3502);
         return 0;
     }
-    nation->field_32 = 14;
-    nation->field_37 = 5;
-    nation->field_34 = 2;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 5;
-    nation->field_41 = 28;
-    nation->field_43 = 10;
-    nation->field_44 = game_start_year;
+    nation->start_day = 14;
+    nation->start_weekday = 5;
+    nation->start_month = 2;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 5;
+    nation->end_day = 28;
+    nation->end_month = 10;
+    nation->end_year = game_start_year;
     s16 year = game_start_year;
     nation->competition_count = 5;
     list = (char *)allocate_zeroed(20, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x351e, japanese_comps_text_1);
@@ -13981,10 +13981,10 @@ s32 create_japanese_comps(RegionCompetitions *nation)
     nation->competitions->field_c = (s32)new JapaneseLeagueCupObject(year, (s32)&competitions[JAPANESE_YAMAZAKI_NABISCO_CUP]);
     nation->competitions->field_10 = (s32)new JapaneseSuperCupObject(year, (s32)&competitions[JAPANESE_XEROX_SUPER_CUP]);
     Date date(25, 0, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -13995,7 +13995,7 @@ struct NorthernIrishFirstDivisionObject { u8 body[0xee]; NorthernIrishFirstDivis
 struct NorthernIrishPremierDivisionObject { u8 body[0xee]; NorthernIrishPremierDivisionObject(u16, s32); };  // fn_0078e070
 struct NorthernIrishLeagueCupObject { u8 body[0xf6]; NorthernIrishLeagueCupObject(u16, s32); };  // fn_0078c780
 
-s32 create_northern_irish_comps(RegionCompetitions *nation)
+s32 create_northern_irish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14004,18 +14004,18 @@ s32 create_northern_irish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3546);
         return 0;
     }
-    nation->field_32 = 12;
-    nation->field_37 = 5;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 5;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 12;
+    nation->start_weekday = 5;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 5;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 5;
     list = (char *)allocate_zeroed(20, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3562, northern_irish_comps_text_1);
@@ -14030,10 +14030,10 @@ s32 create_northern_irish_comps(RegionCompetitions *nation)
     nation->competitions->field_c = (s32)new NorthernIrishLeagueCupObject(year, (s32)&competitions[NORTHERN_IRISH_LEAGUE_CUP]);
     nation->competitions->field_10 = (s32)new NorthernIrishCharityShieldObject(year, (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD];
+    nation->super_cup = (s32)&competitions[NORTHERN_IRISH_CHARITY_SHIELD];
     *(s32 *)((s32)nation + 30) = (s32)&competitions[NORTHERN_IRISH_CUP];
     return 1;
 }
@@ -14043,7 +14043,7 @@ struct NorwegianCupObject { u8 body[0xb2]; NorwegianCupObject(u16, s32); };  // 
 struct NorwegianFirstDivisionObject { u8 body[0xee]; NorwegianFirstDivisionObject(u16, s32); };  // fn_0078fd40
 struct NorwegianPremierDivisionObject { u8 body[0xee]; NorwegianPremierDivisionObject(u16, s32); };  // fn_00791500
 
-s32 create_norwegian_comps(RegionCompetitions *nation)
+s32 create_norwegian_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14052,18 +14052,18 @@ s32 create_norwegian_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x358c);
         return 0;
     }
-    nation->field_37 = 6;
-    nation->field_32 = 12;
-    nation->field_34 = 3;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 6;
-    nation->field_41 = 31;
-    nation->field_43 = 9;
-    nation->field_44 = game_year + 1;
+    nation->start_weekday = 6;
+    nation->start_day = 12;
+    nation->start_month = 3;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 6;
+    nation->end_day = 31;
+    nation->end_month = 9;
+    nation->end_year = game_year + 1;
     s16 year = game_start_year;
     nation->competition_count = 3;
     list = (char *)allocate_zeroed(12, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x35a8, norwegian_comps_text_1);
@@ -14076,10 +14076,10 @@ s32 create_norwegian_comps(RegionCompetitions *nation)
     nation->competitions->field_4 = (MonthAward *)new NorwegianFirstDivisionObject(year, (s32)&competitions[NORWEGIAN_FIRST_DIVISION]);
     nation->competitions->field_8 = (MonthAward *)new NorwegianCupObject(year, (s32)&competitions[NORWEGIAN_CUP]);
     Date date(27, 10, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -14090,7 +14090,7 @@ struct PolishSuperCupObject { u8 body[0xb2]; PolishSuperCupObject(u16, s32); }; 
 struct PolishSecondDivisionObject { u8 body[0xee]; PolishSecondDivisionObject(u16, s32); };  // fn_007cb1d0
 struct PolishFirstDivisionObject { u8 body[0xf2]; PolishFirstDivisionObject(s16, s32); };  // fn_007c8a80
 
-s32 create_polish_comps(RegionCompetitions *nation)
+s32 create_polish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14099,18 +14099,18 @@ s32 create_polish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x35cf);
         return 0;
     }
-    nation->field_32 = 17;
-    nation->field_37 = 5;
-    nation->field_34 = 6;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 27;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 17;
+    nation->start_weekday = 5;
+    nation->start_month = 6;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 27;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 5;
     list = (char *)allocate_zeroed(20, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x35eb, polish_comps_text_1);
@@ -14125,8 +14125,8 @@ s32 create_polish_comps(RegionCompetitions *nation)
     nation->competitions->field_c = (s32)new PolishLeagueCupObject(year, (s32)&competitions[POLISH_LEAGUE_CUP]);
     nation->competitions->field_10 = (s32)new PolishSuperCupObject(year, (s32)&competitions[POLISH_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
     return 1;
 }
@@ -14147,14 +14147,14 @@ s32 create_portuguese_comps(NationCompetitions *nation)
         REPORT_ERROR(setup_source, 0x3612);
         return 0;
     }
-    nation->field_32 = 25;
-    nation->field_37 = 6;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 6;
-    nation->field_41 = 8;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 25;
+    nation->start_weekday = 6;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 6;
+    nation->end_day = 8;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
         nation->competition_count = 5;
@@ -14181,9 +14181,9 @@ s32 create_portuguese_comps(NationCompetitions *nation)
     nation->competitions[count++] = (s32)new PortugueseCupObject(year, (s32)&competitions[PORTUGUESE_CUP]);
     nation->competitions[count++] = (s32)new PortugueseSuperCupObject(year, (s32)&competitions[PORTUGUESE_SUPER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
-    nation->field_1d = 1;
+    nation->rollover_day = date.day;
+    nation->rollover_year = year;
+    nation->season_length_years = 1;
     nation->super_cup = (s32)&competitions[PORTUGUESE_SUPER_CUP];
     return 1;
 }
@@ -14193,7 +14193,7 @@ struct RussianCupObject { u8 body[0xb2]; RussianCupObject(u16, s32); };  // fn_0
 struct RussianFirstDivisionObject { u8 body[0xee]; RussianFirstDivisionObject(u16, s32); };  // fn_007e9f30
 struct RussianPremierDivisionObject { u8 body[0xef]; RussianPremierDivisionObject(u16, s32); };  // fn_007eaa80
 
-s32 create_russian_comps(RegionCompetitions *nation)
+s32 create_russian_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14202,19 +14202,19 @@ s32 create_russian_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x365a);
         return 0;
     }
-    nation->field_37 = 5;
-    nation->field_32 = 25;
-    nation->field_34 = 2;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 6;
-    nation->field_41 = 12;
-    nation->field_43 = 10;
-    nation->field_44 = game_start_year;
+    nation->start_weekday = 5;
+    nation->start_day = 25;
+    nation->start_month = 2;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 6;
+    nation->end_day = 12;
+    nation->end_month = 10;
+    nation->end_year = game_start_year;
     s16 year = game_start_year;
     s16 next_year = game_year;
     nation->competition_count = 3;
     list = (char *)allocate_zeroed(12, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3679, russian_comps_text_1);
@@ -14227,10 +14227,10 @@ s32 create_russian_comps(RegionCompetitions *nation)
     nation->competitions->field_4 = (MonthAward *)new RussianFirstDivisionObject(year, (s32)&competitions[RUSSIAN_FIRST_DIVISION]);
     nation->competitions->field_8 = (MonthAward *)new RussianCupObject(next_year, (s32)&competitions[RUSSIAN_CUP]);
     Date date(27, 11, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -14243,7 +14243,7 @@ struct ScottishPremierDivisionObject { u8 body[0xee]; ScottishPremierDivisionObj
 struct ScottishSecondDivisionObject { u8 body[0xee]; ScottishSecondDivisionObject(u16, s32); };  // fn_007f3250
 struct ScottishThirdDivisionObject { u8 body[0xee]; ScottishThirdDivisionObject(u16, s32); };  // fn_007f41f0
 
-s32 create_scottish_comps(RegionCompetitions *nation)
+s32 create_scottish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14252,18 +14252,18 @@ s32 create_scottish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x36a1);
         return 0;
     }
-    nation->field_37 = 5;
-    nation->field_32 = 2;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 24;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_weekday = 5;
+    nation->start_day = 2;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 24;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 7;
     list = (char *)allocate_zeroed(28, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x36bd, scottish_comps_text_1);
@@ -14280,10 +14280,10 @@ s32 create_scottish_comps(RegionCompetitions *nation)
     *(s32 *)((s32)nation->competitions + 20) = (s32)new ScottishLeagueCupObject(year, (s32)&competitions[SCOTTISH_LEAGUE_CUP]);
     *(s32 *)((s32)nation->competitions + 24) = (s32)new ScottishChallengeCupObject(year, (s32)&competitions[SCOTTISH_LEAGUE_CHALLENGE_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = 2001;
+    nation->new_season_day = date.day;
+    nation->new_season_year = 2001;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -14293,7 +14293,7 @@ struct SouthKoreanSuperCupObject { u8 body[0xb2]; SouthKoreanSuperCupObject(u16,
 struct SouthKoreanLeagueObject { u8 body[0xee]; SouthKoreanLeagueObject(u16, s32); };  // fn_0066ae70
 struct SouthKoreanLeagueCupObject { u8 body[0xf6]; SouthKoreanLeagueCupObject(u16, s32); };  // fn_0066bf00
 
-s32 create_south_korean_comps(RegionCompetitions *nation)
+s32 create_south_korean_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14302,18 +14302,18 @@ s32 create_south_korean_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x36e9);
         return 0;
     }
-    nation->field_37 = 6;
-    nation->field_32 = 25;
-    nation->field_34 = 2;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 5;
-    nation->field_41 = 25;
-    nation->field_43 = 10;
-    nation->field_44 = game_start_year;
+    nation->start_weekday = 6;
+    nation->start_day = 25;
+    nation->start_month = 2;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 5;
+    nation->end_day = 25;
+    nation->end_month = 10;
+    nation->end_year = game_start_year;
     s16 year = game_start_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3705, competition_alloc_error_text);
@@ -14327,10 +14327,10 @@ s32 create_south_korean_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new SouthKoreanLeagueCupObject(year, (s32)&competitions[SOUTH_KOREA_LEAGUE_CUP]);
     nation->competitions->field_c = (s32)new SouthKoreanSuperCupObject(year, (s32)&competitions[SOUTH_KOREA_SUPER_CUP]);
     Date date(20, 0, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = (s32)&competitions[SOUTH_KOREA_SUPER_CUP];
+    nation->super_cup = (s32)&competitions[SOUTH_KOREA_SUPER_CUP];
     return 1;
 }
 
@@ -14350,14 +14350,14 @@ s32 create_spanish_comps(NationCompetitions *nation)
         REPORT_ERROR(setup_source, 0x372e);
         return 0;
     }
-    nation->field_37 = 6;
-    nation->field_32 = 1;
-    nation->field_34 = 8;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 14;
-    nation->field_43 = 5;
-    nation->field_44 = game_year + 1;
+    nation->start_weekday = 6;
+    nation->start_day = 1;
+    nation->start_month = 8;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 14;
+    nation->end_month = 5;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
         nation->competition_count = 5;
@@ -14385,9 +14385,9 @@ s32 create_spanish_comps(NationCompetitions *nation)
         nation->competitions[3] = (s32)new SpanishSuperCupObject(year, (s32)&competitions[SPANISH_SUPER_CUP]);
     }
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
-    nation->field_1d = 1;
+    nation->rollover_day = date.day;
+    nation->rollover_year = year;
+    nation->season_length_years = 1;
     nation->super_cup = (s32)&competitions[SPANISH_SUPER_CUP];
     return 1;
 }
@@ -14407,14 +14407,14 @@ s32 create_swedish_comps(NationCompetitions *nation)
         REPORT_ERROR(setup_source, 0x377d);
         return 0;
     }
-    nation->field_34 = 3;
-    nation->field_37 = 6;
-    nation->field_32 = 6;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 6;
-    nation->field_41 = 26;
-    nation->field_43 = 9;
-    nation->field_44 = game_start_year;
+    nation->start_month = 3;
+    nation->start_weekday = 6;
+    nation->start_day = 6;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 6;
+    nation->end_day = 26;
+    nation->end_month = 9;
+    nation->end_year = game_start_year;
     s16 year = game_start_year;
     s16 next_year = game_year;
     if ((s8)(*(s8 *)(nation->nation + 284) & 4) != 0) {
@@ -14441,9 +14441,9 @@ s32 create_swedish_comps(NationCompetitions *nation)
     }
     nation->competitions[count++] = (s32)new SwedishCupObject(next_year, (s32)&competitions[SWEDISH_CUP]);
     Date date(27, 11, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
-    nation->field_1d = 1;
+    nation->rollover_day = date.day;
+    nation->rollover_year = year;
+    nation->season_length_years = 1;
     nation->super_cup = 0;
     return 1;
 }
@@ -14454,7 +14454,7 @@ struct TurkishPremierDivisionObject { u8 body[0xee]; TurkishPremierDivisionObjec
 struct TurkishSecondCategoryAObject { u8 body[0xee]; TurkishSecondCategoryAObject(u16, s32); };  // fn_008fe6f0
 struct TurkishSecondCategoryBObject { u8 body[0xee]; TurkishSecondCategoryBObject(u16, s32); };  // fn_008ff4c0
 
-s32 create_turkish_comps(RegionCompetitions *nation)
+s32 create_turkish_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14463,18 +14463,18 @@ s32 create_turkish_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x37c9);
         return 0;
     }
-    nation->field_32 = 8;
-    nation->field_37 = 6;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 6;
-    nation->field_41 = 21;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 8;
+    nation->start_weekday = 6;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 6;
+    nation->end_day = 21;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x37e5, competition_alloc_error_text);
@@ -14488,10 +14488,10 @@ s32 create_turkish_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new TurkishSecondCategoryBObject(year, (s32)&competitions[TURKISH_2_DIVISION_CATEGORY_B]);
     nation->competitions->field_c = (s32)new TurkishCupObject(year, (s32)&competitions[TURKISH_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -14500,7 +14500,7 @@ struct MlsAllStarsObject { u8 body[0xb2]; MlsAllStarsObject(u16, s32); };  // fn
 struct UsOpenCupObject { u8 body[0xb2]; UsOpenCupObject(u16, s32); };  // fn_0090aeb0
 struct UsaMlsObject { u8 body[0xee]; UsaMlsObject(u16, s32); };  // fn_00906f80
 
-s32 create_american_comps(RegionCompetitions *nation)
+s32 create_american_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14509,18 +14509,18 @@ s32 create_american_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x380b);
         return 0;
     }
-    nation->field_37 = 5;
-    nation->field_32 = 22;
-    nation->field_34 = 2;
-    nation->field_35 = game_start_year;
-    nation->field_46 = 2;
-    nation->field_41 = 6;
-    nation->field_43 = 0;
-    nation->field_44 = game_start_year + 1;
+    nation->start_weekday = 5;
+    nation->start_day = 22;
+    nation->start_month = 2;
+    nation->start_year = game_start_year;
+    nation->end_weekday = 2;
+    nation->end_day = 6;
+    nation->end_month = 0;
+    nation->end_year = game_start_year + 1;
     s16 year = game_start_year;
     nation->competition_count = 3;
     list = (char *)allocate_zeroed(12, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3827, finnish_comps_2_text_1);
@@ -14533,10 +14533,10 @@ s32 create_american_comps(RegionCompetitions *nation)
     nation->competitions->field_4 = (MonthAward *)new UsOpenCupObject(year, (s32)&competitions[US_OPEN_CUP]);
     nation->competitions->field_8 = (MonthAward *)new MlsAllStarsObject(year, (s32)&competitions[AMERICAN_MLS_ALL_STARS]);
     Date date(20, 1, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
-    nation->field_26 = 0;
+    nation->super_cup = 0;
     return 1;
 }
 
@@ -14546,7 +14546,7 @@ struct WelshPremierDivisionObject { u8 body[0xee]; WelshPremierDivisionObject(u1
 struct WelshLeagueCupObject { u8 body[0xf6]; WelshLeagueCupObject(u16, s32); };  // fn_00925e90
 struct WelshPremierCupObject { u8 body[0xf6]; WelshPremierCupObject(u16, s32); };  // fn_009277f0
 
-s32 create_welsh_comps(RegionCompetitions *nation)
+s32 create_welsh_comps(NationSeasonSetup *nation)
 {
     char file_name[256];
     char file_type[256];
@@ -14555,18 +14555,18 @@ s32 create_welsh_comps(RegionCompetitions *nation)
         REPORT_ERROR(setup_source, 0x384c);
         return 0;
     }
-    nation->field_32 = 19;
-    nation->field_37 = 5;
-    nation->field_34 = 7;
-    nation->field_35 = game_year;
-    nation->field_46 = 5;
-    nation->field_41 = 6;
-    nation->field_43 = 4;
-    nation->field_44 = game_year + 1;
+    nation->start_day = 19;
+    nation->start_weekday = 5;
+    nation->start_month = 7;
+    nation->start_year = game_year;
+    nation->end_weekday = 5;
+    nation->end_day = 6;
+    nation->end_month = 4;
+    nation->end_year = game_year + 1;
     s16 year = game_year;
     nation->competition_count = 4;
     list = (char *)allocate_zeroed(16, 1);
-    nation->competitions = (NationAwardSet *)list;
+    nation->competitions = (NationObjectSlots *)list;
     if (list == 0) {
         split_path(setup_source, 0, 0, file_name, file_type);
         print_to_text(message_text, error_format_2, version_text(), file_name, file_type, 0x3868, competition_alloc_error_text);
@@ -14580,8 +14580,8 @@ s32 create_welsh_comps(RegionCompetitions *nation)
     nation->competitions->field_8 = (MonthAward *)new WelshLeagueCupObject(year, (s32)&competitions[WELSH_LEAGUE_CUP]);
     nation->competitions->field_c = (s32)new WelshPremierCupObject(year, (s32)&competitions[WELSH_PREMIER_CUP]);
     Date date(20, 5, 2001, -1);
-    nation->field_15 = date.day;
-    nation->field_1b = year;
+    nation->new_season_day = date.day;
+    nation->new_season_year = year;
     nation->field_1d = 1;
     return 1;
 }
@@ -14645,8 +14645,8 @@ u32 resume_all_human_managers()
             case 1:
                 if (is_network_game_requested == 0) {
                     s16 page = current_page;
-                    if (page_managers[page].field_0 == 0) {
-                        page_managers[page].field_0 = (s32)manager;
+                    if (page_managers[page].manager == 0) {
+                        page_managers[page].manager = (s32)manager;
                         password_callback = (u32)return_to_manager_screen;
                         resume_control_callback = (u32)end_manager_turn;
                         continue;
@@ -14723,7 +14723,7 @@ void return_to_manager_screen(s16 screen)
     managers = human_managers;
     if (managers->absence_count <= 0 && managers->holiday_count <= 0) {
         if (is_game_in_progress == 0) {
-            if (seat_page_history[current_page].field_0 != 0) {
+            if (seat_page_history[current_page].seat_person_id != 0) {
                 if (((s16 *)seat_page_depths)[screen] == 1) {
                     if (is_loading_saved_game != 0) {
                         s32 opened = screens.open_page((u32)draw_manager_status, (char *)(u32)run_manager_status_input, 0, 0, 0);
@@ -14772,7 +14772,7 @@ void end_manager_turn()
 {
     Person *on_holiday;
     HumanManager *managers;
-    Person *person = (Person *)page_managers[current_page].field_0;
+    Person *person = (Person *)page_managers[current_page].manager;
     if (person != 0) {
         s8 kind = person->classification;
         if (kind != 0 && kind != 5) {
@@ -14847,7 +14847,7 @@ u32 count_human_managers(s32 waiting_only)
 u32 is_new_manager_page()
 {
     u32 index = (u32)(s32)current_page;
-    u32 pointer = page_managers[index].field_0;
+    u32 pointer = page_managers[index].manager;
     if (pointer != 0 && *(u8 *)(pointer + 0x5fu) == 5) {
         return 1;
     }

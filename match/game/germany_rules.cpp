@@ -30,7 +30,7 @@ void NationAwards::give_awards_on_date_germany_rules(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 48), GERMAN_SECOND_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 28))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 44))->start_new_year(date->year);
     }
@@ -44,8 +44,8 @@ struct T {
 
 s32 GermanyRules::refresh_monthly_awards()
 {
-    ((MonthAward *)this->field_4[7])->pick_month_winner(this->nation, -1);
-    return ((T *)this->field_4[11])->pick_month_winner((s32)this->nation, 20);
+    ((MonthAward *)this->transfer_windows[7])->pick_month_winner(this->nation, -1);
+    return ((T *)this->transfer_windows[11])->pick_month_winner((s32)this->nation, 20);
 }
 
 // fn_005dff70 exact
@@ -99,7 +99,7 @@ s32 GermanyRules::set_transfer_windows()
     s32 result;
     this->field_8 = 2;
     s32 *windows = (s32 *)allocate(24);
-    this->field_4 = windows;
+    this->transfer_windows = windows;
     if (windows == 0) {
         {
             char file_name[256];
@@ -112,9 +112,9 @@ s32 GermanyRules::set_transfer_windows()
         return result;
     }
     set_rec((Rec6 *)windows, 10, 0, -1, 1, 6, 1);
-    set_rec((Rec6 *)this->field_4 + 1, 10, 0, -1, 15, 7, 0);
-    set_rec((Rec6 *)this->field_4 + 2, 10, 1, -1, 1, 6, 1);
-    Rec6 *r = (Rec6 *)this->field_4 + 3;
+    set_rec((Rec6 *)this->transfer_windows + 1, 10, 0, -1, 15, 7, 0);
+    set_rec((Rec6 *)this->transfer_windows + 2, 10, 1, -1, 1, 6, 1);
+    Rec6 *r = (Rec6 *)this->transfer_windows + 3;
     r->e = 0; r->f = 0; r->a = 10; r->b = 1; r->c = -1; r->d = 15;
     s32 window_record = (s32)r;
     return window_record;
@@ -200,21 +200,21 @@ void GermanyRules::set_squad_limits(Competition *competition, SquadLimits *limit
 {
     memset((s32 *)limits, -1, 42);
     if (competition != 0 && competition->id == GERMAN_CUP) {
-        limits->field_5 = 3;
+        limits->max_non_eu_players = 3;
         return;
     }
-    limits->field_5 = 5;
+    limits->max_non_eu_players = 5;
 }
 
 // fn_005e0310 exact
 void GermanyRules::post_window_news(Block223 *window, s8 kind, s32 year)
 {
-    if (window->field_1 == 0 || kind != 3) {
+    if (window->window_number == 0 || kind != 3) {
         Date date = ((ArgentinaRules *)window)->get_date_in_year(year);
         Message message(4018, 0);
         ((NewsObject *)&message)->set_value(0, this->field_9);
         ((NewsObject *)&message)->set_value(1, kind);
-        ((NewsObject *)&message)->set_value(2, window->field_1);
+        ((NewsObject *)&message)->set_value(2, window->window_number);
         ((NewsObject *)&message)->set_value(3, date.day);
         ((NewsObject *)&message)->set_value(4, (u16)*(s32 *)&date.year);
         ((NewsObject *)&message)->set_value(5, GERMANY);

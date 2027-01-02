@@ -146,20 +146,20 @@ void SpainRules::get_substitute_limits(s32 competition, SquadLimits *limits)
     if (competition_id != SPANISH_FIRST_DIVISION && competition_id != SPANISH_CUP) {
         s16 year = *(s16 *)(competition + 44);
         if (year == 2000) {
-            limits->field_5 = 4;
+            limits->max_non_eu_players = 4;
             return;
         }
         if (year != 2001 && year != 2002) {
-            limits->field_5 = 2;
+            limits->max_non_eu_players = 2;
             return;
         }
     } else {
         if (*(s16 *)(competition + 44) == 2000) {
-            limits->field_5 = 4;
+            limits->max_non_eu_players = 4;
             return;
         }
     }
-    limits->field_5 = 3;
+    limits->max_non_eu_players = 3;
 }
 
 // fn_008595e0 exact

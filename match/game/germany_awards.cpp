@@ -65,7 +65,7 @@ void GermanyAwards::create_awards(char *save_file)
     s16 year = game_year;
     s32 award_id = 0;
     this->field_8 = 14;
-    NationAwardSet *allocate_2 = (NationAwardSet *)allocate(56);
+    NationObjectSlots *allocate_2 = (NationObjectSlots *)allocate(56);
     this->awards = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(germany_awards_source, 120);

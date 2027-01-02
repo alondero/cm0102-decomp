@@ -244,7 +244,7 @@ u32 ScoutManager::free_scout_manager()
 s32 ScoutManager::set_search_session(char *session, char *manager)
 {
     if (manager == 0) {
-        manager = (char *)page_managers[current_page].field_0;
+        manager = (char *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -281,7 +281,7 @@ s32 ScoutManager::set_search_session(char *session, char *manager)
 s32 ScoutManager::get_search_session(Person *manager)
 {
     if (manager == 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -318,7 +318,7 @@ PlayerSearch *ScoutManager::get_scout_search(s8 slot, Person *manager)
 {
     if (slot >= 0 && slot <= 9) {
         if (manager == 0) {
-            manager = (Person *)page_managers[current_page].field_0;
+            manager = (Person *)page_managers[current_page].manager;
             if (manager == 0) {
                 {
                     char file_type[256];
@@ -371,7 +371,7 @@ u8 ScoutManager::get_manager_flag(u32 *index_pointer)
     selected = index_pointer;
     if (selected == 0) {
         s32 table_index = current_page;
-        u32 fallback_value = page_managers[(u32)table_index].field_0;
+        u32 fallback_value = page_managers[(u32)table_index].manager;
         if (fallback_value == 0u) {
             split_path(scout_manager_source, (char *)0u, (char *)0u, &scratch[256], scratch);
             print_to_text(message_text, error_format, version_text(), &scratch[256], scratch, 0x12cu);
@@ -398,7 +398,7 @@ u8 ScoutManager::get_manager_flag(u32 *index_pointer)
 s32 ScoutManager::set_manager_flag(s8 flag, ManagerPerson *manager)
 {
     if (manager == 0) {
-        manager = (ManagerPerson *)page_managers[current_page].field_0;
+        manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -517,7 +517,7 @@ u32 ScoutManager::refresh_job_searches(Person *manager)
     PlayerSearch *search;
     Person *target;
     if (manager == 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -606,7 +606,7 @@ u32 ScoutManager::is_person_searched(Person *person, Person *manager)
         return 0;
     }
     if (manager == 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         if (manager == 0) {
             REPORT_ERROR(scout_manager_source, 571);
             return 0;
@@ -647,7 +647,7 @@ u32 ScoutManager::add_to_search(Person *person, Person *manager)
         }
     } else {
         if (manager == 0) {
-            manager = (Person *)page_managers[current_page].field_0;
+            manager = (Person *)page_managers[current_page].manager;
             if (manager == 0) {
                 {
                     char unused_3[256];
@@ -707,7 +707,7 @@ u32 ScoutManager::set_compared_person(s32 person, s32 manager, s8 side)
         return 0;
     }
     if (manager == 0) {
-        manager = page_managers[current_page].field_0;
+        manager = page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_name_2[256];
@@ -754,7 +754,7 @@ u32 ScoutManager::set_compared_person(s32 person, s32 manager, s8 side)
 // fn_007f7920 exact
 Person *ScoutManager::get_compared_person(s8 side)
 {
-    s32 manager = page_managers[current_page].field_0;
+    s32 manager = page_managers[current_page].manager;
     if (manager == 0) {
         {
             char file_type[256];
@@ -800,7 +800,7 @@ u32 ScoutManager::remove_from_search(Person *person, Person *manager)
         return 0;
     }
     if (manager == 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         if (manager == 0) {
             REPORT_ERROR(scout_manager_source, 808);
             return 0;
@@ -1057,10 +1057,10 @@ void ScoutManager::set_search_person(Person *person)
         show_message(error_title, message_text, 0);
         left_button_down = 0;
     } else {
-        if (page_managers[current_page].field_0 != 0) {
-            if ((s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16) >= 0 && (s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16) <= 15) {
-                if (this->search_sessions[(s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16)] != 0 && *(s32 *)(((SearchEditSession *)this->search_sessions[(s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16)])->current_search * 688 + this->search_sessions[(s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16)] + 401) == -2) {
-                    ((PlayerSearch *)(((SearchEditSession *)this->search_sessions[(s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16)])->current_search * 688 + this->search_sessions[(s8)(*(s8 *)page_managers[current_page].field_0 - *(s8 *)&person_count + 16)] + 1))->set_report_club(person->id);
+        if (page_managers[current_page].manager != 0) {
+            if ((s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16) >= 0 && (s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16) <= 15) {
+                if (this->search_sessions[(s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16)] != 0 && *(s32 *)(((SearchEditSession *)this->search_sessions[(s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16)])->current_search * 688 + this->search_sessions[(s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16)] + 401) == -2) {
+                    ((PlayerSearch *)(((SearchEditSession *)this->search_sessions[(s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16)])->current_search * 688 + this->search_sessions[(s8)(*(s8 *)page_managers[current_page].manager - *(s8 *)&person_count + 16)] + 1))->set_report_club(person->id);
                     return;
                 }
             } else {
@@ -1084,7 +1084,7 @@ u32 ScoutManager::is_search_session_open()
 {
     char file_type[256];
     char file_name[256];
-    s32 manager = page_managers[current_page].field_0;
+    s32 manager = page_managers[current_page].manager;
     if (manager != 0) {
         s8 index = *(s8 *)manager - *(s8 *)&person_count + 16;
         if (index >= 0 && index <= 15) {
@@ -1108,7 +1108,7 @@ u32 ScoutManager::is_club_searched(Club *club)
     char unused[256];
     char unused_2[256];
     s8 slot;
-    s32 manager = page_managers[current_page].field_0;
+    s32 manager = page_managers[current_page].manager;
     if (manager != 0) {
         s8 index = *(s8 *)manager - *(s8 *)&person_count + 16;
         if (index < 0 || index > 15) {
@@ -1140,7 +1140,7 @@ PlayerSearch2 *ScoutManager::find_search_report(Person *person)
     char unused[256];
     char unused_2[256];
     Person *manager;
-    manager = (Person *)page_managers[current_page].field_0;
+    manager = (Person *)page_managers[current_page].manager;
     if (manager != 0 && person->club != 0) {
         s8 index = *(s8 *)manager - *(s8 *)&person_count + 16;
         if (index < 0 || index > 15) {
@@ -1354,7 +1354,7 @@ u32 ScoutManager::report_fixture_to_scouts(MatchFixture *fixture, char *text)
                 if (((s32 *)used)[slot] == 0) {
                     ((s32 *)used)[slot] = 1;
                     search = get_scout_search(slot, person);
-                    if (search->opposition_club != 0 && fixture->field_40 != 0 && fixture->field_41 != 0) {
+                    if (search->opposition_club != 0 && fixture->home_is_first_team != 0 && fixture->away_is_first_team != 0) {
                         club = person->club;
                         if (fixture->home_club == club || fixture->away_club == club) {
                             search->start_scouting(-1, -1, -1, 0, 1);
@@ -1400,7 +1400,7 @@ u32 ScoutManager::has_interest_in(Person *person, Club *club, s32 check_date)
         REPORT_ERROR(scout_manager_source, 1498);
     } else {
         if (club == 0) {
-            ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].field_0;
+            ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].manager;
             if (manager == 0) {
                 return 0;
             }
@@ -1451,7 +1451,7 @@ void ScoutManager::remove_interest(Person *person, Club *club)
     Date *date;
     ((Date *)frame.text_2)->init_default_date_2();
     if (club == 0) {
-        ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].field_0;
+        ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager != 0) {
             club = manager->club;
             if (club == 0) {
@@ -1510,7 +1510,7 @@ u8 ScoutManager::get_scouting_status(Person *person, Club *club)
         return 2;
     }
     if (club == 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         club = manager->club;
         if (club == 0) {
             REPORT_ERROR(scout_manager_source, 1643);
@@ -1553,7 +1553,7 @@ u32 ScoutManager::can_club_afford_scouting(Nation *nation, Club *club)
     char file_type[256];
     char file_name[256];
     if (club == 0) {
-        club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+        club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
         if (club == 0) {
             split_path(scout_manager_source, (char *)club, (char *)club, file_name, file_type);
             print_to_text(message_text, error_format, version_text(), file_name, file_type, 1723);
@@ -1600,7 +1600,7 @@ void T::add_interest(s32 person, s32 club)
         return;
     }
     if (club == 0) {
-        club = *(s32 *)(page_managers[current_page].field_0 + 57);
+        club = *(s32 *)(page_managers[current_page].manager + 57);
         if (club == 0) {
             {
                 char file_name_2[256];
@@ -1686,7 +1686,7 @@ void ScoutManager::mark_interest_dismissed(Person *person, Club *club)
         return;
     }
     if (club == 0) {
-        club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+        club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
         if (club == 0) {
             REPORT_ERROR(scout_manager_source, 1832);
             return;

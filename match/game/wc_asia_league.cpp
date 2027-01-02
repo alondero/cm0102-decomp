@@ -80,13 +80,13 @@ WcAsianQualifyingObject::WcAsianQualifyingObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = (s32)WORLD_CUP_CONCACAF_QUALIFYING_SECTION;
     self->lower_division_id = (s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
-    self->field_49 = 7;
-    self->field_4a = 3;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
     self->group_slots = 0;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
     }
@@ -98,9 +98,9 @@ WcAsianQualifyingObject::WcAsianQualifyingObject(s16 year, s32 id)
     if (self->year < 2004) {
         self->year = 2004;
     }
-    self->field_51 = 10;
+    self->importance_rating = 10;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->is_stage_created = 0;
         self->collect_entrants();
         self->group_index = -1;
@@ -319,21 +319,21 @@ s32 WcAsiaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, 
         set_round_day((s32)third_round, 0, 20, 9, 1, 5, this->year);
         set_round_dates_with_time((s32)third_round, 0, 26, 9, 1, 4, 2, this->year, 0);
         third_round->team_count = 2;
-        third_round->field_1c = 2;
-        third_round->field_7 = 150;
-        third_round->field_9 = 0;
-        third_round->field_b = 0;
-        third_round->field_d = 3;
-        third_round->field_17 = 10;
+        third_round->new_entrant_count = 2;
+        third_round->round_name_id = 150;
+        third_round->fixture_round_number = 0;
+        third_round->draw_rule_flags = 0;
+        third_round->first_match_rule_flags = 3;
+        third_round->fixture_priority = 10;
         third_round->tie_count = 1;
         third_round->match_rule_flags = 0;
-        third_round->field_1e = 0;
-        third_round->field_20 = 0;
-        third_round->field_21 = 1;
-        third_round->field_22 = 0;
-        third_round->field_5c = 0;
-        third_round->field_60 = 0;
-        third_round->field_64 = 0;
+        third_round->first_new_entrant = 0;
+        third_round->max_replays = 0;
+        third_round->legs_per_tie = 1;
+        third_round->replay_delay_days = 0;
+        third_round->match_prize_money = 0;
+        third_round->winner_prize_money = 0;
+        third_round->loser_prize_money = 0;
         return (s32)third_round;
     }
     if (stage == 12) {
@@ -351,21 +351,21 @@ s32 WcAsiaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_id, 
         set_round_day((s32)playoff, 0, 27, 9, 1, 5, this->year);
         set_round_dates_with_time((s32)playoff, 0, 11, 10, 1, 5, 1, this->year, 0);
         playoff->team_count = 2;
-        playoff->field_1c = 2;
-        playoff->field_21 = 2;
-        playoff->field_7 = 0;
-        playoff->field_9 = 0;
-        playoff->field_b = 0;
-        playoff->field_d = 0;
-        playoff->field_17 = 10;
+        playoff->new_entrant_count = 2;
+        playoff->leg_count = 2;
+        playoff->round_name_id = 0;
+        playoff->round_number = 0;
+        playoff->draw_flags = 0;
+        playoff->match_flags = 0;
+        playoff->fixture_priority = 10;
         playoff->tie_count = 1;
         playoff->match_rule_flags = 3;
-        playoff->field_1e = 0;
-        playoff->field_20 = 0;
-        playoff->field_22 = 4;
-        playoff->field_5c = 0;
-        playoff->field_60 = 0;
-        playoff->field_64 = 0;
+        playoff->first_new_entrant = 0;
+        playoff->max_replays = 0;
+        playoff->second_leg_gap_days = 4;
+        playoff->appearance_money = 0;
+        playoff->winner_prize = 0;
+        playoff->loser_prize = 0;
         return (s32)playoff;
     }
     return 0;
@@ -767,7 +767,7 @@ void League::start_new_season_wc_asia_league()
     CompStats *compstats;
     char *clubs_block;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {
@@ -843,7 +843,7 @@ u32 League::build_group_stage_wc_asia_league(s32 group)
         ((s32 *)teams)[i] = *(s32 *)((s32)this->group_slots + group * 16 + 16 + i * 4);
     }
     s32 fixtures = ((V3c_0 *)this)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, teams, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group, value_2, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, teams, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, value_2, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(teams);
     free_memory(fixtures);
     if (((s32 *)this->child_stages)[group] == 0) {
@@ -904,10 +904,10 @@ s32 WcAsiaLeague::build_second_round()
         } while (picked < 5);
         s32 fixtures = ((V3c_0 *)this)->call(9, (u32)&round_count, (u32)&schedule_type, 0);
         League *stage = (League *)new LeagueStageObject((s32)this, 5, teams, 2, (s32)this->competition, fixtures, round_count, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&round_flags, this->year, 9, schedule_type, 15, 4, 0, 4, -1, 0, 2);
-        this->stages->field_24 = (s32)stage;
+        this->stages->tenth_stage = (s32)stage;
         free_memory(teams);
         free_memory(fixtures);
-        league = (League *)this->stages->field_24;
+        league = (League *)this->stages->tenth_stage;
         if (league == 0) {
             REPORT_ERROR(wc_asia_league_source, 1282);
         } else {
@@ -933,16 +933,16 @@ s32 WcAsiaLeague::build_second_round()
             } while (entry_index * 4 < 36);
             s32 other_fixtures = ((V3c_0 *)this)->call(10, (u32)&round_count, (u32)&schedule_type, 0);
             League *other_stage = (League *)new LeagueStageObject((s32)this, 5, other_teams, 2, (s32)this->competition, other_fixtures, round_count, this->points_for_win, this->points_for_draw, this->field_c4, (s32)this + 197, (u32)&round_flags, this->year, 10, schedule_type, 15, 4, 0, 4, -1, 0, 2);
-            this->stages->field_28 = (s32)other_stage;
+            this->stages->eleventh_stage = (s32)other_stage;
             free_memory(other_teams);
             free_memory(other_fixtures);
             StageList *stages = this->stages;
-            if (stages->field_28 == 0) {
+            if (stages->eleventh_stage == 0) {
                 REPORT_ERROR(wc_asia_league_source, 1332);
                 return 0;
             }
             this->current_stage = 10;
-            ((League *)stages->field_28)->send_group_draw_news();
+            ((League *)stages->eleventh_stage)->send_group_draw_news();
             return 1;
         }
     }
@@ -965,11 +965,11 @@ void WcAsiaLeague::build_third_round()
         return;
     }
     if (this->host_count == 0) {
-        *teams = (s32)((WcAsiaLeague *)this->stages->field_24)->get_team_entry(2)->club;
-        teams[1] = (s32)((WcAsiaLeague *)this->stages->field_28)->get_team_entry(2)->club;
+        *teams = (s32)((WcAsiaLeague *)this->stages->tenth_stage)->get_team_entry(2)->club;
+        teams[1] = (s32)((WcAsiaLeague *)this->stages->eleventh_stage)->get_team_entry(2)->club;
     } else {
-        *teams = (s32)((WcAsiaLeague *)this->stages->field_24)->get_team_entry(1)->club;
-        teams[1] = (s32)((WcAsiaLeague *)this->stages->field_28)->get_team_entry(1)->club;
+        *teams = (s32)((WcAsiaLeague *)this->stages->tenth_stage)->get_team_entry(1)->club;
+        teams[1] = (s32)((WcAsiaLeague *)this->stages->eleventh_stage)->get_team_entry(1)->club;
     }
     s32 fixtures = ((V3c_0 *)this)->call(11, (u32)&frame__0, (u32)&frame__4, 0);
     this->stages->field_2c = (Cup *)new CupStageObject((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 11, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);

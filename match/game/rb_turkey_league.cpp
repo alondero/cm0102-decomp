@@ -26,19 +26,19 @@ s32 RbTurkeyLeague::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra,
 }
 
 // fn_007e40f0 exact
-RbArgentina *RbArgentina::construct_usa_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_usa_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_usa_rules_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x1e;
+    self->book_name = construct_usa_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x1e;
     self->field_6 = 10;
     self->nation_id = UNITED_STATES;
     self->continent_id = NORTH_AMERICA;
-    self->field_1f = 0x1e;
-    *(s8 *)&self->field_20 = -1;
-    *(s8 *)&self->field_21 = -1;
+    self->domestic_book_id = 0x1e;
+    *(s8 *)&self->second_book_id = -1;
+    *(s8 *)&self->continental_book_id = -1;
     self->field_22 = 0;
     return self;
 }
@@ -77,15 +77,15 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     s8 offence;
     ban_matches = 0;
     reason = 255;
-    if (card->field_2c == 0) {
-        card_count = card->field_2d;
+    if (card->yellow_cards == 0) {
+        card_count = card->red_cards;
         record = (u8)card_count;
         if (card_count == 0) {
             return record;
         }
     }
     record = (s32)get_player_record((char *)card->person_id, 1);
-    if ((s8)card->field_2d == 1) {
+    if ((s8)card->red_cards == 1) {
         ban_matches = 1;
         reason = 2;
         weight = 1;
@@ -95,11 +95,11 @@ u32 RuleBook::record_usa_cards(PlayerCardTally *card, MatchFixture *match)
     reason_2 = reason;
     reason_3 = reason;
     final_reason = reason;
-    for (i = 0; i < card->field_2c; i++) {
+    for (i = 0; i < card->yellow_cards; i++) {
         if (i == 0) {
-            offence = card->field_2e;
+            offence = card->first_card_offence;
         } else {
-            offence = card->field_2f;
+            offence = card->second_card_offence;
         }
         if (offence <= 3) {
             *(s16 *)(record + 8) += 1;

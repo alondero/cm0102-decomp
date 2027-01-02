@@ -336,7 +336,7 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                     }
                                     nation_2 = person->nation;
                                     if (nation_2 != club->nation && teammate->nation == nation_2) {
-                                        if ((contract->field_45 & 0x20020) != 0) {
+                                        if ((contract->complaint_flags & 0x20020) != 0) {
                                             pair_reputation += 1750;
                                         } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->age < 24) {
                                             pair_reputation += 250;
@@ -414,7 +414,7 @@ u8 is_closest_teammate(Person *person, Club *club, Person *teammate)
                                                                 }
                                                                 nation = person->nation;
                                                                 if (nation != club->nation && person_2->nation == nation) {
-                                                                    if ((contract_2->field_45 & 0x20020) != 0) {
+                                                                    if ((contract_2->complaint_flags & 0x20020) != 0) {
                                                                         candidate_reputation += 1750;
                                                                     } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->age < 24) {
                                                                         candidate_reputation += 250;
@@ -544,7 +544,7 @@ Person *find_closest_teammate(Person *person, Club *club)
                                         }
                                         nation = person->nation;
                                         if (nation != club->nation && person_2->nation == nation) {
-                                            if ((contract->field_45 & 0x20020) != 0) {
+                                            if ((contract->complaint_flags & 0x20020) != 0) {
                                                 score += 1750;
                                             } else if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)&person->joined_club, (Person *)person->joined_club.leap) < 350 && *(s8 *)&person->age < 24) {
                                                 score += 250;
@@ -1097,13 +1097,13 @@ Person *get_linked_person(Person *person, s32 reason)
         s32 person_id = person->id;
         if (person_id < person_count) {
             links = (CompStats *)&((PersonContractIndex *)person_contract_index)[person_id];
-            if (links->field_37 == reason) {
+            if (links->record_count == reason) {
                 s32 linked_club_id = links->most_titles_club_id;
                 if (linked_club_id != -1) {
                     return &persons[linked_club_id];
                 }
             }
-            if (links->field_4b == reason) {
+            if (links->all_time_high_attendance == reason) {
                 if (links->most_titles_club_id != -1) {
                     return &persons[links->field_3b];
                 }

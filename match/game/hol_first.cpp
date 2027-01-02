@@ -109,7 +109,7 @@ DutchTotoDivisionObject::DutchTotoDivisionObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 15;
+    self->rule_book_index = 15;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -229,8 +229,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -464,7 +464,7 @@ void League::start_new_season_hol_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -507,31 +507,31 @@ void League::start_new_season_hol_first()
 // fn_005f65b0 exact
 SLOT(1, V4_0, void, (s32, s32));
 
-s32 League::record_match_result_hol_first(MatchFixture *fixture, Block145 *context)
+s32 League::record_match_result_hol_first(MatchFixture *fixture, MatchAttendance *context)
 {
     CompStats *stats;
     apply_result(fixture, context);
-    if (fixture->field_42 == -1) {
+    if (fixture->stage_index == -1) {
         s16 round = fixture->round_number;
         if (round < 8) {
-            fixture->field_42 = 0;
+            fixture->stage_index = 0;
         } else {
             if (round < 16) {
-                fixture->field_42 = 1;
+                fixture->stage_index = 1;
             } else {
-                fixture->field_42 = round >= 26 ? 3 : 2;
+                fixture->stage_index = round >= 26 ? 3 : 2;
             }
         }
-        if ((s32)this->current_stage < fixture->field_42) {
+        if ((s32)this->current_stage < fixture->stage_index) {
             do {
                 create_period_group((s8)(*(s8 *)&this->current_stage + 1));
-            } while ((s32)this->current_stage < fixture->field_42);
+            } while ((s32)this->current_stage < fixture->stage_index);
         }
         stats = this->stats;
         this->stats = 0;
-        ((V4_0 *)((s32 *)this->child_stages)[fixture->field_42])->call((s32)fixture, (s32)context);
+        ((V4_0 *)((s32 *)this->child_stages)[fixture->stage_index])->call((s32)fixture, (s32)context);
         this->stats = stats;
-        fixture->field_42 = -1;
+        fixture->stage_index = -1;
     }
     return 1;
 }
@@ -678,7 +678,7 @@ void League::create_period_group(s8 period)
             stage_id = 1084;
             group_size = 8;
         }
-        child_stage = (League *)new LeagueStageObject((s32)this, this->team_count, teams, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)text, this->year, period, stage_id, 0, 1, 0, 34, (s8)group_size, 0, 2);
+        child_stage = (League *)new LeagueStageObject((s32)this, this->team_count, teams, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)text, this->year, period, stage_id, 0, 1, 0, 34, (s8)group_size, 0, 2);
         ((s32 *)this->child_stages)[period] = (s32)child_stage;
         team_count = this->team_count;
         team_index = 0;

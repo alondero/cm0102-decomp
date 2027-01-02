@@ -140,7 +140,7 @@ u32 follow_screen_link(s32 widget)  // fn_007643d0
                                 stage_record = (Comp *)(((T *)(s32)comp)->get_stage(stage));
                                 if (stage_record->competition_name_id == (s16)(packed_stage_link >> 11 & 2047)) {
                                     if (stage_record->stage_kind == 1) {
-                                        for (group = 0; group < stage_record->field_ab; group++) {
+                                        for (group = 0; group < stage_record->current_round; group++) {
                                             if (((StageRound *)(*(s32 *)((s32)stage_record + 163) + group * 104))->round_name_id == strip_stage_code_digit((s16)(packed_group_link & 2047))) {
                                                 open_competition_screen(competition_offset + competitions, stage, group, 0);
                                                 return -4;
@@ -481,7 +481,7 @@ Menubar *get_menubar(Person *input)
     u32 index;
     if (!input) {
         index = (u32)(s32)current_page;
-        input = (Person *)page_managers[index].field_0;
+        input = (Person *)page_managers[index].manager;
         if (!input) {
             return 0;
         }
@@ -530,7 +530,7 @@ s32 draw_manager_chat_screen()
         }
         is_manager_chat_initialised = 1;
     }
-    s16 human_id = *(s16 *)page_managers[current_page].field_0 - *(s16 *)&person_count + 16;
+    s16 human_id = *(s16 *)page_managers[current_page].manager - *(s16 *)&person_count + 16;
     s32 human_index = human_id;
     ((s32 *)manager_chat_flags)[human_index] = 0;
     show_random_background();
@@ -545,7 +545,7 @@ s32 draw_manager_chat_screen()
     format_text(text_buffer, manager_chat_screen_text_3);
     screens.draw_label(110, 515, 145, 535, 2, black_colour, 1, 2, pale_cyan_colour, text_buffer, 1);
     text_buffer[0] = 0;
-    ((Display *)page_displays[current_page].display)->draw_text_box(0x10018, 145, 515, 780, 535, 0, 0, 2, black_colour, black_colour, 1, 2, pale_cyan_colour, text_buffer, -strlen((char *)*(s32 *)(page_managers[current_page].field_0 + 4)) - strlen((char *)*(s32 *)(page_managers[current_page].field_0 + 8)) + 96, 1, 0, -1);
+    ((Display *)page_displays[current_page].display)->draw_text_box(0x10018, 145, 515, 780, 535, 0, 0, 2, black_colour, black_colour, 1, 2, pale_cyan_colour, text_buffer, -strlen((char *)*(s32 *)(page_managers[current_page].manager + 4)) - strlen((char *)*(s32 *)(page_managers[current_page].manager + 8)) + 96, 1, 0, -1);
     s32 line_base = human_index * 19;
     for (s16 row = 0; row < 19; row++) {
         s32 line_offset = row * 104 + line_base * 104;
@@ -581,7 +581,7 @@ s32 run_manager_chat_click(s32 widget)
     char *shown_text;
     s32 command = row_first_or_usual((u32)&screens, (s16)widget);
     if (command != 1057) {
-        s16 human_id = *(s16 *)page_managers[current_page].field_0 - *(s16 *)&person_count + 16;
+        s16 human_id = *(s16 *)page_managers[current_page].manager - *(s16 *)&person_count + 16;
         s32 human_index = human_id;
         if (((s32 *)manager_chat_flags)[human_index] != 0) {
             s16 row = 0;
@@ -641,7 +641,7 @@ s32 run_manager_chat_click(s32 widget)
                             } else {
                                 typed_text = 0;
                             }
-                            print_to_text((char *)author_slot_base, run_manager_chat_click_text_1, *(s32 *)(page_managers[page].field_0 + 4), *(s32 *)(page_managers[page].field_0 + 8), typed_text);
+                            print_to_text((char *)author_slot_base, run_manager_chat_click_text_1, *(s32 *)(page_managers[page].manager + 4), *(s32 *)(page_managers[page].manager + 8), typed_text);
                             author_slot_base[51] = human_id;
                         } else {
                             if ((s16)widget != -1) {
@@ -649,7 +649,7 @@ s32 run_manager_chat_click(s32 widget)
                             } else {
                                 new_text = 0;
                             }
-                            print_to_text((char *)((u32)manager_chat_line_texts + (line_count * 104 + line_base * 104)), run_manager_chat_click_text_1, *(s32 *)(page_managers[current_page].field_0 + 4), *(s32 *)(page_managers[current_page].field_0 + 8), new_text);
+                            print_to_text((char *)((u32)manager_chat_line_texts + (line_count * 104 + line_base * 104)), run_manager_chat_click_text_1, *(s32 *)(page_managers[current_page].manager + 4), *(s32 *)(page_managers[current_page].manager + 8), new_text);
                             s16 old_count = *count_slot;
                             s32 new_slot = old_count + line_base;
                             *count_slot = old_count + 1;

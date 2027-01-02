@@ -61,7 +61,7 @@ ItalianSerieCOneBObject::ItalianSerieCOneBObject(s16 year, s32 competition)
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 17;
+    self->rule_book_index = 17;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -181,8 +181,8 @@ fn_0064ee70::~fn_0064ee70()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -443,7 +443,7 @@ void League::start_new_season_ita_ser_c1b()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

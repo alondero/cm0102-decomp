@@ -260,8 +260,8 @@ BrazilCentralChampionshipBase::~BrazilCentralChampionshipBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -493,7 +493,7 @@ void League::start_new_season_bra_reg_central()
     char unused_2[256];
     CompStats *stats;
     char *schedule;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     schedule = (char *)this->fixture_list;
     if (schedule != 0) {
@@ -624,7 +624,7 @@ s32 BraRegCentral::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 extr
                         return 0;
                     }
                     if (outcome == 2 || outcome == -1) {
-                        staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(30, 50, match->round_index, 3));
+                        staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(30, 50, match->round_index, 3));
                         this->table[index].outcome = -2;
                         break;
                     }

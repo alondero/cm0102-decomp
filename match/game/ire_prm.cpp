@@ -414,15 +414,15 @@ u32 League::collect_division_clubs_ire_prm()
             clubs_2++;
         } while (count < club_count);
         if (added == 12) {
-            this->field_c0 = 1;
-            this->field_c1 = 3;
+            this->lower_zone_places = 1;
+            this->relegation_places = 3;
         }
     }
     if (added != this->team_count) {
         return 0;
     }
     this->prize_pool = get_prize_pool(0x7530);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -439,7 +439,7 @@ u32 IrePrm::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -453,9 +453,9 @@ u32 IrePrm::set_up_rules()
     ((League *)s)->lower_division_id = IRISH_FIRST_DIVISION;
     s[0x4a] = 3;
     s[0x52] = 0;
-    Block42 *vtable = ((League *)s)->vtable;
+    VirtualTable *vtable = ((League *)s)->vtable;
     s[0x49] = 5;
-    ((League *)s)->field_d9 = 0x103;
+    ((League *)s)->table_rule_flags = 0x103;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, u32))((u32)vtable + 0x3c);
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     ((League *)s)->fixture_list = result;
@@ -474,7 +474,7 @@ void League::start_new_season_ire_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(0);
     free_table(0);
     fixture_list = (char *)this->fixture_list;

@@ -561,7 +561,7 @@ u32 JapJ2::set_up_rules()
     p[0xc2] = (u8)three;
     p[0xc3] = 1;
     p[0xc4] = (u8)two;
-    ((League *)p)->field_ab = 0x82;
+    ((League *)p)->match_rule_flags = 0x82;
     ((League *)p)->field_db = (u16)zero;
     p[0x42] = 1;
     p[0xc5] = 1;
@@ -594,7 +594,7 @@ void League::start_new_season_jap_j2()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

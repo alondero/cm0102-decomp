@@ -26,21 +26,21 @@ s32 RbJapanCup::is_greece_near_ban(s32 record, s32 out_count, s32 out_extra, s32
 }
 
 // fn_007e0490 exact
-RbArgentina *RbArgentina::construct_japan_league_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_japan_league_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_japan_league_rules_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x13;
+    self->book_name = construct_japan_league_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x13;
     self->field_6 = 0xa;
     u32 first = JAPAN;
     self->nation_id = first;
     u32 second = ASIA;
     self->continent_id = second;
-    self->field_1f = 0x13;
-    self->field_20 = 0x14;
-    self->field_21 = 0xff;
+    self->domestic_book_id = 0x13;
+    self->second_book_id = 0x14;
+    self->continental_book_id = 0xff;
     self->field_22 = 0;
     return self;
 }
@@ -82,15 +82,15 @@ u32 RuleBook::record_japan_league_cards(PlayerCardTally *card, MatchFixture *mat
     s32 reason;
     yellow_ban = 0;
     reason = 255;
-    if (card->field_2c == 0) {
-        card_kind = card->field_2d;
+    if (card->yellow_cards == 0) {
+        card_kind = card->red_cards;
         result = (u8)card_kind;
         if (card_kind == 0) {
             return result;
         }
     }
     record = (s32)get_player_record((char *)card->person_id, 1);
-    yellows = card->field_2c;
+    yellows = card->yellow_cards;
     weight = (s32)card;
     if (yellows > 0) {
         total = *(s8 *)(record + 4) += yellows;
@@ -105,14 +105,14 @@ u32 RuleBook::record_japan_league_cards(PlayerCardTally *card, MatchFixture *mat
     ban_matches = yellow_ban;
     final_matches = yellow_ban;
     final_reason = reason;
-    if ((s8)card->field_2d == 1) {
-        card_count = card->field_2c;
+    if ((s8)card->red_cards == 1) {
+        card_count = card->yellow_cards;
         record = (u8)card_count;
         if (card_count == 0 || card_count == 1) {
             if (card_count == 0) {
-                record = (u8)card->field_2e;
+                record = (u8)card->first_card_offence;
             } else {
-                record = (u8)card->field_2f;
+                record = (u8)card->second_card_offence;
             }
             if ((s8)record == -1 || (s8)record == 9) {
                 ban_matches = (u8)(yellow_ban + 1);

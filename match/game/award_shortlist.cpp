@@ -230,7 +230,7 @@ u32 AwardShortlist2::add_nominee(Person *person, Club *club, float score)
     }
     this->nominees[this->nominee_count].rating_count = club_id;
     *(float *)((s32)this->nominees + this->nominee_count * 14 + 8) = score;
-    this->nominees[this->nominee_count].field_c = 0;
+    this->nominees[this->nominee_count].rating_year = 0;
     this->nominee_count++;
     return this->nominee_count == this->nominee_limit;
 }
@@ -460,7 +460,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
                 division = clubs_4->division;
                 if (division != 0 && division->id == self->division_id && is_managed_by_human(clubs_4, 0, 1, 0, 0) == 0) {
                     s16 vote_index = random_below(limit_7);
-                    self->nominees[vote_index].field_c += 1;
+                    self->nominees[vote_index].rating_year += 1;
                     limit_7++;
                     if (limit_7 >= self->nominee_count) {
                         limit_7 = 0;
@@ -477,7 +477,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
                 nation_3 = clubs_3->nation;
                 if (nation_3 != 0 && nation_3->id == self->nation_id && is_managed_by_human(clubs_3, 0, 1, 0, 0) == 0) {
                     s16 vote_index_2 = random_below(limit_6);
-                    self->nominees[vote_index_2].field_c += 1;
+                    self->nominees[vote_index_2].rating_year += 1;
                     limit_6++;
                     if (limit_6 >= self->nominee_count) {
                         limit_6 = 0;
@@ -496,7 +496,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
                     continent_2 = nation_2->continent;
                     if (continent_2 != 0 && continent_2->id == self->continent_id && is_managed_by_human(clubs_2, 0, 1, 0, 0) == 0) {
                         s16 vote_index_3 = random_below(limit_5);
-                        self->nominees[vote_index_3].field_c += 1;
+                        self->nominees[vote_index_3].rating_year += 1;
                         limit_5++;
                         if (limit_5 >= self->nominee_count) {
                             limit_5 = 0;
@@ -516,7 +516,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
                     continent = nation->continent;
                     if (continent != 0 && continent->id == self->continent_id && is_managed_by_human(club, 0, 1, 0, 0) == 0) {
                         s16 vote_index_4 = random_below(limit_4);
-                        self->nominees[vote_index_4].field_c += 1;
+                        self->nominees[vote_index_4].rating_year += 1;
                         limit_4++;
                         if (limit_4 >= self->nominee_count) {
                             limit_4 = 0;
@@ -531,7 +531,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
         if (club_total > 0) {
             do {
                 s16 vote_index_5 = random_below(limit_3);
-                self->nominees[vote_index_5].field_c += 1;
+                self->nominees[vote_index_5].rating_year += 1;
                 limit_3++;
                 if (limit_3 >= self->nominee_count) {
                     limit_3 = 0;
@@ -543,7 +543,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
         if (club_total < club_count - nation_count) {
             do {
                 s16 vote_index_6 = random_below(limit_2);
-                self->nominees[vote_index_6].field_c += 1;
+                self->nominees[vote_index_6].rating_year += 1;
                 limit_2++;
                 if (limit_2 >= self->nominee_count) {
                     limit_2 = 0;
@@ -554,7 +554,7 @@ s16 AwardShortlist2::count_votes_and_rank(s32 winners, s16 winner_count)
     } else if (scope_code == 6) {
         for (s32 i = 0; i < club_count; i++) {
             s16 vote_index_7 = random_below(limit);
-            self->nominees[vote_index_7].field_c += 1;
+            self->nominees[vote_index_7].rating_year += 1;
             limit++;
             if (limit >= self->nominee_count) {
                 limit = 0;
@@ -594,7 +594,7 @@ void AwardShortlist2::cast_manager_vote(ManagerPerson *manager, Person *nominee)
     for (s16 index = 0; index < this->nominee_count; index++) {
         if ((s32)this->nominees[index].ratings == nominee->id) {
             this->manager_votes[manager_slot] = index;
-            this->nominees[index].field_c += 1;
+            this->nominees[index].rating_year += 1;
             return;
         }
     }

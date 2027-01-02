@@ -30,16 +30,16 @@ void SearchFilters::construct_search_filters()
         *range = 20;
         range++;
     }
-    self->field_63 = 0;
-    self->field_64 = 0;
+    self->player_filter_count = 0;
+    self->player_required_count = 0;
     staff_range = (s8 *)((s32)self + 113);
     for (s32 remaining = 12; remaining != 0; remaining--) {
         staff_range[-12] = 1;
         *staff_range = 20;
         staff_range++;
     }
-    self->field_7d = 0;
-    self->field_7e = 0;
+    self->staff_filter_count = 0;
+    self->staff_required_count = 0;
     self->field_7f = 0;
 }
 
@@ -89,8 +89,8 @@ void SearchFilters::reset_attribute_filters()
         *range = 20;
         range++;
     }
-    this->field_63 = 0;
-    this->field_64 = 0;
+    this->player_filter_count = 0;
+    this->player_required_count = 0;
     set_filter_bit(0, 0x80000);
     staff_range = (s8 *)((s32)this + 113);
     for (s32 remaining = 12; remaining != 0; remaining--) {
@@ -98,8 +98,8 @@ void SearchFilters::reset_attribute_filters()
         *staff_range = 20;
         staff_range++;
     }
-    this->field_7d = 0;
-    this->field_7e = 0;
+    this->staff_filter_count = 0;
+    this->staff_required_count = 0;
 }
 
 // fn_00806630 plays
@@ -215,7 +215,7 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                         self->filter_bits_high = self->filter_bits_high | high_bits;
                         if (low_bits == 0x800000 && high_bits == 0) {
                             if (self->club_nation_id == -1) {
-                                manager = (Person *)page_managers[current_page].field_0;
+                                manager = (Person *)page_managers[current_page].manager;
                                 if (manager == 0) {
                                     REPORT_ERROR(search_filters_source, 907);
                                     self->club_nation_id = -1;
@@ -245,7 +245,7 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                             return 1;
                         }
                         if (low_bits == 0x1000000 && high_bits == 0 && self->club_nation_region == -1) {
-                            user = (Person *)page_managers[current_page].field_0;
+                            user = (Person *)page_managers[current_page].manager;
                             if (user == 0) {
                                 REPORT_ERROR(search_filters_source, 937);
                                 self->club_nation_region = -1;
@@ -359,7 +359,7 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                         self->filter_bits_high = self->filter_bits_high | high_bits;
                         if (low_bits == 16 && high_bits == 0) {
                             if (self->nation_id == -1) {
-                                person_2 = (Person *)page_managers[current_page].field_0;
+                                person_2 = (Person *)page_managers[current_page].manager;
                                 if (person_2 == 0) {
                                     REPORT_ERROR(search_filters_source, 907);
                                     self->nation_id = -1;
@@ -389,7 +389,7 @@ s32 T::set_filter_bit(u32 low_bits, s32 high_bits)
                             return 1;
                         }
                         if (low_bits == 32 && high_bits == 0 && self->nation_region == -1) {
-                            person = (Person *)page_managers[current_page].field_0;
+                            person = (Person *)page_managers[current_page].manager;
                             if (person == 0) {
                                 REPORT_ERROR(search_filters_source, 937);
                                 self->nation_region = -1;
@@ -850,7 +850,7 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
     initial_flags = self->filter_flags;
     initial_extra_flags = self->extra_filter_flags;
     if (initial_flags != 0x14140081 || initial_extra_flags != 0x44aaa884) {
-        page_person = (Person *)page_managers[current_page].field_0;
+        page_person = (Person *)page_managers[current_page].manager;
         if (page_person == 0) {
             REPORT_ERROR(search_filters_source, 511);
             passes = 0;
@@ -1153,11 +1153,11 @@ u32 SearchFilters::does_person_pass_filters(SearchResultEntry *a1)
             }
             note_extra_flags = self->extra_filter_flags;
             if ((note_extra_flags & 0x800000) == 0) {
-                if ((note_extra_flags & 0x1000000) != 0 && a1->field_29 == 0) {
+                if ((note_extra_flags & 0x1000000) != 0 && a1->current_stars == 0) {
                     passes = 0;
                     return passes;
                 }
-                if ((note_extra_flags & 0x2000000) != 0 && a1->field_2a == 0) {
+                if ((note_extra_flags & 0x2000000) != 0 && a1->potential_stars == 0) {
                     passes = 0;
                     return passes;
                 }
@@ -1297,20 +1297,20 @@ s32 SearchFilters::set_attribute_minimum(s8 attribute, s8 value, s32 is_staff)
                 s8 current = *(s8 *)(entry + 100);
                 if (current != value) {
                     if (current == 1 && maximum == 20) {
-                        this->field_7d++;
-                        this->field_7e++;
+                        this->staff_filter_count++;
+                        this->staff_required_count++;
                         set_filter_bit(0, 0x100000);
                         *(s8 *)(entry + 100) = value;
                         return 1;
                     }
                     if (value == 1 && maximum == 20) {
-                        s8 count = this->field_7d -= 1;
-                        s8 required = this->field_7e;
+                        s8 count = this->staff_filter_count -= 1;
+                        s8 required = this->staff_required_count;
                         if (required > value) {
-                            this->field_7e = required - 1;
+                            this->staff_required_count = required - 1;
                         }
                         if (count == 0) {
-                            this->field_7e = count;
+                            this->staff_required_count = count;
                             set_filter_bit(0, 0x80000);
                         }
                     }
@@ -1330,20 +1330,20 @@ s32 SearchFilters::set_attribute_minimum(s8 attribute, s8 value, s32 is_staff)
             s8 old_value = *(s8 *)(slot + 36);
             if (old_value != value) {
                 if (old_value == 1 && top == 20) {
-                    this->field_63++;
-                    this->field_64++;
+                    this->player_filter_count++;
+                    this->player_required_count++;
                     set_filter_bit(0, 0x40000);
                     *(s8 *)(slot + 36) = value;
                     return 1;
                 }
                 if (value == 1 && top == 20) {
-                    s8 total = this->field_63 -= 1;
-                    s8 needed = this->field_64;
+                    s8 total = this->player_filter_count -= 1;
+                    s8 needed = this->player_required_count;
                     if (needed > value) {
-                        this->field_64 = needed - 1;
+                        this->player_required_count = needed - 1;
                     }
                     if (total == 0) {
-                        this->field_64 = total;
+                        this->player_required_count = total;
                         set_filter_bit(0, 0x20000);
                     }
                 }

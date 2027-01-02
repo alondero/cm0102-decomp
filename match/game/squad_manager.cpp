@@ -13,7 +13,7 @@ s32 ItalyRules::check_transfer_completion(ContractOffer *transfer, Club *club, D
     Club *old_club = (Club *)(s32)club_of(person);
     s8 foreign_count = 0;
     LinkedList *pending = (LinkedList *)transfer->club_id;
-    buyer = &clubs[(s32)transfer->field_8];
+    buyer = &clubs[(s32)transfer->buying_club_id];
     foreign_count = 0;
     if (pending != 0) {
         pending->current_node = pending->head_node;
@@ -187,7 +187,7 @@ u32 SquadManager::number_all_league_squads()
     if (competition_count_4 > 0) {
         do {
             league = (League *)((s32 *)competition_objects)[i];
-            if (league != 0 && has_club_league_table(league->competition->id) != 0 && (s8)(league->field_52 & 2) != 0) {
+            if (league != 0 && has_club_league_table(league->competition->id) != 0 && (s8)(league->squad_number_flags & 2) != 0) {
                 self->number_league_squads(league, 1, 0);
             }
             competition_count_3 = competition_count;
@@ -715,14 +715,14 @@ u8 __stdcall get_club_squad_number(Person *person, Club *club)  // fn_0085a760
             }
             StaffContracts *contract = contract_manager_2->find_contract(person);
             if (contract != 0 && here::is_player_job(person->club_job) != 0 && ((s32)contract->club_index == club->id || &clubs[(s32)contract->club_index] == get_linked_club(club, 0, 1))) {
-                return contract->field_3a;
+                return contract->squad_number;
             }
             StaffContracts *loan = contract_manager_2->find_second_contract(person);
             if (loan != 0) {
                 if ((s32)loan->club_index != club->id && &clubs[(s32)loan->club_index] != get_linked_club(club, 0, 1)) {
                     return 0;
                 }
-                return loan->field_3a;
+                return loan->squad_number;
             }
         }
     }
@@ -738,12 +738,12 @@ void SquadManager::set_squad_number(Person *person, Club *club, s8 value)
         if (value >= -50 && value <= 50) {
             StaffContracts *contract = contract_manager_2->find_contract(person);
             if (contract != 0 && ((s32)contract->club_index == club->id || &clubs[(s32)contract->club_index] == get_linked_club(club, 0, 1))) {
-                contract->field_3a = value;
+                contract->squad_number = value;
                 return;
             }
             StaffContracts *loan = contract_manager_2->find_second_contract(person);
             if (loan != 0 && ((s32)loan->club_index == club->id || &clubs[(s32)loan->club_index] == get_linked_club(club, 0, 1))) {
-                loan->field_3a = value;
+                loan->squad_number = value;
                 return;
             }
         } else {

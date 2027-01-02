@@ -253,8 +253,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -540,7 +540,7 @@ u32 FinFirst::set_up_rules()
     base[0x52] = 2;
     vtable = *(void **)self;
     ((League *)base)->lower_division_id = -1;
-    ((League *)base)->field_d9 = 8;
+    ((League *)base)->table_rule_flags = 8;
     base[0x49] = 7;
     slot = (u32 (__fastcall *)(void *, s32, void *, void *, s32))*(void **)((u8 *)vtable + 0x3c);
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
@@ -559,7 +559,7 @@ void League::start_new_season_fin_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -1204,7 +1204,7 @@ void League::create_first_league()
                 }
             }
         } else {
-            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 3, (s32)this->competition, first_fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 3, (s32)this->competition, first_fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
             if (*(s32 *)this->child_stages == 0) {
                 REPORT_ERROR(fin_first_source, 1368);
                 return;

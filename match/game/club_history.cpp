@@ -336,7 +336,7 @@ u32 ClubHistory::record_season(League *competition)
                         }
                     }
                 } else {
-                    s32 count_2 = stage->field_3c - 1;
+                    s32 count_2 = stage->total_round_count - 1;
                     if (count_2 >= 0) {
                         s32 round_offset = count_2 * 104;
                         do {
@@ -959,8 +959,8 @@ u32 find_club_table_row(Club *club, s32 out_row, s32 out_position, s32 out_table
                                             YearRatings *child_ratings = (YearRatings *)(row_offset + (s32)child_stage->table_entries + 13);
                                             *(s32 *)out_slot = (s32)child_ratings->ratings;
                                             *(s32 *)(out_slot + 4) = child_ratings->rating_count;
-                                            *(s32 *)(out_slot + 8) = child_ratings->field_8;
-                                            *(s16 *)(out_slot + 12) = child_ratings->field_c;
+                                            *(s32 *)(out_slot + 8) = child_ratings->rating_capacity;
+                                            *(s16 *)(out_slot + 12) = child_ratings->rating_year;
                                             *(s32 *)out_position = ((V10_0 *)competition)->call(1, 1);
                                             if (out_table != 0) {
                                                 *(s32 *)out_table = (s32)child_stage;
@@ -990,8 +990,8 @@ u32 find_club_table_row(Club *club, s32 out_row, s32 out_position, s32 out_table
                         YearRatings *league_ratings = (YearRatings *)((s32)league->table_entries + league_offset + 13);
                         *(s32 *)out_ratings_address = (s32)league_ratings->ratings;
                         *(s32 *)(out_ratings_address + 4) = league_ratings->rating_count;
-                        *(s32 *)(out_ratings_address + 8) = league_ratings->field_8;
-                        *(s16 *)(out_ratings_address + 12) = league_ratings->field_c;
+                        *(s32 *)(out_ratings_address + 8) = league_ratings->rating_capacity;
+                        *(s16 *)(out_ratings_address + 12) = league_ratings->rating_year;
                         if (out_table != 0) {
                             *(s32 *)out_table = (s32)league;
                         }

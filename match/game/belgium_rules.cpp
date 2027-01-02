@@ -95,46 +95,46 @@ TransferWindowDate *BelgiumRules::create_transfer_windows()
         }
         return result;
     }
-    allocation->field_0 = 3;
-    allocation->field_1 = 0;
-    allocation->field_2 = -1;
+    allocation->nation_slot = 3;
+    allocation->window_number = 0;
+    allocation->weekday = -1;
     allocation->day = 1;
     allocation->month = 5;
-    allocation->field_5 = 1;
+    allocation->is_opening_date = 1;
     allocation = self->transfer_windows + 1;
-    allocation->field_0 = 3;
-    allocation->field_1 = 0;
-    allocation->field_2 = -1;
+    allocation->nation_slot = 3;
+    allocation->window_number = 0;
+    allocation->weekday = -1;
     allocation->day = 0x1e;
     allocation->month = 5;
-    allocation->field_5 = 0;
+    allocation->is_opening_date = 0;
     allocation = self->transfer_windows + 2;
-    allocation->field_0 = 3;
-    allocation->field_1 = 1;
-    allocation->field_2 = -1;
+    allocation->nation_slot = 3;
+    allocation->window_number = 1;
+    allocation->weekday = -1;
     allocation->day = 1;
     allocation->month = 5;
-    allocation->field_5 = 1;
+    allocation->is_opening_date = 1;
     allocation = self->transfer_windows + 3;
-    allocation->field_0 = 3;
-    allocation->field_1 = 1;
-    allocation->field_2 = -1;
+    allocation->nation_slot = 3;
+    allocation->window_number = 1;
+    allocation->weekday = -1;
     allocation->day = 0x1f;
     allocation->month = 0xb;
-    allocation->field_5 = 0;
+    allocation->is_opening_date = 0;
     allocation = self->transfer_windows + 4;
-    allocation->field_0 = 3;
-    allocation->field_1 = 2;
-    allocation->field_2 = -1;
+    allocation->nation_slot = 3;
+    allocation->window_number = 2;
+    allocation->weekday = -1;
     allocation->day = 1;
     allocation->month = 5;
-    allocation->field_5 = 1;
+    allocation->is_opening_date = 1;
     allocation = self->transfer_windows;
     allocation += 5;
-    allocation->field_5 = 0;
-    allocation->field_0 = 3;
-    allocation->field_1 = 2;
-    allocation->field_2 = -1;
+    allocation->is_opening_date = 0;
+    allocation->nation_slot = 3;
+    allocation->window_number = 2;
+    allocation->weekday = -1;
     allocation->day = 0x1f;
     allocation->month = 2;
     return allocation;
@@ -209,7 +209,7 @@ s32 ItalyRules::check_deal_allowed(ContractOffer *offer, Club *club, Date *date,
     } else {
         club_3 = 0;
     }
-    club_2 = &clubs[(s32)offer->field_8];
+    club_2 = &clubs[(s32)offer->buying_club_id];
     if (club == club_2) {
         return ((V10_0 *)this)->call((s32)club_2, (s32)person, (s32)club_3, (s32)date, reason);
     }
@@ -232,12 +232,12 @@ void BelgiumRules::fill_info_block(s32 value, s32 info)
 // fn_00424fa0 exact
 void BelgiumRules::post_window_news(Block223 *window, s8 kind, s32 year)
 {
-    if (window->field_1 == 0 || kind != 3) {
+    if (window->window_number == 0 || kind != 3) {
         Date date = ((ArgentinaRules *)window)->get_date_in_year(year);
         Message message(4018, 0);
         ((NewsObject *)&message)->set_value(0, this->field_9);
         ((NewsObject *)&message)->set_value(1, kind);
-        ((NewsObject *)&message)->set_value(2, window->field_1);
+        ((NewsObject *)&message)->set_value(2, window->window_number);
         ((NewsObject *)&message)->set_value(3, date.day);
         ((NewsObject *)&message)->set_value(4, (u16)*(s32 *)&date.year);
         ((NewsObject *)&message)->set_value(5, BELGIUM);

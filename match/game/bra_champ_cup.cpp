@@ -222,12 +222,12 @@ BrazilianChampionsCupObject::BrazilianChampionsCupObject(u32 year, u32 competiti
     League *self = (League *)this;
     self->year = (u16)year;
     self->competition = (Competition *)competition;
-    self->field_4a = 3;
-    self->field_49 = 7;
-    self->field_50 = 6;
-    self->field_51 = 12;
+    self->substitutes_allowed = 3;
+    self->substitutes_named = 7;
+    self->rule_book_index = 6;
+    self->importance_rating = 12;
     if (!self->load_stored_league(1)) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->group_index = -1;
         self->current_stage = (Club *)0xffffffffu;
         self->stage = (char *)3;
@@ -353,8 +353,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -577,7 +577,7 @@ u32 BraChampCup::set_up_rules()
     base[0xc6] = 1;
     base[0xc8] = 4;
     base[0x42] = 1;
-    ((League *)base)->field_d9 = 8;
+    ((League *)base)->table_rule_flags = 8;
     slot = (u32 (__fastcall *)(void *, s32, void *, void *, s32))*(void **)((u8 *)vtable + 0x3c);
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = result;
@@ -594,7 +594,7 @@ void League::start_new_season_bra_champ_cup()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -664,14 +664,14 @@ s32 BraChampCup::create_group_stages()
     *(s8 *)((u8 *)&value + 2) = 0;
     *(s8 *)((u8 *)&value + 3) = 0;
     values[0] = *(s32 *)group_source;
-    Block112 *entrant_clubs = (Block112 *)this->entrant_clubs;
+    BrazilCupQualifiers *entrant_clubs = (BrazilCupQualifiers *)this->entrant_clubs;
     values[1] = entrant_clubs->field_12;
     values[2] = entrant_clubs->field_18;
     values[3] = entrant_clubs->field_1e;
     values_2[0] = *(s32 *)(group_source + 59);
     values_2[1] = entrant_clubs->field_24;
     values_2[2] = entrant_clubs->field_2a;
-    values_2[3] = entrant_clubs->field_30;
+    values_2[3] = entrant_clubs->bahia_qualifier;
     s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
     *(s32 *)this->stages = (s32)new LeagueStageObject((s32)this, 4, (u32)values, 1, (s32)this->competition, fixtures_a, value_3, this->field_c2, this->field_c3, this->field_c4, (s32)this + 197, (u32)&value, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
     free_memory(fixtures_a);
@@ -776,11 +776,11 @@ s32 BraChampCup::award_placing_news(Club *club, s8 round, s8 stage, u32 prize, F
         }
     } else if (stage == 2) {
         if (round == -1) {
-            staff_records->record_monthly_award(club, (Competition *)self[1], match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 2));
+            staff_records->record_monthly_award(club, (Competition *)self[1], match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 2));
             return 0;
         }
         if (round == 0) {
-            staff_records->add_club_achievement(club, (Competition *)self[1], match->field_32, *(s16 *)(*(s32 *)(*(s32 *)(self[3] + 8) + 163) + match->round_index * 104 + 111), (s8)here::interpolate_percentage(50, 100, match->round_index, 2));
+            staff_records->add_club_achievement(club, (Competition *)self[1], match->stage_name_id, *(s16 *)(*(s32 *)(*(s32 *)(self[3] + 8) + 163) + match->round_index * 104 + 111), (s8)here::interpolate_percentage(50, 100, match->round_index, 2));
             return 0;
         }
         if (round == 1) {
@@ -955,7 +955,7 @@ void BraChampCup::pick_qualifying_clubs()
     char unused_2[256];
     Club *club[200];
     s32 *count;
-    Block112 *entrant_clubs;
+    BrazilCupQualifiers *entrant_clubs;
     char *entrant_clubs_2;
     Club *entrant_clubs_3;
     Club *club_2;
@@ -1046,62 +1046,62 @@ void BraChampCup::pick_qualifying_clubs()
             s32 club_total = *count;
             s32 state_competition = *(s32 *)*(s32 *)(club_total + 96);
             if (state_competition == BRAZILIAN_BAHIA_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_4 = (Block112 *)this->entrant_clubs;
-                if (entrant_clubs_4->field_30 == 0) {
-                    entrant_clubs_4->field_30 = club_total;
+                BrazilCupQualifiers *entrant_clubs_4 = (BrazilCupQualifiers *)this->entrant_clubs;
+                if (entrant_clubs_4->bahia_qualifier == 0) {
+                    entrant_clubs_4->bahia_qualifier = club_total;
                 }
             } else if (state_competition == BRAZILIAN_CENTRAL_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_5 = (Block112 *)this->entrant_clubs;
-                if (entrant_clubs_5->field_0 == 0) {
-                    entrant_clubs_5->field_0 = club_total;
+                BrazilCupQualifiers *entrant_clubs_5 = (BrazilCupQualifiers *)this->entrant_clubs;
+                if (entrant_clubs_5->northern_qualifier == 0) {
+                    entrant_clubs_5->northern_qualifier = club_total;
                 }
             } else if (state_competition == BRAZILIAN_GAUCHO_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_6 = (Block112 *)this->entrant_clubs;
+                BrazilCupQualifiers *entrant_clubs_6 = (BrazilCupQualifiers *)this->entrant_clubs;
                 if (entrant_clubs_6->field_24 == 0) {
                     entrant_clubs_6->field_24 = club_total;
                 }
             } else if (state_competition == BRAZILIAN_GOIAS_STATE_CHAMPIONSHIP) {
-                entrant_clubs = (Block112 *)this->entrant_clubs;
-                if (entrant_clubs->field_6 == 0) {
-                    entrant_clubs->field_6 = club_total;
+                entrant_clubs = (BrazilCupQualifiers *)this->entrant_clubs;
+                if (entrant_clubs->goias_qualifier == 0) {
+                    entrant_clubs->goias_qualifier = club_total;
                 }
             } else if (state_competition == BRAZILIAN_MINAS_GERAIS_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_7 = (Block112 *)this->entrant_clubs;
+                BrazilCupQualifiers *entrant_clubs_7 = (BrazilCupQualifiers *)this->entrant_clubs;
                 if (entrant_clubs_7->field_1e == 0) {
                     entrant_clubs_7->field_1e = club_total;
                 }
             } else if (state_competition == BRAZILIAN_NORTH_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_8 = (Block112 *)this->entrant_clubs;
-                if (entrant_clubs_8->field_0 == 0) {
-                    entrant_clubs_8->field_0 = club_total;
+                BrazilCupQualifiers *entrant_clubs_8 = (BrazilCupQualifiers *)this->entrant_clubs;
+                if (entrant_clubs_8->northern_qualifier == 0) {
+                    entrant_clubs_8->northern_qualifier = club_total;
                 }
             } else if (state_competition == BRAZILIAN_NORTHEAST_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_9 = (Block112 *)this->entrant_clubs;
-                if (entrant_clubs_9->field_0 == 0) {
-                    entrant_clubs_9->field_0 = club_total;
+                BrazilCupQualifiers *entrant_clubs_9 = (BrazilCupQualifiers *)this->entrant_clubs;
+                if (entrant_clubs_9->northern_qualifier == 0) {
+                    entrant_clubs_9->northern_qualifier = club_total;
                 }
             } else if (state_competition == BRAZILIAN_PARANA_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_10 = (Block112 *)this->entrant_clubs;
+                BrazilCupQualifiers *entrant_clubs_10 = (BrazilCupQualifiers *)this->entrant_clubs;
                 if (entrant_clubs_10->field_2a == 0) {
                     entrant_clubs_10->field_2a = club_total;
                 }
             } else if (state_competition == BRAZILIAN_PERNAMBUCO_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_11 = (Block112 *)this->entrant_clubs;
+                BrazilCupQualifiers *entrant_clubs_11 = (BrazilCupQualifiers *)this->entrant_clubs;
                 if (entrant_clubs_11->field_c == 0) {
                     entrant_clubs_11->field_c = club_total;
                 }
             } else if (state_competition == BRAZILIAN_RIO_DE_JANEIRO_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_12 = (Block112 *)this->entrant_clubs;
+                BrazilCupQualifiers *entrant_clubs_12 = (BrazilCupQualifiers *)this->entrant_clubs;
                 if (entrant_clubs_12->field_12 == 0) {
                     entrant_clubs_12->field_12 = club_total;
                 }
             } else if (state_competition == BRAZILIAN_SANTA_CATARINA_STATE_CHAMPIONSHIP) {
-                entrant_clubs = (Block112 *)this->entrant_clubs;
-                if (entrant_clubs->field_6 == 0) {
-                    entrant_clubs->field_6 = club_total;
+                entrant_clubs = (BrazilCupQualifiers *)this->entrant_clubs;
+                if (entrant_clubs->goias_qualifier == 0) {
+                    entrant_clubs->goias_qualifier = club_total;
                 }
             } else if (state_competition == BRAZILIAN_SAO_PAULO_STATE_CHAMPIONSHIP) {
-                Block112 *entrant_clubs_13 = (Block112 *)this->entrant_clubs;
+                BrazilCupQualifiers *entrant_clubs_13 = (BrazilCupQualifiers *)this->entrant_clubs;
                 if (entrant_clubs_13->field_18 == 0) {
                     entrant_clubs_13->field_18 = club_total;
                 }

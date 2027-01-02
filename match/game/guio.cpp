@@ -12,11 +12,11 @@ void Guio::get_widget_properties(s32 flags_out, s32 left_out, s32 top_out, s32 r
     *(s32 *)value_6 = this->field_20;
     *(s32 *)value_7 = this->field_24;
     *(s32 *)value_8 = *(s32 *)&this->style_flags;
-    *(s16 *)value_9 = this->field_72;
+    *(s16 *)value_9 = this->fill_colour;
     *(s16 *)value_10 = this->field_74;
     *(s32 *)value_11 = this->field_3c;
     *(s16 *)value_12 = this->field_76;
-    *(s16 *)value_13 = this->field_78;
+    *(s16 *)value_13 = this->text_colour;
     *(s32 *)value_14 = (s32)&this->image_path;
     *(s32 *)value_15 = this->field_40;
     *(s32 *)value_16 = this->field_8;
@@ -47,12 +47,12 @@ s32 Guio::draw_widget(s32 reload)
     s8 label_character;
     s16 icon_colour;
     s32 icon_y;
-    Block42 *icon_x;
-    Block42 *right_arrow_x;
+    VirtualTable *icon_x;
+    VirtualTable *right_arrow_x;
     s32 right_edge;
-    Block42 *left_arrow_x;
-    Block42 *down_arrow_x;
-    Block42 *up_arrow_x;
+    VirtualTable *left_arrow_x;
+    VirtualTable *down_arrow_x;
+    VirtualTable *up_arrow_x;
     char *right_label;
     s32 anchor_x;
     char *left_label;
@@ -75,7 +75,7 @@ s32 Guio::draw_widget(s32 reload)
     marker_position = -1;
     if (self->field_184 != 0) {
         self->field_184 = 0;
-        self->field_72 = scale_pixel_colour(self->field_72, 110, 0);
+        self->fill_colour = scale_pixel_colour(self->fill_colour, 110, 0);
     }
     old_saved_image = self->saved_image;
     if (old_saved_image != 0 && reload != 0) {
@@ -106,10 +106,10 @@ s32 Guio::draw_widget(s32 reload)
     }
     widget_image = self->text;
     if (widget_image != 0) {
-        draw_saved_image((Block42 *)self->left, self->top, widget_image);
+        draw_saved_image((VirtualTable *)self->left, self->top, widget_image);
     }
     draw_style = *(s32 *)&self->style_flags;
-    fill_colour = self->field_72;
+    fill_colour = self->fill_colour;
     pressed_offset = 0;
     if (self->is_highlighted != 0) {
         fill_colour = self->field_74;
@@ -120,12 +120,12 @@ s32 Guio::draw_widget(s32 reload)
     if ((s8)(draw_style & 64) != 0) {
         pressed_offset = 2;
     }
-    here::draw_panel(self->left, self->top, self->right, self->bottom, draw_style, fill_colour, self->field_78);
+    here::draw_panel(self->left, self->top, self->right, self->bottom, draw_style, fill_colour, self->text_colour);
     area_index = self->field_7c;
     if (area_index != -1 && (s8)(*(s8 *)&self->flags & 128) == 0) {
         ((Area *)(area_index * 3057 + self->area_table))->get_popup_position((u32)&popup_x, (u32)&popup_y);
         arrow_colour = black_colour;
-        if (self->field_72 == arrow_colour) {
+        if (self->fill_colour == arrow_colour) {
             arrow_colour = light_grey_colour;
         }
         *(s16 *)&reload = arrow_colour;
@@ -136,17 +136,17 @@ s32 Guio::draw_widget(s32 reload)
         if (*(s32 *)(area_offset + area_table_address + 12) + anchor_y - area_rectangle[1] < self->top) {
             up_label = (char *)&self->image_path;
             if (up_label != 0 && strlen(up_label) != 0) {
-                up_arrow_x = (Block42 *)(self->right + pressed_offset - scroll_up_arrow_mask[0] - 4);
+                up_arrow_x = (VirtualTable *)(self->right + pressed_offset - scroll_up_arrow_mask[0] - 4);
             } else {
-                up_arrow_x = (Block42 *)((self->right - scroll_up_arrow_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                up_arrow_x = (VirtualTable *)((self->right - scroll_up_arrow_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
             }
             draw_mask(up_arrow_x, (self->bottom - scroll_arrow_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)scroll_up_arrow_mask);
         } else if (anchor_y > self->bottom) {
             down_label = (char *)&self->image_path;
             if (down_label != 0 && strlen(down_label) != 0) {
-                down_arrow_x = (Block42 *)(self->right + pressed_offset - down_triangle_mask[0] - 4);
+                down_arrow_x = (VirtualTable *)(self->right + pressed_offset - down_triangle_mask[0] - 4);
             } else {
-                down_arrow_x = (Block42 *)((self->right - down_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                down_arrow_x = (VirtualTable *)((self->right - down_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
             }
             draw_mask(down_arrow_x, (self->bottom - down_triangle_mask_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)down_triangle_mask);
         } else {
@@ -154,9 +154,9 @@ s32 Guio::draw_widget(s32 reload)
             if (area_rectangle[2] + anchor_x - *area_rectangle < self->left) {
                 left_label = (char *)&self->image_path;
                 if (left_label != 0 && strlen(left_label) != 0) {
-                    left_arrow_x = (Block42 *)(self->left + pressed_offset + 4);
+                    left_arrow_x = (VirtualTable *)(self->left + pressed_offset + 4);
                 } else {
-                    left_arrow_x = (Block42 *)((self->right - left_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                    left_arrow_x = (VirtualTable *)((self->right - left_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
                 }
                 draw_mask(left_arrow_x, (self->bottom - left_triangle_mask_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)left_triangle_mask);
             } else {
@@ -164,9 +164,9 @@ s32 Guio::draw_widget(s32 reload)
                 if (anchor_x > right_edge) {
                     right_label = (char *)&self->image_path;
                     if (right_label != 0 && strlen(right_label) != 0) {
-                        right_arrow_x = (Block42 *)(right_edge + pressed_offset - right_triangle_mask[0] - 4);
+                        right_arrow_x = (VirtualTable *)(right_edge + pressed_offset - right_triangle_mask[0] - 4);
                     } else {
-                        right_arrow_x = (Block42 *)((right_edge - right_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
+                        right_arrow_x = (VirtualTable *)((right_edge - right_triangle_mask[0] - self->left + 1) / 2 + self->left + pressed_offset);
                     }
                     draw_mask(right_arrow_x, (self->bottom - right_triangle_mask_height - self->top + 1) / 2 + self->top + pressed_offset, reload, (u32)right_triangle_mask);
                 }
@@ -174,10 +174,10 @@ s32 Guio::draw_widget(s32 reload)
         }
     }
     if ((self->flags & 0x2000) != 0) {
-        icon_x = (Block42 *)(self->left + pressed_offset + 4);
+        icon_x = (VirtualTable *)(self->left + pressed_offset + 4);
         icon_colour = black_colour;
         icon_y = (self->bottom - tick_mark_mask_height - self->top + 1) / 2 + self->top + pressed_offset;
-        if (self->field_72 == icon_colour) {
+        if (self->fill_colour == icon_colour) {
             icon_colour = light_grey_colour;
         }
         draw_mask(icon_x, icon_y, icon_colour, (u32)tick_mark_mask);
@@ -186,9 +186,9 @@ s32 Guio::draw_widget(s32 reload)
         minus_one = -1;
         if (current_font != -1) {
             print_to_text((char *)&reload, character_format, 43);
-            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, -1);
+            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->text_colour, (u32)&reload, -1);
         } else {
-            draw_mask((Block42 *)(self->right + pressed_offset - right_chevron_mask[0] - 4), (self->bottom - right_chevron_mask_height - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)right_chevron_mask);
+            draw_mask((VirtualTable *)(self->right + pressed_offset - right_chevron_mask[0] - 4), (self->bottom - right_chevron_mask_height - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)right_chevron_mask);
         }
     } else {
         minus_one = -1;
@@ -196,17 +196,17 @@ s32 Guio::draw_widget(s32 reload)
     if ((self->flags & 0x20000) != 0) {
         if (current_font != minus_one) {
             print_to_text((char *)&reload, character_format, 44);
-            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
+            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->text_colour, (u32)&reload, minus_one);
         } else {
-            draw_mask((Block42 *)(self->right + pressed_offset - up_arrow_mask[0] - 4), (self->bottom - up_arrow_mask_height - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)up_arrow_mask);
+            draw_mask((VirtualTable *)(self->right + pressed_offset - up_arrow_mask[0] - 4), (self->bottom - up_arrow_mask_height - self->top + 1) / 2 + self->top + pressed_offset, orange_colour, (u32)up_arrow_mask);
         }
     }
     if ((self->flags & 0x40000) != 0) {
         if (current_font != minus_one) {
             print_to_text((char *)&reload, character_format, 45);
-            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->field_78, (u32)&reload, minus_one);
+            here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset - 4, self->bottom + pressed_offset, 72, 0, self->text_colour, (u32)&reload, minus_one);
         } else {
-            draw_mask((Block42 *)(self->right + pressed_offset - down_arrow_mask[0] - 4), (self->bottom - down_arrow_mask_height - self->top + 1) / 2 + self->top + pressed_offset, red_colour, (u32)down_arrow_mask);
+            draw_mask((VirtualTable *)(self->right + pressed_offset - down_arrow_mask[0] - 4), (self->bottom - down_arrow_mask_height - self->top + 1) / 2 + self->top + pressed_offset, red_colour, (u32)down_arrow_mask);
         }
     }
     widget_flags = self->flags;
@@ -231,7 +231,7 @@ s32 Guio::draw_widget(s32 reload)
                 marker_position = -1;
             }
         }
-        here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset, self->bottom + pressed_offset, self->field_3c, self->field_76, self->field_78, (s32)&self->image_path, self->field_44);
+        here::draw_text_in_box(self->left + pressed_offset, pressed_offset + self->top, self->right + pressed_offset, self->bottom + pressed_offset, self->field_3c, self->field_76, self->text_colour, (s32)&self->image_path, self->field_44);
         if (marker_position != minus_one) {
             *(s8 *)(marker_position + (s32)self + 128) = 1;
         }
@@ -246,10 +246,10 @@ void Guio::show_highlight()
     char *saved_image;
     this->is_highlighted = 1;
     this->field_50 = current_tick_count;
-    if ((s8)(this->style_flags & 48) != 0 && ((s8)(*(s8 *)&this->flags & 4) == 0 || this->field_72 != this->field_74)) {
+    if ((s8)(this->style_flags & 48) != 0 && ((s8)(*(s8 *)&this->flags & 4) == 0 || this->fill_colour != this->field_74)) {
         saved_image = this->saved_image;
         if (saved_image != 0) {
-            draw_saved_image((Block42 *)this->left, this->top, saved_image);
+            draw_saved_image((VirtualTable *)this->left, this->top, saved_image);
         }
         draw_widget(0);
         present_screen_area(this->left, this->top, this->right, this->bottom);
@@ -265,9 +265,9 @@ void Guio::clear_highlight()
 {
     this->is_highlighted = 0;
     this->field_50 = current_tick_count;
-    if ((s8)(this->style_flags & 48) != 0 && ((s8)(*(s8 *)&this->flags & 4) == 0 || this->field_72 != this->field_74)) {
+    if ((s8)(this->style_flags & 48) != 0 && ((s8)(*(s8 *)&this->flags & 4) == 0 || this->fill_colour != this->field_74)) {
         if (this->saved_image != 0) {
-            draw_saved_image((Block42 *)this->left, this->top, this->saved_image);
+            draw_saved_image((VirtualTable *)this->left, this->top, this->saved_image);
         }
         draw_widget(0);
         present_screen_area(this->left, this->top, this->right, this->bottom);
@@ -328,7 +328,7 @@ char *Guio::set_widget_text(char *text, s32 redraw)
         if (redraw != (s32)saved_image) {
             saved_image_2 = this->saved_image;
             if (saved_image_2 != saved_image) {
-                draw_saved_image((Block42 *)this->left, this->top, saved_image_2);
+                draw_saved_image((VirtualTable *)this->left, this->top, saved_image_2);
                 free_image(this->saved_image);
                 this->saved_image = saved_image;
             }

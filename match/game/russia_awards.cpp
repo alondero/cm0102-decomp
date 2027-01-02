@@ -8,8 +8,8 @@ SLOT(37, V94_1, void, ());
 s8 League::update_for_date_russia_awards(Date *date, NewsObject2 *news)
 {
     s8 result = update_league_for_date(date, news);
-    if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->field_e6 != 0) {
-        this->field_4c = 0;
+    if (this->is_finished != 0 && this->stage == 0 && news != 0 && this->awaiting_next_phase != 0) {
+        this->season_recorded = 0;
         if (this->table_entries->points == *(s16 *)((char *)this->table_entries + 84)) {
             this->stage = (char *)1;
             this->child_stages = (char *)allocate(4);
@@ -17,7 +17,7 @@ s8 League::update_for_date_russia_awards(Date *date, NewsObject2 *news)
             return result;
         }
         this->is_finished = 0;
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         ((V94_1 *)this)->call();
     }
     return result;

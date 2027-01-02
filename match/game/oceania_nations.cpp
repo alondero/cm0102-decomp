@@ -111,10 +111,10 @@ OceaniaNationsCupObject::OceaniaNationsCupObject(s16 year, s32 competition)
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if (year < 2002) {
         self->year = 2002;
     }
@@ -123,9 +123,9 @@ OceaniaNationsCupObject::OceaniaNationsCupObject(s16 year, s32 competition)
             self->year += 1;
         } while ((self->year - 1996) % 2 != 0);
     }
-    self->field_51 = 15;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->is_stage_created = 0;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -229,8 +229,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -303,22 +303,22 @@ ScheduledRound2 *OceaniaNations::get_round_schedule(s8 stage, s32 round_count, s
         set_round_broadcast_slot(knockout_rounds, 0, 0, 4, 2, 3, 64);
         set_round_broadcast_slot(knockout_rounds, 0, 1, 4, 1, 3, 4);
         set_round_broadcast_slot(knockout_rounds, 0, 2, -1, -1, -1, 0);
-        knockout_rounds->field_7 = 130;
-        knockout_rounds->field_9 = 0;
-        knockout_rounds->field_b = 0;
-        knockout_rounds->field_d = 771;
-        knockout_rounds->field_17 = 10;
+        knockout_rounds->round_name_id = 130;
+        knockout_rounds->fixture_round_number = 0;
+        knockout_rounds->draw_rule_flags = 0;
+        knockout_rounds->first_match_rule_flags = 771;
+        knockout_rounds->fixture_priority = 10;
         knockout_rounds->team_count = 4;
         knockout_rounds->tie_count = 2;
-        knockout_rounds->field_1c = 4;
+        knockout_rounds->new_entrant_count = 4;
         knockout_rounds->match_rule_flags = 0;
-        knockout_rounds->field_1e = 0;
-        knockout_rounds->field_20 = 0;
-        knockout_rounds->field_21 = 1;
-        knockout_rounds->field_22 = 0;
-        knockout_rounds->field_5c = 0;
-        knockout_rounds->field_60 = 0;
-        knockout_rounds->field_64 = 0;
+        knockout_rounds->first_new_entrant = 0;
+        knockout_rounds->max_replays = 0;
+        knockout_rounds->legs_per_tie = 1;
+        knockout_rounds->replay_delay_days = 0;
+        knockout_rounds->match_prize_money = 0;
+        knockout_rounds->winner_prize_money = 0;
+        knockout_rounds->loser_prize_money = 0;
         set_round_day((s32)knockout_rounds, 1, 18, 10, 0, 5, this->year);
         set_round_dates_with_time((s32)knockout_rounds, 1, 19, 10, 0, 6, 2, this->year, 4);
         *(s16 *)((s32)knockout_rounds + 111) = 150;
@@ -407,22 +407,22 @@ ScheduledRound2 *OceaniaNations::get_round_schedule(s8 stage, s32 round_count, s
         set_round_broadcast_slot(june_knockout, 0, 0, 6, 2, 3, 64);
         set_round_broadcast_slot(june_knockout, 0, 1, 6, 1, 3, 4);
         set_round_broadcast_slot(june_knockout, 0, 2, -1, -1, -1, 0);
-        june_knockout->field_7 = 130;
-        june_knockout->field_9 = 0;
-        june_knockout->field_b = 0;
-        june_knockout->field_d = 771;
-        june_knockout->field_17 = 10;
+        june_knockout->round_name_id = 130;
+        june_knockout->fixture_round_number = 0;
+        june_knockout->draw_rule_flags = 0;
+        june_knockout->first_match_rule_flags = 771;
+        june_knockout->fixture_priority = 10;
         june_knockout->team_count = 4;
         june_knockout->tie_count = 2;
-        june_knockout->field_1c = 4;
+        june_knockout->new_entrant_count = 4;
         june_knockout->match_rule_flags = 0;
-        june_knockout->field_1e = 0;
-        june_knockout->field_20 = 0;
-        june_knockout->field_21 = 1;
-        june_knockout->field_22 = 0;
-        june_knockout->field_5c = 0;
-        june_knockout->field_60 = 0;
-        june_knockout->field_64 = 0;
+        june_knockout->first_new_entrant = 0;
+        june_knockout->max_replays = 0;
+        june_knockout->legs_per_tie = 1;
+        june_knockout->replay_delay_days = 0;
+        june_knockout->match_prize_money = 0;
+        june_knockout->winner_prize_money = 0;
+        june_knockout->loser_prize_money = 0;
         set_round_day((s32)june_knockout, 1, 26, 5, 0, 0, this->year);
         set_round_dates_with_time((s32)june_knockout, 1, 28, 5, 0, 2, 2, this->year, 4);
         *(s16 *)((s32)june_knockout + 111) = 150;
@@ -588,11 +588,11 @@ s32 OceaniaNations::award_club_outcome(Club *club, s8 round, s8 stage, s32 value
     } else {
         if (stage == 1) {
             if (round == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 4) + 163) + match->round_index * 104 + 111), (s8)here::interpolate_percentage(40, 100, match->round_index, 1));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 4) + 163) + match->round_index * 104 + 111), (s8)here::interpolate_percentage(40, 100, match->round_index, 1));
                 return 0;
             }
             if (round == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(40, 100, match->round_index, 1));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(40, 100, match->round_index, 1));
                 return 0;
             }
             if (round != 4) {
@@ -623,7 +623,7 @@ void League::start_new_season_oceania_nations()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -692,7 +692,7 @@ u32 League::create_small_group(s32 group)
         out_entry++;
     } while (left != 0);
     s32 rounds = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 3, group_teams, 1, (s32)self->competition, rounds, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, group, value_2, self->field_51, 4, 0, self->field_d9, -1, 0, 2);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 3, group_teams, 1, (s32)self->competition, rounds, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     s32 group_slot = (s32)self->child_stages + group * 4;
@@ -738,14 +738,14 @@ void WcAsiaLeague::create_second_knockout()
     } else {
         obj = (u32 *)edi;
         obj[0] = (u32)self->get_team_entry(0)->club;
-        obj[1] = (u32)((WcAsiaLeague *)self->stages->field_0)->get_team_entry(1)->club;
+        obj[1] = (u32)((WcAsiaLeague *)self->stages->first_stage)->get_team_entry(1)->club;
         obj[2] = (u32)self->get_team_entry(1)->club;
-        obj[3] = (u32)((WcAsiaLeague *)self->stages->field_0)->get_team_entry(0)->club;
+        obj[3] = (u32)((WcAsiaLeague *)self->stages->first_stage)->get_team_entry(0)->club;
         u32 indirect_result = ((V3c_0 *)self)->call(1, (u32)&scratch[0], (u32)&scratch[1], 0);
-        self->stages->field_4 = (u32)new CupStageObject((u32)self, (s16)4, edi, (s16)scratch[0], (u32)self->competition, indirect_result, (u16)self->year, (u8)1, (u8)4, (u16)scratch[1], (u8)0x14, 0, 0, 0, 0);
+        self->stages->second_stage = (u32)new CupStageObject((u32)self, (s16)4, edi, (s16)scratch[0], (u32)self->competition, indirect_result, (u16)self->year, (u8)1, (u8)4, (u16)scratch[1], (u8)0x14, 0, 0, 0, 0);
         free_memory(edi);
         free_memory(indirect_result);
-        field = (Cup *)self->stages->field_4;
+        field = (Cup *)self->stages->second_stage;
         if (field == 0) {
             {
                 char file_name_1[256];

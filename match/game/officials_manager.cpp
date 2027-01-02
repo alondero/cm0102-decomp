@@ -213,15 +213,15 @@ L9_l:;
                     self->officials[i].field_8 = 0;
                     strictness = *(s8 *)(i * 43 + (s32)officials + 37);
                     if (strictness > 18) {
-                        self->officials[i].field_e = 1;
+                        self->officials[i].strictness_band = 1;
                     } else {
                         if (strictness > 12) {
-                            self->officials[i].field_e = 2;
+                            self->officials[i].strictness_band = 2;
                         } else {
                             if (strictness > 5) {
-                                self->officials[i].field_e = 3;
+                                self->officials[i].strictness_band = 3;
                             } else {
-                                self->officials[i].field_e = 4;
+                                self->officials[i].strictness_band = 4;
                             }
                         }
                     }
@@ -243,15 +243,15 @@ L9_l:;
             self->officials[j].last_mark = -1;
             other_strictness = *(s8 *)(j * 43 + (s32)officials + 37);
             if (other_strictness > 18) {
-                self->officials[j].field_e = 1;
+                self->officials[j].strictness_band = 1;
             } else {
                 if (other_strictness > 12) {
-                    self->officials[j].field_e = 2;
+                    self->officials[j].strictness_band = 2;
                 } else {
                     if (other_strictness > 5) {
-                        self->officials[j].field_e = 3;
+                        self->officials[j].strictness_band = 3;
                     } else {
-                        self->officials[j].field_e = 4;
+                        self->officials[j].strictness_band = 4;
                     }
                 }
             }
@@ -762,7 +762,7 @@ u8 *T::copy_official_record(u8 *src)
 {
     u8 *dst = (u8 *)this;
     u32 local[2];
-    *(u32 *)(dst + 0x00) = ((OfficialListEntry *)src)->field_0;
+    *(u32 *)(dst + 0x00) = ((OfficialListEntry *)src)->official_id;
     *(u32 *)(dst + 0x04) = ((OfficialListEntry *)src)->field_4;
     *(u32 *)(dst + 0x08) = ((OfficialListEntry *)src)->field_8;
     ((T *)(u32 *)(dst + 0x0c))->copy_date(local, (u16 *)(src + 0x0c));
@@ -771,7 +771,7 @@ u8 *T::copy_official_record(u8 *src)
     *(u32 *)(dst + 0x1a) = ((OfficialListEntry *)src)->field_1a;
     *(u16 *)(dst + 0x1e) = ((OfficialListEntry *)src)->field_1e;
     *(u16 *)(dst + 0x20) = ((OfficialListEntry *)src)->field_20;
-    *(u16 *)(dst + 0x22) = ((OfficialListEntry *)src)->field_22;
+    *(u16 *)(dst + 0x22) = ((OfficialListEntry *)src)->reputation;
     dst[0x24] = src[0x24];
     dst[0x25] = src[0x25];
     dst[0x26] = src[0x26];
@@ -1102,28 +1102,28 @@ void repair_official_records()
                 official->field_22 = (s8)(random_below(80) + 1);
             }
         }
-        current_ability = official->field_1e;
+        current_ability = official->current_ability;
         if (current_ability <= 0 || current_ability > 200) {
             if (official->nation != 0) {
-                official->field_1e = (s8)(random_below(80) + *(s8 *)(official->nation + 142) * 4 + 1);
+                official->current_ability = (s8)(random_below(80) + *(s8 *)(official->nation + 142) * 4 + 1);
             } else {
-                official->field_1e = (s8)(random_below(80) + 1);
+                official->current_ability = (s8)(random_below(80) + 1);
             }
         }
-        potential_ability = official->field_20;
+        potential_ability = official->potential_ability;
         if (potential_ability <= 0 || potential_ability > 200) {
             if (official->nation != 0) {
-                official->field_20 = (s8)(random_below(80) + *(s8 *)(official->nation + 142) * 4 + 1);
+                official->potential_ability = (s8)(random_below(80) + *(s8 *)(official->nation + 142) * 4 + 1);
             } else {
-                official->field_20 = (s8)(random_below(80) + 1);
+                official->potential_ability = (s8)(random_below(80) + 1);
             }
-            if (official->field_20 < official->field_1e) {
-                official->field_20 = official->field_1e;
+            if (official->potential_ability < official->current_ability) {
+                official->potential_ability = official->current_ability;
             }
         }
         attribute = official->field_24;
         if (attribute <= 0 || attribute > 20) {
-            if (official->field_1e > 100) {
+            if (official->current_ability > 100) {
                 first_attribute_roll = random_below(12) + 7;
             } else {
                 first_attribute_roll = random_below(10) + 5;
@@ -1132,7 +1132,7 @@ void repair_official_records()
         }
         second_attribute = official->field_25;
         if (second_attribute <= 0 || second_attribute > 20) {
-            second_attribute_ability = official->field_1e;
+            second_attribute_ability = official->current_ability;
             if (second_attribute_ability > 120) {
                 second_attribute_roll = random_below(14) + 7;
             } else {
@@ -1147,7 +1147,7 @@ void repair_official_records()
         }
         third_attribute = official->field_26;
         if (third_attribute <= 0 || third_attribute > 20) {
-            third_attribute_ability = official->field_1e;
+            third_attribute_ability = official->current_ability;
             if (third_attribute_ability > 120) {
                 third_attribute_roll = random_below(11) + 10;
             } else {
@@ -1162,7 +1162,7 @@ void repair_official_records()
         }
         fourth_attribute = official->field_27;
         if (fourth_attribute <= 0 || fourth_attribute > 20) {
-            if (official->field_1e > 80) {
+            if (official->current_ability > 80) {
                 fourth_attribute_roll = random_below(15) + 6;
             } else {
                 fourth_attribute_roll = random_below(20) + 1;
@@ -1171,7 +1171,7 @@ void repair_official_records()
         }
         fifth_attribute = official->field_28;
         if (fifth_attribute <= 0 || fifth_attribute > 20) {
-            fifth_attribute_ability = official->field_1e;
+            fifth_attribute_ability = official->current_ability;
             if (fifth_attribute_ability > 120) {
                 fifth_attribute_roll = random_below(10) + 11;
             } else if (fifth_attribute_ability > 80) {
@@ -1183,7 +1183,7 @@ void repair_official_records()
         }
         sixth_attribute = official->field_29;
         if (sixth_attribute <= 0 || sixth_attribute > 20) {
-            sixth_attribute_ability = official->field_1e;
+            sixth_attribute_ability = official->current_ability;
             if (sixth_attribute_ability > 120) {
                 sixth_attribute_roll = random_below(13) + 8;
             } else if (sixth_attribute_ability > 80) {

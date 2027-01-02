@@ -30,21 +30,21 @@ s32 RbKorea::is_korea_near_ban(s32 record, s32 out_count, s32 out_extra, s32 val
 }
 
 // fn_007e0af0 exact
-RbArgentina *RbArgentina::construct_argentina_rules_rb_korea(u32 input)
+NationRuleBook *NationRuleBook::construct_argentina_rules_rb_korea(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_argentina_rules_rb_korea_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x24;
+    self->book_name = construct_argentina_rules_rb_korea_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x24;
     self->field_6 = 5;
     u32 first = NORTHERN_IRELAND;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x24;
-    self->field_20 = 0xff;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x24;
+    self->second_book_id = 0xff;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

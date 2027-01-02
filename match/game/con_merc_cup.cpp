@@ -67,11 +67,11 @@ MerconorteCupObject::MerconorteCupObject(u32 year, u32 competition)
     CompStats *child;
     self->year = (u16)year;
     self->competition = (Competition *)competition;
-    self->field_50 = -1;
+    self->rule_book_index = -1;
     self->entry_list = 0;
-    self->field_51 = 0x0f;
+    self->importance_rating = 0x0f;
     if (!self->load_stored_league(1)) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->group_index = -1;
         self->current_stage = (Club *)0xffffffffu;
         self->stage = (char *)4;
@@ -194,8 +194,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -400,7 +400,7 @@ void League::start_new_season_con_merc_cup()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -467,7 +467,7 @@ u32 League::create_group_stage_con_merc_cup(s32 group_index)
             ((s32 *)clubs_2)[count++] = ((s32 *)this->entry_list)[i];
         }
         s32 rounds = ((V3c_0 *)this)->call(group_index, (u32)&value, (u32)&value_2, 0);
-        ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, 4, clubs_2, this->times_played, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group_index, value_2, this->field_51, 2, 0, this->field_d9, -1, 0, 2);
+        ((s32 *)this->child_stages)[group_index] = (s32)new LeagueStageObject((s32)this, 4, clubs_2, this->times_played, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group_index, value_2, this->importance_rating, 2, 0, this->table_rule_flags, -1, 0, 2);
         free_memory(clubs_2);
         free_memory(rounds);
         child_stage = (League *)((s32 *)this->child_stages)[group_index];
@@ -654,11 +654,11 @@ s32 ConMercCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 valu
     } else {
         if (stage_index == 3) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 2));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 2));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 12))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 2));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 12))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 2));
                 return 0;
             }
             if (fate == 1) {

@@ -169,7 +169,7 @@ SwedishPremierDivisionObject::SwedishPremierDivisionObject(s16 year, s32 competi
     Nation *nation;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 28;
+    self->rule_book_index = 28;
     if (self->load_stored_league(1) == 0) {
         first_club = clubs;
         club = first_club;
@@ -418,7 +418,7 @@ u32 League::add_division_teams_swe_prm()
         return 0;
     }
     this->prize_pool = get_prize_pool(0xc350);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -435,7 +435,7 @@ u32 SwePrm::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -466,7 +466,7 @@ void League::start_new_season_swe_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(0);
     if (((s32 *)competition_objects)[SWEDISH_SECOND_DIVISION] != 0) {
         apply_promotion_relegation_swe_prm();

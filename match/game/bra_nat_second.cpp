@@ -17,11 +17,11 @@ void fill_state_qualifiers()
     double pernambuco_ratio;
     double bahia_ratio;
     s32 goias_or_catarina_qualifier;
-    Block112 *second_slot_table;
+    BrazilCupQualifiers *second_slot_table;
     double santa_catarina_ratio;
     double goias_ratio;
     s32 northern_qualifier;
-    Block112 *first_slot_table;
+    BrazilCupQualifiers *first_slot_table;
     double northeast_ratio;
     double north_ratio;
     s32 left;
@@ -102,12 +102,12 @@ void fill_state_qualifiers()
         north_ratio = frame.qualifier_ratios[9];
         champions_cup = *(s32 *)((s32)competition_objects + BRAZILIAN_CHAMPIONS_CUP * 4);
         northeast_ratio = frame.qualifier_ratios[10];
-        ((Block112 *)*(s32 *)(champions_cup + 20))->field_12 = frame.state_qualifiers[1];
-        ((Block112 *)*(s32 *)(champions_cup + 20))->field_18 = frame.state_qualifiers[0];
-        ((Block112 *)*(s32 *)(champions_cup + 20))->field_1e = frame.state_qualifiers[2];
-        ((Block112 *)*(s32 *)(champions_cup + 20))->field_24 = frame.state_qualifiers[11];
-        ((Block112 *)*(s32 *)(champions_cup + 20))->field_2a = frame.state_qualifiers[3];
-        first_slot_table = (Block112 *)*(s32 *)(champions_cup + 20);
+        ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_12 = frame.state_qualifiers[1];
+        ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_18 = frame.state_qualifiers[0];
+        ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_1e = frame.state_qualifiers[2];
+        ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_24 = frame.state_qualifiers[11];
+        ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_2a = frame.state_qualifiers[3];
+        first_slot_table = (BrazilCupQualifiers *)*(s32 *)(champions_cup + 20);
         if (north_ratio > northeast_ratio && frame.qualifier_ratios[9] > frame.qualifier_ratios[4]) {
             northern_qualifier = frame.state_qualifiers[9];
         } else if (!(north_ratio > northeast_ratio) && frame.qualifier_ratios[10] > frame.qualifier_ratios[4]) {
@@ -117,8 +117,8 @@ void fill_state_qualifiers()
         }
         goias_ratio = frame.qualifier_ratios[8];
         santa_catarina_ratio = frame.qualifier_ratios[7];
-        first_slot_table->field_0 = northern_qualifier;
-        second_slot_table = (Block112 *)*(s32 *)(champions_cup + 20);
+        first_slot_table->northern_qualifier = northern_qualifier;
+        second_slot_table = (BrazilCupQualifiers *)*(s32 *)(champions_cup + 20);
         if (goias_ratio > santa_catarina_ratio) {
             goias_or_catarina_qualifier = frame.state_qualifiers[8];
         } else {
@@ -126,13 +126,13 @@ void fill_state_qualifiers()
         }
         bahia_ratio = frame.qualifier_ratios[6];
         pernambuco_ratio = frame.qualifier_ratios[5];
-        second_slot_table->field_6 = goias_or_catarina_qualifier;
+        second_slot_table->goias_qualifier = goias_or_catarina_qualifier;
         if (bahia_ratio > pernambuco_ratio) {
-            ((Block112 *)*(s32 *)(champions_cup + 20))->field_30 = frame.state_qualifiers[6];
-            ((Block112 *)*(s32 *)(champions_cup + 20))->field_c = frame.state_qualifiers[5];
+            ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->bahia_qualifier = frame.state_qualifiers[6];
+            ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_c = frame.state_qualifiers[5];
         } else {
-            ((Block112 *)*(s32 *)(champions_cup + 20))->field_30 = frame.state_qualifiers[5];
-            ((Block112 *)*(s32 *)(champions_cup + 20))->field_c = frame.state_qualifiers[6];
+            ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->bahia_qualifier = frame.state_qualifiers[5];
+            ((BrazilCupQualifiers *)*(s32 *)(champions_cup + 20))->field_c = frame.state_qualifiers[6];
         }
         ((League *)*(s32 *)((s32)competition_objects + BRAZILIAN_CHAMPIONS_CUP * 4))->create_first_stage();
     }
@@ -199,9 +199,9 @@ BrazilianSecondDivisionObject::BrazilianSecondDivisionObject(s16 year, s32 compe
     CompStats *new_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 6;
+    self->rule_book_index = 6;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 10;
+        self->importance_rating = 10;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)1;
@@ -320,8 +320,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -556,7 +556,7 @@ u32 BraNatSecond::set_league_rules()
     base[0xc1] = 4;
     ((League *)base)->higher_division_id = BRAZILIAN_NATIONAL_FIRST_DIVISION;
     ((League *)base)->lower_division_id = BRAZILIAN_NATIONAL_THIRD_DIVISION;
-    ((League *)base)->field_d9 = 2;
+    ((League *)base)->table_rule_flags = 2;
     base[0x52] = 2;
     base[0x4a] = 3;
     base[0x49] = 7;
@@ -575,7 +575,7 @@ void League::start_new_season_bra_nat_second()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

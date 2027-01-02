@@ -222,7 +222,7 @@ DutchPremierDivisionObject::DutchPremierDivisionObject(s16 year, s32 competition
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 15;
+    self->rule_book_index = 15;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -540,7 +540,7 @@ u32 League::pick_league_clubs_hol_prm()
     }
     allocated = self->get_prize_pool(0xc350);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0xf4240, 0);
     return 1;
 }
@@ -557,7 +557,7 @@ u32 HolPrm::set_up_rules()
     base[0xc2] = 3;
     base[0xc3] = 1;
     base[0xc4] = 2;
-    ((League *)base)->field_ab = 0;
+    ((League *)base)->match_rule_flags = 0;
     ((League *)base)->field_db = 0;
     base[0x42] = 1;
     base[0xc5] = 1;
@@ -589,7 +589,7 @@ void League::start_new_season_hol_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     free_table(0);
     fixture_list = (char *)this->fixture_list;

@@ -14,21 +14,21 @@ void RbFinlandLeague::get_finnish_league_name(char *out, s32 size, s32 form)
 }
 
 // fn_007ddcc0 exact
-RbArgentina *RbArgentina::construct_france_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_france_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_france_rules_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0xc;
+    self->book_name = construct_france_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0xc;
     self->field_6 = 5;
     u32 first = FRANCE;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0xc;
-    self->field_20 = 0xff;
-    self->field_21 = 1;
+    self->domestic_book_id = 0xc;
+    self->second_book_id = 0xff;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }
@@ -67,7 +67,7 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
     s32 ban_matches = 0;
     s32 reason = 255;
     s32 record = (s32)get_player_record((char *)card->person_id, 1);
-    u8 card_flags = ((Bits1_1 *)(record + 10))->field | ((CardTally *)record)->field_a & 254;
+    u8 card_flags = ((Bits1_1 *)(record + 10))->field | ((CardTally *)record)->past_points_ban_counts & 254;
     u8 first_shift_step = card_flags >> 1 & 2 | card_flags & 253;
     s8 halved_history = first_shift_step >> 1;
     u8 second_shift_step = (halved_history ^ first_shift_step) & 4 ^ first_shift_step;
@@ -76,14 +76,14 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
     u8 fifth_shift_step = fourth_shift_step >> 1 & 32 | fourth_shift_step & 223;
     u8 shifted_history = fifth_shift_step >> 1 & 64 | fifth_shift_step & 191;
     s8 history_card_total = (card_flags & 1) + (halved_history & 1) + (second_shift_step >> 2 & 1) + (third_shift_step >> 3 & 1) + (fourth_shift_step >> 4 & 1) + (fifth_shift_step >> 5 & 1) + (shifted_history >> 6 & 1);
-    s8 overflow_byte = ((CardTally *)record)->field_b;
+    s8 overflow_byte = ((CardTally *)record)->points_ban_count;
     *(s8 *)(record + 10) = shifted_history & 127 | overflow_byte * 128;
     s8 pending_flag_byte = *(s8 *)(record + 12);
     s32 history_address = record + 10;
     s8 low_bit_difference = (overflow_byte ^ pending_flag_byte) & 1;
     ((Bits0_1 *)(record + 11))->field = pending_flag_byte;
     s8 recent_count = history_card_total + (((Bits7_1 *)history_address)->field + ((low_bit_difference ^ overflow_byte) & 1));
-    if ((s8)card->field_2d == 1) {
+    if ((s8)card->red_cards == 1) {
         {
             Held4n14t70 card_ban;
             Date ban_start_date;
@@ -107,7 +107,7 @@ s8 RuleBook::record_france_cards(PlayerCardTally *card, MatchFixture *match)
         reason = 2;
         *(s32 *)text = 1;
     }
-    if (card->field_2c > 0) {
+    if (card->yellow_cards > 0) {
         s8 next_count = recent_count + 1;
         *(s8 *)(record + 12) = *(s8 *)(record + 12) | 1;
         if (next_count == 3) {

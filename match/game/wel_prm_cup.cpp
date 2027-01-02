@@ -119,14 +119,14 @@ WelshPremierCupObject::WelshPremierCupObject(u16 a, u32 b)
     CompStats *p;
     ((League *)self)->year = a;
     self[1] = b;
-    ((League *)self)->field_4a = 3;
-    ((League *)self)->field_49 = 5;
-    ((League *)self)->field_50 = -1;
-    ((League *)self)->field_51 = 12;
+    ((League *)self)->substitutes_allowed = 3;
+    ((League *)self)->substitutes_named = 5;
+    ((League *)self)->rule_book_index = -1;
+    ((League *)self)->importance_rating = 12;
     if (((League *)self)->load_stored_league(1)) {
         return;
     }
-    ((League *)self)->field_d9 = 8;
+    ((League *)self)->table_rule_flags = 8;
     ((League *)self)->group_index = -1;
     self[12] = 0xffffffffu;
     self[11] = 2;
@@ -482,23 +482,23 @@ u32 WelPrmCup::set_up_rules()
     League *base;
     u32 (__fastcall *slot)(void *, u32, void *, void *, u32);
     base = (League *)self;
-    base->field_c4 = 4;
-    base->field_c7 = 4;
-    base->field_c8 = 0;
-    base->field_bf = 0;
-    base->field_c0 = 0;
-    base->field_c1 = 0;
+    base->fixture_priority = 4;
+    base->third_tie_break = 4;
+    base->fourth_tie_break = 0;
+    base->second_zone_places = 0;
+    base->lower_zone_places = 0;
+    base->relegation_places = 0;
     base->times_played = 2;
-    base->field_c6 = 2;
-    base->field_be = 2;
+    base->second_tie_break = 2;
+    base->top_zone_places = 2;
     base->higher_division_id = -1;
     base->lower_division_id = -1;
     base->points_for_win = 3;
     base->points_for_draw = 1;
     base->sort_rules = 1;
-    base->field_42 = 1;
+    base->team_label_kind = 1;
     base->prize_pool = (char *)100000;
-    Block42 *vtable = base->vtable;
+    VirtualTable *vtable = base->vtable;
     slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->field_3c;
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&base->round_count, (void *)&base->competition_name_id, 0);
     base->fixture_list = result;
@@ -517,7 +517,7 @@ void League::start_new_season_wel_prm_cup()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -618,7 +618,7 @@ u32 League::build_group_stage_wel_prm_cup(s32 group)
         offset = next_offset;
     } while (left != 0);
     zero = 0;
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, teams, 2, (s32)self->competition, fixtures, value_3, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&group_flags, self->year, group, value_2, self->field_51, 1, 0, self->field_d9, -1, 0, 2);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, teams, 2, (s32)self->competition, fixtures, value_3, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&group_flags, self->year, group, value_2, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(teams);
     free_memory(fixtures);
     league = (League *)((s32 *)self->child_stages)[group];
@@ -790,11 +790,11 @@ s32 WelPrmCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value
     } else {
         if (stage_index == 1) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 3));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 3));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 4))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 3));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 4))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 3));
                 return 0;
             }
             if (fate == 1) {

@@ -62,7 +62,7 @@ ScottishFirstDivisionObject::ScottishFirstDivisionObject(s16 year, s32 competiti
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 24;
+    self->rule_book_index = 24;
     if (self->load_stored_league(1) == 0) {
         if (self->year == 1999) {
             self->stage = (char *)1;
@@ -191,8 +191,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -398,7 +398,7 @@ u32 League::add_division_teams_sco_first()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x61a8);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -447,7 +447,7 @@ void League::start_new_season_sco_first()
     char unused_2[256];
     CompStats *stats;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {

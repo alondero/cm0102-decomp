@@ -162,7 +162,7 @@ void open_contract_offer(Person *person, Person *agent, u32 via_agent, u32 value
     if (agent != 0) {
         via_agent = 1;
     }
-    page_manager = page_managers[current_page].field_0;
+    page_manager = page_managers[current_page].manager;
     if (page_manager == 0) {
         REPORT_ERROR(contract_screens_source, 403);
         return;
@@ -600,9 +600,9 @@ s32 handle_squad_role_button(s32 button_row)
         }
         s32 via_agent = screens.get_page_value(3);
         s8 kind = screens.get_page_value(4);
-        contract_manager_2->add_blocked_approach(person, page_managers[current_page].field_0, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), n);
+        contract_manager_2->add_blocked_approach(person, page_managers[current_page].manager, (Club *)*(s32 *)(page_managers[current_page].manager + 57), n);
         offer_person = (Person *)screens.get_page_value(7);
-        if (offer != 0 && (offer->field_24 != offer_person || offer->status == 3 || offer->status == 2)) {
+        if (offer != 0 && (offer->news_serial != offer_person || offer->status == 3 || offer->status == 2)) {
             open_offer_changed_screen(offer, offer_person);
             return -11;
         }
@@ -653,7 +653,7 @@ void open_offer_page(Person *person, OwnMoney offer, u32 value, u32 value_2)  //
     Club *club;
     Club *club_2;
     ContractManager *contract_manager_2_2;
-    club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+    club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
     if (screens.open_page((u32)build_offer_page, (char *)(u32)handle_offer_button, 1, (char *)(u32)release_offer_page, 0) != 0) {
         screens.set_page_value(0, person->id, 0);
         screens.set_page_value(1, *(s16 *)((u8 *)&offer + 8), 0);
@@ -714,7 +714,7 @@ void open_offer_page(Person *person, OwnMoney offer, u32 value, u32 value_2)  //
         screens.set_page_value(26, 0, 0);
         StaffContracts *contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
-            contract_flags = contract->field_45;
+            contract_flags = contract->complaint_flags;
         } else {
             contract_flags = 0;
         }
@@ -758,7 +758,7 @@ void show_contract_offer_page(s32 agent_offer, Person *person, s32 role, s32 kin
     double fee;
     Club *club_2;
     Club *person_club;
-    club_2 = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+    club_2 = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
     if (screens.open_page((u32)build_offer_page, (char *)(u32)handle_offer_button, 1, (char *)(u32)release_offer_page, 0) != 0) {
         screens.set_page_value(1, *(s16 *)&offer, 0);
         screens.set_page_value(2, 0, 0);
@@ -791,7 +791,7 @@ void show_contract_offer_page(s32 agent_offer, Person *person, s32 role, s32 kin
         screens.set_page_value(18, 0, 0);
         screens.set_page_value(19, 0, 0);
         screens.set_page_value(20, 0, 0);
-        club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+        club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
         s32 budget = ((Finance3 *)finance_manager->get_club_finances(club))->get_transfer_funds(person, 0, 0, 1, 0);
         if (agent_offer != 0) {
             s32 agent = *(s32 *)agent_offer;
@@ -811,7 +811,7 @@ void show_contract_offer_page(s32 agent_offer, Person *person, s32 role, s32 kin
             screens.set_page_value(22, 0, 0);
         }
         if (person->player != 0) {
-            *(s32 *)&offer = contract_manager_2->calculate_player_value(person, (Club *)*(s32 *)(page_managers[current_page].field_0 + 57), 1, -1, 0);
+            *(s32 *)&offer = contract_manager_2->calculate_player_value(person, (Club *)*(s32 *)(page_managers[current_page].manager + 57), 1, -1, 0);
             *(s32 *)&offer = (s32)((double)*(s32 *)&offer * 0.7);
             screens.set_page_value(23, ((Cash *)&offer)->step_amount_down(4), 0);
         } else {
@@ -836,7 +836,7 @@ void show_contract_offer_page(s32 agent_offer, Person *person, s32 role, s32 kin
         screens.set_page_value(26, 0, 0);
         StaffContracts *contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
-            contract_flags = contract->field_45;
+            contract_flags = contract->complaint_flags;
         } else {
             contract_flags = 0;
         }
@@ -983,7 +983,7 @@ void build_offer_page()
         REPORT_ERROR(contract_screens_source, 1386);
     } else {
         base_offer = (StaffContracts *)screens.get_page_value(2);
-        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 4) = *(s32 *)(page_managers[current_page].field_0 + 57);
+        *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 4) = *(s32 *)(page_managers[current_page].manager + 57);
         draft_offer = human_managers->get_manager_contract(0);
         if (base_offer == 0) {
             *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 12) = screens.get_page_value(13);
@@ -998,9 +998,9 @@ void build_offer_page()
                 if (pending_type_bits != 5 && pending_type_bits != 6) {
                     draft_offer->person_id = existing_contract->person_id;
                     draft_offer->club_index = existing_contract->club_id;
-                    draft_offer->field_8 = existing_contract->field_8;
+                    draft_offer->signing_on_fee = existing_contract->field_8;
                     draft_offer->wage = existing_contract->wage;
-                    draft_word_from_pending = &draft_offer->field_10;
+                    draft_word_from_pending = &draft_offer->goal_bonus;
                     pending_offset_from_draft = (s32)existing_contract - (s32)draft_offer;
                     pending_words_left = 3;
                     do {
@@ -1008,36 +1008,36 @@ void build_offer_page()
                         draft_word_from_pending = draft_word_from_pending + 1;
                         pending_words_left = pending_words_left - 1;
                     } while (pending_words_left != 0);
-                    draft_byte_from_pending = &draft_offer->field_1c;
+                    draft_byte_from_pending = &draft_offer->non_promotion_release_clause;
                     pending_byte_bias = -(s32)draft_offer - 28;
                     do {
                         *draft_byte_from_pending = *(s8 *)((s32)draft_byte_from_pending + pending_offset_from_draft);
                         draft_byte_from_pending = draft_byte_from_pending + 1;
                     } while ((u32)(pending_byte_bias + (s32)draft_byte_from_pending) < 5);
                     pending_start_date = (Date *)&existing_contract->start_date;
-                    draft_offer->field_21 = existing_contract->field_21;
+                    draft_offer->release_fee = existing_contract->field_21;
                     ((ClubRecords2 *)&draft_offer->start_date)->copy_date(pending_start_date);
                     ((ClubRecords2 *)&draft_offer->expiry_date)->copy_date((Date *)&existing_contract->expiry_date);
                     ((SBits0_6 *)&draft_offer->contract_type)->field = ((SBits0_6 *)&existing_contract->contract_type)->field;
                     ((SBits6_1 *)&draft_offer->contract_type)->field = ((SBits6_1 *)&existing_contract->contract_type)->field;
                     ((Bits7_1 *)&draft_offer->contract_type)->field = ((Bits7_1 *)&existing_contract->contract_type)->field;
                     draft_offer->field_36 = existing_contract->field_36;
-                    draft_offer->field_3a = existing_contract->field_3a;
-                    draft_offer->field_3b = existing_contract->field_3b;
+                    draft_offer->squad_number = existing_contract->field_3a;
+                    draft_offer->club_appearances = existing_contract->field_3b;
                     draft_offer->happiness = existing_contract->happiness;
-                    draft_offer->field_3e = existing_contract->field_3e;
-                    draft_offer->field_3f = existing_contract->field_3f;
+                    draft_offer->consecutive_matches_missed = existing_contract->field_3e;
+                    draft_offer->consecutive_matches_played = existing_contract->field_3f;
                     draft_offer->concerns = existing_contract->concerns;
                     draft_offer->mood = existing_contract->mood;
-                    draft_offer->field_45 = existing_contract->field_45;
-                    draft_offer->field_49 = existing_contract->field_49;
+                    draft_offer->complaint_flags = existing_contract->field_45;
+                    draft_offer->wants_to_leave_confirmed = existing_contract->field_49;
                     draft_offer->offer_id = existing_contract->field_4a;
                     draft_offer->flags = existing_contract->offer_flags;
                     ((Bits0_4 *)&draft_offer->squad_status)->field = ((Bits0_4 *)((s32)existing_contract + 79))->field;
                     ((Bits4_4 *)&draft_offer->squad_status)->field = ((Bits4_4 *)((s32)existing_contract + 79))->field;
                     budget = screens.get_page_value(21);
-                    if (draft_offer->field_8 > budget) {
-                        draft_offer->field_8 = budget;
+                    if (draft_offer->signing_on_fee > budget) {
+                        draft_offer->signing_on_fee = budget;
                     }
                     screens.set_page_value(8, existing_contract->job, 0);
                     *(s8 *)&offered_job = existing_contract->job;
@@ -1048,9 +1048,9 @@ void build_offer_page()
             if (draft_offer->person_id != base_person || draft_offer->club_index != base_offer->club_index) {
                 draft_offer->person_id = base_person;
                 draft_offer->club_index = base_offer->club_index;
-                draft_offer->field_8 = base_offer->field_8;
+                draft_offer->signing_on_fee = base_offer->signing_on_fee;
                 draft_offer->wage = base_offer->wage;
-                draft_word_from_base = &draft_offer->field_10;
+                draft_word_from_base = &draft_offer->goal_bonus;
                 base_offset_from_draft = (s32)base_offer - (s32)draft_offer;
                 base_words_left = 3;
                 do {
@@ -1058,37 +1058,37 @@ void build_offer_page()
                     draft_word_from_base = draft_word_from_base + 1;
                     base_words_left = base_words_left - 1;
                 } while (base_words_left != 0);
-                draft_byte_from_base = &draft_offer->field_1c;
+                draft_byte_from_base = &draft_offer->non_promotion_release_clause;
                 base_byte_bias = -(s32)draft_offer - 28;
                 do {
                     *draft_byte_from_base = *(s8 *)((s32)draft_byte_from_base + base_offset_from_draft);
                     draft_byte_from_base = draft_byte_from_base + 1;
                 } while ((u32)((s32)draft_byte_from_base + base_byte_bias) < 5);
                 draft_start_date = (ClubRecords2 *)&draft_offer->start_date;
-                draft_offer->field_21 = base_offer->field_21;
+                draft_offer->release_fee = base_offer->release_fee;
                 draft_start_date->copy_date((Date *)&base_offer->start_date);
                 ((ClubRecords2 *)&draft_offer->expiry_date)->copy_date((Date *)&base_offer->expiry_date);
                 ((SBits0_6 *)&draft_offer->contract_type)->field = ((SBits0_6 *)&base_offer->contract_type)->field;
                 ((SBits6_1 *)&draft_offer->contract_type)->field = ((SBits6_1 *)&base_offer->contract_type)->field;
                 ((Bits7_1 *)&draft_offer->contract_type)->field = ((Bits7_1 *)&base_offer->contract_type)->field;
                 draft_offer->field_36 = base_offer->field_36;
-                draft_offer->field_3a = base_offer->field_3a;
-                draft_offer->field_3b = base_offer->field_3b;
+                draft_offer->squad_number = base_offer->squad_number;
+                draft_offer->club_appearances = base_offer->club_appearances;
                 draft_offer->happiness = base_offer->happiness;
-                draft_offer->field_3e = base_offer->field_3e;
-                draft_offer->field_3f = base_offer->field_3f;
+                draft_offer->consecutive_matches_missed = base_offer->consecutive_matches_missed;
+                draft_offer->consecutive_matches_played = base_offer->consecutive_matches_played;
                 draft_offer->concerns = base_offer->concerns;
                 draft_offer->mood = base_offer->mood;
-                draft_offer->field_45 = base_offer->field_45;
-                draft_offer->field_49 = base_offer->field_49;
+                draft_offer->complaint_flags = base_offer->complaint_flags;
+                draft_offer->wants_to_leave_confirmed = base_offer->wants_to_leave_confirmed;
                 draft_offer->offer_id = base_offer->offer_id;
                 draft_offer->flags = base_offer->flags;
                 ((Bits0_4 *)&draft_offer->squad_status)->field = ((Bits0_4 *)&base_offer->squad_status)->field;
                 ((Bits4_4 *)&draft_offer->squad_status)->field = ((Bits4_4 *)&base_offer->squad_status)->field;
                 contract_manager_2->match_offer_total_value(base_offer);
                 base_amount_limit = screens.get_page_value(21);
-                if (draft_offer->field_8 > base_amount_limit) {
-                    draft_offer->field_8 = base_amount_limit;
+                if (draft_offer->signing_on_fee > base_amount_limit) {
+                    draft_offer->signing_on_fee = base_amount_limit;
                 }
             }
         go_on:;
@@ -1227,7 +1227,7 @@ void build_offer_page()
                     ((CompText *)&text)->draw_wrapped_text(clause_table, 120, 770, (u32)whole_frame, 3, light_grey_colour, 0, 0);
                     clause_source_offset = (s32)base_offer - (s32)draft_offer;
                     *(s32 *)whole_frame += 2;
-                    draft_clause_address = (s32)&draft_offer->field_1c;
+                    draft_clause_address = (s32)&draft_offer->non_promotion_release_clause;
                     *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[60] + 8) = 0;
                     *(s32 *)((u8 *)&frame__318 + 8) = draft_clause_address;
                     do {
@@ -1255,7 +1255,7 @@ void build_offer_page()
                     } while ((s16)clause < 5);
                     *(s32 *)whole_frame += 1;
                     if (*(s32 *)&frame__318 != 0) {
-                        Money money_2((s32)draft_offer->field_21);
+                        Money money_2((s32)draft_offer->release_fee);
                         format_text(text_buffer, offer_page_text_6);
                         ((SearchEditSession *)&screens)->add_label(clause_table, 2, *(s32 *)whole_frame, 1, 0, 1, 3, light_grey_colour, text_buffer);
                         if (draft_offer->minimum_fee_release_clause == 1) {
@@ -1285,7 +1285,7 @@ void build_offer_page()
                         format_text(text_buffer, offer_page_text_6);
                         ((SearchEditSession *)&screens)->add_label(clause_table, 2, *(s32 *)whole_frame, 1, 0, 1, 3, grey_colour, text_buffer);
                         ((SearchEditSession *)&screens)->add_label(amount_table, 3, *(s32 *)whole_frame, 48, navy_colour, 44, 3, light_grey_colour, dash_text);
-                        *(s32 *)&fee_limit_slot = (s32)draft_offer->field_21;
+                        *(s32 *)&fee_limit_slot = (s32)draft_offer->release_fee;
                         ((Cash *)&fee_limit_slot)->format_amount(text_buffer, 2000, 6);
                         if (strlen(text_buffer) > 8) {
                             ((Cash *)&fee_limit_slot)->format_amount(text_buffer, 2000, 5);
@@ -1305,10 +1305,10 @@ void build_offer_page()
                         if (late_clause_index == 4) {
                             club_index = (s32)draft_offer->club_index;
                             if (club_index != -1 && is_clause_allowed(offered_person, &clubs[club_index], 4) != 0) {
-                                if (base_offer->field_20 != 0 && free_to_approach != 0) {
+                                if (base_offer->manager_job_release_clause != 0 && free_to_approach != 0) {
                                     ((SearchEditSession *)&screens)->add_label(clause_table, 1, *(s32 *)whole_frame, 1, 0, 12, 3, orange_colour, asterisk_text);
                                 }
-                                if (draft_offer->field_20 == 1) {
+                                if (draft_offer->manager_job_release_clause == 1) {
                                     get_release_clause_name(4, text_buffer);
                                     ((SearchEditSession *)&screens)->add_button(clause_table, 2, *(s32 *)whole_frame, 1, 0, 1, 3, light_grey_colour, text_buffer, 19, 4);
                                 } else {
@@ -1461,7 +1461,7 @@ s32 handle_offer_button(s32 button_row)
         }
         if (screens.get_page_value(6) != 0) {
             offer_person = (Person *)screens.get_page_value(5);
-            if (offer != 0 && (offer->field_24 != offer_person || (offer_state = offer->status) == 3 || offer_state == 2)) {
+            if (offer != 0 && (offer->news_serial != offer_person || (offer_state = offer->status) == 3 || offer_state == 2)) {
                 offer_object = (char *)*(s32 *)offer_slot;
                 if (offer_object != 0) {
                     ((T *)offer_object)->destroy_transfer_offer();
@@ -1493,7 +1493,7 @@ s32 handle_offer_button(s32 button_row)
         transfer_offer = 0;
         if (page_value_5 != 0) {
             transfer_offer = page_value_5->field_0;
-            page_value_4 = transfer_offer->field_2d;
+            page_value_4 = transfer_offer->is_public;
         } else {
             page_value_4 = screens.get_page_value(7);
         }
@@ -1510,7 +1510,7 @@ s32 handle_offer_button(s32 button_row)
         }
         ((T *)&manager_contract->expiry_date)->copy_date((u32)new_expiry, (s32)((Date *)text)->set_date(start_day_of_month, page_value_8, page_value_7, -1));
         page_value_6 = (Person *)screens.get_page_value(5);
-        if (transfer_offer != 0 && (transfer_offer->field_24 != page_value_6 || (status = transfer_offer->status) == 3 || status == 2)) {
+        if (transfer_offer != 0 && (transfer_offer->news_serial != page_value_6 || (status = transfer_offer->status) == 3 || status == 2)) {
             open_offer_changed_screen(transfer_offer, page_value_6);
             return -11;
         }
@@ -1818,7 +1818,7 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
             format_person_name(person, frame.text_a8, 2000, 1);
             requested_contract->format_wage(frame.text_3b4, 2, 2);
             {
-                Money requested_fee_money(requested_contract->field_8);
+                Money requested_fee_money(requested_contract->signing_on_fee);
                 format_money_amount(frame.text_350, 2000, ((Cash *)&requested_fee_money)->get_converted_amount(6), 6);
                 contract_type_3 = requested_contract->contract_type;
                 if ((s8)(contract_type_3 & 63) == 1) {
@@ -1831,7 +1831,7 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
                     requested_contract->format_expiry_short(frame.text_288, 1);
                     if ((s8)(requested_contract->contract_type & 128) != 0) {
                         format_text((char *)&text_buffer, (char *)&offer_details_text_3, 100, frame.text_a8, frame.text_3b4, frame.text_288);
-                    } else if (requested_contract->field_8 != 0) {
+                    } else if (requested_contract->signing_on_fee != 0) {
                         if (person->id % 2 != 0) {
                             format_text((char *)&text_buffer, (char *)&offer_details_text_4, 100, frame.text_a8, frame.text_3b4, frame.text_288, frame.text_350);
                         } else if (person->professionalism > 10 && person->loyalty > 10) {
@@ -1861,7 +1861,7 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
         if ((s32)current_contract_club == *(s32 *)&frame.text_0[8]) {
             existing_contract = contract_manager_2->find_contract(person);
             if (existing_contract != 0) {
-                existing_contract_flags = existing_contract->field_45;
+                existing_contract_flags = existing_contract->complaint_flags;
                 if ((s8)(existing_contract_flags & 2) != 0 && requested_contract->wage < 0x61a8 && existing_contract->wage > 2100) {
                     format_text((char *)&text_buffer, (char *)&offer_details_text_8, frame.text_a8);
                     goto go_on_5;
@@ -2040,19 +2040,19 @@ void draw_offer_details(StaffContracts *offered_contract, StaffContracts *reques
     *(s32 *)frame.text_0 += 1;
     format_text((char *)&text_buffer, (char *)&offer_details_text_30);
     ((SearchEditSession *)&screens)->add_button(panel, 1, *(s32 *)frame.text_0, 1, dark_green_colour, 1, 3, light_grey_colour, (char *)&text_buffer, 0, 0);
-    if (offered_contract->field_8 == 0) {
+    if (offered_contract->signing_on_fee == 0) {
         fee_minus_button = ((SearchEditSession *)&screens)->add_label(panel, 2, *(s32 *)frame.text_0, 48, navy_colour, 44, 3, light_grey_colour, (char *)&dash_text);
     } else {
         fee_minus_button = ((SearchEditSession *)&screens)->add_button(panel, 2, *(s32 *)frame.text_0, 48, navy_colour, 12, 3, light_grey_colour, (char *)&dash_text, 24, 0);
     }
     (&screens)->set_page_value(16, fee_minus_button, 0);
-    Money fee_money(offered_contract->field_8);
+    Money fee_money(offered_contract->signing_on_fee);
     format_money_amount((char *)&text_buffer, 2000, ((Cash *)&fee_money)->get_converted_amount(6), 6);
     if (strlen((char *)&text_buffer) > 8) {
         format_money_amount((char *)&text_buffer, 2000, ((Cash *)&fee_money)->get_converted_amount(5), 5);
     }
     fee_button = ((SearchEditSession *)&screens)->add_button(panel, 3, *(s32 *)frame.text_0, 1, black_colour, 12, 3, light_grey_colour, (char *)&text_buffer, 0, 0);
-    Money stepped_fee(offered_contract->field_8);
+    Money stepped_fee(offered_contract->signing_on_fee);
     if (((T *)&stepped_fee)->step_amount_up(4) > fee_limit) {
         ((SearchEditSession *)&screens)->add_label(panel, 4, *(s32 *)frame.text_0, 48, navy_colour, 44, 3, light_grey_colour, (char *)&plus_sign_text);
     } else {
@@ -2358,11 +2358,11 @@ u32 handle_contract_edit_button(s16 button_row)
     }
     person_index = (&screens)->get_page_value(0);
     *(s32 *)((u8 *)&frame__4 + 4) = (s32)&persons[person_index];
-    *(s32 *)&frame__20 = *(s32 *)(page_managers[current_page].field_0 + 57);
+    *(s32 *)&frame__20 = *(s32 *)(page_managers[current_page].manager + 57);
     offer = (StaffContracts *)(&screens)->get_page_value(2);
     *(s32 *)((u8 *)&frame__4 + 20) = (&screens)->get_page_value(21);
     *(s32 *)((u8 *)&frame__20 + 16) = draft_offer->wage;
-    Money fee_money(draft_offer->field_8);
+    Money fee_money(draft_offer->signing_on_fee);
     offer_slot = (&screens)->get_page_value(3);
     if (offer_slot != 0) {
         value_23 = *(s32 *)offer_slot;
@@ -2446,30 +2446,30 @@ u32 handle_contract_edit_button(s16 button_row)
     case 21:
         chosen_fee = row_second((u32)&screens, button_row);
         fee_ceiling = *(s32 *)((u8 *)&frame__4 + 20);
-        draft_offer->field_8 = chosen_fee;
+        draft_offer->signing_on_fee = chosen_fee;
         if (chosen_fee > fee_ceiling) {
-            draft_offer->field_8 = fee_ceiling;
+            draft_offer->signing_on_fee = fee_ceiling;
         }
         result = -11;
         return result;
     case 18:
-        offered_fee = offer->field_8;
+        offered_fee = offer->signing_on_fee;
         restored_fee_ceiling = *(s32 *)((u8 *)&frame__4 + 20);
-        draft_offer->field_8 = offered_fee;
+        draft_offer->signing_on_fee = offered_fee;
         if (offered_fee > restored_fee_ceiling) {
-            draft_offer->field_8 = restored_fee_ceiling;
+            draft_offer->signing_on_fee = restored_fee_ceiling;
         }
         result = -11;
         return result;
     case 19:
         ((Cash *)&fee_money)->step_amount_up(4);
-        draft_offer->field_8 = *(s32 *)&fee_money;
+        draft_offer->signing_on_fee = *(s32 *)&fee_money;
         raise_fee_down_control = (&screens)->get_page_value(16);
         (&screens)->send_control_number(raise_fee_down_control, 2);
         (&screens)->send_control_long(raise_fee_down_control, 12);
         (&screens)->send_control_dword(raise_fee_down_control, 24);
         raise_fee_text_control = raise_fee_down_control + 1;
-        *(s32 *)&expiry_month = draft_offer->field_8;
+        *(s32 *)&expiry_month = draft_offer->signing_on_fee;
         format_money_amount((char *)&text_buffer, 200, ((Cash *)&expiry_month)->get_converted_amount(6), 6);
         if (strlen((char *)&text_buffer) > 8) {
             format_money_amount((char *)&text_buffer, 200, ((Cash *)&expiry_month)->get_converted_amount(5), 5);
@@ -2488,9 +2488,9 @@ u32 handle_contract_edit_button(s16 button_row)
         break;
     case 20:
         ((Cash *)&fee_money)->step_amount_down(4);
-        draft_offer->field_8 = *(s32 *)&fee_money;
+        draft_offer->signing_on_fee = *(s32 *)&fee_money;
         lower_fee_down_control = (&screens)->get_page_value(16);
-        if (draft_offer->field_8 == 0) {
+        if (draft_offer->signing_on_fee == 0) {
             (&screens)->send_control_dword(lower_fee_down_control, 6);
             (&screens)->send_control_long(lower_fee_down_control, 44);
             (&screens)->send_control_dword(lower_fee_down_control, 0);
@@ -2501,7 +2501,7 @@ u32 handle_contract_edit_button(s16 button_row)
         }
         lower_fee_text_control = lower_fee_down_control + 1;
         {
-            Money lowered_fee_money(draft_offer->field_8);
+            Money lowered_fee_money(draft_offer->signing_on_fee);
             format_money_amount((char *)&text_buffer, 200, ((Cash *)&lowered_fee_money)->get_converted_amount(6), 6);
             if (strlen((char *)&text_buffer) > 8) {
                 format_money_amount((char *)&text_buffer, 200, ((Cash *)&lowered_fee_money)->get_converted_amount(5), 5);
@@ -2673,7 +2673,7 @@ u32 handle_contract_edit_button(s16 button_row)
     case 24:
         job_choice = (&screens)->get_page_value(8);
         person = (Person *)*(s32 *)((u8 *)&frame__4 + 4);
-        club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+        club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
         if (person->player != 0) {
             job_choice = job_choice == 11 ? 15 : 11;
         } else {
@@ -3262,7 +3262,7 @@ u32 handle_offer_term_button(s16 button_row)  // fn_004e4160
             *(s8 *)&clause_flag = clause_choice;
             if ((s8)clause_choice == 1) {
                 minimum_fee = ((T *)(u32)screens)->get_page_value(23);
-                if ((s32)((StaffContracts *)edited_offer)->field_21 < minimum_fee) {
+                if ((s32)((StaffContracts *)edited_offer)->release_fee < minimum_fee) {
                     *(s32 *)(edited_offer + 33) = minimum_fee;
                 }
             }
@@ -3276,7 +3276,7 @@ u32 handle_offer_term_button(s16 button_row)  // fn_004e4160
             } else {
                 lower_action = row_first_or_usual((u32)screens, button_row);
                 if (lower_action == 40) {
-                    Money lowered_fee((s32)((StaffContracts *)edited_offer)->field_21);
+                    Money lowered_fee((s32)((StaffContracts *)edited_offer)->release_fee);
                     ((T *)(u32)(u8 *)&lowered_fee)->step_amount_down(4);
                     *(s32 *)(edited_offer + 33) = *(s32 *)&lowered_fee;
                     lowered_fee_control = ((T *)(u32)screens)->get_page_value(14);
@@ -3311,7 +3311,7 @@ u32 handle_offer_term_button(s16 button_row)  // fn_004e4160
                 } else {
                     raise_action = row_first_or_usual((u32)screens, button_row);
                     if (raise_action == 39) {
-                        Money raised_fee((s32)((StaffContracts *)edited_offer)->field_21);
+                        Money raised_fee((s32)((StaffContracts *)edited_offer)->release_fee);
                         ((T *)(u32)(u8 *)&raised_fee)->step_amount_up(4);
                         *(s32 *)(edited_offer + 33) = *(s32 *)&raised_fee;
                         raised_fee_control = ((T *)(u32)screens)->get_page_value(14);
@@ -3342,7 +3342,7 @@ u32 handle_offer_term_button(s16 button_row)  // fn_004e4160
                         revert_action = row_first_or_usual((u32)screens, button_row);
                         if (revert_action == 41) {
                             *(s32 *)(edited_offer + 33) = *(s32 *)(original_offer + 33);
-                            if (((StaffContracts *)edited_offer)->minimum_fee_release_clause == 1 && (s32)((StaffContracts *)edited_offer)->field_21 < ((T *)(u32)screens)->get_page_value(23)) {
+                            if (((StaffContracts *)edited_offer)->minimum_fee_release_clause == 1 && (s32)((StaffContracts *)edited_offer)->release_fee < ((T *)(u32)screens)->get_page_value(23)) {
                                 *(s32 *)(edited_offer + 33) = ((T *)(u32)screens)->get_page_value(23);
                             }
                             redraw_code = -11;
@@ -3371,7 +3371,7 @@ void open_contract_offer_page(Block50 *offer_ref, s8 offer_slot, s8 kind, s32 am
             TransferOffer *offer_record = offer_ref->field_0;
             if (offer_record != 0) {
                 screens.set_page_value(1, (s32)offer_record->offer_id, 0);
-                screens.set_page_value(2, (s32)offer_ref->field_0->field_24, 0);
+                screens.set_page_value(2, (s32)offer_ref->field_0->news_serial, 0);
                 return;
             }
         }
@@ -3435,7 +3435,7 @@ void build_contract_offer_page()
     Text page_title(0);
     Date window_date;
     manager_person_id = (s32)human_managers->get_manager_contract(0)->person_id;
-    offering_club = (Club *)*(s32 *)(page_managers[current_page].field_0 + 57);
+    offering_club = (Club *)*(s32 *)(page_managers[current_page].manager + 57);
     if (manager_person_id == -1) {
         REPORT_ERROR(contract_screens_source, 0x11a0);
         return;
@@ -3572,7 +3572,7 @@ s32 handle_contract_offer_button(s32 button_row)
         s32 page_value_2 = -1;
         s32 offer_club = -1;
         draft_offer = human_managers->get_manager_contract(0);
-        s32 page_record = page_managers[current_page].field_0;
+        s32 page_record = page_managers[current_page].manager;
         person = &persons[(s32)draft_offer->person_id];
         text[8] = screens.get_page_value(4);
         s32 withdraw_flag = screens.get_page_value(5);
@@ -3601,7 +3601,7 @@ s32 handle_contract_offer_button(s32 button_row)
                 draft_offer->happiness = 0;
                 break;
             }
-            if ((s32)offer->field_24 != offer_club || (status = offer->status) == 3 || status == 2) {
+            if ((s32)offer->news_serial != offer_club || (status = offer->status) == 3 || status == 2) {
                 s32 offer_ref_copy = *(s32 *)&offer_ref_storage;
                 dropped_offer = (char *)*(s32 *)offer_ref_copy;
                 if (dropped_offer != 0) {
@@ -3663,7 +3663,7 @@ s32 handle_contract_offer_button(s32 button_row)
         if (offer_ref != 0) {
             transfer_offer = (TransferOffer *)*(s32 *)offer_ref;
             if ((s32)transfer_offer->person_id == (s32)draft_offer->person_id) {
-                transfer_offer->field_10 = 1;
+                transfer_offer->amended_by_manager = 1;
                 draft_offer->person_id = (Person *)-1;
                 return -10;
             }
@@ -3724,7 +3724,7 @@ void build_terminate_contract_page()
     *(s16 *)&colour = light_grey_colour_2;
     *(s8 *)&value = 3;
     *(s8 *)((u8 *)&value + 1) = 1;
-    club = (Club *)*(s32 *)(page_managers[current_page_2].field_0 + 57);
+    club = (Club *)*(s32 *)(page_managers[current_page_2].manager + 57);
     person = (Person *)screens.get_page_value(0);
     set_person_background(person, 0, 0);
     get_club_colours(club, 1, (u32)&blue_colour_2, (u32)&colour);

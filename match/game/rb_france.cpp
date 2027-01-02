@@ -58,21 +58,21 @@ s32 RbFrance::is_france_near_ban(s32 record, s32 out_count, s32 out_extra, s32 v
 }
 
 // fn_007de2e0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_france(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_france(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_finnish_cup_rules_rb_france_text_1;
-    self->field_4 = 1;
-    self->field_5 = 0x0e;
+    self->book_name = construct_finnish_cup_rules_rb_france_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x0e;
     self->field_6 = 0x0a;
     u32 value = GERMANY;
     self->nation_id = value;
     value = EUROPE;
     self->continent_id = value;
-    self->field_20 = 0x0e;
-    self->field_1f = 0x0d;
-    self->field_21 = 1;
+    self->second_book_id = 0x0e;
+    self->domestic_book_id = 0x0d;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

@@ -5008,8 +5008,8 @@ extern "C" char *allocate_small_block(s32 request_size)  // fn_00948ee4
                     }
                 }
             }
-            ((Finance *)header[4])->field_0 = add_small_block_group((s32)header);
-            if (((Finance *)header[4])->field_0 == -1) {
+            ((Finance *)header[4])->club_finance_records = add_small_block_group((s32)header);
+            if (((Finance *)header[4])->club_finance_records == -1) {
                 result = 0;
                 return result;
             }
@@ -5017,7 +5017,7 @@ extern "C" char *allocate_small_block(s32 request_size)  // fn_00948ee4
     }
     *(s32 *)small_heap_next_search_header = (s32)header;
     region = (Finance *)header[4];
-    group_index_found = region->field_0;
+    group_index_found = region->club_finance_records;
     if (group_index_found == -1 || (((s32 *)region)[group_index_found + 49] & high_bucket_mask | ((s32 *)region)[group_index_found + 17] & low_bucket_mask) == 0) {
         group_word_address = (s32)&region->group_index;
         if ((region->field_c4 & high_bucket_mask | (s32)region->group_index & low_bucket_mask) == 0) {
@@ -5118,7 +5118,7 @@ extern "C" char *allocate_small_block(s32 request_size)  // fn_00948ee4
     if ((*(s32 *)group_address)++ == 0 && (u32)header == small_heap_deferred_header && group_index_found == heap_defer_group) {
         small_heap_deferred_header = 0;
     }
-    region->field_0 = group_index_found;
+    region->club_finance_records = group_index_found;
     result = (char *)(block_address + 4);
     return result;
 }
@@ -14288,9 +14288,9 @@ extern "C" u32 multiply_extended_numbers(s32 destination, s32 operand)  // fn_00
         } else {
             if ((s16)result == 0) {
                 product_exponent++;
-                if ((((Block232 *)destination)->field_8 & 0x7fffffff) == 0) {
+                if ((((ExtendedFloat *)destination)->sign_exponent & 0x7fffffff) == 0) {
                     result = 0;
-                    if (((Block232 *)destination)->field_4 == 0 && ((Block232 *)destination)->field_0 == 0) {
+                    if (((ExtendedFloat *)destination)->mantissa_high == 0 && ((ExtendedFloat *)destination)->mantissa_low == 0) {
                         *(s16 *)(destination + 10) = result;
                         return result;
                     }
@@ -14300,9 +14300,9 @@ extern "C" u32 multiply_extended_numbers(s32 destination, s32 operand)  // fn_00
             if ((s16)operand_exponent == (s16)result) {
                 product_exponent++;
                 if ((*(s32 *)(operand + 8) & 0x7fffffff) == 0 && *(s32 *)(operand + 4) == result && *(s32 *)operand == result) {
-                    ((Block232 *)destination)->field_8 = result;
-                    ((Block232 *)destination)->field_4 = result;
-                    ((Block232 *)destination)->field_0 = result;
+                    ((ExtendedFloat *)destination)->sign_exponent = result;
+                    ((ExtendedFloat *)destination)->mantissa_high = result;
+                    ((ExtendedFloat *)destination)->mantissa_low = result;
                     return result;
                 }
             }
@@ -14377,23 +14377,23 @@ extern "C" u32 multiply_extended_numbers(s32 destination, s32 operand)  // fn_00
                 *(s32 *)(destination + 2) = *(s32 *)(sum + 4);
                 *(s32 *)(destination + 6) = *(s32 *)(sum + 8);
             } else {
-                ((Block232 *)destination)->field_4 = 0;
-                ((Block232 *)destination)->field_0 = 0;
-                ((Block232 *)destination)->field_8 = (s16)sign_bit != 0 ? -0x8000 : 0x7fff8000;
+                ((ExtendedFloat *)destination)->mantissa_high = 0;
+                ((ExtendedFloat *)destination)->mantissa_low = 0;
+                ((ExtendedFloat *)destination)->sign_exponent = (s16)sign_bit != 0 ? -0x8000 : 0x7fff8000;
                 return result;
             }
             *(s16 *)(destination + 10) = result;
             return result;
         }
         ;
-        ((Block232 *)destination)->field_8 = result;
-        ((Block232 *)destination)->field_4 = result;
-        ((Block232 *)destination)->field_0 = result;
+        ((ExtendedFloat *)destination)->sign_exponent = result;
+        ((ExtendedFloat *)destination)->mantissa_high = result;
+        ((ExtendedFloat *)destination)->mantissa_low = result;
         return result;
     }
-    ((Block232 *)destination)->field_4 = 0;
-    ((Block232 *)destination)->field_0 = 0;
-    ((Block232 *)destination)->field_8 = (s16)sign_bit != 0 ? -0x8000 : 0x7fff8000;
+    ((ExtendedFloat *)destination)->mantissa_high = 0;
+    ((ExtendedFloat *)destination)->mantissa_low = 0;
+    ((ExtendedFloat *)destination)->sign_exponent = (s16)sign_bit != 0 ? -0x8000 : 0x7fff8000;
     return result;
 }
 

@@ -260,21 +260,21 @@ RoundScheduleTable *UsaMlsAllStars::get_round_schedule(s8 stage, s32 team_total,
             set_round_day((s32)rounds, 0, 15, 5, 0, 5, this->year);
             set_round_dates_with_time((s32)rounds, 0, 2, 7, 0, 6, 1, this->year, 0);
             rounds->team_count = 2;
-            rounds->field_1c = 2;
-            rounds->field_7 = 0;
-            rounds->field_9 = 0;
-            rounds->field_b = 0;
-            rounds->field_d = 32;
-            rounds->field_17 = 8;
+            rounds->new_entrant_count = 2;
+            rounds->round_name_id = 0;
+            rounds->round_number = 0;
+            rounds->draw_flags = 0;
+            rounds->match_flags = 32;
+            rounds->fixture_priority = 8;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_21 = 1;
-            rounds->field_22 = 0;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->leg_count = 1;
+            rounds->second_leg_gap_days = 0;
+            rounds->appearance_money = 0;
+            rounds->winner_prize = 0;
+            rounds->loser_prize = 0;
             return rounds;
         }
     }
@@ -295,27 +295,27 @@ u32 UsaMlsAllStars::pick_all_star_venue()
         return -1;
     }
     if (this->year % 2 != 0) {
-        entrants->field_0 = &clubs[MLS_ALL_STARS_EAST];
+        entrants->club = &clubs[MLS_ALL_STARS_EAST];
         conference = 1043;
-        this->entry_records->field_6 = (s32)&clubs[MLS_ALL_STARS_WEST];
+        this->entry_records->second_club = (s32)&clubs[MLS_ALL_STARS_WEST];
     } else {
-        entrants->field_6 = (s32)&clubs[MLS_ALL_STARS_EAST];
+        entrants->second_club = (s32)&clubs[MLS_ALL_STARS_EAST];
         conference = 1044;
-        this->entry_records->field_0 = &clubs[MLS_ALL_STARS_WEST];
+        this->entry_records->club = &clubs[MLS_ALL_STARS_WEST];
     }
     s8 skip_count = random_below(6);
     for (s32 i = 0; i < club_count; i++) {
         if (clubs[i].division != 0 && clubs[i].division->id == AMERICAN_MAJOR_LEAGUE && get_conference_code(&clubs[i]) == conference) {
             if (skip_count == 0) {
-                this->entry_records->field_0->stadium = clubs[i].stadium;
-                this->entry_records->field_0->owns_stadium = 0;
+                this->entry_records->club->stadium = clubs[i].stadium;
+                this->entry_records->club->owns_stadium = 0;
                 break;
             }
             skip_count--;
         }
     }
-    *(s32 *)(this->entry_records->field_6 + 83) = (s32)&nations[UNITED_STATES];
-    this->entry_records->field_0->nation = (Nation *)*(s32 *)(this->entry_records->field_6 + 83);
+    *(s32 *)(this->entry_records->second_club + 83) = (s32)&nations[UNITED_STATES];
+    this->entry_records->club->nation = (Nation *)*(s32 *)(this->entry_records->second_club + 83);
     this->entry_records->field_4 = 0;
     this->entry_records->field_5 = 0;
     this->entry_records->field_a = 0;
@@ -421,7 +421,7 @@ void Cup::pick_all_star_squads()
     s32 west_group = *side;
     s32 east_group = side[1];
     Date round_date;
-    ((ClubRecords2 *)&round_date)->copy_date((Date *)(u32)&Date(this->round_table->field_3, (s16)(this->round_table->field_5 + this->season_year)));
+    ((ClubRecords2 *)&round_date)->copy_date((Date *)(u32)&Date(this->round_table->match_day, (s16)(this->round_table->match_year_offset + this->season_year)));
     values[7] = 516;
     values[8] = 516;
     values[9] = 516;

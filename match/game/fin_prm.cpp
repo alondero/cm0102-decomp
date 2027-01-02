@@ -98,7 +98,7 @@ FinnishPremierDivisionObject::FinnishPremierDivisionObject(s16 year, s32 competi
     Competition *division;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 10;
+    self->rule_book_index = 10;
     if (self->load_stored_league(1) == 0) {
         club = clubs;
         for (s32 i = 0; i < club_count - nation_count * 2; i = i + 1, club = club + 1) {
@@ -363,7 +363,7 @@ u32 League::select_league_clubs_fin_prm()
     }
     allocation = self->get_prize_pool(0x88b8);
     self->prize_pool = allocation;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     return 1;
 }
 
@@ -385,7 +385,7 @@ u32 FinPrm::set_up_rules()
     p[0xc2] = (u8)three;
     p[0xc3] = (u8)one;
     p[0xc4] = (u8)two;
-    ((League *)p)->field_ab = (u16)zero;
+    ((League *)p)->match_rule_flags = (u16)zero;
     ((League *)p)->field_db = (u16)zero;
     p[0x42] = (u8)one;
     p[0xc5] = (u8)one;
@@ -395,7 +395,7 @@ u32 FinPrm::set_up_rules()
     p[0xbf] = (u8)zero;
     p[0xc0] = (u8)one;
     p[0xc1] = (u8)one;
-    ((League *)p)->field_d9 = (u16)three;
+    ((League *)p)->table_rule_flags = (u16)three;
     p[0x49] = 7;
     p[0x4a] = (u8)three;
     ((League *)p)->higher_division_id = 0xffffffffu;
@@ -421,7 +421,7 @@ void League::start_new_season_fin_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(0);
     apply_promotion_relegation();
     split_reserve_divisions();

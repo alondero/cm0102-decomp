@@ -99,9 +99,9 @@ ArgentineSecondDivisionObject::ArgentineSecondDivisionObject(s16 year, s32 id)
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_50 = 3;
+    self->rule_book_index = 3;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 15;
+        self->importance_rating = 15;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)6;
@@ -580,7 +580,7 @@ u32 League::pick_league_clubs_arg_second()
         return 0;
     }
     self->prize_pool = 0;
-    self->field_e1 = 2;
+    self->prize_payout_mode = 2;
     return 1;
 }
 
@@ -598,7 +598,7 @@ u32 ArgSecond::set_up_rules()
     p[0xc2] = 3;
     p[0xc3] = 1;
     p[0xc4] = 2;
-    ((League *)p)->field_ab = 0;
+    ((League *)p)->match_rule_flags = 0;
     ((League *)p)->field_db = 0;
     p[0x42] = 1;
     p[0xc5] = 1;
@@ -610,7 +610,7 @@ u32 ArgSecond::set_up_rules()
     p[0xc0] = 0;
     p[0xc1] = 0;
     ((League *)p)->higher_division_id = (u32)ARGENTINE_PREMIER_DIVISION;
-    ((League *)p)->field_d9 = 3;
+    ((League *)p)->table_rule_flags = 3;
     p[0x4a] = 3;
     vtable = (u8 *)((League *)p)->vtable;
     ((League *)p)->lower_division_id = 0xffffffffu;
@@ -632,7 +632,7 @@ void League::start_new_season_arg_second()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -749,40 +749,40 @@ void League::create_group_stages()
         REPORT_ERROR(arg_second_source, 795);
         return;
     }
-    s32 second_group = (s32)&groups->field_20;
-    groups->field_0 = *(s32 *)((char *)this->table_entries + 59);
+    s32 second_group = (s32)&groups->placed_club_9;
+    groups->club_finance_records = *(s32 *)((char *)this->table_entries + 59);
     groups->competition = (HintingContext2 *)*(s32 *)((char *)this->table_entries + 590);
     groups->club_id = *(s32 *)((char *)this->table_entries + 649);
     groups->stages = (Club *)*(s32 *)((char *)this->table_entries + 708);
-    groups->field_10 = *(s32 *)((char *)this->table_entries + 767);
-    groups->field_14 = *(s32 *)((char *)this->table_entries + 826);
+    groups->highest_wage = *(s32 *)((char *)this->table_entries + 767);
+    groups->wage_limit = *(s32 *)((char *)this->table_entries + 826);
     groups->average_table = (Club *)*(s32 *)((char *)this->table_entries + 885);
-    groups->field_1c = (Club *)*(s32 *)((char *)this->table_entries + 1416);
+    groups->placed_club_8 = (Club *)*(s32 *)((char *)this->table_entries + 1416);
     *(s32 *)second_group = *(s32 *)((char *)this->table_entries + 118);
-    groups->field_24 = (Club *)*(s32 *)((char *)this->table_entries + 413);
-    groups->field_28 = (Club *)*(s32 *)((char *)this->table_entries + 472);
-    groups->field_2c = (Club *)*(s32 *)((char *)this->table_entries + 531);
+    groups->placed_club_10 = (Club *)*(s32 *)((char *)this->table_entries + 413);
+    groups->placed_club_11 = (Club *)*(s32 *)((char *)this->table_entries + 472);
+    groups->placed_club_12 = (Club *)*(s32 *)((char *)this->table_entries + 531);
     groups->current_stage = (Club *)*(s32 *)((char *)this->table_entries + 944);
     groups->average_count = (Club *)*(s32 *)((char *)this->table_entries + 1003);
-    groups->field_38 = (Club *)*(s32 *)((char *)this->table_entries + 1062);
+    groups->placed_club_15 = (Club *)*(s32 *)((char *)this->table_entries + 1062);
     s32 third_group = (s32)&groups->year;
-    groups->field_3c = (Club *)*(s32 *)((char *)this->table_entries + 1357);
+    groups->placed_club_16 = (Club *)*(s32 *)((char *)this->table_entries + 1357);
     *(s32 *)third_group = *(s32 *)((char *)this->table_entries + 177);
     groups->group_index = (Club *)*(s32 *)((char *)this->table_entries + 236);
-    groups->field_48 = (Club *)*(s32 *)((char *)this->table_entries + 295);
-    groups->field_4c = (Club *)*(s32 *)((char *)this->table_entries + 354);
-    groups->field_50 = (Club *)*(s32 *)((char *)this->table_entries + 1121);
-    groups->field_54 = (Club *)*(s32 *)((char *)this->table_entries + 1180);
-    groups->field_58 = (Club *)*(s32 *)((char *)this->table_entries + 1239);
-    groups->field_5c = (GlyphHinter *)*(s32 *)((char *)this->table_entries + 1298);
+    groups->placed_club_19 = (Club *)*(s32 *)((char *)this->table_entries + 295);
+    groups->placed_club_20 = (Club *)*(s32 *)((char *)this->table_entries + 354);
+    groups->placed_club_21 = (Club *)*(s32 *)((char *)this->table_entries + 1121);
+    groups->placed_club_22 = (Club *)*(s32 *)((char *)this->table_entries + 1180);
+    groups->placed_club_23 = (Club *)*(s32 *)((char *)this->table_entries + 1239);
+    groups->placed_club_24 = (GlyphHinter *)*(s32 *)((char *)this->table_entries + 1298);
     s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 8, (s32)groups, 2, (s32)this->competition, fixtures_a, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&group_flags, this->year, 0, value_2, this->field_51, 1, 0, 8, -1, 0, 2);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 8, (s32)groups, 2, (s32)this->competition, fixtures_a, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 0, value_2, this->importance_rating, 1, 0, 8, -1, 0, 2);
     free_memory(fixtures_a);
     s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, 8, second_group, 2, (s32)this->competition, fixtures_b, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&group_flags, this->year, 1, value_2, this->field_51, 1, 0, 8, -1, 0, 2);
+    *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, 8, second_group, 2, (s32)this->competition, fixtures_b, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 1, value_2, this->importance_rating, 1, 0, 8, -1, 0, 2);
     free_memory(fixtures_b);
     s32 fixtures_c = ((V3c_0 *)this)->call(2, (u32)&value_3, (u32)&value_2, 0);
-    *(s32 *)(this->child_stages + 8) = (s32)new LeagueStageObject((s32)this, 8, third_group, 2, (s32)this->competition, fixtures_c, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&group_flags, this->year, 2, value_2, this->field_51, 1, 0, 8, -1, 0, 2);
+    *(s32 *)(this->child_stages + 8) = (s32)new LeagueStageObject((s32)this, 8, third_group, 2, (s32)this->competition, fixtures_c, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, 2, value_2, this->importance_rating, 1, 0, 8, -1, 0, 2);
     free_memory(fixtures_c);
     child_stages = (s32 *)this->child_stages;
     if (*child_stages == 0 || child_stages[1] == 0 || child_stages[2] == 0) {
@@ -1523,30 +1523,30 @@ void ArgSecond::record_final_placings()
         } while (next_index < this->team_count);
     }
     sort_clubs_by_strength((s32)sorted_clubs, 25);
-    this->statistics->add_club_result((Club *)sorted_clubs->field_0, 1);
+    this->statistics->add_club_result((Club *)sorted_clubs->club_finance_records, 1);
     this->statistics->add_club_result((Club *)sorted_clubs->competition, 2);
     this->statistics->add_club_result((Club *)sorted_clubs->club_id, 2);
     this->statistics->add_club_result(sorted_clubs->stages, 2);
-    this->statistics->add_club_result((Club *)sorted_clubs->field_10, 4);
-    this->statistics->add_club_result((Club *)sorted_clubs->field_14, 6);
+    this->statistics->add_club_result((Club *)sorted_clubs->highest_wage, 4);
+    this->statistics->add_club_result((Club *)sorted_clubs->wage_limit, 6);
     this->statistics->add_club_result(sorted_clubs->average_table, 6);
-    this->statistics->add_club_result(sorted_clubs->field_1c, 8);
-    this->statistics->add_club_result(sorted_clubs->field_20, 8);
-    this->statistics->add_club_result(sorted_clubs->field_24, 8);
-    this->statistics->add_club_result(sorted_clubs->field_28, 11);
-    this->statistics->add_club_result(sorted_clubs->field_2c, 11);
+    this->statistics->add_club_result(sorted_clubs->placed_club_8, 8);
+    this->statistics->add_club_result(sorted_clubs->placed_club_9, 8);
+    this->statistics->add_club_result(sorted_clubs->placed_club_10, 8);
+    this->statistics->add_club_result(sorted_clubs->placed_club_11, 11);
+    this->statistics->add_club_result(sorted_clubs->placed_club_12, 11);
     this->statistics->add_club_result(sorted_clubs->current_stage, 11);
     this->statistics->add_club_result(sorted_clubs->average_count, 14);
-    this->statistics->add_club_result(sorted_clubs->field_38, 14);
-    this->statistics->add_club_result(sorted_clubs->field_3c, 14);
+    this->statistics->add_club_result(sorted_clubs->placed_club_15, 14);
+    this->statistics->add_club_result(sorted_clubs->placed_club_16, 14);
     this->statistics->add_club_result(sorted_clubs->year, 17);
     this->statistics->add_club_result(sorted_clubs->group_index, 17);
-    this->statistics->add_club_result(sorted_clubs->field_48, 17);
-    this->statistics->add_club_result(sorted_clubs->field_4c, 20);
-    this->statistics->add_club_result(sorted_clubs->field_50, 20);
-    this->statistics->add_club_result(sorted_clubs->field_54, 20);
-    this->statistics->add_club_result(sorted_clubs->field_58, 23);
-    this->statistics->add_club_result((Club *)sorted_clubs->field_5c, 23);
+    this->statistics->add_club_result(sorted_clubs->placed_club_19, 17);
+    this->statistics->add_club_result(sorted_clubs->placed_club_20, 20);
+    this->statistics->add_club_result(sorted_clubs->placed_club_21, 20);
+    this->statistics->add_club_result(sorted_clubs->placed_club_22, 20);
+    this->statistics->add_club_result(sorted_clubs->placed_club_23, 23);
+    this->statistics->add_club_result((Club *)sorted_clubs->placed_club_24, 23);
     this->statistics->add_club_result(sorted_clubs->field_60, 23);
     free_memory((s32)sorted_clubs);
 }

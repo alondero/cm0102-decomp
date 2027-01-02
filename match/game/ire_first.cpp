@@ -89,8 +89,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -262,21 +262,21 @@ RoundScheduleTable *IreFirst::get_round_schedule(s8 stage, s32 count_out, s32 ex
                 set_round_day((s32)rounds, 0, 24, 3, 1, 0, this->year);
                 set_round_dates_with_time((s32)rounds, 0, 27, 3, 1, 3, 1, this->year, 0);
                 rounds->team_count = 2;
-                rounds->field_1c = 2;
-                rounds->field_21 = 2;
-                rounds->field_22 = 2;
-                rounds->field_7 = 160;
-                rounds->field_9 = 0;
-                rounds->field_b = 0;
-                rounds->field_d = 4;
-                rounds->field_17 = 5;
+                rounds->new_entrant_count = 2;
+                rounds->leg_count = 2;
+                rounds->second_leg_gap_days = 2;
+                rounds->round_name_id = 160;
+                rounds->round_number = 0;
+                rounds->draw_flags = 0;
+                rounds->match_flags = 4;
+                rounds->fixture_priority = 5;
                 rounds->tie_count = 1;
                 rounds->match_rule_flags = 7;
-                rounds->field_1e = 0;
-                rounds->field_20 = 0;
-                rounds->field_5c = 0;
-                rounds->field_60 = 0;
-                rounds->field_64 = 0;
+                rounds->first_new_entrant = 0;
+                rounds->max_replays = 0;
+                rounds->appearance_money = 0;
+                rounds->winner_prize = 0;
+                rounds->loser_prize = 0;
                 return rounds;
             }
         }
@@ -382,7 +382,7 @@ void League::start_new_season_ire_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

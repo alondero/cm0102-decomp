@@ -61,7 +61,7 @@ TurkishSecondCategoryBObject::TurkishSecondCategoryBObject(s16 year, s32 competi
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 37;
+    self->rule_book_index = 37;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -184,8 +184,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -533,7 +533,7 @@ u32 TurSecondB::set_up_rules()
     base[0xc1] = 0;
     ((League *)base)->higher_division_id = TURKISH_2_DIVISION_CATEGORY_A;
     base[0x4a] = 3;
-    ((League *)base)->field_d9 = 2;
+    ((League *)base)->table_rule_flags = 2;
     ((League *)base)->lower_division_id = 0xffffffffu;
     base[0x49] = 7;
     ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
@@ -551,7 +551,7 @@ void League::start_new_season_tur_second_b()
     char unused_2[256];
     CompStats *stats;
     char *rounds;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     rounds = (char *)this->fixture_list;
     if (rounds != 0) {
@@ -673,7 +673,7 @@ void League::create_group_league_tur_second_b(s8 group)
             club++;
         } while (i < club_count - nation_count * 2);
         if (team_count >= 10) {
-            League *league = (League *)new LeagueStageObject((s32)this, 10, teams, 2, (s32)this->competition, rounds, whole_frame[4], this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)whole_frame, this->year, group, whole_frame[3], this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+            League *league = (League *)new LeagueStageObject((s32)this, 10, teams, 2, (s32)this->competition, rounds, whole_frame[4], this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)whole_frame, this->year, group, whole_frame[3], this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
             s32 index = (s8)group;
             ((s32 *)this->child_stages)[index] = (s32)league;
             if (((s32 *)this->child_stages)[index] == 0) {

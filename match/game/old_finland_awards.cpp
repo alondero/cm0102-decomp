@@ -117,10 +117,10 @@ s32 compare_officials_by_nation(OfficialListEntry *first, OfficialListEntry *sec
     if (first_nation != second_nation) {
         return first_nation - second_nation;
     }
-    s16 first_score = (s8)first->field_28 * 50 + (s16)first->field_22;
-    s16 second_score = (s8)second->field_28 * 50 + (s16)second->field_22;
+    s16 first_score = (s8)first->field_28 * 50 + (s16)first->reputation;
+    s16 second_score = (s8)second->field_28 * 50 + (s16)second->reputation;
     if (first_score == second_score) {
-        return (s32)first->field_0 - (s32)second->field_0;
+        return (s32)first->official_id - (s32)second->official_id;
     }
     return first_score - second_score;
 }
@@ -133,10 +133,10 @@ s32 compare_officials_best_first(OfficialListEntry *first, OfficialListEntry *se
     if (first_nation != second_nation) {
         return first_nation - second_nation;
     }
-    s16 first_score = (s8)first->field_28 * 50 + (s16)first->field_22;
-    s16 second_score = (s8)second->field_28 * 50 + (s16)second->field_22;
+    s16 first_score = (s8)first->field_28 * 50 + (s16)first->reputation;
+    s16 second_score = (s8)second->field_28 * 50 + (s16)second->reputation;
     if (first_score == second_score) {
-        return (s32)second->field_0 - (s32)first->field_0;
+        return (s32)second->official_id - (s32)first->official_id;
     }
     return second_score - first_score;
 }

@@ -247,8 +247,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -640,7 +640,7 @@ void League::start_new_season_bel_third()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -765,7 +765,7 @@ u32 League::create_second_series()
                 }
             }
         } else {
-            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+            *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
             if (*(s32 *)this->child_stages == 0) {
                 {
                     char file_name_3[256];
@@ -790,12 +790,12 @@ u32 League::create_second_series()
 // fn_00422c50 exact
 SLOT(1, V4_0, void, (s32, s32));
 
-s32 League::copy_to_period_table_bel_third(MatchFixture *source, Block145 *target)
+s32 League::copy_to_period_table_bel_third(MatchFixture *source, MatchAttendance *target)
 {
     CompStats *stats;
     s8 period;
     apply_result(source, target);
-    s8 period_2 = source->field_42;
+    s8 period_2 = source->stage_index;
     if (period_2 == -1 || period_2 == 0) {
         s16 round_number_2 = source->round_number;
         if (round_number_2 < 10) {
@@ -803,12 +803,12 @@ s32 League::copy_to_period_table_bel_third(MatchFixture *source, Block145 *targe
         } else {
             period = round_number_2 >= 20 ? 3 : 2;
         }
-        source->field_42 = find_period_table(period, source->field_32, 1);
+        source->stage_index = find_period_table(period, source->stage_name_id, 1);
         stats = this->stats;
         this->stats = 0;
-        ((V4_0 *)((s32 *)this->child_stages)[source->field_42])->call((s32)source, (s32)target);
+        ((V4_0 *)((s32 *)this->child_stages)[source->stage_index])->call((s32)source, (s32)target);
         this->stats = stats;
-        source->field_42 = period_2;
+        source->stage_index = period_2;
     }
     return 1;
 }
@@ -908,7 +908,7 @@ s8 T::find_period_table(s8 period, s16 series, s32 create_missing)
                 create_missing_2 = 0;
             }
             *(s32 *)((s32)self + 48) += 1;
-            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->field_c4, (s32)self + 197, (u32)&value, self->year, *(s8 *)((s32)self + 48), value_2, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
+            *(s32 *)((s32)self->child_stages + (s32)self->current_stage * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, club_list, 1, (s32)self->competition, create_missing_2, create_missing_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (u32)&value, self->year, *(s8 *)((s32)self + 48), value_2, create_missing_2, 1, create_missing_2, 2, 10, create_missing_2, 2);
             free_memory(club_list);
             sort_array((s32)self->child_stages + 4, (s32)self->current_stage, 4, (u32)compare_period_tables);
             s32 count_2 = 1;
@@ -994,7 +994,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
             if (club->reserve_division->id == BELGIAN_THIRD_DIVISION_A) {
                 stages_3 = (StageList *)this;
             } else {
-                stages_3 = (StageList *)this->stages->field_0;
+                stages_3 = (StageList *)this->stages->first_stage;
             }
             table_row_3 = ((League *)stages_3)->find_table_row(club, 0);
             if (table_row_3 == 0) {
@@ -1013,7 +1013,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
                     if (club->reserve_division->id == BELGIAN_THIRD_DIVISION_A) {
                         stages_2 = (StageList *)this;
                     } else {
-                        stages_2 = (StageList *)this->stages->field_0;
+                        stages_2 = (StageList *)this->stages->first_stage;
                     }
                     table_row_2 = ((League *)stages_2)->find_table_row(club, 0);
                 }
@@ -1045,7 +1045,7 @@ s32 BelThird::award_placing_news(Club *club, s8 round, s8 stage, s32 prize, s32 
                 if (club->reserve_division->id == BELGIAN_THIRD_DIVISION_A) {
                     stages = (StageList *)this;
                 } else {
-                    stages = (StageList *)this->stages->field_0;
+                    stages = (StageList *)this->stages->first_stage;
                 }
                 table_row = ((League *)stages)->find_table_row(club, 0);
                 if (table_row != 0) {
@@ -1197,7 +1197,7 @@ Cup *BelThird::create_champions_playoff()
     u32 work__0;
     Cup *object;
     *(u32 *)&work__8 = (u32)self->table->club;
-    *(u32 *)((u8 *)&work__8 + 4) = *(u32 *)*(u32 *)((u32)self->stages->field_0 + 0xb1u);
+    *(u32 *)((u8 *)&work__8 + 4) = *(u32 *)*(u32 *)((u32)self->stages->first_stage + 0xb1u);
     u32 schedule = ((V3c_0 *)self)->call(7, (void *)&work__0, (void *)&work__4, 0);
     Cup *result = (Cup *)new CupStageObject((u32)self, 2, (void *)&work__8, work__0, (u32)self->competition, schedule, (u16)self->year, 7, 1, work__4, 20, 1, 0, 0, 0);
     self->stages->field_1c = result;
@@ -1237,7 +1237,7 @@ void BelThird::create_promotion_playoff()
     s8 *pointer;
     s8 *outcome_pointer;
     s32 qualified = 0;
-    StageList *second_series = (StageList *)self->stages->field_0;
+    StageList *second_series = (StageList *)self->stages->first_stage;
     qualified = 0;
     if (self->team_count > 0) {
         outcome_pointer = &self->table->outcome;
@@ -1354,7 +1354,7 @@ void BelThird::create_final_round()
     *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 13) = 1;
     s32 domestic_club_total = club_count - nation_number * 2;
     s32 entrant_count = 0;
-    *(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) = stages->field_0;
+    *(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) = stages->first_stage;
     clubs_2 = clubs;
     *whole_frame = 0;
     if (domestic_club_total > 0) {
@@ -1411,8 +1411,8 @@ void BelThird::create_final_round()
                     value_6 = 0;
                     s32 fixtures = ((V3c_0 *)this)->call(9, (u32)&whole_frame[6], (u32)whole_frame, 0);
                     Cup *final_cup = (Cup *)new CupStageObject((s32)this, 14, (u32)*(u8 (*)[48])(s32)&whole_frame[7], whole_frame[6], (s32)this->competition, fixtures, this->year, 9, 1, *whole_frame, 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[1]);
-                    this->stages->field_24 = (s32)final_cup;
-                    cup = (Cup *)this->stages->field_24;
+                    this->stages->tenth_stage = (s32)final_cup;
+                    cup = (Cup *)this->stages->tenth_stage;
                     if (cup == 0) {
                         REPORT_ERROR(bel_third_source, 1656);
                         return;
@@ -1455,7 +1455,7 @@ void BelThird::get_league_clubs(s32 out_clubs, s32 out_count)
     s16 count_2 = 0;
     if (team_count > 0) {
         do {
-            *(s32 *)(*(s32 *)out_clubs + team_count * 4 + count_2 * 4) = *(s32 *)(*(s32 *)(this->stages->field_0 + 177) + count_2 * 59);
+            *(s32 *)(*(s32 *)out_clubs + team_count * 4 + count_2 * 4) = *(s32 *)(*(s32 *)(this->stages->first_stage + 177) + count_2 * 59);
             team_count = this->team_count;
             count_2++;
         } while (count_2 < team_count);

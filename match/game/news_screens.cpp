@@ -148,7 +148,7 @@ void draw_news_page()
     *(s8 *)((u8 *)&frame.value + 1) = 3;
     Text headline(0);
     Text search_headline(0);
-    manager = (Person *)page_managers[current_page].field_0;
+    manager = (Person *)page_managers[current_page].manager;
     close_wanted = screens.get_page_value(0);
     frame.found_count[8] = screens.get_page_value(1);
     news_item = (NewsObject2 *)screens.get_page_value(2);
@@ -467,7 +467,7 @@ void draw_news_page()
         if (news_action != 0) {
             if (news_action == 2) {
                 modal_page = current_page;
-                if (seat_modal_page_counts[modal_page].field_0 == 0) {
+                if (seat_modal_page_counts[modal_page].modal_page_count == 0) {
                     if ((game_settings->options & 0x20000) != 0) {
                         ((Display *)page_displays[modal_page].display)->draw_text_box(2050, 110, action_top, 235, action_bottom, 0, 0, 48, grey_colour, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 3, frame.param_c, -1);
                     } else {

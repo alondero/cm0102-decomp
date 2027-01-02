@@ -26,7 +26,7 @@ void NationAwards::give_nir_awards_on_date(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 44), NORTHERN_IRELAND_FIRST_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 48))->start_new_year(date->year);
     }
@@ -38,11 +38,11 @@ void NorthernIrelandRules::give_nir_monthly_awards()
 {
     Person *first_record = (Person *)staff_records->find_manager_of_month(NORTHERN_IRELAND_PREMIER_DIVISION);
     if (first_record != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 24))->record_winner(first_record->id, first_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 24))->record_winner(first_record->id, first_record->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *second_record = (Person *)staff_records->find_manager_of_month(NORTHERN_IRELAND_FIRST_DIVISION);
     if (second_record != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 48))->record_winner(second_record->id, second_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 48))->record_winner(second_record->id, second_record->club->id, staff_records->current_month, staff_records->current_year);
     }
 }
 

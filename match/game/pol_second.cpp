@@ -7,12 +7,12 @@ SLOT(15, V3c_0, u32, (u32, void *, void *, u32));
 u32 PolSecond::set_up_rules()
 {
     u8 *self = (u8 *)this;
-    Block42 *table = ((League *)self)->vtable;
+    VirtualTable *table = ((League *)self)->vtable;
     ((League *)self)->prize_pool = (char *)0x61a80;
     u32 result = ((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)self)->times_played, (void *)&((League *)self)->competition_name_id, 0);
     ((League *)self)->custom_row_compare = result;
-    ((League *)self)->field_49 = 7;
-    ((League *)self)->field_4a = 3;
+    ((League *)self)->substitutes_named = 7;
+    ((League *)self)->substitutes_allowed = 3;
     return 1;
 }
 
@@ -77,7 +77,7 @@ PolishSecondDivisionObject::PolishSecondDivisionObject(s16 year, s32 competition
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 31;
+    self->rule_book_index = 31;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -347,22 +347,22 @@ RoundScheduleTable *PolSecond::get_round_schedule(s8 stage, s32 round_count, s32
         }
         set_round_day((s32)playoff, 0, 28, 4, 1, 6, this->year);
         set_round_dates_with_time((s32)playoff, 0, 3, 5, 1, 5, 1, this->year, 0);
-        playoff->field_9 = 0;
-        playoff->field_b = 0;
-        playoff->field_1e = 0;
-        playoff->field_5c = 0;
-        playoff->field_60 = 0;
-        playoff->field_64 = 0;
-        playoff->field_7 = 160;
-        playoff->field_d = 512;
-        playoff->field_17 = 5;
+        playoff->round_number = 0;
+        playoff->draw_flags = 0;
+        playoff->first_new_entrant = 0;
+        playoff->appearance_money = 0;
+        playoff->winner_prize = 0;
+        playoff->loser_prize = 0;
+        playoff->round_name_id = 160;
+        playoff->match_flags = 512;
+        playoff->fixture_priority = 5;
         playoff->team_count = 4;
         playoff->tie_count = 2;
-        playoff->field_1c = 4;
+        playoff->new_entrant_count = 4;
         playoff->match_rule_flags = 3;
-        playoff->field_20 = 0;
-        playoff->field_21 = 2;
-        playoff->field_22 = 4;
+        playoff->max_replays = 0;
+        playoff->leg_count = 2;
+        playoff->second_leg_gap_days = 4;
         return playoff;
     }
     return 0;
@@ -408,7 +408,7 @@ u32 League::enter_division_clubs()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x4e20);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -458,7 +458,7 @@ void League::start_new_season_pol_second()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

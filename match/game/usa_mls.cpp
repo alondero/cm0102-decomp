@@ -23,7 +23,7 @@ void NationAwards::update_usa_awards(Date *date)
         award_league_team(AMERICAN_MAJOR_LEAGUE, (Club *)*(s32 *)(this->awards + 24));
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)this->awards)->start_new_year(date->year);
     }
     update_month_ratings(date);
@@ -97,8 +97,8 @@ UsaMlsObject::UsaMlsObject(s16 year, s32 competition)
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 30;
-    self->field_51 = 10;
+    self->rule_book_index = 30;
+    self->importance_rating = 10;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -106,20 +106,20 @@ UsaMlsObject::UsaMlsObject(s16 year, s32 competition)
         self->child_stages = (char *)allocate(16);
         self->points_for_win = 3;
         self->points_for_draw = 1;
-        self->field_ab = 194;
-        self->field_c4 = 2;
-        self->field_c7 = 3;
-        self->field_42 = 1;
+        self->match_rule_flags = 194;
+        self->fixture_priority = 2;
+        self->third_tie_break = 3;
+        self->team_label_kind = 1;
         self->sort_rules = 1;
-        self->field_c6 = 2;
-        self->field_c8 = 0;
-        self->field_be = 1;
-        self->field_bf = 0;
-        self->field_c0 = 0;
-        self->field_c1 = 0;
+        self->second_tie_break = 2;
+        self->fourth_tie_break = 0;
+        self->top_zone_places = 1;
+        self->second_zone_places = 0;
+        self->lower_zone_places = 0;
+        self->relegation_places = 0;
         self->higher_division_id = -1;
         self->lower_division_id = -1;
-        self->field_d9 = 72;
+        self->table_rule_flags = 72;
         self->times_played = 4;
         self->matches_per_team = 32;
         if (self->set_up_teams_usa_mls() == 0) {
@@ -236,8 +236,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -762,8 +762,8 @@ u32 League::create_usa_fixtures()
     eastern_stage = *child_stage_list;
     western_stage = child_stage_list[1];
     new_round_dates = (char *)((V3c_0 *)self)->call(-2, rounds_total_address, name_id_address, 0);
-    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&self->field_49)->field;
-    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&self->field_4a)->field;
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&self->substitutes_named)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&self->substitutes_allowed)->field;
     competition = self->competition;
     self->fixture_list = (LeagueFixtureDate *)new_round_dates;
     competition_id = competition->id;
@@ -774,9 +774,9 @@ u32 League::create_usa_fixtures()
     *(s16 *)&frame.fixture[48] = 0;
     *(s16 *)&frame.fixture[44] = year;
     *(s16 *)&frame.fixture[50] = round_count;
-    frame.fixture[58] = self->field_c4;
+    frame.fixture[58] = self->fixture_priority;
     *(s16 *)&frame.fixture[54] = self->field_db;
-    match_kind = self->field_ab;
+    match_kind = self->match_rule_flags;
     ((Bits16_8_3 *)(s32)&frame.fixture[77])->field = 0;
     *(s16 *)&frame.fixture[56] = match_kind;
     date_count = *(s16 *)rounds_total_address;
@@ -814,7 +814,7 @@ u32 League::create_usa_fixtures()
             round = (LeagueFixtureDate *)((s32)self->fixture_list + round_offset);
             *(s16 *)&frame.fixture[40] = round->year_offset + self->year;
             *(s16 *)&frame.fixture[42] = round->day;
-            frame.fixture[63] = round->field_4;
+            frame.fixture[63] = round->slot_kind;
             *(s16 *)&frame.fixture[52] = round_index;
             frame.fixture[58] = round_index >= round_total - 3 ? 5 : 2;
             if (round_index != 2 && round_index != 5 && round_index != 8 && round_index != 12 && round_index != 15 && round_index != 18) {
@@ -914,7 +914,7 @@ u32 League::create_usa_fixtures()
                     } else {
                         *(s32 *)&frame.fixture[16] = -1;
                     }
-                    stadium_manager->assign_match_stadium(*(s32 *)((s32)self->fixture_list + round_offset + 61), (MatchFixture *)(u32)frame.fixture, self->field_24);
+                    stadium_manager->assign_match_stadium(*(s32 *)((s32)self->fixture_list + round_offset + 61), (MatchFixture *)(u32)frame.fixture, self->host_stadium_id);
                     fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
                     pairing++;
                 }
@@ -975,7 +975,7 @@ u32 League::create_usa_fixtures()
                     } else {
                         *(s32 *)&frame.fixture[16] = -1;
                     }
-                    stadium_manager->assign_match_stadium(*(s32 *)((s32)self->fixture_list + round_offset + 61), (MatchFixture *)(u32)frame.fixture, self->field_24);
+                    stadium_manager->assign_match_stadium(*(s32 *)((s32)self->fixture_list + round_offset + 61), (MatchFixture *)(u32)frame.fixture, self->host_stadium_id);
                     fixture_manager->schedule_fixture((MatchFixture *)frame.fixture, 1);
                     pattern_slot++;
                     club_offset += 59;
@@ -1007,7 +1007,7 @@ void League::start_new_season_usa_mls()
     char unused_2[256];
     CompStats *seeding;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {
@@ -1076,7 +1076,7 @@ void League::create_eastern_conference()
     }
     s32 rounds = ((V3c_0 *)this)->call(-3, (u32)&value_2, (u32)&value, 0);
     zero = 0;
-    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, list, this->times_played, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value, this->field_51, 1, this->field_ab, this->field_d9, this->matches_per_team, 0, 2);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, list, this->times_played, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value, this->importance_rating, 1, this->match_rule_flags, this->table_rule_flags, this->matches_per_team, 0, 2);
     free_memory(list);
     free_memory(rounds);
     s32 groups = (s32)this->child_stages;
@@ -1117,7 +1117,7 @@ void League::create_western_conference()
     }
     s32 rounds = ((V3c_0 *)this)->call(-3, (u32)&value_2, (u32)&value, 0);
     zero = 0;
-    *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, this->team_count, list, this->times_played, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 1, value, this->field_51, 1, this->field_ab, this->field_d9, this->matches_per_team, 0, 2);
+    *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, this->team_count, list, this->times_played, (s32)this->competition, rounds, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, value, this->importance_rating, 1, this->match_rule_flags, this->table_rule_flags, this->matches_per_team, 0, 2);
     free_memory(list);
     free_memory(rounds);
     s32 groups = (s32)this->child_stages;
@@ -1282,7 +1282,7 @@ void UsaMls::create_mls_final()
 // fn_009099d0 exact
 SLOT(1, V4_0, void, (s32, s32));
 
-s32 League::record_match_result_usa_mls(s32 match_day_2, Block145 *extra)
+s32 League::record_match_result_usa_mls(s32 match_day_2, MatchAttendance *extra)
 {
     CompStats *seeding;
     if (*(s8 *)(match_day_2 + 66) < 2) {

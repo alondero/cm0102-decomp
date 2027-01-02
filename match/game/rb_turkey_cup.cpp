@@ -14,21 +14,21 @@ void RbTurkeyCup::get_turkey_cup_name(char *out, s32 size, s32 form)
 }
 
 // fn_007e3d60 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_turkey_cup(u32 input)
+NationRuleBook *NationRuleBook::construct_brazil_national_rules_rb_turkey_cup(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_brazil_national_rules_rb_turkey_cup_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x25;
+    self->book_name = construct_brazil_national_rules_rb_turkey_cup_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x25;
     self->field_6 = 7;
     u32 first = TURKEY;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x25;
-    self->field_20 = 0x26;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x25;
+    self->second_book_id = 0x26;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

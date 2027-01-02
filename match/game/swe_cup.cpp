@@ -207,11 +207,11 @@ SwedishCupObject::SwedishCupObject(s16 year, s32 competition)
     self->competition = competition;
     self->current_stage = -1;
     self->stage_count = 8;
-    self->field_42 = 1;
-    self->field_49 = 5;
-    self->field_4a = 3;
-    self->field_50 = 29;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 5;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 29;
+    self->is_draw_complete = 0;
     self->entrant_clubs = 0;
     if (((Cup2 *)self)->load_from_disk(1) == 0) {
         s32 round_count = self->stage_count;
@@ -383,11 +383,11 @@ RoundSchedule2 *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_i
         }
         set_round_day((s32)group_stages, 0, 15, 6, 0, 5, this->year);
         set_round_dates_with_time((s32)group_stages, 0, 27, 6, 0, 6, 1, this->year, 0);
-        group_stages->field_7 = 10;
-        group_stages->field_9 = 0;
+        group_stages->round_name_id = 10;
+        group_stages->round_number = 0;
         group_stages->field_b = 1;
-        group_stages->field_d = 131;
-        group_stages->field_17 = 4;
+        group_stages->match_rule_flags = 131;
+        group_stages->fixture_priority = 4;
         if (round % 2 == 0) {
             team_count = 30;
             group_stages->team_count = 30;
@@ -397,12 +397,12 @@ RoundSchedule2 *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_i
             group_stages->tie_count = 14;
             group_stages->team_count = 28;
         }
-        group_stages->field_1c = team_count;
-        group_stages->field_f = 0;
-        group_stages->field_1e = 0;
-        group_stages->field_20 = 0;
-        group_stages->field_21 = 1;
-        group_stages->field_22 = 0;
+        group_stages->new_entrant_count = team_count;
+        group_stages->replay_rule_flags = 0;
+        group_stages->first_entrant_index = 0;
+        group_stages->max_replays = 0;
+        group_stages->leg_count = 1;
+        group_stages->replay_delay_days = 0;
         *(s32 *)((s32)group_stages + 92) = 0;
         *(s32 *)((s32)group_stages + 96) = -1;
         *(s32 *)((s32)group_stages + 100) = 0;
@@ -445,19 +445,19 @@ RoundSchedule2 *SweCup::get_round_schedule(s8 round, s32 stage_count, s32 name_i
         }
         set_round_day((s32)cup_stages, 0, 29, 7, 0, 3, this->year);
         set_round_dates_with_time((s32)cup_stages, 0, 25, 8, 0, 2, 2, this->year, 0);
-        cup_stages->field_7 = 30;
-        cup_stages->field_9 = 0;
+        cup_stages->round_name_id = 30;
+        cup_stages->round_number = 0;
         cup_stages->field_b = 1;
-        cup_stages->field_d = 131;
-        cup_stages->field_f = 0;
-        cup_stages->field_17 = 4;
+        cup_stages->match_rule_flags = 131;
+        cup_stages->replay_rule_flags = 0;
+        cup_stages->fixture_priority = 4;
         cup_stages->team_count = 64;
         cup_stages->tie_count = 32;
-        cup_stages->field_1c = 64;
-        cup_stages->field_1e = 0;
-        cup_stages->field_20 = 0;
-        cup_stages->field_21 = 1;
-        cup_stages->field_22 = 0;
+        cup_stages->new_entrant_count = 64;
+        cup_stages->first_entrant_index = 0;
+        cup_stages->max_replays = 0;
+        cup_stages->leg_count = 1;
+        cup_stages->replay_delay_days = 0;
         *(s32 *)((s32)cup_stages + 92) = 0;
         *(s32 *)((s32)cup_stages + 96) = -1;
         *(s32 *)((s32)cup_stages + 100) = 0;
@@ -940,11 +940,11 @@ s32 SweCup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 value, Fixt
 {
     if (stage < 7) {
         if (outcome == -1 || outcome == 2) {
-            staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(1, 80, match->round_index, 2));
+            staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(1, 80, match->round_index, 2));
             return 0;
         }
         if (outcome == 0) {
-            staff_records->add_club_achievement(club, this->competition, match->field_32, *(s16 *)(this->rounds + match->round_index * 104 + 111), here::interpolate_percentage(1, 80, match->round_index, 2));
+            staff_records->add_club_achievement(club, this->competition, match->stage_name_id, *(s16 *)(this->rounds + match->round_index * 104 + 111), here::interpolate_percentage(1, 80, match->round_index, 2));
             return 0;
         }
         if (outcome == 1) {

@@ -381,7 +381,7 @@ void draw_scout_confirm_dialog()
     *(s8 *)((u8 *)&label_style + 1) = 1;
     player = &persons[screens.get_page_value(0)];
     s32 assign_mode = screens.get_page_value(1);
-    manager = (Person *)page_managers[current_page].field_0;
+    manager = (Person *)page_managers[current_page].manager;
     s32 team = (s32)manager->club;
     if (team == 0) {
         team = (s32)manager->national_job_nation;
@@ -462,7 +462,7 @@ void draw_compare_error_dialog()
     *(s16 *)&front_colour_2 = front_colour;
     *(s8 *)&value = 1;
     *(s8 *)((u8 *)&value + 1) = 0;
-    manager = (Person *)page_managers[page].field_0;
+    manager = (Person *)page_managers[page].manager;
     Club *team = manager->club;
     if (team == 0) {
         team = (Club *)manager->national_job_nation;

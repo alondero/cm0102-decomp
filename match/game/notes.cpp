@@ -805,7 +805,7 @@ void open_staff_note_page(Person *person)
     Person *manager;
     s32 days;
     if (screens.open_page((u32)draw_staff_note_page, (char *)(u32)on_staff_note_click, 1, (char *)(u32)do_nothing_at_all, 0) != 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         note = staff_note_manager->find_staff_note(manager, person);
         if (note == 0) {
             has_note = 0;

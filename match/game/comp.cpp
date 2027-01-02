@@ -116,7 +116,7 @@ Comp *Comp::init_competition()
     self->field_0 = comp_vtable;
     self->average_table = 0;
     self->average_count = 0;
-    self->field_42 = 1;
+    self->team_tag_kind = 1;
     self->field_20 = -1;
     self->field_1c = -1;
     self->competition_name_id = 0;
@@ -135,7 +135,7 @@ Comp *Comp::init_competition()
     self->field_4a = 3;
     self->entry_records = 0;
     self->entry_count = 0;
-    self->field_36 = 0;
+    self->entrant_record_count = 0;
     self->field_4b = 0;
     self->field_24 = -1;
     self->field_50 = -1;
@@ -367,7 +367,7 @@ void Comp::find_club_exit_stage(Club *club, s32 out_stage, s32 out_round, s32 ou
                         while (round_index >= 0) {
                             for (s16 tie_index = 0; tie_index < stage->rounds[round_index].tie_count; tie_index++) {
                                 if (*(s16 *)(tie_index * 53 + ((s32 *)stage->round_ties)[round_index]) == (s16)found_team || *(s16 *)(tie_index * 53 + ((s32 *)stage->round_ties)[round_index] + 2) == (s16)found_team) {
-                                    *(s16 *)out_round = stage->rounds[round_index].field_7;
+                                    *(s16 *)out_round = stage->rounds[round_index].round_name_id;
                                     return;
                                 }
                             }
@@ -475,7 +475,7 @@ Comp *Comp::find_current_stage()
                 if (stage == 0) {
                     break;
                 }
-                if (stage->stage_kind == 1 && stage->field_ab == 0 && stage_index > -1) {
+                if (stage->stage_kind == 1 && stage->current_round == 0 && stage_index > -1) {
                     found_index = stage_index - 1;
                     if (found_index < -1 || found_index > this->last_stage_index) {
                         REPORT_ERROR(comp_source, 878);
@@ -1170,7 +1170,7 @@ char *Comp::format_club_group_label(char *out, Club *club, s32 stage_index)
         strcpy(out, result);
         return out;
     }
-    comp_kind = this->field_42;
+    comp_kind = this->team_tag_kind;
     if (comp_kind == 1) {
         division = club->division;
         if (division != 0) {
@@ -1695,14 +1695,14 @@ u32 Comp2::is_club_still_competing(Club *club)
                             s16 team_total = stage->team_count;
                             s16 team_index = 0;
                             if (team_total > 0) {
-                                Row59_446 *team_rows = stage->field_b1;
+                                Row59_446 *team_rows = stage->stage_teams;
                                 s8 stage_index_2 = stage_index;
                                 do {
                                     if (team_rows != 0) {
-                                        if (team_rows[team_index].field_0 != club) {
+                                        if (team_rows[team_index].club != club) {
                                             stage_index_2 = stage_index;
                                         } else {
-                                            pointer = (s8 *)&stage->field_b1[team_index];
+                                            pointer = (s8 *)&stage->stage_teams[team_index];
                                             s8 stage_kind_2 = pointer[55];
                                             if (stage_kind_2 != -2 && stage_kind_2 != 7 && stage_kind_2 != 6 && stage_kind_2 != 5) {
                                                 return pointer[57] != pointer[58];

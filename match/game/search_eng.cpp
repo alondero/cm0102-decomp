@@ -25,11 +25,11 @@ s32 SearchEng::remove_searched_person(Person *person)
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->field_1b09;
-    this->field_361a = 1;
+    this->field_3616 = this->is_modified;
+    this->has_undo_backup = 1;
     ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->remove_result(person);
-    this->field_1ae1[this->current_search] = 1;
-    this->field_1b09 = 1;
+    this->modified_searches[this->current_search] = 1;
+    this->is_modified = 1;
     this->is_result_list_built = 0;
     return 1;
 }
@@ -44,11 +44,11 @@ s32 SearchEng::set_search_entry(s32 value)
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->field_1b09;
-    this->field_361a = 1;
+    this->field_3616 = this->is_modified;
+    this->has_undo_backup = 1;
     ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->clear_results(value);
-    this->field_1ae1[this->current_search] = 1;
-    this->field_1b09 = 1;
+    this->modified_searches[this->current_search] = 1;
+    this->is_modified = 1;
     this->is_result_list_built = 0;
     return 1;
 }
@@ -125,14 +125,14 @@ s32 SearchEng::load_search_file(char *file)
         source++;
         left--;
     } while (left != 0);
-    backup->field_1b09 = self->field_1b09;
+    backup->field_1b09 = self->is_modified;
     s32 slot = self->current_search;
     s32 scaled = slot * 8;
-    self->field_361a = 1;
+    self->has_undo_backup = 1;
     if (((PlayerSearch *)(scaled * 96 + (s32)self - slot * 80 + 1))->load_search_file(file, 1) == 0) {
         s32 offset = (s32)backup - (s32)self;
         self->current_search = backup->current_search;
-        target = self->field_1ae1;
+        target = self->modified_searches;
         restored = (PlayerSearch *)((s32)self + 1);
         for (s32 i = 10; i != 0; i--) {
             restored->copy_search((PlayerSearch *)(offset + (s32)restored));
@@ -140,13 +140,13 @@ s32 SearchEng::load_search_file(char *file)
             *target = *(s32 *)(offset + (s32)target);
             target++;
         }
-        self->field_1b09 = backup->field_1b09;
-        self->field_361a = 0;
+        self->is_modified = backup->field_1b09;
+        self->has_undo_backup = 0;
         self->is_result_list_built = 0;
         return 0;
     }
-    self->field_1ae1[self->current_search] = 1;
-    self->field_1b09 = 1;
+    self->modified_searches[self->current_search] = 1;
+    self->is_modified = 1;
     self->is_result_list_built = 0;
     ((T *)human_managers)->remember_recent_file((s32)file, 0, 2);
     return 1;
@@ -177,7 +177,7 @@ u32 SearchEng::save_search_file(char *item, Person *person_pointer)
     if (result == 0) {
         return 0;
     }
-    self->field_361a = 0;
+    self->has_undo_backup = 0;
     receiver = (u32)human_managers;
     ((T *)receiver)->remember_recent_file((u32)item, 0, 2);
     return 1;

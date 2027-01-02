@@ -24,7 +24,7 @@ void NationAwards::give_awards_on_date_korea_rules(Date *date)
         award_league_team(SOUTH_KOREA_LEAGUE, (Club *)*(s32 *)this->awards);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 4))->start_new_year(date->year);
     }
     update_month_ratings(date);

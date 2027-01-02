@@ -64,7 +64,7 @@ DanishPremierDivisionObject::DanishPremierDivisionObject(s16 year, s32 competiti
     Club *club;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 8;
+    self->rule_book_index = 8;
     s32 count = 0;
     if (club_count > 0) {
         clubs_2 = clubs;
@@ -453,7 +453,7 @@ u32 League::pick_league_clubs_den_prm()
     }
     allocated = self->get_prize_pool(0xc350);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x186a0, 0);
     return 1;
 }
@@ -471,7 +471,7 @@ u32 DenPrm::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -502,7 +502,7 @@ void League::start_new_season_den_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     move_den_promoted_clubs();
     set_club_professional_status(1, 3, -3, 1);

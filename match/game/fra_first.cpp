@@ -648,7 +648,7 @@ u32 League::setup_league_teams()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x30d40);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(6000000, 0);
     return 1;
 }
@@ -662,28 +662,28 @@ s32 League::set_up_rules_fra_first()
     this->times_played = 2;
     this->points_for_win = 3;
     this->points_for_draw = 1;
-    this->field_c4 = 2;
-    this->field_ab = 0;
+    this->fixture_priority = 2;
+    this->match_rule_flags = 0;
     this->field_db = 0;
-    this->field_42 = 1;
+    this->team_label_kind = 1;
     this->sort_rules = 1;
-    this->field_c6 = 2;
-    this->field_c7 = 3;
-    this->field_be = 0;
-    this->field_bf = 0;
-    this->field_c0 = 0;
+    this->second_tie_break = 2;
+    this->third_tie_break = 3;
+    this->top_zone_places = 0;
+    this->second_zone_places = 0;
+    this->lower_zone_places = 0;
     if (year == 2001) {
-        this->field_c1 = 2;
+        this->relegation_places = 2;
     } else {
-        this->field_c1 = 3;
+        this->relegation_places = 3;
     }
-    this->field_d9 = 131;
-    this->field_49 = 5;
-    this->field_4a = 3;
+    this->table_rule_flags = 131;
+    this->substitutes_named = 5;
+    this->substitutes_allowed = 3;
     this->higher_division_id = -1;
     s32 division_id = FRENCH_SECOND_DIVISION;
     this->lower_division_id = division_id;
-    this->field_52 = 2;
+    this->squad_number_flags = 2;
     this->fixture_list = (LeagueFixtureDate *)(char *)((V3c_0 *)this)->call(-1, (s32)&this->round_count, (s32)&this->competition_name_id, 0);
     return 1;
 }
@@ -704,7 +704,7 @@ void League::start_new_season_fra_first()
     League *second_league;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(0);
     assign_promotion_places();
     free_table(0);

@@ -80,7 +80,7 @@ MiniLeagueObject::MiniLeagueObject(u16 count_arg, u32 clubs_arg, u32 league_arg,
     self->competition = (Competition *)league_arg;
     self->points_for_win = (u8)(u32)first_arg;
     self->points_for_draw = (u8)(u32)second_arg;
-    self->field_c4 = 1;
+    self->fixture_priority = 1;
     for (i = 0; i < 4; ++i) {
         *(u8 *)((u32)self + i + 0xc5) = *(u8 *)(source + i);
     }
@@ -89,7 +89,7 @@ MiniLeagueObject::MiniLeagueObject(u16 count_arg, u32 clubs_arg, u32 league_arg,
         *(u8 *)((u32)self + i + 0xbe) = *(u8 *)(source + i);
     }
     self->year = (u16)(u32)year_arg;
-    self->field_42 = (u8)(u32)mode_arg;
+    self->team_label_kind = (u8)(u32)mode_arg;
     self->current_stage = (Club *)0xffffffffu;
     self->lower_division_id = 0xffffffffu;
     self->higher_division_id = 0xffffffffu;
@@ -97,25 +97,25 @@ MiniLeagueObject::MiniLeagueObject(u16 count_arg, u32 clubs_arg, u32 league_arg,
     self->stage = 0;
     self->stage_type = 2;
     self->competition_name_id = 0;
-    self->field_ab = (u16)(u32)last_arg;
+    self->match_rule_flags = (u16)(u32)last_arg;
     ((ClubRecords2 *)&self->entry_list)->copy_date((Date *)date_arg);
     u32 clubs = clubs_arg;
-    self->field_d9 = 0;
+    self->table_rule_flags = 0;
     u32 pointer = *(u32 *)clubs;
     pointer = *(u32 *)(pointer + 0x69);
     if (pointer != 0) {
-        self->field_24 = *(u32 *)pointer;
+        self->host_stadium_id = *(u32 *)pointer;
     } else {
-        self->field_24 = 0xffffffffu;
+        self->host_stadium_id = 0xffffffffu;
     }
-    self->field_49 = 9;
-    self->field_4a = 9;
+    self->substitutes_named = 9;
+    self->substitutes_allowed = 9;
     self->times_played = 1;
     self->field_db = 0;
-    self->field_be = 0;
-    self->field_bf = 0;
-    self->field_c0 = 0;
-    self->field_c1 = 0;
+    self->top_zone_places = 0;
+    self->second_zone_places = 0;
+    self->lower_zone_places = 0;
+    self->relegation_places = 0;
     self->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
     if (self->create_table(clubs) == 0) {
         {

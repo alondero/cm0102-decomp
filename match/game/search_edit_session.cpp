@@ -368,11 +368,11 @@ s32 SearchEditSession::clear_search_person()
             ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + ((s32)this - (s32)backup) + 1));
             *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + ((s32)this - (s32)backup) + 0x1ae1);
         }
-        this->field_3616 = this->field_1b09;
+        this->field_3616 = this->is_modified;
         this->field_361a = 1;
         ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->set_manager_name(0);
         this->field_1ae1[this->current_search] = 1;
-        this->field_1b09 = 1;
+        this->is_modified = 1;
     }
     return 1;
 }
@@ -387,11 +387,11 @@ s32 SearchEditSession::set_search_values(s32 first, s32 second, s32 third, s32 f
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->field_1b09;
+    this->field_3616 = this->is_modified;
     this->field_361a = 1;
     ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->start_scouting(first, second, third, fourth, fifth);
     this->field_1ae1[this->current_search] = 1;
-    this->field_1b09 = 1;
+    this->is_modified = 1;
     return 1;
 }
 
@@ -405,10 +405,10 @@ s32 SearchEditSession::reset_current_search()
         ((PlayerSearch *)((s32)backup + i * 688 + 1))->copy_search((PlayerSearch *)((s32)backup + i * 688 + distance + 1));
         *(s32 *)((s32)backup + i * 4 + 0x1ae1) = *(s32 *)((s32)backup + i * 4 + distance + 0x1ae1);
     }
-    this->field_3616 = this->field_1b09;
+    this->field_3616 = this->is_modified;
     this->field_361a = 1;
     ((PlayerSearch *)(this->current_search * 688 + (s32)this + 1))->cancel_assignment();
     this->field_1ae1[this->current_search] = 1;
-    this->field_1b09 = 1;
+    this->is_modified = 1;
     return 1;
 }

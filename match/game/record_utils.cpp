@@ -33,28 +33,28 @@ s32 fill_match_record(MatchFixture *fixture, Club *club, MatchRecordSummary *rec
         return result;
     }
     ((ClubRecords2 *)record)->copy_date((Date *)(u32)&Date(fixture->match_day, fixture->match_year));
-    record->field_8 = fixture->fixture_type;
-    record->field_c = fixture->field_32;
-    record->field_e = fixture->field_30;
+    record->competition_id = fixture->fixture_type;
+    record->stage_name_id = fixture->stage_name_id;
+    record->round_name_id = fixture->round_name_id;
     record->venue = get_home_side_choice(club, (Preferences *)fixture);
     record->club_id = club->id;
-    record->field_1b = fixture->field_8;
+    record->match_report_index = fixture->match_record_index;
     if ((s32)club == (s32)fixture->home_club) {
-        record->opponent_club = fixture->field_10;
-        s8 home_goals = fixture->field_47;
+        record->opponent_club = fixture->record_away_club;
+        s8 home_goals = fixture->home_extra_time_goals;
         if (home_goals > -1) {
             record->goals_for = home_goals;
-            record->goals_against = fixture->field_48;
+            record->goals_against = fixture->away_extra_time_goals;
         } else {
             record->goals_for = fixture->home_goals;
             record->goals_against = fixture->away_goals;
         }
     } else {
-        record->opponent_club = fixture->field_c;
-        s8 away_goals = fixture->field_48;
+        record->opponent_club = fixture->record_home_club;
+        s8 away_goals = fixture->away_extra_time_goals;
         if (away_goals > -1) {
             record->goals_for = away_goals;
-            record->goals_against = fixture->field_47;
+            record->goals_against = fixture->home_extra_time_goals;
         } else {
             record->goals_for = fixture->away_goals;
             record->goals_against = fixture->home_goals;
@@ -642,7 +642,7 @@ s32 click_send_player_screen(s32 widget)
             }
         }
         injury_manager->injure_player(choice, 0, person, 0, 1, -1, 0, 0);
-        ((PersonContractIndex *)person_contract_index)[person->id].field_c = ((PersonContractIndex *)person_contract_index)[person->id].field_c & 254;
+        ((PersonContractIndex *)person_contract_index)[person->id].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[person->id].fitness_and_cap_flags & 254;
         return -9;
     }
     s32 second_button = row_first_or_usual((u32)&screens, (s16)widget);
@@ -951,8 +951,8 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                 if (list != 0) {
                     *(s32 *)&ratings_list = (s32)list->ratings;
                     *(s32 *)((u8 *)&ratings_list + 4) = list->rating_count;
-                    *(s32 *)((u8 *)&ratings_list + 8) = list->field_8;
-                    *(s16 *)((u8 *)&ratings_list + 12) = list->field_c;
+                    *(s32 *)((u8 *)&ratings_list + 8) = list->rating_capacity;
+                    *(s16 *)((u8 *)&ratings_list + 12) = list->rating_year;
                 }
                 *(s32 *)((u8 *)&ratings_list + 10) = *(s32 *)((u8 *)&ratings_list + 2);
                 fixture_2 = (MatchFixture *)((LinkedList *)&ratings_list)->next_item();
@@ -1091,11 +1091,11 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
                 b_international_scaled = b_international_scaled_2 * 9;
                 *(s16 *)&fixture_2[77] = companion_flags;
                 *(s32 *)&fixture_2[20] = b_international_scaled * 4 + (s32)competitions - b_international;
-                fixture_flags = fixture->field_4d & 0xfdff | 256;
+                fixture_flags = fixture->substitute_rules & 0xfdff | 256;
                 goto go_on;
             }
         }
-        if ((fixture->field_32 == 0 || fixture->field_30 == 0) && ((u16)fixture->match_year % 4 != 0 || (u16)fixture->match_day <= *(s16 *)(u32)&Date(1, 2, 2000, -1) || (u16)fixture->match_day >= *(s16 *)(u32)&Date(1, 8, 2000, -1))) {
+        if ((fixture->stage_name_id == 0 || fixture->round_name_id == 0) && ((u16)fixture->match_year % 4 != 0 || (u16)fixture->match_day <= *(s16 *)(u32)&Date(1, 2, 2000, -1) || (u16)fixture->match_day >= *(s16 *)(u32)&Date(1, 8, 2000, -1))) {
             other = fixture_manager->find_fixture(fixture);
             if (other != 0) {
                 fixture = other;
@@ -1109,12 +1109,12 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
             competition_kind_scaled = competition_kind * 27;
             *(s16 *)&fixture_2[77] = *(s32 *)&fixture_2[77] & 0xfeff | 512;
             *(s32 *)&fixture_2[20] = competition_kind_scaled * 4 + (s32)competitions - competition_kind;
-            fixture_flags = fixture->field_4d & 0xfeff | 512;
+            fixture_flags = fixture->substitute_rules & 0xfeff | 512;
         } else {
             return;
         }
     go_on:;
-        fixture->field_4d = fixture_flags;
+        fixture->substitute_rules = fixture_flags;
         ground = (Stadium *)*(s32 *)(*(s32 *)&fixture_2[28] + 110);
         if (ground != 0 && fixture_manager->is_stadium_booked(ground, *(s16 *)&fixture_2[42], *(s16 *)&fixture_2[40], -1) == 0) {
             stadium = *(s32 *)(*(s32 *)&fixture_2[28] + 110);
@@ -1129,7 +1129,7 @@ void RecordUtils::add_companion_fixture(MatchFixture *fixture)
             stadium_manager->assign_match_stadium(32, (MatchFixture *)fixture_2, -1);
         }
         if (*(s32 *)&fixture_2[24] == 0) {
-            fixture->field_4d = fixture->field_4d & 0xfcff;
+            fixture->substitute_rules = fixture->substitute_rules & 0xfcff;
             return;
         }
         fixture_manager->schedule_fixture((MatchFixture *)fixture_2, 1);

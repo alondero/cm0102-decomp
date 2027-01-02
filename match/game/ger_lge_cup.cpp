@@ -66,9 +66,9 @@ GermanLeagueCupObject::GermanLeagueCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->stage_count = 0;
     self->current_stage = 0xffffffffu;
-    self->field_42 = 1;
-    self->field_50 = 0xd;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->discipline_rules_id = 0xd;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -83,8 +83,8 @@ GermanLeagueCupObject::GermanLeagueCupObject(u16 year, u32 competition)
         }
         return;
     }
-    self->field_49 = 6;
-    self->field_4a = 3;
+    self->substitutes_named = 6;
+    self->substitutes_allowed = 3;
     self->prize_fund = 0x7a120;
     self->rounds = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (u32)self + 0x3a, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
@@ -233,22 +233,22 @@ ScheduledRound2 *GerLgeCup::get_round_schedule(s8 stage, s32 round_count, s32 pr
                 set_round_broadcast_slot(rounds, 0, 0, 3, 2, 3, 0);
             }
             set_round_broadcast_slot(rounds, 0, 1, -1, -1, -1, 0);
-            rounds->field_7 = 120;
-            rounds->field_9 = 0;
-            rounds->field_b = 0;
-            rounds->field_d = 257;
-            rounds->field_17 = 6;
+            rounds->round_name_id = 120;
+            rounds->fixture_round_number = 0;
+            rounds->draw_rule_flags = 0;
+            rounds->first_match_rule_flags = 257;
+            rounds->fixture_priority = 6;
             rounds->team_count = 4;
             rounds->tie_count = 2;
-            rounds->field_1c = 4;
+            rounds->new_entrant_count = 4;
             rounds->match_rule_flags = 0;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_21 = 0;
-            rounds->field_22 = 0;
-            rounds->field_5c = 0;
-            rounds->field_60 = -1;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->legs_per_tie = 0;
+            rounds->replay_delay_days = 0;
+            rounds->match_prize_money = 0;
+            rounds->winner_prize_money = -1;
+            rounds->loser_prize_money = 0;
             s32 year_2 = this->year;
             if (year_2 % 2 != 0) {
                 set_round_day((s32)rounds, 1, 11, 6, 0, 6, year_2);

@@ -110,12 +110,12 @@ void YearRatings::rate_match_players(StaffContracts *match, char *match_data, s3
 {
     Club *club;
     Person *person;
-    if (match->field_3a != 1) {
+    if (match->squad_number != 1) {
         for (s8 side = 0; side < 2; side++) {
             if (side == 0) {
-                club = (Club *)*(s32 *)&match->field_1c;
+                club = (Club *)*(s32 *)&match->non_promotion_release_clause;
             } else {
-                club = (Club *)*(s32 *)&match->field_20;
+                club = (Club *)*(s32 *)&match->manager_job_release_clause;
             }
             s8 slot = 0;
             s32 entry = (s32)match_data + side * 1573 + 400;
@@ -202,7 +202,7 @@ void T::add_player_rating(s32 played, StaffContracts *competition, Club *club)  
         line->times = 0;
         count++;
     }
-    Competition *stage = (Competition *)((s32)competition->field_14);
+    Competition *stage = (Competition *)((s32)competition->assist_bonus);
     s16 reputation = club->reputation;
     if (stage != 0) {
         level = stage->reputation * (reputation / 500) / 20 + (reputation - 5000) / 1700;
@@ -257,7 +257,7 @@ char *YearRatings::reset_for_year(s16 *key)
 {
     YearRatings *self = this;
     char *result;
-    u32 stored_key = self->field_c;
+    u32 stored_key = self->rating_year;
     if ((s32)*key != (s32)stored_key) {
         return (char *)stored_key;
     }
@@ -267,7 +267,7 @@ char *YearRatings::reset_for_year(s16 *key)
         self->ratings = 0;
     }
     self->rating_count = 0;
-    self->field_8 = 0;
+    self->rating_capacity = 0;
     return result;
 }
 

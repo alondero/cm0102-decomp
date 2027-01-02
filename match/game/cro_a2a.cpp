@@ -68,7 +68,7 @@ void League::split_clubs_into_divisions()
 // fn_005152f0 exact
 s32 CroA2a::load_extra_data(char *file)
 {
-    read_file((s32)&this->field_ee, 1, 1, file);
+    read_file((s32)&this->playoff_tie_count, 1, 1, file);
     return 1;
 }
 
@@ -133,10 +133,10 @@ CroatianSecondAObject::CroatianSecondAObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 33;
+    self->rule_book_index = 33;
     if (self->load_stored_league(1) == 0) {
         *(s8 *)&self->entry_list = 0;
-        self->field_4c = 1;
+        self->season_recorded = 1;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
@@ -350,22 +350,22 @@ ScheduledRound2 *CroA2a::get_round_schedule(s8 stage, s32 out_team_count, s32 ou
         }
         set_round_day((s32)playoff_round, 0, 7, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)playoff_round, 0, 13, 4, 1, 5, 1, this->year, 0);
-        playoff_round->field_7 = 160;
-        playoff_round->field_9 = 0;
-        playoff_round->field_b = 0;
-        playoff_round->field_d = 512;
-        playoff_round->field_17 = 5;
-        playoff_round->team_count = this->field_ee * 2;
-        playoff_round->tie_count = this->field_ee;
-        playoff_round->field_1c = this->field_ee * 2;
+        playoff_round->round_name_id = 160;
+        playoff_round->fixture_round_number = 0;
+        playoff_round->draw_rule_flags = 0;
+        playoff_round->first_match_rule_flags = 512;
+        playoff_round->fixture_priority = 5;
+        playoff_round->team_count = this->playoff_tie_count * 2;
+        playoff_round->tie_count = this->playoff_tie_count;
+        playoff_round->new_entrant_count = this->playoff_tie_count * 2;
         playoff_round->match_rule_flags = 3;
-        playoff_round->field_1e = 0;
-        playoff_round->field_20 = 0;
-        playoff_round->field_21 = 2;
-        playoff_round->field_22 = 4;
-        playoff_round->field_5c = 0;
-        playoff_round->field_60 = 0;
-        playoff_round->field_64 = 0;
+        playoff_round->first_new_entrant = 0;
+        playoff_round->max_replays = 0;
+        playoff_round->legs_per_tie = 2;
+        playoff_round->replay_delay_days = 4;
+        playoff_round->match_prize_money = 0;
+        playoff_round->winner_prize_money = 0;
+        playoff_round->loser_prize_money = 0;
         return playoff_round;
     }
     return 0;
@@ -418,7 +418,7 @@ u32 League::pick_league_clubs_cro_a2a()
     }
     allocated = self->get_prize_pool(0x2710);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x4e20, 0);
     return 1;
 }
@@ -435,7 +435,7 @@ u32 CroA2a::set_up_rules()
     base[0xc2] = 3;
     base[0xc3] = 1;
     base[0xc4] = 2;
-    ((League *)base)->field_ab = 0;
+    ((League *)base)->match_rule_flags = 0;
     ((League *)base)->field_db = 0;
     base[0x42] = 1;
     base[0xc5] = 4;
@@ -452,7 +452,7 @@ u32 CroA2a::set_up_rules()
     base[0x52] = 2;
     base[0x4a] = 3;
     base[0x49] = 7;
-    ((League *)base)->field_e6 = 1;
+    ((League *)base)->awaiting_next_phase = 1;
     ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
     return 1;
 }
@@ -468,7 +468,7 @@ void League::start_new_season_cro_a2a()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -487,7 +487,7 @@ void League::start_new_season_cro_a2a()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_0 *)this)->call() == 0) {
         REPORT_ERROR(cro_a2a_source, 439);
         return;
@@ -590,7 +590,7 @@ void CroA2a::create_relegation_playoff()
         entry_count = 0;
     }
     tie_count = entry_count / 2;
-    self->field_ee = tie_count;
+    self->playoff_tie_count = tie_count;
     if (tie_count == 0) {
         self->field_2c = 0;
         self->current_stage = -1;

@@ -226,9 +226,9 @@ EnglishAutoglassTrophyObject::EnglishAutoglassTrophyObject(s16 year, s32 competi
     self->field_1c = -1;
     self->field_20 = -1;
     self->entrant_clubs = 0;
-    self->field_50 = 9;
-    self->field_49 = 5;
-    self->field_4a = 3;
+    self->discipline_rules_id = 9;
+    self->substitutes_named = 5;
+    self->substitutes_allowed = 3;
     if (((Cup2 *)self)->load_from_disk(1) == 0) {
         s32 stage_total = self->stage_count;
         if (stage_total > 0) {
@@ -237,7 +237,7 @@ EnglishAutoglassTrophyObject::EnglishAutoglassTrophyObject(s16 year, s32 competi
             self->stages = 0;
         }
         self->field_51 = 15;
-        self->field_b1 = 0;
+        self->is_draw_complete = 0;
         if (((EngAutoCup *)self)->select_cup_entrants() == 0) {
             REPORT_ERROR(eng_auto_cup_source, 82);
         } else {
@@ -590,10 +590,10 @@ void EngAutoCup::start_new_season()
         free_memory((s32)team_slots);
         this->team_slots = 0;
     }
-    s32 old_rounds = this->field_a3;
+    s32 old_rounds = this->round_table;
     if (old_rounds != 0) {
         free_memory(old_rounds);
-        this->field_a3 = 0;
+        this->round_table = 0;
     }
     CupEntrant *entrants = this->entrants;
     if (entrants != 0) {
@@ -945,11 +945,11 @@ s32 EngAutoCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, 
 {
     if (event <= 0) {
         if (stage == -1 || stage == 2) {
-            staff_records->record_monthly_award(club, this->competition, match_info->field_32, match_info->field_30, here::interpolate_percentage(1, 80, match_info->round_index, 5));
+            staff_records->record_monthly_award(club, this->competition, match_info->stage_name_id, match_info->round_name_id, here::interpolate_percentage(1, 80, match_info->round_index, 5));
             return 0;
         }
         if (stage == 0) {
-            staff_records->add_club_achievement(club, this->competition, match_info->field_32, *(s16 *)(this->field_a3 + match_info->round_index * 104 + 111), here::interpolate_percentage(1, 80, match_info->round_index, 5));
+            staff_records->add_club_achievement(club, this->competition, match_info->stage_name_id, *(s16 *)(this->round_table + match_info->round_index * 104 + 111), here::interpolate_percentage(1, 80, match_info->round_index, 5));
             return 0;
         }
         if (stage == 1) {
@@ -1025,13 +1025,13 @@ void EngAutoCup::rank_entrants()
             do {
                 u8 kind_2 = kind;
                 s16 team_index = 0;
-                if (*(s16 *)(round_offset + self->field_a3 + 26) > 0) {
+                if (*(s16 *)(round_offset + self->round_table + 26) > 0) {
                     do {
                         self->statistics->add_club_result((Club *)((s32 *)clubs_list)[index++], (s8)kind);
                         kind_2 = kind_2 + 2;
                         team_index = team_index + 1;
                         next_placing = kind_2;
-                    } while (team_index < *(s16 *)(round_offset + self->field_a3 + 26));
+                    } while (team_index < *(s16 *)(round_offset + self->round_table + 26));
                     kind = next_placing;
                 }
                 round_offset = round_offset - 104;

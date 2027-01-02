@@ -63,13 +63,13 @@ FrenchChampionsTrophyObject::FrenchChampionsTrophyObject(u16 year, u32 competiti
     u32 scratch[130];
     self->year = year;
     self->competition_id = competition;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->stage_count = 0;
     self->current_stage = 0xffffffffu;
-    self->field_42 = 1;
-    self->field_50 = 0xc;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->discipline_rules_id = 0xc;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -84,7 +84,7 @@ FrenchChampionsTrophyObject::FrenchChampionsTrophyObject(u16 year, u32 competiti
         }
         return;
     }
-    self->field_a3 = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (s32)&self->field_3a, 0);
+    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3cu, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         {
             char file_name_1[256];
@@ -320,10 +320,10 @@ u32 FraSuper::init_charity_teams()
             return 0;
         }
     }
-    entry_records->field_4 = 0;
-    this->entry_records->field_5 = 0;
-    this->entry_records->field_a = 0;
-    this->entry_records->field_b = 0;
+    entry_records->seeding = 0;
+    this->entry_records->finishing_place = 0;
+    this->entry_records->second_seeding = 0;
+    this->entry_records->second_finishing_place = 0;
     return 1;
 }
 

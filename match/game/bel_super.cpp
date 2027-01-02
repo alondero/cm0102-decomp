@@ -151,15 +151,15 @@ BelgianSuperCupObject::BelgianSuperCupObject(u16 year, u32 competition)
     CompetitionBase *self = (CompetitionBase *)this;
     self->year = year;
     self->competition_id = competition;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->stage_count = 0;
     self->current_stage = 0xffffffffu;
-    self->field_42 = 1;
-    self->field_49 = 7;
-    self->field_4a = 7;
-    self->field_50 = 5;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 7;
+    self->discipline_rules_id = 5;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -174,7 +174,7 @@ BelgianSuperCupObject::BelgianSuperCupObject(u16 year, u32 competition)
         }
         return;
     }
-    self->field_a3 = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->field_3a, 0);
+    self->rounds = ((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         {
             char file_name_1[256];
@@ -314,21 +314,21 @@ RoundScheduleTable *BelSuper::build_round_schedule(s8 stage, s32 team_total, s32
             set_round_day((s32)rounds, 0, 5, 6, 0, 5, this->year);
             set_round_dates_with_time((s32)rounds, 0, 5, 7, 0, 5, 2, this->year, 0);
             rounds->team_count = 2;
-            rounds->field_1c = 2;
-            rounds->field_7 = 0;
-            rounds->field_9 = 0;
-            rounds->field_b = 8;
-            rounds->field_d = 513;
-            rounds->field_17 = 6;
+            rounds->new_entrant_count = 2;
+            rounds->round_name_id = 0;
+            rounds->round_number = 0;
+            rounds->draw_flags = 8;
+            rounds->match_flags = 513;
+            rounds->fixture_priority = 6;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_21 = 1;
-            rounds->field_22 = 0;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->leg_count = 1;
+            rounds->second_leg_gap_days = 0;
+            rounds->appearance_money = 0;
+            rounds->winner_prize = 0;
+            rounds->loser_prize = 0;
             return rounds;
         }
     }
@@ -401,10 +401,10 @@ u32 BelSuper::create_table_entries()
             return 0;
         }
     }
-    entry_records->field_4 = 2;
-    this->entry_records->field_5 = 0;
-    this->entry_records->field_a = 1;
-    this->entry_records->field_b = 0;
+    entry_records->seeding = 2;
+    this->entry_records->finishing_place = 0;
+    this->entry_records->second_seeding = 1;
+    this->entry_records->second_finishing_place = 0;
     if (this->year == 2001) {
         EntrantList *entry_records_2 = this->entry_records;
         Club *club_2 = entry_records_2->club;

@@ -120,7 +120,7 @@ NorthernIrishPremierDivisionObject::NorthernIrishPremierDivisionObject(s16 year,
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 36;
+    self->rule_book_index = 36;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -423,7 +423,7 @@ u32 League::add_division_teams_nir_prm()
         return 0;
     }
     this->prize_pool = get_prize_pool(500);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -440,7 +440,7 @@ u32 NirPrm::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -455,7 +455,7 @@ u32 NirPrm::set_up_rules()
     s[0x52] = 0;
     s[0x49] = 3;
     s[0x4a] = 3;
-    ((League *)s)->field_d9 = 3;
+    ((League *)s)->table_rule_flags = 3;
     ((League *)s)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     return 1;
 }
@@ -472,7 +472,7 @@ void League::start_new_season_nir_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     free_table(0);
     fixture_list = (char *)this->fixture_list;

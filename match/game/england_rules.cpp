@@ -36,7 +36,7 @@ void NationAwards::update_awards_for_date(Date *date)
         }
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 12))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 36))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 60))->start_new_year(date->year);
@@ -63,24 +63,24 @@ void EnglandRules::give_season_awards()
 {
     Person *manager = (Person *)staff_records->find_manager_of_month(ENGLISH_PREMIER_DIVISION);
     if (manager != 0) {
-        this->awards->field_c->record_winner(manager->id, manager->club->id, staff_records->field_14, staff_records->field_16);
+        this->awards->field_c->record_winner(manager->id, manager->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *manager_2 = (Person *)staff_records->find_manager_of_month(ENGLISH_FIRST_DIVISION);
     if (manager_2 != 0) {
-        ((MonthAward *)*(s32 *)((s32)this->awards + 36))->record_winner(manager_2->id, manager_2->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 36))->record_winner(manager_2->id, manager_2->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *manager_3 = (Person *)staff_records->find_manager_of_month(ENGLISH_SECOND_DIVISION);
     if (manager_3 != 0) {
-        ((MonthAward *)*(s32 *)((s32)this->awards + 60))->record_winner(manager_3->id, manager_3->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 60))->record_winner(manager_3->id, manager_3->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *manager_4 = (Person *)staff_records->find_manager_of_month(ENGLISH_THIRD_DIVISION);
     if (manager_4 != 0) {
-        ((MonthAward *)*(s32 *)((s32)this->awards + 84))->record_winner(manager_4->id, manager_4->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 84))->record_winner(manager_4->id, manager_4->club->id, staff_records->current_month, staff_records->current_year);
     }
     if ((s8)(*(s8 *)(this->field_e + 284) & 4) != 0) {
         Person *manager_5 = (Person *)staff_records->find_manager_of_month(ENGLISH_CONFERENCE);
         if (manager_5 != 0) {
-            ((MonthAward *)*(s32 *)((s32)this->awards + 108))->record_winner(manager_5->id, manager_5->club->id, staff_records->field_14, staff_records->field_16);
+            ((MonthAward *)*(s32 *)((s32)this->awards + 108))->record_winner(manager_5->id, manager_5->club->id, staff_records->current_month, staff_records->current_year);
         }
     }
     this->awards->field_10->pick_month_winner(this->month_ratings, -1);
@@ -102,7 +102,7 @@ void ArgentinaRules::give_team_award(TeamAward *award)
 {
     Finance *windows;
     windows = (Finance *)this->windows;
-    if ((s32)award == windows->club_id || (s32)award == (s32)windows->field_20 || (s32)award == (s32)windows->field_38 || (s32)award == (s32)windows->field_50 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && (s32)award == (s32)windows->field_68) {
+    if ((s32)award == windows->club_id || (s32)award == (s32)windows->placed_club_9 || (s32)award == (s32)windows->placed_club_15 || (s32)award == (s32)windows->placed_club_21 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && (s32)award == (s32)windows->placed_club_27) {
         pick_team_of_week(award->division->id, award);
     }
 }

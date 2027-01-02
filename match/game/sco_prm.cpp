@@ -65,7 +65,7 @@ ScottishPremierDivisionObject::ScottishPremierDivisionObject(s16 year, s32 compe
     self->competition = (Competition *)competition;
     self->required_capacity = 0x2710;
     self->required_seats = 0x2710;
-    self->field_50 = 24;
+    self->rule_book_index = 24;
     if (self->load_stored_league(1) != 0) {
         if (self->times_played == 4 && self->year != 1999) {
             self->custom_row_compare = (u32)compare_split_group;
@@ -622,7 +622,7 @@ u32 League::pick_scottish_premier_clubs()
         return 0;
     }
     this->prize_pool = get_prize_pool(0xc350);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(0x7a120, 0);
     return 1;
 }
@@ -692,7 +692,7 @@ void League::start_new_season_sco_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(0);
     if (this->year == 1999) {
         clubs[ELGIN_CITY].division = &competitions[SCOTTISH_THIRD_DIVISION];
@@ -800,7 +800,7 @@ s32 League::split_scottish_premier()
         ((s32 *)clubs_2)[i] = ((En *)self->table_entries)[i].id;
     }
     s32 top_rounds = ((V3c_0 *)self)->call(0, (u32)&value_2, (u32)&value, 0);
-    League *top_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, top_rounds, value_2, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
+    League *top_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, top_rounds, value_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
     if (top_half != 0) {
         ((V0_1 *)top_half)->call(1);
     }
@@ -809,7 +809,7 @@ s32 League::split_scottish_premier()
         { u8 *at = (u8 *)&self->team_count; ((s32 *)clubs_2)[j] = (s32)self->table_entries[*(s16 *)at - j - 1].club; }
     }
     s32 bottom_rounds = ((V3c_0 *)self)->call(1, (u32)&value_2, (u32)&value, 0);
-    League *bottom_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, bottom_rounds, value_2, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
+    League *bottom_half = (League *)new LeagueStageObject((s32)self, 6, clubs_2, 1, (s32)self->competition, bottom_rounds, value_2, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, -1, value, 20, 1, 0, 3, -1, 0, 2);
     if (bottom_half != 0) {
         ((V0_1 *)bottom_half)->call(1);
     }

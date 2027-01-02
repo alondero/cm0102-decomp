@@ -285,10 +285,10 @@ CompetitionStatsBase::~CompetitionStatsBase()
             record_history_file = 0;
         }
     }
-    totals = self->field_0;
+    totals = self->history_entries;
     if (totals != 0) {
         free_memory((s32)totals);
-        self->field_0 = 0;
+        self->history_entries = 0;
     }
     competition_stats_count--;
     ((T *)&self->field_38a)->do_nothing();
@@ -315,7 +315,7 @@ namespace here {
 }
 void before() {}
 
-u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32 value, s32 value_2)
+u32 CompStats::add_match_to_stats(MatchSummary *match, MatchAttendance *match_info, s32 value, s32 value_2)
 {
     struct Frame {
         u8 unused[4];
@@ -379,7 +379,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
     s32 minutes_played_2;
     s32 minutes_in_match;
     s8 minute_came_on;
-    MatchScreens *match_screens;
+    PlayerMatchStats *match_screens;
     s32 minute_left_pitch;
     s8 minute_went_off;
     s8 minutes_played_3;
@@ -575,7 +575,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
     side = 0;
     while (side < 2) {
         if (side == 0) {
-            club_5 = match->field_1c;
+            club_5 = match->home_club;
         } else {
             club_5 = match->field_20;
         }
@@ -590,7 +590,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
         match_venue = *(s8 *)((u8 *)&held0t1f + 16);
         if (match_venue == 1) {
             record->field_5++;
-            record->field_6 += match_info->field_34;
+            record->field_6 += match_info->attendance;
             count_6 = (s8 *)((s32)record + 19);
             do {
                 *count_6 = count_6[-1];
@@ -598,20 +598,20 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
             } while ((s32)count_6 - (s32)record - 15 > 0);
             record->field_f = match_result_kind;
             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
-                home_high_attendance = match_info->field_34;
+                home_high_attendance = match_info->attendance;
                 if (home_high_attendance > 0) {
-                    season_high_attendance = self->field_2b4;
+                    season_high_attendance = self->season_high_attendance;
                     if (season_high_attendance == -1 || home_high_attendance > season_high_attendance) {
-                        self->field_2b4 = home_high_attendance;
+                        self->season_high_attendance = home_high_attendance;
                         match_record_10 = (MatchRecordSummary *)((s32)self + 696);
                         ((ClubRecords2 *)match_record_10)->copy_date((Date *)&held0t1f);
                         value_182 = *(s16 *)((u8 *)&held0t1f + 12);
                         value_181 = *(s16 *)((u8 *)&held0t1f + 14);
-                        match_record_10->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                        match_record_10->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                         venue_6 = *(s8 *)((u8 *)&held0t1f + 16);
-                        match_record_10->field_c = value_182;
+                        match_record_10->stage_name_id = value_182;
                         club_id_6 = *(s32 *)((u8 *)&held0t1f + 17);
-                        match_record_10->field_e = value_181;
+                        match_record_10->round_name_id = value_181;
                         opponent_club_6 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                         match_record_10->venue = venue_6;
                         goals_for_6 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -621,36 +621,36 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         value_174 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                         match_record_10->goals_for = goals_for_6;
                         match_record_10->goals_against = goals_against_6;
-                        match_record_10->field_1b = value_174;
-                        all_time_high_attendance = self->field_4b;
-                        if (all_time_high_attendance == -1 || match_info->field_34 > all_time_high_attendance) {
+                        match_record_10->match_report_index = value_174;
+                        all_time_high_attendance = self->all_time_high_attendance;
+                        if (all_time_high_attendance == -1 || match_info->attendance > all_time_high_attendance) {
                             if (self->season_count >= 3 && has_club_league_table(self->comp->competition->id) != 0) {
                                 self->field_51e = 1;
                                 self->has_new_record = 1;
                             }
-                            self->field_4b = self->field_2b4;
+                            self->all_time_high_attendance = self->season_high_attendance;
                             ((ClubRecords2 *)((s32)self + 79))->copy_match_record((ClubRecords2 *)((s32)self + 696));
                         }
                     }
                 }
             }
             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
-                home_low_attendance = match_info->field_34;
+                home_low_attendance = match_info->attendance;
                 if (home_low_attendance > 0) {
-                    season_low_attendance = self->field_2d7;
+                    season_low_attendance = self->season_low_attendance;
                     if (season_low_attendance != -1 && home_low_attendance >= season_low_attendance) {
                         goto go_on_2;
                     }
-                    self->field_2d7 = home_low_attendance;
+                    self->season_low_attendance = home_low_attendance;
                     match_record_9 = (MatchRecordSummary *)((s32)self + 731);
                     ((ClubRecords2 *)match_record_9)->copy_date((Date *)&held0t1f);
                     value_170 = *(s16 *)((u8 *)&held0t1f + 12);
                     home_low_stage_id = *(s16 *)((u8 *)&held0t1f + 14);
-                    match_record_9->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                    match_record_9->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                     venue_5 = *(s8 *)((u8 *)&held0t1f + 16);
-                    match_record_9->field_c = value_170;
+                    match_record_9->stage_name_id = value_170;
                     club_id_5 = *(s32 *)((u8 *)&held0t1f + 17);
-                    match_record_9->field_e = home_low_stage_id;
+                    match_record_9->round_name_id = home_low_stage_id;
                     opponent_club_5 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                     match_record_9->venue = venue_5;
                     goals_for_5 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -660,9 +660,9 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     value_162 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                     match_record_9->goals_for = goals_for_5;
                     match_record_9->goals_against = goals_against_5;
-                    match_record_9->field_1b = value_162;
+                    match_record_9->match_report_index = value_162;
                     all_time_low_attendance = self->field_6e;
-                    if (all_time_low_attendance != -1 && match_info->field_34 >= all_time_low_attendance) {
+                    if (all_time_low_attendance != -1 && match_info->attendance >= all_time_low_attendance) {
                         goto go_on_2;
                     }
                     if (!(self->season_count < 3 || has_club_league_table(self->comp->competition->id) == 0)) {
@@ -678,20 +678,20 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
         } else if (match_venue == 3) {
             if (side == 0) {
                 if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
-                    neutral_high_attendance = match_info->field_34;
+                    neutral_high_attendance = match_info->attendance;
                     if (neutral_high_attendance > 0) {
-                        neutral_season_high_attendance = self->field_2b4;
+                        neutral_season_high_attendance = self->season_high_attendance;
                         if (neutral_season_high_attendance == -1 || neutral_high_attendance > neutral_season_high_attendance) {
                             match_record_8 = (MatchRecordSummary *)((s32)self + 696);
-                            self->field_2b4 = neutral_high_attendance;
+                            self->season_high_attendance = neutral_high_attendance;
                             ((ClubRecords2 *)match_record_8)->copy_date((Date *)&held0t1f);
                             value_158 = *(s16 *)((u8 *)&held0t1f + 12);
                             value_157 = *(s16 *)((u8 *)&held0t1f + 14);
-                            match_record_8->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                            match_record_8->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                             venue_3 = *(s8 *)((u8 *)&held0t1f + 16);
-                            match_record_8->field_c = value_158;
+                            match_record_8->stage_name_id = value_158;
                             club_id_4 = *(s32 *)((u8 *)&held0t1f + 17);
-                            match_record_8->field_e = value_157;
+                            match_record_8->round_name_id = value_157;
                             opponent_club_4 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                             match_record_8->venue = venue_3;
                             goals_for_4 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -701,36 +701,36 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             value_150 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                             match_record_8->goals_for = goals_for_4;
                             match_record_8->goals_against = goals_against_4;
-                            match_record_8->field_1b = value_150;
-                            neutral_all_time_high_attendance = self->field_4b;
-                            if (neutral_all_time_high_attendance == -1 || match_info->field_34 > neutral_all_time_high_attendance) {
+                            match_record_8->match_report_index = value_150;
+                            neutral_all_time_high_attendance = self->all_time_high_attendance;
+                            if (neutral_all_time_high_attendance == -1 || match_info->attendance > neutral_all_time_high_attendance) {
                                 if (self->season_count >= 3 && has_club_league_table(self->comp->competition->id) != 0) {
                                     self->field_51e = 1;
                                     self->has_new_record = 1;
                                 }
-                                self->field_4b = self->field_2b4;
+                                self->all_time_high_attendance = self->season_high_attendance;
                                 ((ClubRecords2 *)((s32)self + 79))->copy_match_record((ClubRecords2 *)((s32)self + 696));
                             }
                         }
                     }
                 }
                 if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
-                    neutral_low_attendance = match_info->field_34;
+                    neutral_low_attendance = match_info->attendance;
                     if (neutral_low_attendance > 0) {
-                        neutral_season_low_attendance = self->field_2d7;
+                        neutral_season_low_attendance = self->season_low_attendance;
                         if (neutral_season_low_attendance != -1 && neutral_low_attendance >= neutral_season_low_attendance) {
                             goto go_on_2;
                         }
                         match_record_7 = (MatchRecordSummary *)((s32)self + 731);
-                        self->field_2d7 = neutral_low_attendance;
+                        self->season_low_attendance = neutral_low_attendance;
                         ((ClubRecords2 *)match_record_7)->copy_date((Date *)&held0t1f);
                         value_146 = *(s16 *)((u8 *)&held0t1f + 12);
                         value_145 = *(s16 *)((u8 *)&held0t1f + 14);
-                        match_record_7->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                        match_record_7->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                         venue_2 = *(s8 *)((u8 *)&held0t1f + 16);
-                        match_record_7->field_c = value_146;
+                        match_record_7->stage_name_id = value_146;
                         club_id_2 = *(s32 *)((u8 *)&held0t1f + 17);
-                        match_record_7->field_e = value_145;
+                        match_record_7->round_name_id = value_145;
                         opponent_club_3 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                         match_record_7->venue = venue_2;
                         goals_for_3 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -740,9 +740,9 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         value_138 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                         match_record_7->goals_for = goals_for_3;
                         match_record_7->goals_against = goals_against_3;
-                        match_record_7->field_1b = value_138;
+                        match_record_7->match_report_index = value_138;
                         neutral_all_time_low_attendance = self->field_6e;
-                        if (neutral_all_time_low_attendance != -1 && match_info->field_34 >= neutral_all_time_low_attendance) {
+                        if (neutral_all_time_low_attendance != -1 && match_info->attendance >= neutral_all_time_low_attendance) {
                             goto go_on_2;
                         }
                         if (!(self->season_count < 3 || has_club_league_table(self->comp->competition->id) == 0)) {
@@ -769,7 +769,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
             }
             goto go_on_2;
         }
-        self->field_6e = self->field_2d7;
+        self->field_6e = self->season_low_attendance;
         ((ClubRecords2 *)((s32)self + 114))->copy_match_record((ClubRecords2 *)((s32)self + 731));
         go_on_2:;
         count_4 = (s8 *)((s32)record + 14);
@@ -809,21 +809,21 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     ((ClubRecords2 *)((s32)self + 155))->copy_match_record((ClubRecords2 *)stat_record);
                 }
             }
-            win_run = record->field_19 += 1;
+            win_run = record->win_run += 1;
             if (win_run == 1) {
                 ((ClubRecords2 *)&record->field_1d)->copy_date(&game_date);
             }
             ((ClubRecords2 *)((s32)record + 37))->copy_date(&game_date);
             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                 season_win_run_record = self->field_342;
-                if (season_win_run_record == -1 || record->field_19 > season_win_run_record) {
-                    self->field_342 = record->field_19;
+                if (season_win_run_record == -1 || record->win_run > season_win_run_record) {
+                    self->field_342 = record->win_run;
                     ((ClubRecords2 *)((s32)self + 838))->copy_date((Date *)&record->field_1d);
                     ((ClubRecords2 *)((s32)self + 846))->copy_date((Date *)((s32)record + 37));
                     self->field_356 = club_5->id;
                     all_time_win_run_record = self->field_d9;
-                    if (all_time_win_run_record == -1 || record->field_19 > all_time_win_run_record) {
-                        if (record->field_19 >= 12) {
+                    if (all_time_win_run_record == -1 || record->win_run > all_time_win_run_record) {
+                        if (record->win_run >= 12) {
                             *(Words2 *)(s32)frame.text = *(Words2 *)((s32)self + 221);
                             win_run_record_date_word = *(s32 *)frame.text;
                             if (*(s16 *)&frame.text[2] != record->field_1f || (s16)win_run_record_date_word != record->field_1d || club_5->id != self->field_ed) {
@@ -839,10 +839,10 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                 }
             }
             division_2 = club_5->division;
-            if (division_2 != 0 && (s32)match->field_14 == (s32)division_2) {
+            if (division_2 != 0 && (s32)match->competition == (s32)division_2) {
                 nation_2 = club_5->nation;
                 if (nation_2 != 0 && nation_2->league_selected != 0 && club_5->manager != 0) {
-                    ended_winless_run = record->field_55;
+                    ended_winless_run = record->winless_run;
                     if (ended_winless_run > random_below(10) + 10 && record->field_4 >= ended_winless_run && club_5->reputation > random_below(0x2710) && random_below(3) == 0) {
                         person_count_3 = person_count;
                         person_3 = persons;
@@ -865,24 +865,24 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     }
                 }
             }
-            record->field_2d = 0;
-            record->field_55 = 0;
+            record->losing_run = 0;
+            record->winless_run = 0;
         } else if (team_goals_for < team_goals_against) {
-            loss_run = record->field_2d += 1;
+            loss_run = record->losing_run += 1;
             if (loss_run == 1) {
                 ((ClubRecords2 *)&record->field_31)->copy_date(&game_date);
             }
             ((ClubRecords2 *)((s32)record + 57))->copy_date(&game_date);
             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                 season_loss_run_record = self->field_35a;
-                if (season_loss_run_record == -1 || record->field_2d > season_loss_run_record) {
-                    self->field_35a = record->field_2d;
+                if (season_loss_run_record == -1 || record->losing_run > season_loss_run_record) {
+                    self->field_35a = record->losing_run;
                     ((ClubRecords2 *)((s32)self + 862))->copy_date((Date *)&record->field_31);
                     ((ClubRecords2 *)((s32)self + 870))->copy_date((Date *)((s32)record + 57));
                     self->field_36e = club_5->id;
                     all_time_loss_run_record = self->field_f1;
-                    if (all_time_loss_run_record == -1 || record->field_2d > all_time_loss_run_record) {
-                        if (record->field_2d >= 12) {
+                    if (all_time_loss_run_record == -1 || record->losing_run > all_time_loss_run_record) {
+                        if (record->losing_run >= 12) {
                             *(Words2 *)(s32)frame.text_7 = *(Words2 *)((s32)self + 245);
                             loss_run_record_date_word = *(s32 *)frame.text_7;
                             if (*(s16 *)&frame.text_7[2] != record->field_33 || (s16)loss_run_record_date_word != record->field_31 || club_5->id != self->field_105) {
@@ -898,10 +898,10 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                 }
             }
             division = club_5->division;
-            if (division != 0 && (s32)match->field_14 == (s32)division) {
+            if (division != 0 && (s32)match->competition == (s32)division) {
                 nation = club_5->nation;
                 if (nation != 0 && nation->league_selected != 0 && club_5->manager != 0) {
-                    ended_unbeaten_run = record->field_41;
+                    ended_unbeaten_run = record->unbeaten_run;
                     if (ended_unbeaten_run > random_below(10) + 10 && record->field_4 >= ended_unbeaten_run && club_5->reputation > random_below(0x2710) && random_below(3) == 0) {
                         person_count_2 = person_count;
                         person_2 = persons;
@@ -924,8 +924,8 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     }
                 }
             }
-            record->field_19 = 0;
-            record->field_41 = 0;
+            record->win_run = 0;
+            record->unbeaten_run = 0;
         } else {
             goto go_on_3;
         }
@@ -934,21 +934,21 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
         } else {
             go_on_3:;
             has_new_record_2 = 1;
-            unbeaten_run = record->field_41 += 1;
+            unbeaten_run = record->unbeaten_run += 1;
             if (unbeaten_run == 1) {
                 ((ClubRecords2 *)&record->field_45)->copy_date(&game_date);
             }
             ((ClubRecords2 *)((s32)record + 77))->copy_date(&game_date);
             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                 season_unbeaten_run_record = self->field_372;
-                if (season_unbeaten_run_record == -1 || record->field_41 > season_unbeaten_run_record) {
-                    self->field_372 = record->field_41;
+                if (season_unbeaten_run_record == -1 || record->unbeaten_run > season_unbeaten_run_record) {
+                    self->field_372 = record->unbeaten_run;
                     ((ClubRecords2 *)((s32)self + 886))->copy_date((Date *)&record->field_45);
                     ((ClubRecords2 *)((s32)self + 894))->copy_date((Date *)((s32)record + 77));
                     self->field_386 = club_5->id;
                     all_time_unbeaten_run_record = self->field_109;
-                    if (all_time_unbeaten_run_record == -1 || record->field_41 > all_time_unbeaten_run_record) {
-                        if (record->field_41 >= 24) {
+                    if (all_time_unbeaten_run_record == -1 || record->unbeaten_run > all_time_unbeaten_run_record) {
+                        if (record->unbeaten_run >= 24) {
                             *(Words2 *)(s32)frame.text_2 = *(Words2 *)((s32)self + 269);
                             unbeaten_run_record_date_word = *(s32 *)frame.text_2;
                             if (*(s16 *)&frame.text_2[2] != record->field_47 || (s16)unbeaten_run_record_date_word != record->field_45 || club_5->id != self->field_11d) {
@@ -963,24 +963,24 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     }
                 }
             }
-            record->field_2d = 0;
+            record->losing_run = 0;
         }
         if (*(s8 *)((u8 *)&held0t1f + 25) <= *(s8 *)((u8 *)&held0t1f + 26)) {
-            winless_run = record->field_55 += 1;
+            winless_run = record->winless_run += 1;
             if (winless_run == has_new_record_2) {
                 ((ClubRecords2 *)&record->field_59)->copy_date(&game_date);
             }
             ((ClubRecords2 *)((s32)record + 97))->copy_date(&game_date);
             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                 season_winless_run_record = self->field_38a;
-                if (season_winless_run_record == -1 || record->field_55 > season_winless_run_record) {
-                    self->field_38a = record->field_55;
+                if (season_winless_run_record == -1 || record->winless_run > season_winless_run_record) {
+                    self->field_38a = record->winless_run;
                     ((ClubRecords2 *)((s32)self + 910))->copy_date((Date *)&record->field_59);
                     ((ClubRecords2 *)((s32)self + 918))->copy_date((Date *)((s32)record + 97));
                     self->field_39e = club_5->id;
                     all_time_winless_run_record = self->field_121;
-                    if (all_time_winless_run_record == -1 || record->field_55 > all_time_winless_run_record) {
-                        if (record->field_55 >= 24) {
+                    if (all_time_winless_run_record == -1 || record->winless_run > all_time_winless_run_record) {
+                        if (record->winless_run >= 24) {
                             *(Words2 *)(s32)frame.text_6 = *(Words2 *)((s32)self + 293);
                             winless_run_record_date_word = *(s32 *)frame.text_6;
                             if (*(s16 *)&frame.text_6[2] != record->field_5b || (s16)winless_run_record_date_word != record->field_59 || club_5->id != self->field_135) {
@@ -995,7 +995,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     }
                 }
             }
-            record->field_19 = 0;
+            record->win_run = 0;
         }
         club_points = value;
         if (side != 0) {
@@ -1041,7 +1041,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             }
                         }
                         *(s32 *)&self->field_33 = *(s32 *)&self->field_29c;
-                        self->field_37 = *(s32 *)((s32)self + 672);
+                        self->record_count = *(s32 *)((s32)self + 672);
                         *(s16 *)((s32)self + 57) = self->comp->year;
                     }
                 }
@@ -1066,7 +1066,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             }
                         }
                         self->field_3b = *(s32 *)&self->field_2a4;
-                        self->field_3f = *(s32 *)((s32)self + 680);
+                        self->file_version = *(s32 *)((s32)self + 680);
                         *(s16 *)((s32)self + 65) = self->comp->year;
                     }
                 }
@@ -1089,7 +1089,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                     if (club_5 == 0) {
                         fine_level = 0;
                     } else {
-                        fine_level = (s8)(manager_manager_4->club_records[club_5->id].field_40 * 32) >> 5;
+                        fine_level = (s8)(manager_manager_4->club_records[club_5->id].discipline_counters * 32) >> 5;
                     }
                     club_finances = (Finance2 *)finance->get_club_finances(club_5);
                     if (fine_level == 0) {
@@ -1122,7 +1122,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                                 text_8 = (char *)manager_manager_2->club_records;
                                 club_offset = club_5->id * 73;
                                 board_standing_byte_address = club_offset + (s32)text_8 + 64;
-                                board_standing_byte = ((ClubBoardStanding *)(club_offset + (s32)text_8))->field_40;
+                                board_standing_byte = ((ClubBoardStanding *)(club_offset + (s32)text_8))->discipline_counters;
                                 reread_fine_level = (s8)(board_standing_byte * 32) >> 5;
                                 if (reread_fine_level < 4) {
                                     *(s8 *)board_standing_byte_address = (reread_fine_level + 1 ^ board_standing_byte) & 7 ^ board_standing_byte;
@@ -1141,7 +1141,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         text_9 = (char *)manager_manager_3->club_records;
                         club_offset_2 = club_5->id * 73;
                         board_standing_byte_address = club_offset_2 + (s32)text_9 + 64;
-                        board_standing_byte = ((ClubBoardStanding *)(club_offset_2 + (s32)text_9))->field_40;
+                        board_standing_byte = ((ClubBoardStanding *)(club_offset_2 + (s32)text_9))->discipline_counters;
                         reread_fine_level = (s8)(board_standing_byte * 32) >> 5;
                         if (reread_fine_level < 4) {
                             *(s8 *)board_standing_byte_address = (reread_fine_level + 1 ^ board_standing_byte) & 7 ^ board_standing_byte;
@@ -1181,11 +1181,11 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
             ((ClubRecords2 *)match_record_5)->copy_date((Date *)&held0t1f);
             value_78 = *(s16 *)((u8 *)&held0t1f + 12);
             value_77 = *(s16 *)((u8 *)&held0t1f + 14);
-            match_record_5->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+            match_record_5->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
             venue_9 = *(s8 *)((u8 *)&held0t1f + 16);
-            match_record_5->field_c = value_78;
+            match_record_5->stage_name_id = value_78;
             club_id_13 = *(s32 *)((u8 *)&held0t1f + 17);
-            match_record_5->field_e = value_77;
+            match_record_5->round_name_id = value_77;
             opponent_club_9 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
             match_record_5->venue = venue_9;
             goals_for_9 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -1195,7 +1195,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
             value_71 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
             match_record_5->goals_for = goals_for_9;
             match_record_5->goals_against = goals_against_9;
-            match_record_5->field_1b = value_71;
+            match_record_5->match_report_index = value_71;
             if (self->field_c2 == -1 || is_higher_scoring((u32)&held0t1f, (s32)self + 186) != 0) {
                 if (*(s8 *)((u8 *)&held0t1f + 26) + *(s8 *)((u8 *)&held0t1f + 25) >= 10) {
                     self->field_52e = 1;
@@ -1203,21 +1203,21 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                 }
                 match_record_6 = (MatchRecordSummary *)((s32)self + 186);
                 ((ClubRecords2 *)match_record_6)->copy_date((Date *)match_record_5);
-                match_record_6->field_8 = match_record_5->field_8;
-                match_record_6->field_c = match_record_5->field_c;
-                match_record_6->field_e = match_record_5->field_e;
+                match_record_6->competition_id = match_record_5->competition_id;
+                match_record_6->stage_name_id = match_record_5->stage_name_id;
+                match_record_6->round_name_id = match_record_5->round_name_id;
                 match_record_6->venue = match_record_5->venue;
                 match_record_6->club_id = match_record_5->club_id;
                 match_record_6->opponent_club = match_record_5->opponent_club;
                 match_record_6->goals_for = match_record_5->goals_for;
                 match_record_6->goals_against = match_record_5->goals_against;
-                match_record_6->field_1b = match_record_5->field_1b;
+                match_record_6->match_report_index = match_record_5->match_report_index;
             }
         }
         count = 0;
         while (count < 20) {
             entry_offset = side_offset + count * 73;
-            match_screens = (MatchScreens *)(entry_offset + (s32)match_info + 400);
+            match_screens = (PlayerMatchStats *)(entry_offset + (s32)match_info + 400);
             person_index = *(s32 *)(entry_offset + (s32)match_info + 400);
             if (person_index != -1) {
                 club_id = match_screens->club_id;
@@ -1235,19 +1235,19 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         if (count > 10) {
                             player_record->substitute_appearances++;
                         }
-                        player_match_goals = match_screens->field_21;
+                        player_match_goals = match_screens->goals;
                         if (player_match_goals != 0) {
-                            player_record->field_e += player_match_goals;
+                            player_record->goals += player_match_goals;
                             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                                 season_player_goals_record = self->field_3a2;
-                                if (season_player_goals_record == -1 || player_record->field_e > season_player_goals_record) {
-                                    self->field_3a2 = player_record->field_e;
+                                if (season_player_goals_record == -1 || player_record->goals > season_player_goals_record) {
+                                    self->field_3a2 = player_record->goals;
                                     fill_person_record((Person *)person, &self->field_3a3);
                                     club_id_12 = club_5->id;
                                     self->field_3bf = 0;
                                     self->field_3bb = club_id_12;
                                     all_time_player_goals_record = self->field_139;
-                                    if (all_time_player_goals_record == -1 || player_record->field_e > all_time_player_goals_record) {
+                                    if (all_time_player_goals_record == -1 || player_record->goals > all_time_player_goals_record) {
                                         if (self->season_count >= 3 && (self->field_146 != *person || *(u16 *)&self->field_156 != self->comp->year) && has_club_league_table(self->comp->competition->id) != 0) {
                                             self->field_542 = 1;
                                             self->has_new_record = 1;
@@ -1266,18 +1266,18 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             }
                             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                                 season_match_goals_record = self->field_3c1;
-                                if (season_match_goals_record == -1 || (u8)match_screens->field_21 > season_match_goals_record) {
-                                    self->field_3c1 = match_screens->field_21;
+                                if (season_match_goals_record == -1 || (u8)match_screens->goals > season_match_goals_record) {
+                                    self->field_3c1 = match_screens->goals;
                                     fill_person_record((Person *)person, &self->field_3c2);
                                     match_record_4 = (MatchRecordSummary *)((s32)self + 986);
                                     ((ClubRecords2 *)match_record_4)->copy_date((Date *)&held0t1f);
                                     value_63 = *(s16 *)((u8 *)&held0t1f + 12);
                                     value_62 = *(s16 *)((u8 *)&held0t1f + 14);
-                                    match_record_4->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                                    match_record_4->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                                     venue_8 = *(s8 *)((u8 *)&held0t1f + 16);
-                                    match_record_4->field_c = value_63;
+                                    match_record_4->stage_name_id = value_63;
                                     club_id_11 = *(s32 *)((u8 *)&held0t1f + 17);
-                                    match_record_4->field_e = value_62;
+                                    match_record_4->round_name_id = value_62;
                                     opponent_club_8 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                                     match_record_4->venue = venue_8;
                                     goals_for_8 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -1287,10 +1287,10 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                                     value_55 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                                     match_record_4->goals_for = goals_for_8;
                                     match_record_4->goals_against = goals_against_8;
-                                    match_record_4->field_1b = value_55;
+                                    match_record_4->match_report_index = value_55;
                                     all_time_match_goals_record = self->field_158;
-                                    if (all_time_match_goals_record == -1 || (u8)match_screens->field_21 > all_time_match_goals_record) {
-                                        if ((u8)match_screens->field_21 >= 5) {
+                                    if (all_time_match_goals_record == -1 || (u8)match_screens->goals > all_time_match_goals_record) {
+                                        if ((u8)match_screens->goals >= 5) {
                                             self->field_546 = 1;
                                             self->has_new_record = 1;
                                         }
@@ -1305,22 +1305,22 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                                 }
                             }
                         }
-                        player_record->field_f += match_screens->field_22;
-                        player_record->field_10 += match_screens->field_23;
-                        player_record->field_11 += match_screens->field_24;
-                        value_53 = match_screens->field_27;
+                        player_record->field_f += match_screens->goals_conceded;
+                        player_record->field_10 += match_screens->penalties_taken;
+                        player_record->field_11 += match_screens->penalties_scored;
+                        value_53 = match_screens->assists;
                         if (value_53 != 0) {
-                            player_record->field_12 += value_53;
+                            player_record->assists += value_53;
                             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                                 value_52 = self->field_3f9;
-                                if (value_52 == -1 || player_record->field_12 > value_52) {
-                                    self->field_3f9 = player_record->field_12;
+                                if (value_52 == -1 || player_record->assists > value_52) {
+                                    self->field_3f9 = player_record->assists;
                                     fill_person_record((Person *)person, &self->field_3fa);
                                     club_id_10 = club_5->id;
                                     self->field_416 = 0;
                                     self->field_412 = club_id_10;
                                     value_50 = self->field_190;
-                                    if (value_50 == -1 || player_record->field_12 > value_50) {
+                                    if (value_50 == -1 || player_record->assists > value_50) {
                                         if (self->season_count >= 3 && (self->field_19d != *person || *(u16 *)&self->field_1ad != self->comp->year) && has_club_league_table(self->comp->competition->id) != 0) {
                                             self->field_54a = 1;
                                             self->has_new_record = 1;
@@ -1351,23 +1351,23 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         } else if (*(s8 *)((u8 *)&held0t1f + 25) < *(s8 *)((u8 *)&held0t1f + 26)) {
                             player_record->field_16++;
                         }
-                        player_match_yellow_cards = match_screens->field_2c;
-                        if (player_match_yellow_cards != 0 || match_screens->field_2d != 0) {
-                            player_yellow_cards = player_record->field_17 += player_match_yellow_cards;
-                            player_red_cards = player_record->field_18 += match_screens->field_2d;
+                        player_match_yellow_cards = match_screens->yellow_cards;
+                        if (player_match_yellow_cards != 0 || match_screens->red_cards != 0) {
+                            player_yellow_cards = player_record->yellow_cards += player_match_yellow_cards;
+                            player_red_cards = player_record->red_cards += match_screens->red_cards;
                             player_disciplinary_points = player_red_cards * 3 + player_yellow_cards;
                             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                                 season_player_yellows_record = self->field_45a;
                                 if (season_player_yellows_record == -1 || player_disciplinary_points > self->field_45b * 3 + season_player_yellows_record) {
-                                    self->field_45a = player_record->field_17;
-                                    self->field_45b = player_record->field_18;
+                                    self->field_45a = player_record->yellow_cards;
+                                    self->field_45b = player_record->red_cards;
                                     fill_person_record((Person *)person, &self->field_45c);
                                     club_id_9 = club_5->id;
                                     self->field_478 = 0;
                                     self->field_474 = club_id_9;
                                     all_time_player_yellows_record = self->field_1f1;
                                     if (all_time_player_yellows_record == -1 || player_disciplinary_points > self->field_1f2 * 3 + all_time_player_yellows_record) {
-                                        if (self->season_count >= 3 && player_record->field_17 >= 2 && player_record->field_18 >= 2 && (self->field_1ff != *person || *(u16 *)&self->field_20f != self->comp->year) && has_club_league_table(self->comp->competition->id) != 0) {
+                                        if (self->season_count >= 3 && player_record->yellow_cards >= 2 && player_record->red_cards >= 2 && (self->field_1ff != *person || *(u16 *)&self->field_20f != self->comp->year) && has_club_league_table(self->comp->competition->id) != 0) {
                                             self->field_556 = 1;
                                             self->has_new_record = 1;
                                         }
@@ -1386,17 +1386,17 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             }
                         }
                         if (match_screens->club_id == match_info->field_3c) {
-                            player_record->field_19++;
+                            player_record->man_of_match_awards++;
                             if (friendly_manager->is_any_friendly_competition(self->comp->competition) == 0) {
                                 value_40 = self->field_43b;
-                                if (value_40 == -1 || player_record->field_19 > value_40) {
-                                    self->field_43b = player_record->field_19;
+                                if (value_40 == -1 || player_record->man_of_match_awards > value_40) {
+                                    self->field_43b = player_record->man_of_match_awards;
                                     fill_person_record((Person *)person, &self->field_43c);
                                     club_id_8 = club_5->id;
                                     self->field_458 = 0;
                                     self->field_454 = club_id_8;
                                     value_38 = self->field_1d2;
-                                    if (value_38 == -1 || player_record->field_19 > value_38) {
+                                    if (value_38 == -1 || player_record->man_of_match_awards > value_38) {
                                         if (self->season_count >= 3 && (self->field_1df != *person || *(u16 *)&self->field_1ef != self->comp->year) && has_club_league_table(self->comp->competition->id) != 0) {
                                             self->field_552 = 1;
                                             self->has_new_record = 1;
@@ -1416,12 +1416,12 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                         }
                         player_record->total_match_rating += match_screens->match_rating;
                         if (match_info->field_4c == 0) {
-                            player_record->field_1d += (u8)match_screens->field_3e;
-                            player_record->field_1f += (u8)match_screens->field_3f;
-                            player_record->field_21 += (u8)match_screens->field_42;
-                            player_record->field_23 += (u8)match_screens->field_28;
-                            player_record->field_25 += (u8)match_screens->field_25;
-                            player_record->field_27 += (u8)match_screens->field_26;
+                            player_record->passes_attempted += (u8)match_screens->passes_attempted;
+                            player_record->field_1f += (u8)match_screens->passes_completed;
+                            player_record->field_21 += (u8)match_screens->tackles;
+                            player_record->field_23 += (u8)match_screens->dribbles;
+                            player_record->shots += (u8)match_screens->shots;
+                            player_record->field_27 += (u8)match_screens->shots_on_target;
                             if (count < 11) {
                                 minutes_played_4 = match_screens->minutes_played;
                                 if (minutes_played_4 > -1) {
@@ -1471,11 +1471,11 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             ((ClubRecords2 *)match_record_3)->copy_date((Date *)&held0t1f);
                             value_31 = *(s16 *)((u8 *)&held0t1f + 12);
                             value_30 = *(s16 *)((u8 *)&held0t1f + 14);
-                            match_record_3->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                            match_record_3->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                             venue_7 = *(s8 *)((u8 *)&held0t1f + 16);
-                            match_record_3->field_c = value_31;
+                            match_record_3->stage_name_id = value_31;
                             club_id_7 = *(s32 *)((u8 *)&held0t1f + 17);
-                            match_record_3->field_e = value_30;
+                            match_record_3->round_name_id = value_30;
                             opponent_club_7 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                             match_record_3->venue = venue_7;
                             goals_for_7 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -1485,7 +1485,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             value_23 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                             match_record_3->goals_for = goals_for_7;
                             match_record_3->goals_against = goals_against_7;
-                            match_record_3->field_1b = value_23;
+                            match_record_3->match_report_index = value_23;
                             if (self->field_239 != -1) {
                                 Date date_4 = ((T *)((s32)self + 561))->get_span_between_dates((s32)self->field_211, (s32)self->field_215);
                                 date_7 = (u32)&date_4;
@@ -1503,9 +1503,9 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             club_records2_2 = (ClubRecords2 *)&self->field_211;
                             club_records2_2->copy_date((Date *)club_record);
                             club_records2_2->person_id = (Club *)club_record[2];
-                            club_records2_2->field_c = (Club *)club_record[3];
-                            club_records2_2->field_10 = (Club *)club_record[4];
-                            club_records2_2->field_14 = (Club *)club_record[5];
+                            club_records2_2->record_club = (Club *)club_record[3];
+                            club_records2_2->home_club = (Club *)club_record[4];
+                            club_records2_2->away_club = (Club *)club_record[5];
                             ((ClubRecords2 *)&club_records2_2->matches)->copy_date((Date *)(club_record + 6));
                             ((ClubRecords2 *)((s32)club_records2_2 + 32))->copy_match_record((ClubRecords2 *)(club_record + 8));
                         }
@@ -1530,11 +1530,11 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             ((ClubRecords2 *)match_record_2)->copy_date((Date *)&held0t1f);
                             value_18 = *(s16 *)((u8 *)&held0t1f + 12);
                             value_17 = *(s16 *)((u8 *)&held0t1f + 14);
-                            match_record_2->field_8 = *(s32 *)((u8 *)&held0t1f + 8);
+                            match_record_2->competition_id = *(s32 *)((u8 *)&held0t1f + 8);
                             venue_4 = *(s8 *)((u8 *)&held0t1f + 16);
-                            match_record_2->field_c = value_18;
+                            match_record_2->stage_name_id = value_18;
                             club_id_3 = *(s32 *)((u8 *)&held0t1f + 17);
-                            match_record_2->field_e = value_17;
+                            match_record_2->round_name_id = value_17;
                             opponent_club_2 = (Club *)*(s32 *)((u8 *)&held0t1f + 21);
                             match_record_2->venue = venue_4;
                             goals_for_2 = *(s8 *)((u8 *)&held0t1f + 25);
@@ -1544,7 +1544,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             value_10 = (Club *)*(s32 *)((u8 *)&held0t1f + 27);
                             match_record_2->goals_for = goals_for_2;
                             match_record_2->goals_against = goals_against_2;
-                            match_record_2->field_1b = value_10;
+                            match_record_2->match_report_index = value_10;
                             if (self->field_278 != -1) {
                                 Date o_frame_1c0 = ((T *)((s32)self + 624))->get_span_between_dates((s32)self->field_250, (s32)self->field_254);
                                 o_frame_1c0_2 = (u32)&o_frame_1c0;
@@ -1563,22 +1563,22 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
                             club_records2 = (ClubRecords2 *)&self->field_250;
                             club_records2->copy_date((Date *)pointer);
                             club_records2->person_id = (Club *)pointer[2];
-                            club_records2->field_c = (Club *)pointer[3];
-                            club_records2->field_10 = (Club *)pointer[4];
-                            club_records2->field_14 = (Club *)pointer[5];
+                            club_records2->record_club = (Club *)pointer[3];
+                            club_records2->home_club = (Club *)pointer[4];
+                            club_records2->away_club = (Club *)pointer[5];
                             ((ClubRecords2 *)&club_records2->matches)->copy_date((Date *)(pointer + 6));
                             match_summary = (MatchRecordSummary *)(pointer + 8);
                             match_record = (MatchRecordSummary *)((s32)club_records2 + 32);
                             ((ClubRecords2 *)match_record)->copy_date((Date *)match_summary);
-                            match_record->field_8 = match_summary->field_8;
-                            match_record->field_c = match_summary->field_c;
-                            match_record->field_e = match_summary->field_e;
+                            match_record->competition_id = match_summary->competition_id;
+                            match_record->stage_name_id = match_summary->stage_name_id;
+                            match_record->round_name_id = match_summary->round_name_id;
                             match_record->venue = match_summary->venue;
                             match_record->club_id = match_summary->club_id;
                             match_record->opponent_club = match_summary->opponent_club;
                             match_record->goals_for = match_summary->goals_for;
                             match_record->goals_against = match_summary->goals_against;
-                            match_record->field_1b = match_summary->field_1b;
+                            match_record->match_report_index = match_summary->match_report_index;
                         }
                     }
                 }
@@ -1587,7 +1587,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, Block145 *match_info, s32
         }
         side++;
     }
-    self->field_2fa = -1;
+    self->season_average_attendance = -1;
     *(s32 *)&self->best_rating = -0x40800000;
     if (match_info->field_130 != 0) {
         self->add_match_team_totals((s32)match_info);
@@ -1611,23 +1611,23 @@ u32 CompStats::update_season_end_records()
         this->field_50a = 1;
         this->has_new_record = 1;
     }
-    if (friendly_manager->is_any_friendly_competition(this->comp->competition) == 0 && this->comp->field_42 != 4) {
-        if (this->field_2fa == -1 && this->club_records != 0) {
+    if (friendly_manager->is_any_friendly_competition(this->comp->competition) == 0 && this->comp->team_label_kind != 4) {
+        if (this->season_average_attendance == -1 && this->club_records != 0) {
             if (this->club_sort_stat != 2) {
                 this->club_sort_stat = 2;
                 sorting_stats = this;
                 here::sort_array((s32)this->club_records, this->club_record_count, 118, (u32)compare_club_records);
             }
             Block129 *records = (Block129 *)this->club_records;
-            this->field_2fa = (s32)get_club_record_stat(records, 2);
-            this->field_2fe = records->field_0;
+            this->season_average_attendance = (s32)get_club_record_stat(records, 2);
+            this->field_2fe = records->record_value;
             this->field_302 = 0;
         }
-        s32 average = this->field_2fa;
+        s32 average = this->season_average_attendance;
         if (average > -1) {
             s32 best_average = this->field_91;
             if (best_average == -1 || average > best_average) {
-                this->field_91 = this->field_2fa;
+                this->field_91 = this->season_average_attendance;
                 this->field_95 = this->field_2fe;
                 this->field_99 = this->field_302;
                 this->field_99 = this->comp->year;
@@ -1817,22 +1817,22 @@ ClubRecords2 *ClubRecords2::copy_match_record_comp_stats(Date *source)
     char text[8];
     ((T *)this)->copy_date((u32)text, (s32)source);
     this->person_id = (Club *)*(s32 *)(source + 1);
-    this->field_c = (Club *)*(s32 *)((s32)source + 12);
-    this->field_10 = (Club *)*(s32 *)(source + 2);
-    this->field_14 = (Club *)*(s32 *)((s32)source + 20);
+    this->record_club = (Club *)*(s32 *)((s32)source + 12);
+    this->home_club = (Club *)*(s32 *)(source + 2);
+    this->away_club = (Club *)*(s32 *)((s32)source + 20);
     ((T *)&this->matches)->copy_date((u32)text, (s32)(source + 3));
     MatchRecordSummary *source_record = (MatchRecordSummary *)(source + 4);
     MatchRecordSummary *target_record = (MatchRecordSummary *)((s32)this + 32);
     ((T *)target_record)->copy_date((u32)text, (s32)source_record);
-    target_record->field_8 = source_record->field_8;
-    target_record->field_c = source_record->field_c;
-    target_record->field_e = source_record->field_e;
+    target_record->competition_id = source_record->competition_id;
+    target_record->stage_name_id = source_record->stage_name_id;
+    target_record->round_name_id = source_record->round_name_id;
     target_record->venue = source_record->venue;
     target_record->club_id = source_record->club_id;
     target_record->opponent_club = source_record->opponent_club;
     target_record->goals_for = source_record->goals_for;
     target_record->goals_against = source_record->goals_against;
-    target_record->field_1b = source_record->field_1b;
+    target_record->match_report_index = source_record->match_report_index;
     return this;
 }
 
@@ -2485,13 +2485,13 @@ float CompStats::get_player_record_stat(PlayerCompetitionTally *record, s8 stat)
     case 1:
         return (float)record->appearances;
     case 2:
-        return (float)record->field_e;
+        return (float)record->goals;
     case 3:
         return (float)record->field_f;
     case 4:
         return (float)record->field_11;
     case 5:
-        return (float)record->field_12;
+        return (float)record->assists;
     case 6:
         return (float)record->field_13;
     case 7:
@@ -2501,11 +2501,11 @@ float CompStats::get_player_record_stat(PlayerCompetitionTally *record, s8 stat)
     case 9:
         return (float)record->field_16;
     case 10:
-        return (float)record->field_17;
+        return (float)record->yellow_cards;
     case 11:
-        return (float)record->field_18;
+        return (float)record->red_cards;
     case 12:
-        return (float)record->field_19;
+        return (float)record->man_of_match_awards;
     case 17:
         if (&clubs[record->club_id] == 0) {
             REPORT_ERROR(comp_stats_source, 2274);
@@ -2534,8 +2534,8 @@ float CompStats::get_player_record_stat(PlayerCompetitionTally *record, s8 stat)
                 club_record_stat_4 = 0.0f;
             }
         }
-        if ((float)record->minutes_played >= club_record_stat_4 * 35.0f && record->field_1d > 20 && (record->field_1d > 500 || record->field_1d > record->minutes_played / 4)) {
-            return (float)record->field_1f / (float)record->field_1d * 100.0f;
+        if ((float)record->minutes_played >= club_record_stat_4 * 35.0f && record->passes_attempted > 20 && (record->passes_attempted > 500 || record->passes_attempted > record->minutes_played / 4)) {
+            return (float)record->field_1f / (float)record->passes_attempted * 100.0f;
         }
         return 0.0f;
     case 14:
@@ -2582,8 +2582,8 @@ float CompStats::get_player_record_stat(PlayerCompetitionTally *record, s8 stat)
                 club_record_stat = 0.0f;
             }
         }
-        if ((float)record->minutes_played >= club_record_stat * 35.0f && (record->field_25 > 24 || record->field_25 > 4 && record->minutes_played / record->field_25 <= 45 || record->minutes_played > 540 && record->field_25 > 10)) {
-            return (float)record->field_27 / (float)record->field_25 * 100.0f;
+        if ((float)record->minutes_played >= club_record_stat * 35.0f && (record->shots > 24 || record->shots > 4 && record->minutes_played / record->shots <= 45 || record->minutes_played > 540 && record->shots > 10)) {
+            return (float)record->field_27 / (float)record->shots * 100.0f;
         }
         return 0.0f;
     case 18:
@@ -2830,7 +2830,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         print_to_text(out, number_format, record->appearances);
         return 1;
     case 1:
-        print_to_text(out, number_format, record->field_e);
+        print_to_text(out, number_format, record->goals);
         return 1;
     case 2:
         print_to_text(out, number_format, record->field_f);
@@ -2844,7 +2844,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         print_to_text(out, number_format, starts_count);
         return 1;
     case 4:
-        print_to_text(out, number_format, record->field_12);
+        print_to_text(out, number_format, record->assists);
         return 1;
     case 5:
         print_to_text(out, number_format, record->field_13);
@@ -2859,13 +2859,13 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         print_to_text(out, number_format, record->field_16);
         return 1;
     case 9:
-        print_to_text(out, number_format, record->field_17);
+        print_to_text(out, number_format, record->yellow_cards);
         return 1;
     case 10:
-        print_to_text(out, number_format, record->field_18);
+        print_to_text(out, number_format, record->red_cards);
         return 1;
     case 11:
-        print_to_text(out, number_format, record->field_19);
+        print_to_text(out, number_format, record->man_of_match_awards);
         return 1;
     case 16:
         rating_club = &clubs[record->club_id];
@@ -2884,7 +2884,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         value_10 = (s32)&record->minutes_played;
         success_minutes = *(s32 *)value_10;
         if ((double)*(s32 *)value_10 >= success_club_matches * 35.0) {
-            s16 success_attempts = record->field_1d;
+            s16 success_attempts = record->passes_attempted;
             if (success_attempts > 20 && (success_attempts > 500 || success_attempts > success_minutes / 4)) {
                 print_to_text(out, percent_format, (s32)((double)record->field_1f * 100.0 / (double)success_attempts));
                 return 1;
@@ -2925,7 +2925,7 @@ u32 CompStats::format_player_record_stat(PlayerCompetitionTally *record, s8 stat
         if ((double)*(s32 *)minutes_address < attempt_club_matches * 35.0) {
             return 1;
         }
-        attempt_count = record->field_25;
+        attempt_count = record->shots;
         if (attempt_count <= 24 && (attempt_count <= 4 || minutes_played_2 / attempt_count > 45) && (minutes_played_2 <= 540 || attempt_count <= 10)) {
             return 1;
         }
@@ -2967,7 +2967,7 @@ char *CompStats::find_club_record(Club *club)
                 Date &unused_3 = *(new (text) Date);
                 ((ClubRecords *)(u8 *)(u8 (*)[20])(s32)&text[8])->construct_empty_dated_value();
                 ((ClubRecords *)record_object)->construct_empty_dated_value();
-                found = this->field_566;
+                found = this->temporary_club_record;
             }
         }
     }
@@ -3372,7 +3372,7 @@ u32 T::is_record_available(s8 record_type)
     }
     switch (record_type) {
     case 8:
-        if (((CompStats *)this)->comp->field_42 == 4) {
+        if (((CompStats *)this)->comp->team_label_kind == 4) {
             return 0;
         }
         break;
@@ -3407,19 +3407,19 @@ u32 CompStats::describe_competition_record(s8 book_kind, s8 record_type, s32 tex
     } else {
         book = (RecordBook *)((s32)this + 655);
         if (record_type == 8) {
-            if (book->field_6b == -1 && this->club_records != 0) {
+            if (book->record_average_attendance == -1 && this->club_records != 0) {
                 if (this->club_sort_stat != 2) {
                     this->club_sort_stat = 2;
                     sorting_stats = this;
                     here::sort_array((s32)this->club_records, this->club_record_count, 118, (u32)compare_club_records);
                 }
                 Block129 *club_records_2 = (Block129 *)this->club_records;
-                book->field_6b = (s32)get_club_record_stat(club_records_2, 2);
-                book->field_6f = club_records_2->field_0;
+                book->record_average_attendance = (s32)get_club_record_stat(club_records_2, 2);
+                book->field_6f = club_records_2->record_value;
                 book->field_73 = 0;
             }
         } else {
-            if (record_type == 18 && book->field_189 == -1.0) {
+            if (record_type == 18 && book->best_average_rating == -1.0) {
                 update_best_rating_record();
             }
         }
@@ -3542,7 +3542,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             char out_2[20];
             {
                 char out_3[256];
-                if (book->field_5 > -1) {
+                if (book->most_team_points > -1) {
                     club_20 = &clubs[book->field_7];
                     strcpy(out_3, club_20->short_name);
                     year_10 = book->field_b;
@@ -3550,11 +3550,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     if (year_10 > 0) {
                         format_competition_season(year_10, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_2, short_name_gender_18, short_name_gender_18, book->field_5, out_3, out_2);
+                            format_text(text, record_from_book_text_2, short_name_gender_18, short_name_gender_18, book->most_team_points, out_3, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_3, short_name_gender_18, short_name_gender_18, book->field_5, out_3);
+                            format_text(text, record_from_book_text_3, short_name_gender_18, short_name_gender_18, book->most_team_points, out_3);
                         }
                     }
                     {
@@ -3567,7 +3567,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 2:
             {
                 char out_3[256];
-                if (book->field_d > -1) {
+                if (book->most_team_goals > -1) {
                     club_19 = &clubs[book->field_f];
                     strcpy(out_3, club_19->short_name);
                     year_9 = book->field_13;
@@ -3575,11 +3575,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     if (year_9 > 0) {
                         format_competition_season(year_9, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_4, short_name_gender_17, short_name_gender_17, book->field_d, out_3, out_2);
+                            format_text(text, record_from_book_text_4, short_name_gender_17, short_name_gender_17, book->most_team_goals, out_3, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_5, short_name_gender_17, short_name_gender_17, book->field_d, out_3);
+                            format_text(text, record_from_book_text_5, short_name_gender_17, short_name_gender_17, book->most_team_goals, out_3);
                         }
                     }
                     {
@@ -3592,7 +3592,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 3:
             {
                 char out_3[256];
-                if (book->field_15 > -1) {
+                if (book->most_team_goals_conceded > -1) {
                     club_18 = &clubs[book->field_17];
                     strcpy(out_3, club_18->short_name);
                     year_8 = book->field_1b;
@@ -3600,11 +3600,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     if (year_8 > 0) {
                         format_competition_season(year_8, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_4, short_name_gender_16, short_name_gender_16, book->field_15, out_3, out_2);
+                            format_text(text, record_from_book_text_4, short_name_gender_16, short_name_gender_16, book->most_team_goals_conceded, out_3, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_5, short_name_gender_16, short_name_gender_16, book->field_15, out_3);
+                            format_text(text, record_from_book_text_5, short_name_gender_16, short_name_gender_16, book->most_team_goals_conceded, out_3);
                         }
                     }
                     {
@@ -3617,7 +3617,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 4:
             {
                 char out_3[256];
-                if (book->field_1d > -1) {
+                if (book->worst_team_yellow_cards > -1) {
                     club_17 = &clubs[book->field_1f];
                     strcpy(out_3, club_17->short_name);
                     year_7 = book->field_23;
@@ -3625,11 +3625,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     if (year_7 > 0) {
                         format_competition_season(year_7, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_6, short_name_gender_15, short_name_gender_15, out_3, book->field_1d, book->field_1e, out_2);
+                            format_text(text, record_from_book_text_6, short_name_gender_15, short_name_gender_15, out_3, book->worst_team_yellow_cards, book->field_1e, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_7, short_name_gender_15, short_name_gender_15, out_3, book->field_1d, book->field_1e);
+                            format_text(text, record_from_book_text_7, short_name_gender_15, short_name_gender_15, out_3, book->worst_team_yellow_cards, book->field_1e);
                         }
                     }
                     {
@@ -3642,7 +3642,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 5:
             {
                 char out_3[256];
-                if (book->field_25 > -1) {
+                if (book->highest_attendance > -1) {
                     club_16 = &clubs[book->field_3a];
                     strcpy(arguments, club_16->short_name);
                     short_name_gender_14 = club_16->short_name_gender;
@@ -3653,11 +3653,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     ((Date *)((s32)book + 41))->format_short_numeric_date(out_2, 20, 255);
                     if (out_3[0] != 0) {
                         {
-                            format_text(text, record_from_book_text_8, short_name_gender_14, short_name_gender_14, short_name_gender_13, short_name_gender_13, 100, book->field_25, arguments, out, out_3, out_2);
+                            format_text(text, record_from_book_text_8, short_name_gender_14, short_name_gender_14, short_name_gender_13, short_name_gender_13, 100, book->highest_attendance, arguments, out, out_3, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_9, short_name_gender_14, short_name_gender_14, short_name_gender_13, short_name_gender_13, 100, book->field_25, arguments, out, out_2);
+                            format_text(text, record_from_book_text_9, short_name_gender_14, short_name_gender_14, short_name_gender_13, short_name_gender_13, 100, book->highest_attendance, arguments, out, out_2);
                         }
                     }
                     {
@@ -3674,7 +3674,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 6:
             {
                 char out_3[256];
-                if (book->field_48 > -1) {
+                if (book->lowest_attendance > -1) {
                     club_14 = &clubs[book->field_5d];
                     strcpy(arguments, club_14->short_name);
                     short_name_gender_12 = club_14->short_name_gender;
@@ -3685,11 +3685,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     ((Date *)((s32)book + 76))->format_short_numeric_date(out_2, 20, 255);
                     if (out_3[0] != 0) {
                         {
-                            format_text(text, record_from_book_text_8, short_name_gender_12, short_name_gender_12, short_name_gender_11, short_name_gender_11, 100, book->field_48, arguments, out, out_3, out_2);
+                            format_text(text, record_from_book_text_8, short_name_gender_12, short_name_gender_12, short_name_gender_11, short_name_gender_11, 100, book->lowest_attendance, arguments, out, out_3, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_9, short_name_gender_12, short_name_gender_12, short_name_gender_11, short_name_gender_11, 100, book->field_48, arguments, out, out_2);
+                            format_text(text, record_from_book_text_9, short_name_gender_12, short_name_gender_12, short_name_gender_11, short_name_gender_11, 100, book->lowest_attendance, arguments, out, out_2);
                         }
                     }
                     {
@@ -3706,14 +3706,14 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 7:
             {
                 char out_3[256];
-                if (book->field_6b > -1) {
+                if (book->record_average_attendance > -1) {
                     club_12 = &clubs[book->field_6f];
                     strcpy(out_3, club_12->short_name);
                     year_6 = book->field_73;
                     short_name_gender_10 = club_12->short_name_gender;
                     if (year_6 > 0) {
                         format_competition_season(year_6, this->comp->competition, out_2, 20);
-                        value_10 = book->field_6b;
+                        value_10 = book->record_average_attendance;
                         if (value_10 > 0) {
                             {
                                 format_text(text, record_from_book_text_10, short_name_gender_10, short_name_gender_10, value_10, out_3, out_2);
@@ -3721,7 +3721,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                             goto go_on;
                         }
                     } else {
-                        value_9 = book->field_6b;
+                        value_9 = book->record_average_attendance;
                         if (value_9 > 0) {
                             {
                                 format_text(text, record_from_book_text_11, short_name_gender_10, short_name_gender_10, value_9, out_3);
@@ -3856,17 +3856,17 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char date[20];
                 char out_3[256];
-                if (book->field_b3 > -1) {
+                if (book->longest_winning_run > -1) {
                     club_7 = &clubs[book->field_c7];
                     strcpy(out_3, club_7->short_name);
-                    value_6 = book->field_b3;
+                    value_6 = book->longest_winning_run;
                     short_name_gender_7 = club_7->short_name_gender;
                     if (value_6 > 1) {
                         {
                             ((Date *)((s32)book + 183))->format_short_numeric_date(date, 20, 255);
                             ((Date *)((s32)book + 191))->format_short_numeric_date(out_2, 20, 255);
                             {
-                                format_text(text, record_from_book_text_12, short_name_gender_7, short_name_gender_7, 100, book->field_b3, out_3, date, out_2);
+                                format_text(text, record_from_book_text_12, short_name_gender_7, short_name_gender_7, 100, book->longest_winning_run, out_3, date, out_2);
                             }
                         }
                     } else {
@@ -3885,17 +3885,17 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char date[20];
                 char out_3[256];
-                if (book->field_cb > -1) {
+                if (book->longest_losing_run > -1) {
                     club_6 = &clubs[book->field_df];
                     strcpy(out_3, club_6->short_name);
-                    value_5 = book->field_cb;
+                    value_5 = book->longest_losing_run;
                     short_name_gender_6 = club_6->short_name_gender;
                     if (value_5 > 1) {
                         {
                             ((Date *)((s32)book + 207))->format_short_numeric_date(date, 20, 255);
                             ((Date *)((s32)book + 215))->format_short_numeric_date(out_2, 20, 255);
                             {
-                                format_text(text, record_from_book_text_14, short_name_gender_6, short_name_gender_6, 100, book->field_cb, out_3, date, out_2);
+                                format_text(text, record_from_book_text_14, short_name_gender_6, short_name_gender_6, 100, book->longest_losing_run, out_3, date, out_2);
                             }
                         }
                     } else {
@@ -3914,23 +3914,23 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char date[20];
                 char out_3[256];
-                if (book->field_e3 > -1) {
+                if (book->longest_unbeaten_run > -1) {
                     club_5 = &clubs[book->field_f7];
                     strcpy(out_3, club_5->short_name);
-                    value_3 = book->field_e3;
+                    value_3 = book->longest_unbeaten_run;
                     short_name_gender_5 = club_5->short_name_gender;
                     if (value_3 > 1) {
                         record_date_2 = (Date *)((s32)book + 231);
                         {
                             record_date_2->format_short_numeric_date(date, 20, 255);
                             club_record_2 = (ClubForm *)find_club_record(&clubs[book->field_f7]);
-                            if (club_record_2 != 0 && book->field_e3 == club_record_2->field_41 && ((T *)record_date_2)->is_same_date(club_record_2->field_45, club_record_2->field_49) != 0) {
+                            if (club_record_2 != 0 && book->longest_unbeaten_run == club_record_2->unbeaten_run && ((T *)record_date_2)->is_same_date(club_record_2->field_45, club_record_2->field_49) != 0) {
                                 strcpy(out_2, record_games_format);
                             } else {
                                 ((Date *)((s32)book + 239))->format_short_numeric_date(out_2, 20, 255);
                             }
                             {
-                                format_text(text, record_from_book_text_16, short_name_gender_5, short_name_gender_5, book->field_e3, out_3, date, out_2);
+                                format_text(text, record_from_book_text_16, short_name_gender_5, short_name_gender_5, book->longest_unbeaten_run, out_3, date, out_2);
                             }
                         }
                     } else {
@@ -3949,23 +3949,23 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char date[20];
                 char out_3[256];
-                if (book->field_fb > -1) {
+                if (book->longest_winless_run > -1) {
                     club_4 = &clubs[book->field_10f];
                     strcpy(out_3, club_4->short_name);
-                    record_count = book->field_fb;
+                    record_count = book->longest_winless_run;
                     short_name_gender_4 = club_4->short_name_gender;
                     if (record_count > 1) {
                         record_date = (Date *)((s32)book + 255);
                         {
                             record_date->format_short_numeric_date(date, 20, 255);
                             club_record = (ClubForm *)find_club_record(&clubs[book->field_10f]);
-                            if (club_record != 0 && book->field_fb == club_record->field_55 && ((T *)record_date)->is_same_date(club_record->field_59, club_record->field_5d) != 0) {
+                            if (club_record != 0 && book->longest_winless_run == club_record->winless_run && ((T *)record_date)->is_same_date(club_record->field_59, club_record->field_5d) != 0) {
                                 strcpy(out_2, record_games_format);
                             } else {
                                 ((Date *)((s32)book + 263))->format_short_numeric_date(out_2, 20, 255);
                             }
                             {
-                                format_text(text, record_from_book_text_18, short_name_gender_4, short_name_gender_4, book->field_fb, out_3, date, out_2);
+                                format_text(text, record_from_book_text_18, short_name_gender_4, short_name_gender_4, book->longest_winless_run, out_3, date, out_2);
                             }
                         }
                     } else {
@@ -3983,18 +3983,18 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
         case 14:
             {
                 char out_3[256];
-                if (book->field_113 > -1) {
+                if (book->top_scorer_goals > -1) {
                     format_name_by_indexes(book->field_114, book->field_118, (char *)book->field_11c, arguments, 200, 1, book->field_120);
                     strcpy(out_3, clubs[book->field_12c].short_name);
                     year_5 = book->field_130;
                     if (year_5 > 0) {
                         format_competition_season(year_5, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_20, arguments, out_3, book->field_113, out_2);
+                            format_text(text, record_from_book_text_20, arguments, out_3, book->top_scorer_goals, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_21, arguments, out_3, book->field_113);
+                            format_text(text, record_from_book_text_21, arguments, out_3, book->top_scorer_goals);
                         }
                     }
                     {
@@ -4012,7 +4012,7 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                 char out_text[8];
                 char out_3[256];
                 char arguments_4[256];
-                if (book->field_132 > -1) {
+                if (book->most_goals_in_match > -1) {
                     format_name_by_indexes(book->field_133, book->field_137, (char *)book->field_13b, arguments_4, 200, 2, book->field_13f);
                     clubs_4 = clubs;
                     strcpy(arguments, clubs_4[book->field_15c].short_name);
@@ -4024,11 +4024,11 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
                     ((Date *)((s32)book + 331))->format_short_numeric_date(out_2, 20, 255);
                     if (out_3[0] != 0) {
                         {
-                            format_text(text, record_from_book_text_22, short_name_gender_3, short_name_gender_3, 100, book->field_132, arguments_4, arguments, out, out_text, out_3, out_2);
+                            format_text(text, record_from_book_text_22, short_name_gender_3, short_name_gender_3, 100, book->most_goals_in_match, arguments_4, arguments, out, out_text, out_3, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_23, short_name_gender_3, short_name_gender_3, 100, book->field_132, arguments_4, arguments, out, out_text, out_2);
+                            format_text(text, record_from_book_text_23, short_name_gender_3, short_name_gender_3, 100, book->most_goals_in_match, arguments_4, arguments, out, out_text, out_2);
                         }
                     }
                     {
@@ -4049,18 +4049,18 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char out_3[256];
                 char arguments_4[256];
-                if (book->field_16a > -1) {
+                if (book->most_assists > -1) {
                     format_name_by_indexes(book->field_16b, book->field_16f, (char *)book->field_173, out_3, 200, 1, book->field_177);
                     strcpy(arguments_4, clubs[book->field_183].short_name);
                     year_4 = book->field_187;
                     if (year_4 > 0) {
                         format_competition_season(year_4, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_24, book->field_16a, out_3, arguments_4, out_2);
+                            format_text(text, record_from_book_text_24, book->most_assists, out_3, arguments_4, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_25, book->field_16a, out_3, arguments_4);
+                            format_text(text, record_from_book_text_25, book->most_assists, out_3, arguments_4);
                         }
                     }
                     {
@@ -4077,18 +4077,18 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char out_3[256];
                 char arguments_4[256];
-                if (book->field_189 > -1.0) {
+                if (book->best_average_rating > -1.0) {
                     format_name_by_indexes(book->field_18d, book->field_191, (char *)book->field_195, out_3, 200, 1, book->field_199);
                     strcpy(arguments_4, clubs[book->field_1a6].short_name);
                     year_3 = book->field_1aa;
                     if (year_3 > 0) {
                         format_competition_season(year_3, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_26, book->field_189, out_3, arguments_4, book->field_1a5, out_2);
+                            format_text(text, record_from_book_text_26, book->best_average_rating, out_3, arguments_4, book->field_1a5, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_27, book->field_189, out_3, arguments_4, book->field_1a5);
+                            format_text(text, record_from_book_text_27, book->best_average_rating, out_3, arguments_4, book->field_1a5);
                         }
                     }
                     {
@@ -4105,18 +4105,18 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char out_3[256];
                 char arguments_4[256];
-                if (book->field_1ac > -1) {
+                if (book->most_man_of_match > -1) {
                     format_name_by_indexes(book->field_1ad, book->field_1b1, (char *)book->field_1b5, out_3, 200, 1, book->field_1b9);
                     strcpy(arguments_4, clubs[book->field_1c5].short_name);
                     year_2 = book->field_1c9;
                     if (year_2 > 0) {
                         format_competition_season(year_2, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_28, book->field_1ac, out_3, arguments_4, out_2);
+                            format_text(text, record_from_book_text_28, book->most_man_of_match, out_3, arguments_4, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_29, book->field_1ac, out_3, arguments_4);
+                            format_text(text, record_from_book_text_29, book->most_man_of_match, out_3, arguments_4);
                         }
                     }
                     {
@@ -4133,18 +4133,18 @@ u32 CompStats::describe_record_from_book(RecordBook *book, s8 record_type, s32 t
             {
                 char out_3[256];
                 char arguments_4[256];
-                if (book->field_1cb > -1) {
+                if (book->most_yellow_cards > -1) {
                     format_name_by_indexes(book->field_1cd, book->field_1d1, (char *)book->field_1d5, out_3, 200, 1, book->field_1d9);
                     strcpy(arguments_4, clubs[book->field_1e5].short_name);
                     year = book->field_1e9;
                     if (year > 0) {
                         format_competition_season(year, this->comp->competition, out_2, 20);
                         {
-                            format_text(text, record_from_book_text_30, out_3, arguments_4, book->field_1cb, book->field_1cc, out_2);
+                            format_text(text, record_from_book_text_30, out_3, arguments_4, book->most_yellow_cards, book->field_1cc, out_2);
                         }
                     } else {
                         {
-                            format_text(text, record_from_book_text_31, out_3, arguments_4, book->field_1cb, book->field_1cc);
+                            format_text(text, record_from_book_text_31, out_3, arguments_4, book->most_yellow_cards, book->field_1cc);
                         }
                     }
                     {
@@ -5213,14 +5213,14 @@ s32 T::collect_record_history(s32 out_count)  // fn_004ab0c0
     s32 value_2 = *(s32 *)out_count * 619 + entries + 2;
     *(R1 *)value_2 = *(R1 *)value;
     *(s32 *)out_count += 1;
-    if (self->field_2fa == -1 && (s32)self->club_records != 0) {
+    if (self->season_average_attendance == -1 && (s32)self->club_records != 0) {
         if (self->club_sort_stat != 2) {
             self->club_sort_stat = 2;
             *(s32 *)sorting_stats = (s32)self;
             sort_array((s32)self->club_records, self->club_record_count, 118, (u32)compare_club_records);
         }
         s32 record = (s32)self->club_records;
-        self->field_2fa = (s32)((T *)(s32)self)->get_club_record_stat(record, 2);
+        self->season_average_attendance = (s32)((T *)(s32)self)->get_club_record_stat(record, 2);
         self->field_2fe = *(s32 *)record;
         self->field_302 = 0;
     }
@@ -5256,7 +5256,7 @@ CompStats *CompStats::copy_history_entry(Block177 *src)
     CompStats *self = this;
     char *source_text;
     source_text = (char *)src->field_0;
-    self->field_0 = source_text;
+    self->history_entries = source_text;
     ((ClubRecords2 *)&self->field_4)->copy_match_record((ClubRecords2 *)((s32)src + 4u));
     return self;
 }
@@ -5431,11 +5431,11 @@ u32 CompStats::load_competition_stats(char *file)
                     do_nothing_at_all();
                     exit_program(-1);
                 }
-                self->player_records[i].field_1d = 0;
+                self->player_records[i].passes_attempted = 0;
                 self->player_records[i].field_1f = 0;
                 self->player_records[i].field_21 = 0;
                 self->player_records[i].field_23 = 0;
-                self->player_records[i].field_25 = 0;
+                self->player_records[i].shots = 0;
                 self->player_records[i].field_27 = 0;
             }
             drive = 0;
@@ -5512,7 +5512,7 @@ u32 CompStats::load_competition_stats(char *file)
     s32 value_8 = *(s32 *)value_7;
     if (value_8 != drive) {
         s32 memory_3 = allocate(value_8 * 28);
-        self->field_0 = (char *)memory_3;
+        self->history_entries = (char *)memory_3;
         if (memory_3 == drive) {
             REPORT_ERROR(comp_stats_source, 0x1802);
             shut_down_game();
@@ -5526,7 +5526,7 @@ u32 CompStats::load_competition_stats(char *file)
             exit_program(-1);
         }
     } else {
-        self->field_0 = (char *)drive;
+        self->history_entries = (char *)drive;
     }
     return 1;
 }
@@ -5765,10 +5765,10 @@ u32 CompStats::save_competition_stats(char *file)
         exit_program(-1);
     }
     if (self->field_8 == 0) {
-        s32 value_5 = (s32)self->field_0;
+        s32 value_5 = (s32)self->history_entries;
         if (value_5 != 0) {
             free_memory(value_5);
-            self->field_0 = 0;
+            self->history_entries = 0;
             self->field_4 = 0;
         }
     }
@@ -5805,7 +5805,7 @@ u32 CompStats::save_competition_stats(char *file)
     }
     s32 value_7 = *(s32 *)value_6;
     if (value_7 != 0) {
-        s32 value_8 = (s32)self->field_0;
+        s32 value_8 = (s32)self->history_entries;
         if (value_8 != 0 && write_file(value_8, 28, value_7, file) != *(s32 *)value_6) {
             {
                 char file_name_18[256];
@@ -5923,7 +5923,7 @@ s32 T::add_player_record(s32 player, s32 club_index)
     }
     PlayerCompetitionTally *record = &((CompStats *)this)->player_records[((CompStats *)this)->player_record_count];
     memset((s32 *)record, 0, 45);
-    record->field_0 = ((Player *)player)->id;
+    record->player_id = ((Player *)player)->id;
     record->person_id = club_index;
     record->field_1c = -1;
     s32 record_index = ((CompStats *)this)->player_record_count;
@@ -5954,10 +5954,10 @@ s32 compare_club_records(Block129 *first, Block129 *second)
             }
         }
     }
-    if (first->field_0 > second->field_0) {
+    if (first->record_value > second->record_value) {
         return 1;
     }
-    return first->field_0 >= second->field_0 ? 0 : -1;
+    return first->record_value >= second->record_value ? 0 : -1;
 }
 
 // fn_004ad250 plays alone
@@ -6079,8 +6079,8 @@ s32 compare_player_records(PlayerCompetitionTally *first, PlayerCompetitionTally
             }
         }
     }
-    first_key = first->field_0;
-    second_key = second->field_0;
+    first_key = first->player_id;
+    second_key = second->player_id;
     if (first_key > second_key) {
         return 1;
     }
@@ -6181,24 +6181,24 @@ u32 reset_record_book(RecordBook *book)
     *(s32 *)((s32)book + 393) = -0x40800000;
     book->field_1 = -1;
     book->field_0 = -1;
-    book->field_5 = -1;
-    book->field_d = -1;
-    book->field_15 = -1;
-    book->field_1d = -1;
-    book->field_25 = -1;
-    book->field_48 = -1;
-    book->field_6b = -1;
+    book->most_team_points = -1;
+    book->most_team_goals = -1;
+    book->most_team_goals_conceded = -1;
+    book->worst_team_yellow_cards = -1;
+    book->highest_attendance = -1;
+    book->lowest_attendance = -1;
+    book->record_average_attendance = -1;
     book->field_7d = -1;
     book->field_9c = -1;
-    book->field_b3 = -1;
-    book->field_cb = -1;
-    book->field_e3 = -1;
-    book->field_fb = -1;
-    book->field_113 = -1;
-    book->field_132 = -1;
-    book->field_16a = -1;
-    book->field_1ac = -1;
-    book->field_1cb = -1;
+    book->longest_winning_run = -1;
+    book->longest_losing_run = -1;
+    book->longest_unbeaten_run = -1;
+    book->longest_winless_run = -1;
+    book->top_scorer_goals = -1;
+    book->most_goals_in_match = -1;
+    book->most_assists = -1;
+    book->most_man_of_match = -1;
+    book->most_yellow_cards = -1;
     book->field_213 = -1;
     book->field_252 = -1;
     return 1;
@@ -6228,36 +6228,36 @@ u32 fill_record_news(s32 competition_id, RecordBook *book, s8 record_type, NewsO
         news->set_value(count++, book->field_1);
         return 1;
     case 1:
-        news->set_value(count++, book->field_5);
+        news->set_value(count++, book->most_team_points);
         news->set_value(count++, book->field_7);
         news->set_value(count++, book->field_b);
         return 1;
     case 2:
-        news->set_value(count++, book->field_d);
+        news->set_value(count++, book->most_team_goals);
         news->set_value(count++, book->field_f);
         news->set_value(count++, book->field_13);
         return 1;
     case 3:
-        news->set_value(count++, book->field_15);
+        news->set_value(count++, book->most_team_goals_conceded);
         news->set_value(count++, book->field_17);
         news->set_value(count++, book->field_1b);
         return 1;
     case 4:
-        news->set_value(count++, book->field_1d);
+        news->set_value(count++, book->worst_team_yellow_cards);
         news->set_value(count++, book->field_1e);
         news->set_value(count++, book->field_1f);
         news->set_value(count++, book->field_23);
         return 1;
     case 5:
-        news->set_value(count++, book->field_25);
+        news->set_value(count++, book->highest_attendance);
         write_match_record((ScoutReport *)((s32)book + 41), news, (u32)&count);
         return 1;
     case 6:
-        news->set_value(count++, book->field_48);
+        news->set_value(count++, book->lowest_attendance);
         write_match_record((ScoutReport *)((s32)book + 76), news, (u32)&count);
         return 1;
     case 7:
-        news->set_value(count++, book->field_6b);
+        news->set_value(count++, book->record_average_attendance);
         news->set_value(count++, book->field_6f);
         news->set_value(count++, book->field_73);
         return 1;
@@ -6268,53 +6268,53 @@ u32 fill_record_news(s32 competition_id, RecordBook *book, s8 record_type, NewsO
         write_match_record((ScoutReport *)((s32)book + 148), news, (u32)&count);
         return 1;
     case 10:
-        write_spell_record((s32)&book->field_b3, news, (u32)&count);
+        write_spell_record((s32)&book->longest_winning_run, news, (u32)&count);
         news->set_value(count++, book->field_c7);
         return 1;
     case 11:
-        write_spell_record((s32)&book->field_cb, news, (u32)&count);
+        write_spell_record((s32)&book->longest_losing_run, news, (u32)&count);
         news->set_value(count++, book->field_df);
         return 1;
     case 12:
-        write_spell_record((s32)&book->field_e3, news, (u32)&count);
+        write_spell_record((s32)&book->longest_unbeaten_run, news, (u32)&count);
         news->set_value(count++, book->field_f7);
         return 1;
     case 13:
-        write_spell_record((s32)&book->field_fb, news, (u32)&count);
+        write_spell_record((s32)&book->longest_winless_run, news, (u32)&count);
         news->set_value(count++, book->field_10f);
         return 1;
     case 14:
-        news->set_value(count++, book->field_113);
+        news->set_value(count++, book->top_scorer_goals);
         write_person_record((Person *)&book->field_114, news, (u32)&count);
         news->set_value(count++, book->field_12c);
         news->set_value(count++, book->field_130);
         return 1;
     case 15:
-        news->set_value(count++, book->field_132);
+        news->set_value(count++, book->most_goals_in_match);
         write_person_record((Person *)&book->field_133, news, (u32)&count);
         write_match_record((ScoutReport *)((s32)book + 331), news, (u32)&count);
         return 1;
     case 16:
-        news->set_value(count++, book->field_16a);
+        news->set_value(count++, book->most_assists);
         write_person_record((Person *)&book->field_16b, news, (u32)&count);
         news->set_value(count++, book->field_183);
         news->set_value(count++, book->field_187);
         return 1;
     case 17:
-        news->set_value(count++, (s32)(book->field_189 * 100.0f));
+        news->set_value(count++, (s32)(book->best_average_rating * 100.0f));
         write_person_record((Person *)&book->field_18d, news, (u32)&count);
         news->set_value(count++, book->field_1a5);
         news->set_value(count++, book->field_1a6);
         news->set_value(count++, book->field_1aa);
         return 1;
     case 18:
-        news->set_value(count++, book->field_1ac);
+        news->set_value(count++, book->most_man_of_match);
         write_person_record((Person *)&book->field_1ad, news, (u32)&count);
         news->set_value(count++, book->field_1c5);
         news->set_value(count++, book->field_1c9);
         return 1;
     case 19:
-        news->set_value(count++, book->field_1cb);
+        news->set_value(count++, book->most_yellow_cards);
         news->set_value(count++, book->field_1cc);
         write_person_record((Person *)&book->field_1cd, news, (u32)&count);
         news->set_value(count++, book->field_1e5);

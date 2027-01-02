@@ -27,7 +27,7 @@ void ScoChalCup::get_challenge_cup_limits(Club *club, SquadLimits *limits)
 {
     memset((s32 *)limits, -1, 42);
     if (club != 0 && club->id == RUSSIAN_FIRST_DIVISION) {
-        limits->field_2 = 3;
+        limits->max_foreign_players = 3;
     }
 }
 
@@ -97,11 +97,11 @@ ScottishChallengeCupObject::ScottishChallengeCupObject(u16 year, u32 competition
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 5;
-    self->field_4a = 3;
-    self->field_50 = 0x19;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 5;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0x19;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }

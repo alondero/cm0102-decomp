@@ -144,7 +144,7 @@ void draw_club_search_page()
         draw_continent_menu(result, 2, continent);
         list_top += 25;
         get_continent_adjective(continent, frame.out, 100, 18);
-        format_text(text_buffer, club_search_page_text_6, continent->field_1e, continent->field_1e, frame.out);
+        format_text(text_buffer, club_search_page_text_6, continent->name_gender, continent->name_gender, frame.out);
         screens.draw_label(110, list_top, 780, list_top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
         results_top = list_top + 40;
         club_list = allocate(club_count * 4);
@@ -265,7 +265,7 @@ void draw_continent_under21_list(s32 top, s32 bottom)
     draw_continent_menu(result, 3, continent);
     top += 25;
     get_continent_adjective(continent, out, 100, 17);
-    format_text(text_buffer, continent_under21_list_text_1, continent->field_1e, continent->field_1e, out);
+    format_text(text_buffer, continent_under21_list_text_1, continent->name_gender, continent->name_gender, out);
     screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     top += 40;
     s32 club_list = allocate(club_count * 4);
@@ -361,7 +361,7 @@ void draw_continent_major_list(s32 top, s32 bottom)
     draw_continent_menu(result, 4, continent);
     top += 25;
     get_continent_adjective(continent, frame.out, 100, 2);
-    format_text(text_buffer, continent_major_list_text_1, continent->field_1e, continent->field_1e, frame.out);
+    format_text(text_buffer, continent_major_list_text_1, continent->name_gender, continent->name_gender, frame.out);
     screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     s32 top_2 = top + 40;
     s32 club_list = allocate(club_count * 4);
@@ -650,7 +650,7 @@ void draw_continent_other_list(s32 top, s32 bottom)
     draw_continent_menu(result, 7, continent);
     top += 25;
     get_continent_adjective(continent, frame.out, 100, 2);
-    format_text(text_buffer, continent_other_list_text_1, continent->field_1e, continent->field_1e, frame.out);
+    format_text(text_buffer, continent_other_list_text_1, continent->name_gender, continent->name_gender, frame.out);
     screens.draw_label(110, top, 780, top + 35, 2, 0, 12, 3, yellow_colour, text_buffer, 1);
     s32 top_2 = top + 40;
     s32 club_list = allocate(club_count * 4);

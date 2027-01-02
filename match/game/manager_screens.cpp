@@ -1059,7 +1059,7 @@ u32 open_job_info_screen()
     Club *club;
     result = screens.open_page((u32)draw_job_info_screen, (char *)(u32)job_info_screen_click, 0, (char *)(u32)free_job_list_cache, 0);
     if (result != 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             nation_index = -1;
         } else if ((club = person->club) != 0) {
@@ -1455,7 +1455,7 @@ void draw_job_apply_confirm()
     set_club_background(club, 0, 0);
     draw_menubar(4, 0);
     get_club_colours(club, 1, (u32)&title_colour, (u32)&background_colour);
-    format_person_name((Person *)page_managers[current_page].field_0, text_buffer, 2000, 1);
+    format_person_name((Person *)page_managers[current_page].manager, text_buffer, 2000, 1);
     screens.draw_title_bar(background_colour, title_colour, text_buffer);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
@@ -1544,7 +1544,7 @@ void draw_job_apply_confirm_manager_screens()
     set_club_background(club, 0, 0);
     draw_menubar(4, 0);
     get_club_colours(club, 1, (u32)&title_colour, (u32)&value_2);
-    format_person_name((Person *)page_managers[current_page].field_0, text_buffer, 2000, 1);
+    format_person_name((Person *)page_managers[current_page].manager, text_buffer, 2000, 1);
     screens.draw_title_bar(value_2, title_colour, text_buffer);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
@@ -1574,7 +1574,7 @@ s32 accept_job_offer_click(s32 widget)
         if (match_day_2 != 0) {
             match_day_2->mark_human_matches();
         }
-        manager_manager->open_manager_vacancy(club, (Person *)page_managers[current_page].field_0);
+        manager_manager->open_manager_vacancy(club, (Person *)page_managers[current_page].manager);
         return -9;
     }
     s32 result = run_menubar_action(widget);
@@ -1613,7 +1613,7 @@ void draw_board_confidence_screen()
     Club *club;
     Person *person;
     club = (Club *)screens.get_page_value(0);
-    person = (Person *)page_managers[current_page].field_0;
+    person = (Person *)page_managers[current_page].manager;
     set_club_background(club, 0, 0);
     draw_menubar(4, 0);
     get_club_colours(club, 1, (u32)&value_2, (u32)&value);
@@ -1723,7 +1723,7 @@ void draw_job_accept_confirm()
     set_club_background(club, 0, 0);
     draw_menubar(4, 0);
     get_club_colours(club, 1, (u32)&first_colour, (u32)&second_colour);
-    format_person_name((Person *)page_managers[current_page].field_0, text_buffer, 2000, 1);
+    format_person_name((Person *)page_managers[current_page].manager, text_buffer, 2000, 1);
     screens.draw_title_bar(second_colour, first_colour, text_buffer);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
@@ -1796,7 +1796,7 @@ void draw_resign_confirm()
     s16 current_page_2 = current_page;
     *(s8 *)&local_a = 3;
     *(s8 *)((u8 *)&local_a + 1) = 1;
-    person = (Person *)page_managers[current_page_2].field_0;
+    person = (Person *)page_managers[current_page_2].manager;
     club_3 = person->club;
     if (club_3 != 0) {
         set_club_background(club_3, 0, 0);
@@ -1966,7 +1966,7 @@ void draw_holiday_screen()
     *(s8 *)&text_style = 3;
     *(s8 *)((u8 *)&text_style + 1) = 1;
     Text option_text(0);
-    person = (Person *)page_managers[current_page].field_0;
+    person = (Person *)page_managers[current_page].manager;
     club = person->club;
     if (club != 0) {
         set_club_background(club, 0, 0);

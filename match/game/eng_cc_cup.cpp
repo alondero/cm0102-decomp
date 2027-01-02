@@ -249,9 +249,9 @@ Row65_45 *EngCcCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days
             rounds->field_b = 0;
             rounds->field_d = 1027;
             *(s8 *)((s32)rounds + 23) = 4;
-            rounds->field_18 = this->field_b2 + this->field_b2 + 56;
-            rounds->field_1a = this->field_b2 + 28;
-            rounds->field_1c = this->field_b2 + this->field_b2 + 56;
+            rounds->field_18 = this->european_club_count + this->european_club_count + 56;
+            rounds->field_1a = this->european_club_count + 28;
+            rounds->field_1c = this->european_club_count + this->european_club_count + 56;
             rounds->field_f = 0;
             rounds->field_1e = 0;
             rounds->field_20 = 0;
@@ -268,10 +268,10 @@ Row65_45 *EngCcCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days
             *(s16 *)((s32)rounds + 117) = 1027;
             *(s16 *)((s32)rounds + 119) = 0;
             *(s8 *)((s32)rounds + 127) = 4;
-            *(s16 *)((s32)rounds + 128) = (32 - this->field_b2) * 2;
-            *(s16 *)((s32)rounds + 130) = 32 - this->field_b2;
-            *(s16 *)((s32)rounds + 132) = 12 - this->field_b2 + (12 - this->field_b2) * 2;
-            *(s16 *)((s32)rounds + 134) = this->field_b2 + this->field_b2 + 56;
+            *(s16 *)((s32)rounds + 128) = (32 - this->european_club_count) * 2;
+            *(s16 *)((s32)rounds + 130) = 32 - this->european_club_count;
+            *(s16 *)((s32)rounds + 132) = 12 - this->european_club_count + (12 - this->european_club_count) * 2;
+            *(s16 *)((s32)rounds + 134) = this->european_club_count + this->european_club_count + 56;
             *(s8 *)((s32)rounds + 136) = 0;
             *(s8 *)((s32)rounds + 137) = 1;
             *(s8 *)((s32)rounds + 138) = 0;
@@ -288,8 +288,8 @@ Row65_45 *EngCcCup::get_round_schedule(s8 stage, s32 round_count, s32 extra_days
             *(s8 *)((s32)rounds + 231) = 4;
             *(s16 *)((s32)rounds + 232) = 32;
             *(s16 *)((s32)rounds + 234) = 16;
-            *(s16 *)((s32)rounds + 236) = this->field_b2;
-            *(s16 *)((s32)rounds + 238) = 92 - this->field_b2;
+            *(s16 *)((s32)rounds + 236) = this->european_club_count;
+            *(s16 *)((s32)rounds + 238) = 92 - this->european_club_count;
             *(s8 *)((s32)rounds + 240) = 0;
             *(s8 *)((s32)rounds + 241) = 1;
             *(s8 *)((s32)rounds + 242) = 0;
@@ -649,7 +649,7 @@ s32 EngCcCup::load_extra_data(char *file)
 {
     char unused[256];
     char unused_2[256];
-    if (read_file((s32)&this->field_b2, 1, 1, file) != 1) {
+    if (read_file((s32)&this->european_club_count, 1, 1, file) != 1) {
         REPORT_ERROR(eng_cc_cup_source, 740);
         return 0;
     }

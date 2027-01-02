@@ -20125,7 +20125,7 @@ u32 adjust_player_morale(Person *person, s8 change, s32 respect_contract)
             new_morale = morale_roll_4;
             if (contract != 0) {
                 new_morale = morale_roll_3;
-                if (contract->field_45 != 0) {
+                if (contract->complaint_flags != 0) {
                     new_morale = clamped_morale;
                     if ((s8)morale_roll_2 >= old_morale) {
                         new_morale = old_morale;
@@ -20506,30 +20506,30 @@ u32 Database2::load_language_names()
     s32 big = read_file_signature(file) == -0xe00000f;
     read_file((s32)self, 32, 1, file);
     if (big) {
-        *(s32 *)self = (self->field_0 & 0xff0000 | self->field_0 >> 16) >> 8 | (self->field_0 * 0x10000 | self->field_0 & 0xff00) * 256;
+        *(s32 *)self = (self->club_name_count & 0xff0000 | self->club_name_count >> 16) >> 8 | (self->club_name_count * 0x10000 | self->club_name_count & 0xff00) * 256;
         self->continent_name_count = ((u32)self->continent_name_count & 0xff0000 | (u32)self->continent_name_count >> 16) >> 8 | ((u32)self->continent_name_count * 0x10000 | (u32)self->continent_name_count & 0xff00) * 256;
-        self->field_8 = ((u32)self->field_8 & 0xff0000 | (u32)self->field_8 >> 16) >> 8 | ((u32)self->field_8 * 0x10000 | (u32)self->field_8 & 0xff00) * 256;
+        self->nation_competition_name_count = ((u32)self->nation_competition_name_count & 0xff0000 | (u32)self->nation_competition_name_count >> 16) >> 8 | ((u32)self->nation_competition_name_count * 0x10000 | (u32)self->nation_competition_name_count & 0xff00) * 256;
         self->nation_name_count = ((u32)self->nation_name_count & 0xff0000 | (u32)self->nation_name_count >> 16) >> 8 | ((u32)self->nation_name_count * 0x10000 | (u32)self->nation_name_count & 0xff00) * 256;
         self->city_name_count = ((u32)self->city_name_count & 0xff0000 | (u32)self->city_name_count >> 16) >> 8 | ((u32)self->city_name_count * 0x10000 | (u32)self->city_name_count & 0xff00) * 256;
-        self->field_14 = ((u32)self->field_14 & 0xff0000 | (u32)self->field_14 >> 16) >> 8 | ((u32)self->field_14 * 0x10000 | (u32)self->field_14 & 0xff00) * 256;
+        self->club_competition_name_count = ((u32)self->club_competition_name_count & 0xff0000 | (u32)self->club_competition_name_count >> 16) >> 8 | ((u32)self->club_competition_name_count * 0x10000 | (u32)self->club_competition_name_count & 0xff00) * 256;
         self->stadium_name_count = ((u32)self->stadium_name_count & 0xff0000 | (u32)self->stadium_name_count >> 16) >> 8 | ((u32)self->stadium_name_count * 0x10000 | (u32)self->stadium_name_count & 0xff00) * 256;
-        self->field_1c = ((u32)self->field_1c & 0xff0000 | (u32)self->field_1c >> 16) >> 8 | ((u32)self->field_1c * 0x10000 | (u32)self->field_1c & 0xff00) * 256;
+        self->award_name_count = ((u32)self->award_name_count & 0xff0000 | (u32)self->award_name_count >> 16) >> 8 | ((u32)self->award_name_count * 0x10000 | (u32)self->award_name_count & 0xff00) * 256;
     }
-    if (self->continent_name_count == continent_count && self->nation_name_count == nation_count && self->city_name_count == city_count && self->field_8 + self->field_14 == competition_count_2 - 127 && self->stadium_name_count == stadium_count && self->field_1c == total_awards) {
-        allocate_9 = (char *)allocate((s32)self->field_0 * 79);
+    if (self->continent_name_count == continent_count && self->nation_name_count == nation_count && self->city_name_count == city_count && self->nation_competition_name_count + self->club_competition_name_count == competition_count_2 - 127 && self->stadium_name_count == stadium_count && self->award_name_count == total_awards) {
+        allocate_9 = (char *)allocate((s32)self->club_name_count * 79);
         self->field_20 = allocate_9;
         if (allocate_9 != 0) {
-            read_file((s32)allocate_9, 79, (s32)self->field_0, file);
+            read_file((s32)allocate_9, 79, (s32)self->club_name_count, file);
         }
         allocate_8 = (char *)allocate(self->continent_name_count * 186);
         self->field_24 = allocate_8;
         if (allocate_8 != 0) {
             read_file((s32)allocate_8, 186, self->continent_name_count, file);
         }
-        allocate_7 = (char *)allocate(self->field_8 * 83);
+        allocate_7 = (char *)allocate(self->nation_competition_name_count * 83);
         self->field_28 = allocate_7;
         if (allocate_7 != 0) {
-            read_file((s32)allocate_7, 83, self->field_8, file);
+            read_file((s32)allocate_7, 83, self->nation_competition_name_count, file);
         }
         allocate_6 = (char *)allocate(self->nation_name_count * 109);
         self->field_2c = allocate_6;
@@ -20546,15 +20546,15 @@ u32 Database2::load_language_names()
         if (allocate_4 != 0) {
             read_file((s32)allocate_4, 52, self->city_name_count, file);
         }
-        allocate_3 = (char *)allocate(self->field_1c * 79);
+        allocate_3 = (char *)allocate(self->award_name_count * 79);
         self->field_3c = allocate_3;
         if (allocate_3 != 0) {
-            read_file((s32)allocate_3, 79, self->field_1c, file);
+            read_file((s32)allocate_3, 79, self->award_name_count, file);
         }
-        allocate_2 = (char *)allocate(self->field_14 * 83);
+        allocate_2 = (char *)allocate(self->club_competition_name_count * 83);
         self->field_38 = allocate_2;
         if (allocate_2 != 0) {
-            read_file((s32)allocate_2, 83, self->field_14, file);
+            read_file((s32)allocate_2, 83, self->club_competition_name_count, file);
         }
         close_file((s32)file);
         return 1;

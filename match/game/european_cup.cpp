@@ -98,7 +98,7 @@ EuropeanChampionsCupObject::EuropeanChampionsCupObject(u16 arg, u32 value)
     self->field_50 = 1;
     p = (UefaSeeding *)allocate(0x34);
     self->field_c = p;
-    self->field_3a = 0;
+    self->stage_name_id = 0;
     self->field_b1 = 0;
     if (!((Cup2 *)self)->load_from_disk(1)) {
         p = uefa_seeding_2;
@@ -117,7 +117,7 @@ EuropeanChampionsCupObject::EuropeanChampionsCupObject(u16 arg, u32 value)
             }
             return;
         } else {
-            CompStats *r = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->field_3a, 0);
+            CompStats *r = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->stage_name_id, 0);
             self->field_a3 = r;
             if (!((Cup *)self)->map_fixture_tree()) {
                 {
@@ -308,7 +308,7 @@ void Cup::record_match_result(Fixture *match, s32 flags)
             ((T *)this)->send_prize_money_news((s32)club, 0x186a0, 0, -1, 0, (s32)match, -2);
         }
     }
-    apply_match_result(match, (Block145 *)flags);
+    apply_match_result(match, (MatchAttendance *)flags);
 }
 
 // fn_00583c50 exact
@@ -335,22 +335,22 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         }
         set_round_day((s32)rounds, 0, 28, 5, 0, 2, this->year);
         set_round_dates_with_time((s32)rounds, 0, 12, 6, 0, 2, 2, this->year, 0);
-        rounds->field_7 = 250;
-        rounds->field_9 = 0;
-        rounds->field_b = 4;
-        rounds->field_d = 0;
-        rounds->field_17 = 8;
+        rounds->round_name_id = 250;
+        rounds->fixture_round_number = 0;
+        rounds->draw_rule_flags = 4;
+        rounds->first_match_rule_flags = 0;
+        rounds->fixture_priority = 8;
         rounds->team_count = 18;
         rounds->tie_count = 9;
-        rounds->field_1c = 18;
+        rounds->new_entrant_count = 18;
         rounds->match_rule_flags = 3;
-        rounds->field_1e = 0;
-        rounds->field_20 = 0;
-        rounds->field_21 = 2;
-        rounds->field_22 = 7;
-        rounds->field_5c = 0;
-        rounds->field_60 = 0;
-        rounds->field_64 = 0;
+        rounds->first_new_entrant = 0;
+        rounds->max_replays = 0;
+        rounds->legs_per_tie = 2;
+        rounds->replay_delay_days = 7;
+        rounds->match_prize_money = 0;
+        rounds->winner_prize_money = 0;
+        rounds->loser_prize_money = 0;
         set_round_day((s32)rounds, 1, 28, 5, 0, 2, this->year);
         set_round_dates_with_time((s32)rounds, 1, 26, 6, 0, 2, 2, this->year, 0);
         *(s16 *)((s32)rounds + 111) = 260;
@@ -473,22 +473,22 @@ ScheduledRound2 *EuropeanCup::get_round_schedule(s8 stage, s32 round_count, s32 
         set_round_day((s32)rounds, 0, 15, 2, 1, 3, this->year);
         set_round_dates_with_time((s32)rounds, 0, 4, 3, 1, 2, 2, this->year, 0);
         set_round_broadcast_slot(rounds, 0, 0, -1, -1, -1, 0);
-        rounds->field_7 = 120;
-        rounds->field_9 = 0;
-        rounds->field_b = 0;
-        rounds->field_d = 512;
-        rounds->field_17 = 8;
+        rounds->round_name_id = 120;
+        rounds->fixture_round_number = 0;
+        rounds->draw_rule_flags = 0;
+        rounds->first_match_rule_flags = 512;
+        rounds->fixture_priority = 8;
         rounds->team_count = 8;
         rounds->tie_count = 4;
-        rounds->field_1c = 8;
+        rounds->new_entrant_count = 8;
         rounds->match_rule_flags = 3;
-        rounds->field_1e = 0;
-        rounds->field_20 = 0;
-        rounds->field_21 = 2;
-        rounds->field_22 = 14;
-        rounds->field_5c = 0x186a00;
-        rounds->field_60 = 0;
-        rounds->field_64 = 0;
+        rounds->first_new_entrant = 0;
+        rounds->max_replays = 0;
+        rounds->legs_per_tie = 2;
+        rounds->replay_delay_days = 14;
+        rounds->match_prize_money = 0x186a00;
+        rounds->winner_prize_money = 0;
+        rounds->loser_prize_money = 0;
         set_round_day((s32)rounds, 1, 20, 3, 1, 4, this->year);
         set_round_dates_with_time((s32)rounds, 1, 2, 4, 1, 2, 2, this->year, 0);
         set_round_broadcast_slot(rounds, 1, 0, -1, -1, -1, 0);
@@ -543,7 +543,7 @@ namespace here {
     s16 strip_stage_code_digit(s32);  // fn_004b0870
 }
 
-s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, Block145 *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text_out)
+s8 ArgSecond::write_outcome_news_european_cup(s32 club, s32 round, s8 stage, s32 leg, MatchAttendance *match_info, s32 score, s32 venue, s32 match_extra, s32 is_alternate, CompText *text_out)
 {
     Competition *competition;
     s32 club_times_nine;
@@ -702,7 +702,7 @@ s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a,
             if (stage != -1 && stage != 2) {
                 return 0;
             }
-            staff_records->record_monthly_award(club, this->competition, match_info->field_32, match_info->field_30, here::interpolate_percentage(1, 20, match_info->round_index, 2));
+            staff_records->record_monthly_award(club, this->competition, match_info->stage_name_id, match_info->round_name_id, here::interpolate_percentage(1, 20, match_info->round_index, 2));
         } else {
             round_index_2 = match_info->round_index;
             if (round_index_2 == 0) {
@@ -753,7 +753,7 @@ s32 EuropeanCup::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a,
                 return 0;
             }
             if (stage == -1) {
-                staff_records->record_monthly_award(club, this->competition, 0, match_info->field_30, here::interpolate_percentage(75, 100, match_info->round_index, 2));
+                staff_records->record_monthly_award(club, this->competition, 0, match_info->round_name_id, here::interpolate_percentage(75, 100, match_info->round_index, 2));
             } else {
                 return 0;
             }
@@ -1326,9 +1326,9 @@ void Cup::draw_first_group_stage()
                             *(s32 *)cup_entry = *(s32 *)entrant;
                             *(s8 *)(cup_entry + 4) = 0;
                             *(s8 *)(cup_entry + 5) = 0;
-                            *(s32 *)((s32)uefa_cup->entry_records + uefa_cup->field_36 * 6) = *(s32 *)cup_entry;
-                            *(s8 *)((s32)uefa_cup->entry_records + uefa_cup->field_36 * 6 + 4) = 5;
-                            uefa_cup->field_36 += 1;
+                            *(s32 *)((s32)uefa_cup->entry_records + uefa_cup->entrant_record_count * 6) = *(s32 *)cup_entry;
+                            *(s8 *)((s32)uefa_cup->entry_records + uefa_cup->entrant_record_count * 6 + 4) = 5;
+                            uefa_cup->entrant_record_count += 1;
                             *(s32 *)(*(s32 *)cup_entry + 475) = UEFA_CUP;
                         }
                         team_index = team_index + 1;
@@ -1627,9 +1627,9 @@ void T::draw_second_group_stage(s8 flag)
         *(s8 *)(cup_entry + 4) = 0;
         *(s32 *)cup_entry = (s32)third_club;
         *(s8 *)(cup_entry + 5) = 0;
-        *(s32 *)((s32)competition_record->entry_records + competition_record->field_36 * 6) = *(s32 *)cup_entry;
-        *(s8 *)((s32)competition_record->entry_records + competition_record->field_36 * 6 + 4) = 5;
-        competition_record->field_36 += 1;
+        *(s32 *)((s32)competition_record->entry_records + competition_record->entrant_record_count * 6) = *(s32 *)cup_entry;
+        *(s8 *)((s32)competition_record->entry_records + competition_record->entrant_record_count * 6 + 4) = 5;
+        competition_record->entrant_record_count += 1;
         ((Club *)*(s32 *)cup_entry)->euro_flag = UEFA_CUP;
         TeamEntry *fourth_entry = ((WcAsiaLeague *)*(s32 *)((s32)self->stages + qualifier_offset))->get_team_entry(3);
         qualifier_offset += 4;
@@ -2933,7 +2933,7 @@ void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_as
                     value = 1;
                 } else if (*(s8 *)&player->age < 21 && player->pressure < random_below(8)) {
                     value = 2;
-                } else if ((contract->field_45 & 0x30321) != 0) {
+                } else if ((contract->complaint_flags & 0x30321) != 0) {
                     value = 3;
                 } else {
                     result = random_below(4);
@@ -2942,7 +2942,7 @@ void post_coach_report_news(Person *player, Person *coach, Club *club, s32 is_as
             } else if (contract != 0 && status == 7) {
                 value = 4;
             } else {
-                result = (contract->field_45 & 0x30321) != 0 ? -2 : 0;
+                result = (contract->complaint_flags & 0x30321) != 0 ? -2 : 0;
                 value = result + 5;
             }
             ((NewsObject *)&message)->set_value(8, value);

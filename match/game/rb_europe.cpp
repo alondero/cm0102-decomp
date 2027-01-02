@@ -70,21 +70,21 @@ void RbEurope::get_europe_rules_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dd660 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_finnish_cup_rules_text_1;
-    self->field_4 = 1;
-    self->field_5 = 0x0b;
+    self->book_name = construct_finnish_cup_rules_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x0b;
     self->field_6 = 7;
     u32 value = FINLAND;
     self->nation_id = value;
     value = EUROPE;
     self->continent_id = value;
-    self->field_20 = 0x0b;
-    self->field_1f = 0x0a;
-    self->field_21 = 1;
+    self->second_book_id = 0x0b;
+    self->domestic_book_id = 0x0a;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

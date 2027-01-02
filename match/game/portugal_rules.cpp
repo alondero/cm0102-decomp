@@ -178,7 +178,7 @@ s32 ItalyRules::check_offer_foreigner_limit(ContractOffer *offer, Club *club, Da
     LinkedList *list;
     person = &persons[(s32)offer->field_c];
     old_club = (Club *)(s32)club_of(person);
-    buyer = &clubs[(s32)offer->field_8];
+    buyer = &clubs[(s32)offer->buying_club_id];
     count = 0;
     list = (LinkedList *)offer->club_id;
     if (list != 0) {

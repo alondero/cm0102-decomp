@@ -66,9 +66,9 @@ UsOpenCupObject::UsOpenCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->stage_count = 0;
     self->current_stage = 0xffffffffu;
-    self->field_42 = 1;
-    self->field_50 = 0x1e;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->discipline_rules_id = 0x1e;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }

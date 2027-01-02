@@ -537,7 +537,7 @@ s32 T::update_player_training(Person *person, s16 force)
             return (s32)message_result;
         }
         contract = (PersonContract *)schedule;
-        if ((s8)(schedule_state->field_5 & 32) == 0) {
+        if ((s8)(schedule_state->training_change_flags & 32) == 0) {
             contract = (PersonContract *)contract_manager_2->find_contract(person);
             found_contract = contract;
             if (contract != 0) {
@@ -551,7 +551,7 @@ s32 T::update_player_training(Person *person, s16 force)
                             manager_club = (Club *)(s32)club_of(person);
                             manager = manager_club->manager;
                             schedule_index = 0;
-                            schedule_state->field_5 = schedule_state->field_5 | 32;
+                            schedule_state->training_change_flags = schedule_state->training_change_flags | 32;
                             while (schedule_index < 10) {
                                 keeper_manager_index = person_count - manager->id - 1;
                                 if (keeper_manager_index < 0 || keeper_manager_index >= 16) {
@@ -615,9 +615,9 @@ s32 T::update_player_training(Person *person, s16 force)
         if (weeks == 0 && force == 0) {
             return (s32)contract;
         }
-        if ((s8)(schedule_state->field_5 & 32) != 0) {
+        if ((s8)(schedule_state->training_change_flags & 32) != 0) {
             if (!(club_of(person) != 0 && (checked_club_address = (s32)club_of(person), *(s32 *)(checked_club_address + 207) != 0) && (staff_club_address = (s32)club_of(person), *(s32 *)*(s32 *)(staff_club_address + 207) >= person_count - 16))) {
-                schedule_state->field_5 = schedule_state->field_5 & 223;
+                schedule_state->training_change_flags = schedule_state->training_change_flags & 223;
                 injury_manager->set_injury_record_level(person, 50);
                 player_2 = person->player;
                 player_id = player_2->id;
@@ -631,7 +631,7 @@ s32 T::update_player_training(Person *person, s16 force)
                 if (reset_record_count > 0) {
                     reset_index_copy = 0;
                     do {
-                        self->set_learning_progress_rate((Block153 *)(frame.value + reset_index_copy * 8), 0);
+                        self->set_learning_progress_rate((PositionTraining *)(frame.value + reset_index_copy * 8), 0);
                         reset_index++;
                         reset_index_copy = reset_index;
                     } while (reset_index_copy < reset_record_count);
@@ -644,9 +644,9 @@ s32 T::update_player_training(Person *person, s16 force)
         }
         schedule_state->field_1 = self->training_week_count;
         found_record_count = self->find_learning_records(person, (u32)&frame.value);
-        state_flags = schedule_state->field_5;
+        state_flags = schedule_state->training_change_flags;
         if ((s8)(state_flags & 16) != 0 && found_record_count == value_25) {
-            schedule_state->field_5 = state_flags & 239;
+            schedule_state->training_change_flags = state_flags & 239;
         }
         duty = 0;
         while (duty < 5) {
@@ -678,7 +678,7 @@ s32 T::update_player_training(Person *person, s16 force)
                 shifted_changes = schedule_state->field_4;
                 current_change = shifted_changes >> 4;
             } else if (duty == 4) {
-                packed_changes = schedule_state->field_5;
+                packed_changes = schedule_state->training_change_flags;
                 shifted_changes = packed_changes * 16;
                 current_change = shifted_changes >> 4;
             }
@@ -753,7 +753,7 @@ s32 T::update_player_training(Person *person, s16 force)
                                 }
                                 *(s8 *)(record_cursor - 1) = capped_level;
                             }
-                            if (club_contract != 0 && (club_contract->field_45 & 0x8000) == 0) {
+                            if (club_contract != 0 && (club_contract->complaint_flags & 0x8000) == 0) {
                                 position_aptitude = self->get_position_aptitude(person, *(s16 *)(record_cursor - 3));
                                 value_9 = *(s8 *)record_cursor;
                                 if (value_9 > 50 && random_below(-value_9 + 100) < 10 || position_aptitude < 12 && random_below(position_aptitude) < 2) {
@@ -2020,7 +2020,7 @@ void TrainingManager::update_position_learning(Person *person)
     s16 side;
     s32 record_count;
     s32 j;
-    Block153 *record;
+    PositionTraining *record;
     s32 table_base;
     s16 record_flags;
     s8 record_level;
@@ -2028,7 +2028,7 @@ void TrainingManager::update_position_learning(Person *person)
     TrainingManager *schedule;
     s32 found;
     s32 i;
-    Block153 *record_2;
+    PositionTraining *record_2;
     s32 value_4;
     s16 other_flags;
     found = 0;
@@ -2041,16 +2041,16 @@ void TrainingManager::update_position_learning(Person *person)
     if (record_count > 0) {
         do {
             value_4 = *(s32 *)out_first;
-            record_2 = (Block153 *)(value_4 + i * 8);
+            record_2 = (PositionTraining *)(value_4 + i * 8);
             other_flags = *(s16 *)(value_4 + i * 8 + 4);
             if (other_flags == position) {
                 found = 1;
                 found = 1;
-                if (record_2->field_7 < 0) {
+                if (record_2->learning_rate < 0) {
                     set_learning_progress_rate(record_2, 1);
                 }
             } else {
-                if ((s16)(other_flags & 0x207f) != 0 && record_2->field_7 > 0) {
+                if ((s16)(other_flags & 0x207f) != 0 && record_2->learning_rate > 0) {
                     set_learning_progress_rate(record_2, 0);
                 }
             }
@@ -2061,7 +2061,7 @@ void TrainingManager::update_position_learning(Person *person)
         *(s32 *)&out_first[12] = person->id;
         *(s16 *)&out_first[16] = position;
         *(s8 *)&out_first[18] = 1;
-        set_learning_progress_rate((Block153 *)&out_first[12], 1);
+        set_learning_progress_rate((PositionTraining *)&out_first[12], 1);
         add_learning_record((u32)&out_first[12]);
     }
     j = 0;
@@ -2069,16 +2069,16 @@ void TrainingManager::update_position_learning(Person *person)
     if (record_count > 0) {
         do {
             table_base = *(s32 *)out_first;
-            record = (Block153 *)(table_base + j * 8);
+            record = (PositionTraining *)(table_base + j * 8);
             record_flags = *(s16 *)(table_base + j * 8 + 4);
             if (record_flags == side) {
-                record_level = record->field_7;
+                record_level = record->learning_rate;
                 *(s32 *)&out_first[4] = 1;
                 if (record_level < 0) {
                     set_learning_progress_rate(record, 1);
                 }
             } else {
-                if ((s16)(record_flags & 0x4a80) != 0 && record->field_7 > 0) {
+                if ((s16)(record_flags & 0x4a80) != 0 && record->learning_rate > 0) {
                     set_learning_progress_rate(record, 0);
                 }
             }
@@ -2092,7 +2092,7 @@ void TrainingManager::update_position_learning(Person *person)
         *(s32 *)&out_first[12] = person->id;
         *(s16 *)&out_first[16] = side;
         *(s8 *)&out_first[18] = 1;
-        set_learning_progress_rate((Block153 *)&out_first[12], 1);
+        set_learning_progress_rate((PositionTraining *)&out_first[12], 1);
         add_learning_record((u32)&out_first[12]);
     }
 }
@@ -2103,7 +2103,7 @@ struct T {
     s8 get_position_aptitude(s32, s16);  // fn_008b4770
 };
 
-void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving)
+void TrainingManager::set_learning_progress_rate(PositionTraining *record, s32 improving)
 {
     char unused[512];
     s16 chance;
@@ -2122,7 +2122,7 @@ void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving
     player = person_2->player;
     if (player == 0) {
         REPORT_ERROR(training_manager_source, 2058);
-        record->field_7 = 0;
+        record->learning_rate = 0;
         return;
     }
     position = record->field_4;
@@ -2197,57 +2197,57 @@ void TrainingManager::set_learning_progress_rate(Block153 *record, s32 improving
     chance = score + ((T *)this)->get_position_aptitude((s32)person, position) * 2 - 20;
     if (improving != 0) {
         if (chance > 150) {
-            record->field_7 = 5;
+            record->learning_rate = 5;
             return;
         }
         if (chance > 120) {
-            record->field_7 = 7;
+            record->learning_rate = 7;
             return;
         }
         if (chance > 90) {
-            record->field_7 = 10;
+            record->learning_rate = 10;
             return;
         }
         if (chance > 60) {
-            record->field_7 = 20;
+            record->learning_rate = 20;
             return;
         }
         if (chance > 40) {
-            record->field_7 = 30;
+            record->learning_rate = 30;
             return;
         }
         if (chance > 20) {
-            record->field_7 = 40;
+            record->learning_rate = 40;
             return;
         }
-        record->field_7 = 80;
+        record->learning_rate = 80;
         return;
     }
     if (chance > 150) {
-        record->field_7 = -80;
+        record->learning_rate = -80;
         return;
     }
     if (chance > 120) {
-        record->field_7 = -40;
+        record->learning_rate = -40;
         return;
     }
     if (chance > 90) {
-        record->field_7 = -30;
+        record->learning_rate = -30;
         return;
     }
     if (chance > 60) {
-        record->field_7 = -20;
+        record->learning_rate = -20;
         return;
     }
     if (chance > 40) {
-        record->field_7 = -10;
+        record->learning_rate = -10;
         return;
     }
     if (chance > 20) {
-        record->field_7 = -7;
+        record->learning_rate = -7;
         return;
     }
-    record->field_7 = -5;
+    record->learning_rate = -5;
 }
 
 // fn_008b4770 plays alone
@@ -2499,54 +2499,54 @@ void TrainingManager::set_default_schedule(s8 id, s8 kind)
     self->schedule_type = kind;
     switch (kind) {
     case 1:
-        self->field_8 = 0;
-        self->field_4 = 25;
-        self->field_5 = 25;
-        self->field_6 = 25;
-        self->field_7 = 25;
+        self->goalkeeping_intensity = 0;
+        self->fitness_intensity = 25;
+        self->tactics_intensity = 25;
+        self->shooting_intensity = 25;
+        self->skills_intensity = 25;
         return;
     case 2:
-        self->field_4 = 50;
-        self->field_5 = 10;
-        self->field_6 = 10;
-        self->field_7 = 10;
-        self->field_8 = 0;
+        self->fitness_intensity = 50;
+        self->tactics_intensity = 10;
+        self->shooting_intensity = 10;
+        self->skills_intensity = 10;
+        self->goalkeeping_intensity = 0;
         return;
     case 5:
-        self->field_5 = 50;
-        self->field_4 = 10;
-        self->field_6 = 10;
-        self->field_7 = 10;
-        self->field_8 = 0;
+        self->tactics_intensity = 50;
+        self->fitness_intensity = 10;
+        self->shooting_intensity = 10;
+        self->skills_intensity = 10;
+        self->goalkeeping_intensity = 0;
         return;
     case 3:
-        self->field_6 = 50;
-        self->field_4 = 10;
-        self->field_5 = 10;
-        self->field_7 = 10;
-        self->field_8 = 0;
+        self->shooting_intensity = 50;
+        self->fitness_intensity = 10;
+        self->tactics_intensity = 10;
+        self->skills_intensity = 10;
+        self->goalkeeping_intensity = 0;
         return;
     case 4:
-        self->field_7 = 50;
-        self->field_4 = 10;
-        self->field_5 = 10;
-        self->field_6 = 10;
-        self->field_8 = 0;
+        self->skills_intensity = 50;
+        self->fitness_intensity = 10;
+        self->tactics_intensity = 10;
+        self->shooting_intensity = 10;
+        self->goalkeeping_intensity = 0;
         return;
     case 6:
-        self->field_6 = 0;
-        self->field_4 = 10;
-        self->field_5 = 10;
-        self->field_7 = 10;
-        self->field_8 = 50;
+        self->shooting_intensity = 0;
+        self->fitness_intensity = 10;
+        self->tactics_intensity = 10;
+        self->skills_intensity = 10;
+        self->goalkeeping_intensity = 50;
         return;
     case 0:
     case 7:
-        self->field_4 = 0;
-        self->field_5 = 0;
-        self->field_6 = 0;
-        self->field_7 = 0;
-        self->field_8 = 0;
+        self->fitness_intensity = 0;
+        self->tactics_intensity = 0;
+        self->shooting_intensity = 0;
+        self->skills_intensity = 0;
+        self->goalkeeping_intensity = 0;
         break;
     }
 }
@@ -2570,7 +2570,7 @@ u8 TrainingManager::get_intensity(s8 selector)
 // fn_008b4f60 exact
 s32 TrainingManager::get_total_workload()
 {
-    s16 load_2 = (s32)((float)this->field_8 * 0.5) - (s32)((float)this->field_4 * -1.3) - (s32)((float)this->field_7 * -0.5) - (s32)((float)this->field_6 * -0.5) - (s32)((float)this->field_5 * -0.5);
+    s16 load_2 = (s32)((float)this->goalkeeping_intensity * 0.5) - (s32)((float)this->fitness_intensity * -1.3) - (s32)((float)this->skills_intensity * -0.5) - (s32)((float)this->shooting_intensity * -0.5) - (s32)((float)this->tactics_intensity * -0.5);
     return load_2 < 100 ? (s32)load_2 : 100;
 }
 

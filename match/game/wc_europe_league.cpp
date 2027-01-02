@@ -7,8 +7,8 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
     char *record;
     s32 last_zone;
     record = this->statistics->find_club_record(club);
-    if (stage != -1 && !(stage == 0 && this->field_bc < 2)) {
-        if ((stage < 4 && this->field_bc < 2) || (stage < 3 && this->field_bc == 2)) {
+    if (stage != -1 && !(stage == 0 && this->qualifying_format < 2)) {
+        if ((stage < 4 && this->qualifying_format < 2) || (stage < 3 && this->qualifying_format == 2)) {
             u32 second_index = second_place - 1;
             switch ((s32)second_index) {
             case 0:
@@ -60,7 +60,7 @@ char *WcEuropeLeague::set_club_status(Club *club, s8 stage, u8 top_place, u8 sec
                 record[117] = last_zone;
                 return record;
             }
-        } else if ((stage == 4 && this->field_bc < 2) || (stage == 3 && this->field_bc == 2)) {
+        } else if ((stage == 4 && this->qualifying_format < 2) || (stage == 3 && this->qualifying_format == 2)) {
             s32 place_limit = -this->rounds + 3;
             if (second_place <= place_limit) {
                 second_place = 1;
@@ -156,7 +156,7 @@ WcEuropeanQualifyingObject::WcEuropeanQualifyingObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = (s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
     self->lower_division_id = -1;
     self->group_slots = 0;
@@ -164,7 +164,7 @@ WcEuropeanQualifyingObject::WcEuropeanQualifyingObject(s16 year, s32 id)
     self->entrant_count = 0;
     self->has_marked_runners_up = 0;
     self->host_count = 1;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
     }
@@ -177,9 +177,9 @@ WcEuropeanQualifyingObject::WcEuropeanQualifyingObject(s16 year, s32 id)
         self->year = 2004;
     }
     self->match_list = (LinkedList *)new ListObject();
-    self->field_51 = 15;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 36;
+        self->table_rule_flags = 36;
         self->collect_entrants_wc_europe_league();
         s8 host_count = self->host_count;
         if (host_count == 0) {
@@ -396,29 +396,29 @@ RoundScheduleTable *WcEuropeLeague::get_round_schedule(s8 stage, s32 out_rounds,
     }
     set_round_day((s32)playoff, 0, 11, 9, 1, 2, this->year);
     set_round_dates_with_time((s32)playoff, 0, 11, 10, 1, 5, 1, this->year, 0);
-    playoff->field_7 = 160;
-    playoff->field_9 = 0;
-    playoff->field_b = 0;
-    playoff->field_d = 0;
-    playoff->field_17 = 10;
+    playoff->round_name_id = 160;
+    playoff->round_number = 0;
+    playoff->draw_flags = 0;
+    playoff->match_flags = 0;
+    playoff->fixture_priority = 10;
     playoff->match_rule_flags = 3;
-    playoff->field_1e = 0;
-    playoff->field_20 = 0;
-    playoff->field_21 = 2;
-    playoff->field_22 = 4;
-    playoff->field_5c = 0;
-    playoff->field_60 = 0;
-    playoff->field_64 = 0;
+    playoff->first_new_entrant = 0;
+    playoff->max_replays = 0;
+    playoff->leg_count = 2;
+    playoff->second_leg_gap_days = 4;
+    playoff->appearance_money = 0;
+    playoff->winner_prize = 0;
+    playoff->loser_prize = 0;
     s8 host_count = this->host_count;
     if (host_count != 0 && host_count != 1) {
         playoff->team_count = 6;
         playoff->tie_count = 3;
-        playoff->field_1c = 6;
+        playoff->new_entrant_count = 6;
         return playoff;
     }
     playoff->team_count = 8;
     playoff->tie_count = 4;
-    playoff->field_1c = 8;
+    playoff->new_entrant_count = 8;
     return playoff;
     return 0;
 }
@@ -491,7 +491,7 @@ s8 WcEuropeLeague::write_outcome_news(s32 club_index, s32 outcome, s32 stage, s1
                 return (s32)news->add_replacement(this->competition->name, 2000, (s32)this->competition);
             }
         } else if (match != 0) {
-            if (match->field_30 == 164) {
+            if (match->round_name_id == 164) {
                 if (is_history != 0) {
                     return (s32)format_cup_result_news((Club *)club_index, match, leg, outcome, tie, news);
                 }
@@ -703,7 +703,7 @@ u32 WcEuropeLeague::set_up_rules()
     s[0x49] = 7;
     Date o_temp(0x19, 2, (u16)(u32)((League *)s)->year, 5);
     u16 result_word = *(u16 *)&o_temp;
-    Block42 *vtable = ((League *)s)->vtable;
+    VirtualTable *vtable = ((League *)s)->vtable;
     ((League *)s)->draw_day = result_word;
     ((League *)s)->draw_year_offset = 0;
     slot = *(u32 (__fastcall **)(void *, s32, void *, void *, u32))((u32)vtable + 0x3c);
@@ -752,7 +752,7 @@ void League::start_new_season_wc_europe_league()
     u8 frame[4];
     CompStats *compstats;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {
@@ -857,7 +857,7 @@ u32 League::build_group_stage_wc_europe_league(s32 group, s32 teams, s16 size)
         fixtures = 0;
         team_list = teams;
     }
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, team_list, 2, (s32)this->competition, fixtures, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group, value, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, size, team_list, 2, (s32)this->competition, fixtures, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, value, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
     if (((s32 *)this->child_stages)[group] == 0) {
         REPORT_ERROR(wc_europe_league_source, 963);
         return 0;
@@ -966,11 +966,11 @@ void WcEuropeLeague::build_playoffs()
                     if (stage->team_count > 0) {
                         entry_index_2 = entry_index;
                         do {
-                            stage_rows = stage->field_b1;
+                            stage_rows = stage->stage_teams;
                             stage_entry = (s32)&stage_rows[count_4];
                             if (stage_rows[count_4].field_37 != 7) {
                                 staff_records->record_yearly_award((Club *)*(s32 *)stage_entry, this->competition, 1052, 100);
-                                competition_manager->activate_next_competition(stage->field_b1[count_4].field_0->nation);
+                                competition_manager->activate_next_competition(stage->stage_teams[count_4].club->nation);
                                 entry_index_2 = entry_index;
                             }
                             count_4++;
@@ -1186,9 +1186,9 @@ void League::build_runners_up_table()
     *(s8 *)((u8 *)&places + 2) = 5;
     *(s8 *)((u8 *)&places + 3) = 0;
     s16 early_1 = (s16)(this->last_group_index + 2);
-    this->field_be = 0;
-    ((s32 *)this->child_stages)[this->runners_up_stage] = (s32)new LeagueStageObject((s32)this, early_1, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (u32)&places, (s32)&this->field_be, this->year, this->runners_up_stage, 1020, 0, 4, 0, 2, -1, 0, 2);
-    this->field_be = 1;
+    this->top_zone_places = 0;
+    ((s32 *)this->child_stages)[this->runners_up_stage] = (s32)new LeagueStageObject((s32)this, early_1, 0, 0, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (u32)&places, (s32)&this->top_zone_places, this->year, this->runners_up_stage, 1020, 0, 4, 0, 2, -1, 0, 2);
+    this->top_zone_places = 1;
     this->current_stage = (Club *)this->runners_up_stage;
     update_runners_up_table();
 }
@@ -1379,7 +1379,7 @@ u32 League::make_split_fixtures_wc_europe_league()
     if (runners_up_flag) {
         return runners_up_flag;
     }
-    Block42 *table = self->vtable;
+    VirtualTable *table = self->vtable;
     runners_up_flag = ((V10_0 *)self)->call(1, 0);
     if ((u8)runners_up_flag) {
         runners_up_flag = ((T *)self)->mark_qualified_runners_up();
@@ -2480,8 +2480,8 @@ void League::add_historic_result_wc_europe_league(s8 group, s16 day, s8 month, u
         REPORT_ERROR(wc_europe_league_source, 2617);
         return;
     }
-    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_49)->field;
-    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_4a)->field;
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_named)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_allowed)->field;
     competition = this->competition;
     competition_id = competition->id;
     *(s32 *)&frame.fixture[20] = (s32)competition;
@@ -2495,9 +2495,9 @@ void League::add_historic_result_wc_europe_league(s8 group, s16 day, s8 month, u
         competition_name_id = ((League *)((s32 *)this->child_stages)[group])->competition_name_id;
     }
     *(s16 *)&frame.fixture[50] = competition_name_id;
-    frame.fixture[58] = this->field_c4;
+    frame.fixture[58] = this->fixture_priority;
     *(s16 *)&frame.fixture[54] = this->field_db;
-    *(s16 *)&frame.fixture[56] = this->field_ab;
+    *(s16 *)&frame.fixture[56] = this->match_rule_flags;
     frame.fixture[67] = home_goals;
     frame.fixture[66] = group;
     ((Bits16_8_4 *)(s32)&frame.fixture[77])->field = 0;

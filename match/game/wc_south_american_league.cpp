@@ -78,8 +78,8 @@ WcSouthAmericanQualifyingObject::WcSouthAmericanQualifyingObject(s16 year, s32 i
     self->competition = (Competition *)id;
     self->higher_division_id = (s32)WORLD_CUP_OCEANIA_QUALIFYING_SECTION;
     self->lower_division_id = (s32)WORLD_CUP_AFRICAN_QUALIFYING_SECTION;
-    self->field_42 = 4;
-    self->field_50 = 0;
+    self->team_label_kind = 4;
+    self->rule_book_index = 0;
     self->is_stage_created = 0;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
@@ -93,7 +93,7 @@ WcSouthAmericanQualifyingObject::WcSouthAmericanQualifyingObject(s16 year, s32 i
         self->year = 2004;
     }
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 36;
+        self->table_rule_flags = 36;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
@@ -586,7 +586,7 @@ void League::start_new_season_wc_south_american_league()
 {
     char unused[256];
     char unused_2[256];
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     if (this->fixture_list != 0) {
         free_memory((s32)this->fixture_list);
@@ -799,8 +799,8 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
         REPORT_ERROR(wc_south_american_league_source, 974);
         return;
     }
-    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_49)->field;
-    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->field_4a)->field;
+    ((Bits16_0_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_named)->field;
+    ((Bits16_4_4 *)(s32)&frame.fixture[77])->field = (s8)((Bits0_4 *)&this->substitutes_allowed)->field;
     comp = this->competition;
     comp_id = comp->id;
     *(s32 *)&frame.fixture[20] = (s32)comp;
@@ -808,11 +808,11 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     *(s32 *)frame.fixture = comp_id;
     comp_name_id = this->competition_name_id;
     *(s16 *)&frame.fixture[44] = comp_year;
-    value_3 = this->field_c4;
+    value_3 = this->fixture_priority;
     *(s16 *)&frame.fixture[50] = comp_name_id;
     value_2 = this->field_db;
     frame.fixture[58] = value_3;
-    rule_flags = this->field_ab;
+    rule_flags = this->match_rule_flags;
     *(s16 *)&frame.fixture[54] = value_2;
     *(s16 *)&frame.fixture[56] = rule_flags;
     frame.fixture[67] = home_goals;

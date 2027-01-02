@@ -62,7 +62,7 @@ NorwegianFirstDivisionObject::NorwegianFirstDivisionObject(s16 year, s32 competi
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 21;
+    self->rule_book_index = 21;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -182,8 +182,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -375,21 +375,21 @@ RoundScheduleTable *NorFirst::get_round_schedule(s8 stage, s32 round_count, s32 
             set_round_day((s32)rounds, 0, 19, 9, 0, 0, this->year);
             set_round_dates_with_time((s32)rounds, 0, 25, 9, 0, 6, 1, this->year, 0);
             rounds->team_count = 2;
-            rounds->field_1c = 2;
-            rounds->field_21 = 2;
-            rounds->field_7 = 160;
-            rounds->field_9 = 0;
-            rounds->field_b = 0;
-            rounds->field_d = 0;
-            rounds->field_17 = 5;
+            rounds->new_entrant_count = 2;
+            rounds->leg_count = 2;
+            rounds->round_name_id = 160;
+            rounds->round_number = 0;
+            rounds->draw_flags = 0;
+            rounds->match_flags = 0;
+            rounds->fixture_priority = 5;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 3;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_22 = 7;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->second_leg_gap_days = 7;
+            rounds->appearance_money = 0;
+            rounds->winner_prize = 0;
+            rounds->loser_prize = 0;
             return rounds;
         }
     }
@@ -421,7 +421,7 @@ u32 League::add_nor_first_teams()
     }
     if (division_count == 14) {
         this->team_count = 14;
-        this->field_c1 = 2;
+        this->relegation_places = 2;
     }
     this->matches_per_team = -1;
     other_club = clubs;
@@ -482,7 +482,7 @@ void League::start_new_season_nor_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

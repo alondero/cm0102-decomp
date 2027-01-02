@@ -82,15 +82,15 @@ WcAfricanQualifyingObject::WcAfricanQualifyingObject(s16 year, s32 competition)
     u8 frame[4];
     self->year = year;
     self->competition_id = competition;
-    self->field_ab = 0;
-    self->field_44 = -1;
+    self->current_round = 0;
+    self->group_index = -1;
     self->current_stage = -1;
-    self->field_42 = 4;
+    self->participant_kind = 4;
     self->field_1c = WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
     self->field_20 = WORLD_CUP_EUROPEAN_QUALIFYING_SECTION;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0;
     self->field_51 = 10;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
@@ -125,14 +125,14 @@ WcAfricanQualifyingObject::WcAfricanQualifyingObject(s16 year, s32 competition)
         } else {
             self->stages = 0;
         }
-        self->field_b1 = 0;
-        self->field_3a = 0;
+        self->is_draw_complete = 0;
+        self->stage_name_id = 0;
         ((WcAfricanCup *)self)->rank_entrants();
         if (((WcAfricanCup *)self)->set_up_qualifying_entrants() == 0) {
             REPORT_ERROR(wc_african_cup_source, 123);
             return;
         }
-        self->field_a3 = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->field_3a, 0);
+        self->rounds = ((V3c_0 *)self)->call(-1, (s32)self + 60, (s32)&self->stage_name_id, 0);
         if (self->year < year) {
             self->field_45 = 0;
         }
@@ -271,35 +271,35 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
         }
         set_round_day((s32)group_rounds, 0, 18, 0, 0, 4, self->year);
         set_round_dates_with_time((s32)group_rounds, 0, 8, 3, 0, 5, 1, self->year, 0);
-        group_rounds->field_7 = 10;
-        group_rounds->field_9 = 0;
-        group_rounds->field_b = 0;
-        group_rounds->field_d = 1024;
-        group_rounds->field_17 = 10;
+        group_rounds->round_name_id = 10;
+        group_rounds->fixture_round_number = 0;
+        group_rounds->draw_rule_flags = 0;
+        group_rounds->first_match_rule_flags = 1024;
+        group_rounds->fixture_priority = 10;
         group_rounds->match_rule_flags = 3;
-        group_rounds->field_1e = 0;
-        group_rounds->field_20 = 0;
-        group_rounds->field_21 = 2;
-        group_rounds->field_22 = 14;
-        group_rounds->field_5c = 0;
-        group_rounds->field_60 = 0;
-        group_rounds->field_64 = 0;
+        group_rounds->first_new_entrant = 0;
+        group_rounds->max_replays = 0;
+        group_rounds->legs_per_tie = 2;
+        group_rounds->replay_delay_days = 14;
+        group_rounds->match_prize_money = 0;
+        group_rounds->winner_prize_money = 0;
+        group_rounds->loser_prize_money = 0;
         s8 variant = self->format;
         if (variant == 0) {
             group_rounds->tie_count = 25;
             group_rounds->team_count = 50;
-            group_rounds->field_1c = 50;
+            group_rounds->new_entrant_count = 50;
             return group_rounds;
         }
         if (variant != 1 && variant != 2) {
             group_rounds->tie_count = 23;
             group_rounds->team_count = 46;
-            group_rounds->field_1c = 46;
+            group_rounds->new_entrant_count = 46;
             return group_rounds;
         }
         group_rounds->tie_count = 24;
         group_rounds->team_count = 48;
-        group_rounds->field_1c = 48;
+        group_rounds->new_entrant_count = 48;
         return group_rounds;
     }
     s8 format = self->format;
@@ -318,11 +318,11 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
             }
             set_round_day((s32)final_round, 0, 29, 8, 1, 0, self->year);
             set_round_dates_with_time((s32)final_round, 0, 20, 9, 1, 5, 1, self->year, 0);
-            final_round->field_7 = 150;
-            final_round->field_9 = 0;
-            final_round->field_b = 0;
-            final_round->field_d = 0;
-            final_round->field_17 = 10;
+            final_round->round_name_id = 150;
+            final_round->fixture_round_number = 0;
+            final_round->draw_rule_flags = 0;
+            final_round->first_match_rule_flags = 0;
+            final_round->fixture_priority = 10;
             if (self->format == 2) {
                 final_size = 6;
                 final_round->tie_count = 3;
@@ -332,15 +332,15 @@ ScheduledRound2 *WcAfricanCup::get_round_schedule(s8 stage, s32 round_count, s32
                 final_round->tie_count = 2;
                 final_round->team_count = 4;
             }
-            final_round->field_1c = final_size;
+            final_round->new_entrant_count = final_size;
             final_round->match_rule_flags = 3;
-            final_round->field_1e = 0;
-            final_round->field_20 = 0;
-            final_round->field_21 = 2;
-            final_round->field_22 = 14;
-            final_round->field_5c = 0;
-            final_round->field_60 = 0;
-            final_round->field_64 = 0;
+            final_round->first_new_entrant = 0;
+            final_round->max_replays = 0;
+            final_round->legs_per_tie = 2;
+            final_round->replay_delay_days = 14;
+            final_round->match_prize_money = 0;
+            final_round->winner_prize_money = 0;
+            final_round->loser_prize_money = 0;
             return final_round;
         }
     } else {

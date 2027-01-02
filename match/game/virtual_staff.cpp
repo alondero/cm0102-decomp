@@ -300,9 +300,9 @@ void T::fill_fixture_squads(MatchFixture *fixture, s32 slot, s8 is_retry)
         }
     }
     self->get_virtual_id_range(slot, 1, 1, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    self->create_missing_players(fixture->home_club, frame.first_person_id, frame.first_player_id, fixture, fixture->field_40 == 0);
+    self->create_missing_players(fixture->home_club, frame.first_person_id, frame.first_player_id, fixture, fixture->home_is_first_team == 0);
     self->get_virtual_id_range(slot, 1, 0, (u32)&frame.first_person_id, (u32)&frame.first_player_id);
-    self->create_missing_players(fixture->away_club, frame.first_person_id, frame.first_player_id, fixture, fixture->field_41 == 0);
+    self->create_missing_players(fixture->away_club, frame.first_person_id, frame.first_player_id, fixture, fixture->away_is_first_team == 0);
     *(s32 *)frame.text = (s32)fixture;
     *(s16 *)&frame.text[4] = slot;
     list->append_item((u32)frame.text, 6);
@@ -348,8 +348,8 @@ void VirtualStaff::register_club_virtual_squad(Club *club)
     s8 has_virtual;
     s8 i;
     Person *person;
-    Block145 *match_info;
-    match_info = (Block145 *)page_managers[current_page].field_0;
+    MatchAttendance *match_info;
+    match_info = (MatchAttendance *)page_managers[current_page].manager;
     first_virtual_id = person_count;
     if (match_info == 0) {
         *(s32 *)&out_person_id[4] = 16;

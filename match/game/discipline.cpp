@@ -43,7 +43,7 @@ TransferRules *TransferRules::init_discipline_screen(u32 first, s32 second, s32 
     self->create_transfer_rules(first, second, third, fourth, fifth);
     self->vtable = init_discipline_screen_text_1;
     self->rule_count = 0;
-    self->field_4 = 0;
+    self->transfer_windows = 0;
     return self;
 }
 
@@ -1142,17 +1142,17 @@ void Discipline::reduce_ban(char *key, s8 index, u8 flag, u8 amount, u16 word_am
         }
     } else {
         if ((s16)word_arg != -1) {
-            address->field_2 = (u16)(address->field_2 - word_amount);
-            if ((s16)address->field_2 > 0) {
+            address->matches_remaining = (u16)(address->matches_remaining - word_amount);
+            if ((s16)address->matches_remaining > 0) {
                 return;
             }
-            address->field_2 = 0;
+            address->matches_remaining = 0;
             ((Discipline *)self)->remove_ban(key, *(s16 *)(entry + 6));
             return;
         }
         if (flag) {
-            address->field_2 = (u16)(address->field_2 - word_amount);
-            if ((s16)address->field_2 > 0) {
+            address->matches_remaining = (u16)(address->matches_remaining - word_amount);
+            if ((s16)address->matches_remaining > 0) {
                 return;
             }
             ((Discipline *)self)->remove_ban(key, *(s16 *)(entry + 6));
@@ -3361,13 +3361,13 @@ u32 Discipline::ban_for_misconduct(s32 person, MatchFixture *fixture, RuleBook *
     club = person_2->club;
     if (club != 0 && club->reputation > 0x1482 && club->manager != 0 && is_managed_by_human(club, 0, 1, 0, 0) == 0 && is_foreign_nation_club(club) != 0) {
         s32 club_id = club->id;
-        if (((ClubEuropeanStatus *)club_season_states)[club_id].field_4 < -3 && manager_manager->club_records[club_id].confidence_rating < 0x109a) {
+        if (((ClubEuropeanStatus *)club_season_states)[club_id].league_overachievement < -3 && manager_manager->club_records[club_id].confidence_rating < 0x109a) {
             if (random_below(20) == 0) {
                 media_manager->add_manager_criticism_news(club, person_2, 1, -1, *(s32 *)((u8 *)&ban_record + 2), -1);
             } else {
                 manager_2 = club->manager;
                 s8 pressure = manager_2->pressure;
-                if (((ClubEuropeanStatus *)club_season_states)[club->id].field_4 + pressure < 10 && random_below((s8)(manager_2->professionalism + pressure)) == 0) {
+                if (((ClubEuropeanStatus *)club_season_states)[club->id].league_overachievement + pressure < 10 && random_below((s8)(manager_2->professionalism + pressure)) == 0) {
                     media_manager->add_manager_criticism_news(club, person_2, 3, -1, -1, -1);
                 } else {
                     manager = club->manager;

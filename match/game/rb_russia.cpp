@@ -26,21 +26,21 @@ s32 RbRussia::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s32 
 }
 
 // fn_007e21a0 exact
-RbArgentina *RbArgentina::construct_finnish_cup_rules_rb_russia(u32 input)
+NationRuleBook *NationRuleBook::construct_finnish_cup_rules_rb_russia(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_finnish_cup_rules_rb_russia_text_1;
-    self->field_4 = 1;
-    self->field_5 = 0x19;
+    self->book_name = construct_finnish_cup_rules_rb_russia_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x19;
     self->field_6 = 0x05;
     u32 nation_code = SCOTLAND;
     self->nation_id = nation_code;
     nation_code = EUROPE;
     self->continent_id = nation_code;
-    self->field_20 = 0x19;
-    self->field_1f = 0x18;
-    self->field_21 = 1;
+    self->second_book_id = 0x19;
+    self->domestic_book_id = 0x18;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

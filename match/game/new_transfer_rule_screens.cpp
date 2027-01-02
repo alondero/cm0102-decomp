@@ -597,7 +597,7 @@ void draw_transfer_rules_screen()
     PageTabObject tabs[4];
     tab = screens.get_page_value(0);
     is_current = screens.get_page_value(1);
-    human = page_managers[current_page].field_0;
+    human = page_managers[current_page].manager;
     team = (Club *)(*(s32 *)(human + 57) != 0 ? *(s32 *)(human + 57) : (s32)&clubs[BRIGHTON_AND_HOVE_ALBION]);
     draw_menubar(4, 0);
     get_club_colours(team, 1, (u32)&second_colour, (u32)&first_colour);

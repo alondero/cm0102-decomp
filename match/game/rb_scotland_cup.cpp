@@ -26,21 +26,21 @@ s32 RbScotlandCup::is_scottish_cup_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e2470 exact
-RbArgentina *RbArgentina::construct_brazil_national_rules_rb_scotland_cup(u32 input)
+NationRuleBook *NationRuleBook::construct_brazil_national_rules_rb_scotland_cup(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_brazil_national_rules_rb_scotland_cup_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x18;
+    self->book_name = construct_brazil_national_rules_rb_scotland_cup_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x18;
     self->field_6 = 5;
     u32 first = SCOTLAND;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x18;
-    self->field_20 = 0x19;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x18;
+    self->second_book_id = 0x19;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }
@@ -74,20 +74,20 @@ u32 RuleBook::record_scottish_league_cards(PlayerCardTally *card, MatchFixture *
     s8 offence;
     s32 reason = -1;
     s32 ban_matches = 0;
-    if (card->field_2c == 0) {
-        s8 value = card->field_2d;
+    if (card->yellow_cards == 0) {
+        s8 value = card->red_cards;
         result = (u8)value;
         if (value == 0) {
             return result;
         }
     }
     CardTally *record = get_player_record((char *)card->person_id, 1);
-    if ((s8)card->field_2d == 1) {
-        s8 card_count = card->field_2c;
+    if ((s8)card->red_cards == 1) {
+        s8 card_count = card->yellow_cards;
         if (card_count == 0) {
-            offence = card->field_2e;
+            offence = card->first_card_offence;
         } else if (card_count == 1) {
-            offence = card->field_2f;
+            offence = card->second_card_offence;
         } else {
             offence = -1;
         }
@@ -117,11 +117,11 @@ u32 RuleBook::record_scottish_league_cards(PlayerCardTally *card, MatchFixture *
     s8 final_total = ban_matches;
     s16 points_used = weight;
     s8 final_reason = reason;
-    for (s8 i = 0; i < card->field_2c; i++) {
+    for (s8 i = 0; i < card->yellow_cards; i++) {
         if (i == 0) {
-            yellow_offence = card->field_2e;
+            yellow_offence = card->first_card_offence;
         } else {
-            yellow_offence = card->field_2f;
+            yellow_offence = card->second_card_offence;
         }
         if (yellow_offence <= 3) {
             record->disciplinary_points += 2;
@@ -136,16 +136,16 @@ u32 RuleBook::record_scottish_league_cards(PlayerCardTally *card, MatchFixture *
         }
     }
     if ((u16)record->disciplinary_points >= 16) {
-        u8 flags = record->field_a;
+        u8 flags = record->past_points_ban_counts;
         points_used = 0;
         s8 high_bits = flags >> 3 & 7;
         s8 low_bits = flags & 7;
         do {
-            s8 card_count_2 = record->field_b;
+            s8 card_count_2 = record->points_ban_count;
             if ((u8)(card_count_2 & 7) < 7) {
-                ((Bits0_3 *)&record->field_b)->field = card_count_2 + 1;
+                ((Bits0_3 *)&record->points_ban_count)->field = card_count_2 + 1;
             }
-            s32 card_count_address = (s32)&record->field_b;
+            s32 card_count_address = (s32)&record->points_ban_count;
             record->disciplinary_points -= 16;
             points_used += 16;
             total += (((Bits0_3 *)card_count_address)->field + low_bits + high_bits);
@@ -156,7 +156,7 @@ u32 RuleBook::record_scottish_league_cards(PlayerCardTally *card, MatchFixture *
     result = (u8)final_total;
     if (final_total != 0) {
         Held4t14 ban_record;
-        s8 sent_off = card->field_2d;
+        s8 sent_off = card->red_cards;
         *(s8 *)&ban_record = final_total;
         *(s16 *)((u8 *)&ban_record + 2) = -1;
         *(s8 *)((u8 *)&ban_record + 1) = 0;

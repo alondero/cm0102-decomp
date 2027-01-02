@@ -22,11 +22,11 @@ s32 Date::find_club_ids_by_name(s32 stage, s32 day, s32 month, s32 year, char *f
     s32 index = 0;
     if (((KnockoutStage *)stage)->team_count > 0) {
         do {
-            if (strcmp(get_club_short_name(((KnockoutStage *)stage)->field_b1[index].field_0), first_name) == 0) {
-                *(s32 *)(this + 1) = ((KnockoutStage *)stage)->field_b1[index].field_0->id;
+            if (strcmp(get_club_short_name(((KnockoutStage *)stage)->stage_teams[index].club), first_name) == 0) {
+                *(s32 *)(this + 1) = ((KnockoutStage *)stage)->stage_teams[index].club->id;
             }
-            if (strcmp(get_club_short_name(((KnockoutStage *)stage)->field_b1[index].field_0), second_name) == 0) {
-                *(s32 *)((s32)this + 12) = ((KnockoutStage *)stage)->field_b1[index].field_0->id;
+            if (strcmp(get_club_short_name(((KnockoutStage *)stage)->stage_teams[index].club), second_name) == 0) {
+                *(s32 *)((s32)this + 12) = ((KnockoutStage *)stage)->stage_teams[index].club->id;
             }
             if (*(s32 *)(this + 1) != -1 && *(s32 *)((s32)this + 12) != -1) {
                 return -1;
@@ -104,8 +104,8 @@ LeagueStageObject::LeagueStageObject(s32 source, s16 team_count, s32 clubs_2, s1
     ((League *)this)->round_count = round_total;
     ((League *)this)->points_for_win = value;
     ((League *)this)->points_for_draw = points_for_draw_2;
-    ((League *)this)->field_c4 = value_3;
-    ((League *)this)->field_51 = value_6;
+    ((League *)this)->fixture_priority = value_3;
+    ((League *)this)->importance_rating = value_6;
     for (s32 i = 0; i < 4; i++) {
         *(s8 *)(i + (s32)this + 197) = *(s8 *)(i + flags_a);
     }
@@ -118,16 +118,16 @@ LeagueStageObject::LeagueStageObject(s32 source, s16 team_count, s32 clubs_2, s1
     ((League *)this)->lower_division_id = -1;
     ((League *)this)->higher_division_id = -1;
     ((League *)this)->group_index = group_index_2;
-    ((League *)this)->field_42 = value_7;
+    ((League *)this)->team_label_kind = value_7;
     ((League *)this)->competition_name_id = competition_name_id_2;
     ((League *)this)->stage_type = 2;
-    ((League *)this)->field_ab = value_8;
-    ((League *)this)->field_d9 = value_9;
+    ((League *)this)->match_rule_flags = value_8;
+    ((League *)this)->table_rule_flags = value_9;
     ((League *)this)->matches_per_team = matches_per_team_2;
-    ((League *)this)->field_49 = *(s8 *)(source + 73);
-    ((League *)this)->field_4a = *(s8 *)(source + 74);
+    ((League *)this)->substitutes_named = *(s8 *)(source + 73);
+    ((League *)this)->substitutes_allowed = *(s8 *)(source + 74);
     ((League *)this)->prize_pool = (char *)prize_pool_2;
-    ((League *)this)->field_e1 = value_12;
+    ((League *)this)->prize_payout_mode = value_12;
     if (round_dates != 0) {
         allocate_3 = (char *)allocate(((League *)this)->round_count * 65);
         ((League *)this)->fixture_list = (LeagueFixtureDate *)allocate_3;
@@ -172,7 +172,7 @@ LeagueStageObject::LeagueStageObject(s32 source, s16 team_count, s32 clubs_2, s1
         }
         allocate_4->day = game_date.day;
         ((League *)this)->fixture_list->year_offset = game_year - ((League *)this)->year;
-        ((League *)this)->fixture_list->field_4 = 0;
+        ((League *)this)->fixture_list->slot_kind = 0;
         ((League *)this)->round_count = 1;
     }
     ((League *)this)->sort_table(0);
@@ -299,7 +299,7 @@ EmptyLeagueStageObject::EmptyLeagueStageObject(u32 count, s16 rounds)
     u32 current_year = (u16)game_year;
     current_year = (u16)(current_year - (u32)self->year);
     self->fixture_list->year_offset = (u16)current_year;
-    self->fixture_list->field_4 = 0;
+    self->fixture_list->slot_kind = 0;
 }
 
 // fn_0068b6a0 exact
@@ -791,8 +791,8 @@ s32 T::load_stored_league(s32 file)  // fn_0068b720
         }
         for (k = 0; k < ((LeagueStage *)this)->team_count; k++) {
             if (*&value != 0) {
-                ((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5 = allocate((((LeagueStage *)this)->team_count - 1) * 14);
-                if (((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5 == 0) {
+                ((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->head_to_head = allocate((((LeagueStage *)this)->team_count - 1) * 14);
+                if (((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->head_to_head == 0) {
                     {
                         u8 file_name_55[256];
                         u8 file_type_56[256];
@@ -803,7 +803,7 @@ s32 T::load_stored_league(s32 file)  // fn_0068b720
                     }
                     return 0;
                 }
-                if (read_file(((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5, 14, ((LeagueStage *)this)->team_count - 1, file) != ((LeagueStage *)this)->team_count - 1) {
+                if (read_file(((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->head_to_head, 14, ((LeagueStage *)this)->team_count - 1, file) != ((LeagueStage *)this)->team_count - 1) {
                     {
                         u8 file_name_57[256];
                         u8 file_type_58[256];
@@ -815,7 +815,7 @@ s32 T::load_stored_league(s32 file)  // fn_0068b720
                     return 0;
                 }
             } else {
-                ((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->field_5 = 0;
+                ((Row59_404 *)(k * 59 + (s32)((LeagueStage *)this)->table))->head_to_head = 0;
             }
         }
         if (read_file((u32)&value_2, 4, 1, file) != 1) {
@@ -871,7 +871,7 @@ s32 T::load_stored_league(s32 file)  // fn_0068b720
             } else {
                 *(s32 *)(value_4 + (s32)((LeagueStage *)this)->table) = 0;
             }
-            if (((LeagueStage *)this)->table->field_5 != 0) {
+            if (((LeagueStage *)this)->table->head_to_head != 0) {
                 for (j = 0; j < ((LeagueStage *)this)->team_count - 1; j++) {
                     if (*(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) != -1) {
                         *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) = *(s32 *)clubs + *(s32 *)(*(s32 *)(value_4 + (s32)((LeagueStage *)this)->table + 5) + j * 14) * 581;
@@ -962,13 +962,13 @@ void LeagueStage::save_stored_league(char *file)
                 } else {
                     *(s32 *)row_club_slot = -1;
                 }
-                if (this->table->field_5 != 0) {
+                if (this->table->head_to_head != 0) {
                     s32 opponent_total = *(s16 *)team_count_field - 1;
                     s32 opponent_index = 0;
                     frame.value_2 = 1;
                     if (opponent_total > 0) {
                         do {
-                            s32 head_to_head_entries = this->table[team_index].field_5;
+                            s32 head_to_head_entries = this->table[team_index].head_to_head;
                             s32 head_to_head_slot = head_to_head_entries + opponent_index * 14;
                             s32 opponent_club = *(s32 *)(head_to_head_entries + opponent_index * 14);
                             if (opponent_club != 0) {
@@ -989,7 +989,7 @@ void LeagueStage::save_stored_league(char *file)
                 s32 head_row = 0;
                 if (team_total > 0) {
                     do {
-                        write_file(this->table[head_row].field_5, 14, team_total - 1, file);
+                        write_file(this->table[head_row].head_to_head, 14, team_total - 1, file);
                         team_total = *(s16 *)team_count_field;
                         head_row++;
                     } while (head_row < team_total);
@@ -1019,7 +1019,7 @@ void LeagueStage::save_stored_league(char *file)
                     } else {
                         *(s32 *)loaded_row_slot = 0;
                     }
-                    if (this->table->field_5 != 0) {
+                    if (this->table->head_to_head != 0) {
                         s32 loaded_opponent = 0;
                         s32 saved_row_offset = row_offset;
                         if (*(s16 *)team_count_field - 1 > 0) {

@@ -62,19 +62,19 @@ AfricanNationsCupObject::AfricanNationsCupObject(s16 year, s32 id)
     CompStats *compstats;
     self->competition = (Competition *)id;
     s16 next_year = year + 1;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     self->year = next_year;
     if ((next_year - 1996) % 2 != 0) {
         do {
             self->year += 1;
         } while ((self->year - 1996) % 2 != 0);
     }
-    self->field_51 = 15;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->is_stage_created = 0;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -201,8 +201,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -298,22 +298,22 @@ ScheduledRound2 *AfricanNationsCup::build_round_schedule(s8 stage, s32 team_tota
         set_round_broadcast_slot(final_rounds, 0, 2, 5, 2, 3, 64);
         set_round_broadcast_slot(final_rounds, 0, 3, 6, 1, 3, 64);
         set_round_broadcast_slot(final_rounds, 0, 4, -1, -1, -1, 0);
-        final_rounds->field_7 = 120;
-        final_rounds->field_9 = 0;
-        final_rounds->field_b = 0;
-        final_rounds->field_d = 771;
-        final_rounds->field_17 = 10;
+        final_rounds->round_name_id = 120;
+        final_rounds->fixture_round_number = 0;
+        final_rounds->draw_rule_flags = 0;
+        final_rounds->first_match_rule_flags = 771;
+        final_rounds->fixture_priority = 10;
         final_rounds->team_count = 8;
         final_rounds->tie_count = 4;
-        final_rounds->field_1c = 8;
+        final_rounds->new_entrant_count = 8;
         final_rounds->match_rule_flags = 0;
-        final_rounds->field_1e = 0;
-        final_rounds->field_20 = 0;
-        final_rounds->field_21 = 1;
-        final_rounds->field_22 = 0;
-        final_rounds->field_5c = 0;
-        final_rounds->field_60 = 0;
-        final_rounds->field_64 = 0;
+        final_rounds->first_new_entrant = 0;
+        final_rounds->max_replays = 0;
+        final_rounds->legs_per_tie = 1;
+        final_rounds->replay_delay_days = 0;
+        final_rounds->match_prize_money = 0;
+        final_rounds->winner_prize_money = 0;
+        final_rounds->loser_prize_money = 0;
         set_round_day((s32)final_rounds, 1, 23, 1, 0, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 1, 25, 1, 0, 2, 1, this->year, 1);
         set_round_broadcast_slot(final_rounds, 1, 0, 2, 1, 3, 4);
@@ -481,11 +481,11 @@ s32 AfricanNationsCup::award_placing_news(Club *club, s8 round, s8 stage, s32 va
     } else {
         if (stage == 3) {
             if (round == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 12) + 163) + match->round_index * 104 + 111), (s8)here::interpolate_percentage(40, 100, match->round_index, 3));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, *(s16 *)(*(s32 *)(*(s32 *)(this->stages + 12) + 163) + match->round_index * 104 + 111), (s8)here::interpolate_percentage(40, 100, match->round_index, 3));
                 return 0;
             }
             if (round == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(40, 100, match->round_index, 3));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(40, 100, match->round_index, 3));
                 return 0;
             }
             if (round != 4) {
@@ -516,7 +516,7 @@ void League::reset_for_next_edition()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -581,7 +581,7 @@ u32 League::create_group_stage(s32 group)
         team = team + 1;
     } while (team < 4);
     s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, group, value_2, self->field_51, 4, 0, self->field_d9, -1, 0, 2);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(fixtures);
     if (((s32 *)self->child_stages)[group] == 0) {
@@ -612,18 +612,18 @@ void WcAsiaLeague::create_knockout_stage()
         return;
     }
     qualifiers->id = (s32)get_team_entry(0)->club;
-    qualifiers->favourite_clubs[0] = ((WcAsiaLeague *)this->stages->field_0)->get_team_entry(1)->club;
-    qualifiers->favourite_clubs[1] = ((WcAsiaLeague *)this->stages->field_4)->get_team_entry(0)->club;
-    qualifiers->favourite_clubs[2] = ((WcAsiaLeague *)this->stages->field_8)->get_team_entry(1)->club;
-    qualifiers->disliked_clubs[0] = ((WcAsiaLeague *)this->stages->field_4)->get_team_entry(1)->club;
-    qualifiers->disliked_clubs[1] = ((WcAsiaLeague *)this->stages->field_8)->get_team_entry(0)->club;
-    qualifiers->disliked_clubs[2] = ((WcAsiaLeague *)this->stages->field_0)->get_team_entry(0)->club;
+    qualifiers->favourite_clubs[0] = ((WcAsiaLeague *)this->stages->first_stage)->get_team_entry(1)->club;
+    qualifiers->favourite_clubs[1] = ((WcAsiaLeague *)this->stages->second_stage)->get_team_entry(0)->club;
+    qualifiers->favourite_clubs[2] = ((WcAsiaLeague *)this->stages->third_stage)->get_team_entry(1)->club;
+    qualifiers->disliked_clubs[0] = ((WcAsiaLeague *)this->stages->second_stage)->get_team_entry(1)->club;
+    qualifiers->disliked_clubs[1] = ((WcAsiaLeague *)this->stages->third_stage)->get_team_entry(0)->club;
+    qualifiers->disliked_clubs[2] = ((WcAsiaLeague *)this->stages->first_stage)->get_team_entry(0)->club;
     qualifiers->favourite_staff[0] = (Person *)get_team_entry(1)->club;
     s32 fixtures = ((V3c_0 *)this)->call(3, (u32)&frame__0, (u32)&frame__4, 0);
-    this->stages->field_c = (s32)new CupStageObject((s32)this, 8, (s32)qualifiers, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 3, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
+    this->stages->fourth_stage = (s32)new CupStageObject((s32)this, 8, (s32)qualifiers, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 3, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory((s32)qualifiers);
     free_memory(fixtures);
-    cup = (Cup *)this->stages->field_c;
+    cup = (Cup *)this->stages->fourth_stage;
     if (cup == 0) {
         REPORT_ERROR(african_nations_source, 812);
         return;

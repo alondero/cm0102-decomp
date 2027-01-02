@@ -29,21 +29,21 @@ s32 RbItalyLeague::is_italy_league_near_ban(s32 record, s32 out_count, s32 out_e
 }
 
 // fn_007e01b0 exact
-RbArgentina *RbArgentina::construct_japan_cup_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_japan_cup_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_japan_cup_rules_text_1;
-    self->field_4 = 1;
-    self->field_5 = 0x14;
+    self->book_name = construct_japan_cup_rules_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 0x14;
     self->field_6 = 0xa;
     u32 value = JAPAN;
     self->nation_id = value;
     value = ASIA;
     self->continent_id = value;
-    self->field_20 = 0x14;
-    self->field_1f = 0x13;
-    self->field_21 = 0xff;
+    self->second_book_id = 0x14;
+    self->domestic_book_id = 0x13;
+    self->continental_book_id = 0xff;
     self->field_22 = 0;
     return self;
 }

@@ -154,10 +154,10 @@ ItalianSerieAObject::ItalianSerieAObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 17;
+    self->rule_book_index = 17;
     if (self->load_stored_league(1) == 0) {
         *(s8 *)((s32)self + 238) = 0;
-        self->field_4c = 1;
+        self->season_recorded = 1;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
@@ -494,7 +494,7 @@ u32 League::collect_division_clubs_ita_ser_a()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x3d090);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(5000000, 0);
     return 1;
 }
@@ -547,7 +547,7 @@ void League::start_new_season_ita_ser_a()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     if (((s32 *)competition_objects)[ITALIAN_SERIE_C2_A] != 0) {
         relegate_to_regional_groups();
@@ -574,7 +574,7 @@ void League::start_new_season_ita_ser_a()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(ita_ser_a_source, 730);
         return;
@@ -803,7 +803,7 @@ s32 League::award_club_outcome_ita_ser_a(Club *club, s32 outcome, s8 position, s
                 goto done;
             }
         }
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         this->is_finished = 0;
         ((V94_0 *)this)->call();
         ((V10_1 *)this)->call(0, 0);
@@ -1116,7 +1116,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
     frame.text_d[15] = 0;
     *(s8 *)frame.text = 0;
     s8 result = update_league_for_date(date, news_object2);
-    if (this->is_finished != 0 && this->stage == 0 && news_object2 != 0 && this->field_e6 != 0) {
+    if (this->is_finished != 0 && this->stage == 0 && news_object2 != 0 && this->awaiting_next_phase != 0) {
         uefa_seeding_2->get_nation_places(this->competition->nation, (u32)&frame.first_group_size, (u32)&news);
         s8 nation_places = frame.first_group_size;
         if (nation_places > 1) {
@@ -1127,7 +1127,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
             memset((s32 *)((u32)&frame.part_c + nation_places), 3, second_group_size);
         }
         *(s16 *)((u32)&frame.part_c + *(s8 *)&news + nation_places) = 1028;
-        s8 bottom_group_size = this->field_c1;
+        s8 bottom_group_size = this->relegation_places;
         if (bottom_group_size > 0) {
             s32 count_2 = bottom_group_size;
             count = (s8 *)frame.text;
@@ -1139,7 +1139,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
         }
         s32 last_index = this->team_count - 1;
         s16 count_3 = 0;
-        this->field_4c = 0;
+        this->season_recorded = 0;
         if (last_index > 0) {
             table_entries = (char *)this->table_entries;
             s32 count_4 = 0;
@@ -1156,7 +1156,7 @@ s8 League::update_for_date_ita_ser_a(Date *date, NewsObject2 *news)
             } while (count_4 < last_index);
         }
         this->is_finished = 0;
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         ((V94_1 *)this)->call();
     }
     return result;

@@ -29,21 +29,21 @@ s32 RbAustralia::is_australia_near_ban(s32 record, s32 out_count, s32 out_extra,
 }
 
 // fn_007db8f0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_belgian_cup_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_belgian_cup_rules_text_1;
-    self->field_4 = 1;
-    self->field_5 = 5;
+    self->book_name = construct_belgian_cup_rules_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 5;
     self->field_6 = 5;
     u32 nation_id_2 = BELGIUM;
     self->nation_id = nation_id_2;
     nation_id_2 = EUROPE;
     self->continent_id = nation_id_2;
-    self->field_20 = 5;
-    self->field_1f = 4;
-    self->field_21 = 1;
+    self->second_book_id = 5;
+    self->domestic_book_id = 4;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

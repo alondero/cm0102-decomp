@@ -138,10 +138,10 @@ void GreeceRules::set_squad_limits(Competition *competition, SquadLimits *limits
 {
     memset((s32 *)limits, -1, 42);
     if (competition != 0 && competition->id == GREEK_PREMIER_DIVISION) {
-        limits->field_5 = 5;
+        limits->max_non_eu_players = 5;
         return;
     }
-    limits->field_5 = 4;
+    limits->max_non_eu_players = 4;
 }
 
 // fn_005ed060 exact

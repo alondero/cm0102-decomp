@@ -46,7 +46,7 @@ void BrazilAwards::create_awards(char *stream)
     s32 index = 0;
     s32 nation = this->field_13;
     this->field_8 = 58;
-    NationAwardSet *awards = (NationAwardSet *)allocate(232);
+    NationObjectSlots *awards = (NationObjectSlots *)allocate(232);
     this->awards = awards;
     if (awards == 0) {
         REPORT_ERROR(brazil_awards_source, 163);

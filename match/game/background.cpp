@@ -41,13 +41,13 @@ PersonContract *Awol::check_return_fitness(Person *person)
                         if ((s8)(*(s8 *)((s32)person_id + (s32)this->person_flags) & 2) == 0) {
                             StaffContracts *contract = contract_manager_2->find_contract(person);
                             if (contract != 0 && contract->mood <= -100) {
-                                if ((contract->field_45 & 0x2000) != 0 && random_below(person->professionalism + 10) == 0) {
+                                if ((contract->complaint_flags & 0x2000) != 0 && random_below(person->professionalism + 10) == 0) {
                                     first_awol_roll = (Club *)random_below(person->loyalty + 10);
                                     if (first_awol_roll == 0) {
                                         return (PersonContract *)((T *)this)->send_person_awol((s32)person, (s32)first_awol_roll, (s32)first_awol_roll);
                                     }
                                 }
-                                if ((contract->field_45 & 2048) != 0 && random_below(person->professionalism + 10) == 0) {
+                                if ((contract->complaint_flags & 2048) != 0 && random_below(person->professionalism + 10) == 0) {
                                     second_awol_roll = (Club *)random_below(person->loyalty + 10);
                                     if (second_awol_roll == 0) {
                                         return (PersonContract *)((T *)this)->send_person_awol((s32)person, (s32)second_awol_roll, (s32)second_awol_roll);
@@ -57,7 +57,7 @@ PersonContract *Awol::check_return_fitness(Person *person)
                             *(s8 *)(person->id + (s32)this->person_flags) = *(s8 *)(person->id + (s32)this->person_flags) | 2;
                             person_club = club_of(person);
                             post_unfit_return_news(person, person_club);
-                            s32 fitness_slot = (s32)&((PersonContractIndex *)person_contract_index)[person->id].field_a;
+                            s32 fitness_slot = (s32)&((PersonContractIndex *)person_contract_index)[person->id].unsettled_level;
                             *(s8 *)fitness_slot += random_below(10);
                             s64 match_fitness = ((T *)injury_manager)->get_match_fitness((s32)person, 0);
                             s32 fatigue_range = -((u16)person->player->natural_fitness * 25) + 525;
@@ -209,7 +209,7 @@ char *Awol::describe_unfit_news(NewsObject *news, s32 is_board, CompText *comp_t
             } else {
                 frame.arguments_2[0] = 0;
             }
-            s32 page_manager = page_managers[current_page].field_0;
+            s32 page_manager = page_managers[current_page].manager;
             if (page_manager != 0 && (manager_club = *(s32 *)(page_manager + 57)) != 0 && club_index == *(s32 *)manager_club) {
                 switch (text_variant) {
                 default:
@@ -737,26 +737,26 @@ char *add_picture_file(CharacterMap *entry, char *file_name, s32 is_second_list)
     }
     close_file((s32)result);
     if (is_second_list != 0) {
-        new_index = entry->field_6;
-        file_name_list = (GlyphHinter *)resize_memory_block((s32)entry->field_c, new_index * 4 + 4);
+        new_index = entry->encoding_count;
+        file_name_list = (GlyphHinter *)resize_memory_block((s32)entry->table_data, new_index * 4 + 4);
         if (file_name_list != 0) {
-            entry->field_6++;
-            entry->field_c = file_name_list;
-            ((s32 *)entry->field_c)[new_index] = (s32)duplicate_text(out);
-            hint_table = entry->field_c;
+            entry->encoding_count++;
+            entry->table_data = file_name_list;
+            ((s32 *)entry->table_data)[new_index] = (s32)duplicate_text(out);
+            hint_table = entry->table_data;
         } else {
             return background_memory_error;
         }
     } else {
         new_index = entry->field_4;
-        grown_table = (GlyphHinter *)resize_memory_block((s32)entry->field_8, new_index * 4 + 4);
+        grown_table = (GlyphHinter *)resize_memory_block((s32)entry->encoding_records, new_index * 4 + 4);
         if (grown_table == 0) {
             return background_memory_error;
         }
         entry->field_4++;
-        entry->field_8 = grown_table;
-        ((s32 *)entry->field_8)[new_index] = (s32)duplicate_text(out);
-        hint_table = entry->field_8;
+        entry->encoding_records = grown_table;
+        ((s32 *)entry->encoding_records)[new_index] = (s32)duplicate_text(out);
+        hint_table = entry->encoding_records;
     }
     if (((s32 *)hint_table)[new_index] != 0) {
         return 0;

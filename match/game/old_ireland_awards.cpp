@@ -100,7 +100,7 @@ void OldIrelandAwards::create_old_ireland_awards(char *save_file)
     s16 early_1 = (s16)(year + 1);
     s32 owner = this->field_13;
     this->field_8 = 17;
-    NationAwardSet *award_list = (NationAwardSet *)allocate(68);
+    NationObjectSlots *award_list = (NationObjectSlots *)allocate(68);
     this->awards = award_list;
     if (award_list == 0) {
         REPORT_ERROR(old_ireland_awards_source, 126);

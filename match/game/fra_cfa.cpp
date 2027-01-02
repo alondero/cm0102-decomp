@@ -75,7 +75,7 @@ FrenchCfaLeagueObject::FrenchCfaLeagueObject(s16 year)
     s32 offset = competition_id * 3;
     self->stage = 0;
     Competition *league_table = (Competition *)(offset * 36 + (s32)competitions_2 - competition_id);
-    self->field_50 = -1;
+    self->rule_book_index = -1;
     self->competition = league_table;
     self->group_index = -1;
     self->current_stage = (Club *)-1;

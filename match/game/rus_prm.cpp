@@ -62,10 +62,10 @@ RussianPremierDivisionObject::RussianPremierDivisionObject(s16 year, s32 competi
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 39;
+    self->rule_book_index = 39;
     if (self->load_stored_league(1) == 0) {
         *(s8 *)&self->entry_list = 0;
-        self->field_4c = 1;
+        self->season_recorded = 1;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
@@ -295,22 +295,22 @@ RoundScheduleTable *RusPrm::get_round_schedule(s8 stage, s32 out_rounds, s32 out
         }
         set_round_day((s32)playoff, 0, 13, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff, 0, 18, 10, 0, 5, 1, this->year, 0);
-        playoff->field_7 = 160;
-        playoff->field_9 = 0;
-        playoff->field_b = 0;
-        playoff->field_d = 515;
-        playoff->field_17 = 5;
+        playoff->round_name_id = 160;
+        playoff->round_number = 0;
+        playoff->draw_flags = 0;
+        playoff->match_flags = 515;
+        playoff->fixture_priority = 5;
         playoff->team_count = this->playoff_tie_count * 2;
         playoff->tie_count = this->playoff_tie_count;
-        playoff->field_1c = this->playoff_tie_count * 2;
+        playoff->new_entrant_count = this->playoff_tie_count * 2;
         playoff->match_rule_flags = 0;
-        playoff->field_1e = 0;
-        playoff->field_20 = 0;
-        playoff->field_21 = 1;
-        playoff->field_22 = 0;
-        playoff->field_5c = 0;
-        playoff->field_60 = 0;
-        playoff->field_64 = 0;
+        playoff->first_new_entrant = 0;
+        playoff->max_replays = 0;
+        playoff->leg_count = 1;
+        playoff->second_leg_gap_days = 0;
+        playoff->appearance_money = 0;
+        playoff->winner_prize = 0;
+        playoff->loser_prize = 0;
         return playoff;
     }
     return 0;
@@ -351,7 +351,7 @@ u32 League::collect_division_clubs_rus_prm()
         return 0;
     }
     this->prize_pool = get_prize_pool(0xc350);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(0x493e0, 0);
     return 1;
 }
@@ -369,7 +369,7 @@ u32 RusPrm::set_russian_premier_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 3;
@@ -386,7 +386,7 @@ u32 RusPrm::set_russian_premier_rules()
     s[0x52] = 2;
     s[0x4a] = 3;
     s[0x49] = 7;
-    ((League *)s)->field_e6 = 1;
+    ((League *)s)->awaiting_next_phase = 1;
     ((League *)s)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)object)->call(-1, (void *)&((League *)s)->round_count, (void *)&((League *)s)->competition_name_id, 0);
     return 1;
 }
@@ -404,7 +404,7 @@ void League::start_new_season_rus_prm()
     char *stages;
     CompStats *stats;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     move_russian_clubs();
     free_table(0);
@@ -425,7 +425,7 @@ void League::start_new_season_rus_prm()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(rus_prm_source, 436);
         return;
@@ -557,7 +557,7 @@ s32 League::award_club_outcome_rus_prm(Club *club, s32 outcome, s8 stage, s32 pl
                 goto done;
             }
         }
-        this->field_e6 = 0;
+        this->awaiting_next_phase = 0;
         this->is_finished = 0;
         ((V94_0 *)this)->call();
         this->is_finished = 1;

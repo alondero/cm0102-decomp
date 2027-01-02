@@ -14,21 +14,21 @@ void RbBrazilNational::get_brazil_national_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dc3c0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_brazil_national(u32 input)
+NationRuleBook *NationRuleBook::construct_belgian_cup_rules_rb_brazil_national(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_belgian_cup_rules_rb_brazil_national_text_1;
-    self->field_4 = 1;
-    self->field_5 = 7;
+    self->book_name = construct_belgian_cup_rules_rb_brazil_national_text_1;
+    self->scope_kind = 1;
+    self->rule_book_id = 7;
     self->field_6 = 5;
     u32 nation_code = BRAZIL;
     self->nation_id = nation_code;
     nation_code = SOUTH_AMERICA;
     self->continent_id = nation_code;
-    self->field_20 = 7;
-    self->field_1f = 6;
-    self->field_21 = 2;
+    self->second_book_id = 7;
+    self->domestic_book_id = 6;
+    self->continental_book_id = 2;
     self->field_22 = 0;
     return self;
 }
@@ -60,14 +60,14 @@ s8 RuleBook::record_brazil_regional_cards(PlayerCardTally *card, MatchFixture *m
     s8 reason;
     s32 weight;
     Person *person;
-    if (card->field_2c == 0) {
-        result = card->field_2d;
+    if (card->yellow_cards == 0) {
+        result = card->red_cards;
         if (result == 0) {
             return result;
         }
     }
     record = (s8 *)get_player_record((char *)card->person_id, 1);
-    if ((s8)card->field_2d == 1) {
+    if ((s8)card->red_cards == 1) {
         u8 reds = record[5] += 1;
         if (reds > 1) {
             Held4n14t70 regional_ban;
@@ -86,7 +86,7 @@ s8 RuleBook::record_brazil_regional_cards(PlayerCardTally *card, MatchFixture *m
         reason = 2;
         weight = 1;
     } else {
-        result = card->field_2c;
+        result = card->yellow_cards;
         if (result > 0) {
             u8 yellows = record[4] += result;
             s32 total = yellows;

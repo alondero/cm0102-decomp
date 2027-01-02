@@ -82,7 +82,7 @@ void NorthernIrelandAwards2::create_nir_awards(char *save_file)
     s16 early_1 = (s16)(year + 1);
     s32 owner = this->field_13;
     this->field_8 = 13;
-    NationAwardSet *award_list = (NationAwardSet *)allocate(52);
+    NationObjectSlots *award_list = (NationObjectSlots *)allocate(52);
     this->awards = award_list;
     if (award_list == 0) {
         REPORT_ERROR(northern_ireland_awards_source, 122);

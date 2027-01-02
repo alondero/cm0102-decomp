@@ -66,7 +66,7 @@ void ScotlandAwards::create_scotland_awards(char *file)
     s16 early_1 = (s16)(year + 1);
     s32 nation_id = this->field_13;
     this->field_8 = 27;
-    NationAwardSet *awards = (NationAwardSet *)allocate(108);
+    NationObjectSlots *awards = (NationObjectSlots *)allocate(108);
     this->awards = awards;
     if (awards == 0) {
         REPORT_ERROR(scotland_awards_source, 136);

@@ -21,7 +21,7 @@ void NationAwards::update_wales_awards(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 16), WELSH_PREMIER_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 20))->start_new_year(date->year);
     }
     update_month_ratings(date);
@@ -32,7 +32,7 @@ void WalesRules::give_welsh_monthly_award()
 {
     Person *winner = (Person *)staff_records->find_manager_of_month(WELSH_PREMIER_DIVISION);
     if (winner != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 20))->record_winner(winner->id, winner->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 20))->record_winner(winner->id, winner->club->id, staff_records->current_month, staff_records->current_year);
     }
 }
 

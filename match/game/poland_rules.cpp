@@ -26,7 +26,7 @@ void NationAwards::update_awards(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 32), POLISH_SECOND_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 16))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 36))->start_new_year(date->year);
     }
@@ -38,11 +38,11 @@ void PolandRules::give_nir_monthly_awards()
 {
     Person *first_record = (Person *)staff_records->find_manager_of_month(POLISH_FIRST_DIVISION);
     if (first_record != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 16))->record_winner(first_record->id, first_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 16))->record_winner(first_record->id, first_record->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *second_record = (Person *)staff_records->find_manager_of_month(POLISH_SECOND_DIVISION);
     if (second_record != 0) {
-        ((MonthAward *)*(s32 *)(this->field_4 + 36))->record_winner(second_record->id, second_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->field_4 + 36))->record_winner(second_record->id, second_record->club->id, staff_records->current_month, staff_records->current_year);
     }
 }
 
@@ -102,19 +102,19 @@ PolishTransferRulesObject::PolishTransferRulesObject(u32 a, u32 b, u32 c, u32 d,
             left_button_down = 0;
         }
     } else {
-        allocation->field_0 = 0x12;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 0x12;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 1;
         allocation->month = 6;
-        allocation->field_5 = 1;
+        allocation->is_opening_date = 1;
         allocation = (TransferWindowDate *)*(u32 *)(self + 4u) + 1;
-        allocation->field_0 = 0x12;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 0x12;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 0x14;
         allocation->month = 1;
-        allocation->field_5 = 0;
+        allocation->is_opening_date = 0;
     }
     *(u8 *)(self + 0x13u) = 5;
     *(u8 *)(self + 0x14u) = 5;

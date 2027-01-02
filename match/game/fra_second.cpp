@@ -62,7 +62,7 @@ FrenchSecondDivisionObject::FrenchSecondDivisionObject(s16 year, s32 competition
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 12;
+    self->rule_book_index = 12;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -182,8 +182,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -359,7 +359,7 @@ u32 League::setup_fra_second_league()
         return 0;
     }
     self->prize_pool = 0;
-    self->field_e1 = 2;
+    self->prize_payout_mode = 2;
     u32 id_2 = FRENCH_FIRST_DIVISION;
     base = competitions;
     self->pay_each_club(0x1e8480, &base[id_2]);
@@ -443,7 +443,7 @@ void League::start_new_season_fra_second()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

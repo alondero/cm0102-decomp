@@ -154,7 +154,7 @@ s32 ItalyRules::can_complete_transfer_japan_rules(ContractOffer *deal, Club *clu
     person_2 = &persons[(s32)deal->field_c];
     s32 person_club = (s32)club_of(person_2);
     s8 count_3 = 0;
-    club_2 = &clubs[(s32)deal->field_8];
+    club_2 = &clubs[(s32)deal->buying_club_id];
     club_list = (LinkedList *)deal->club_id;
     if (club_list != 0) {
         club_list->current_node = club_list->head_node;

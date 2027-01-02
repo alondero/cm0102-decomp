@@ -91,7 +91,7 @@ GermanFirstDivisionObject::GermanFirstDivisionObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 13;
+    self->rule_book_index = 13;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -545,7 +545,7 @@ u32 League::load_top_division_teams()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x30d40);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(0x4c4b40, 0);
     return 1;
 }
@@ -563,7 +563,7 @@ u32 GerFirst::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -594,7 +594,7 @@ void League::start_new_season_ger_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     if (((s32 *)competition_objects)[GERMAN_REGIONAL] != 0) {
         mark_reserve_side_relegations();
     }

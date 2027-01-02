@@ -102,7 +102,7 @@ InterAmericanCupObject::InterAmericanCupObject(u16 year, u32 competition)
         }
         return;
     }
-    self->field_a3 = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->field_3a, 0);
+    self->field_a3 = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         {
             char file_name_1[256];
@@ -242,21 +242,21 @@ RoundScheduleTable *InterAmerCup::get_round_schedule(s8 stage, s32 team_total, s
             set_round_day((s32)rounds, 0, 10, 9, 0, 5, this->year);
             set_round_dates_with_time((s32)rounds, 0, 26, 0, 1, 2, 2, this->year, 0);
             rounds->team_count = 2;
-            rounds->field_1c = 2;
-            rounds->field_7 = 0;
-            rounds->field_9 = 0;
-            rounds->field_b = 0;
-            rounds->field_d = 0;
-            rounds->field_17 = 8;
+            rounds->new_entrant_count = 2;
+            rounds->round_name_id = 0;
+            rounds->round_number = 0;
+            rounds->draw_flags = 0;
+            rounds->match_flags = 0;
+            rounds->fixture_priority = 8;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 3;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_21 = 2;
-            rounds->field_22 = 7;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->leg_count = 2;
+            rounds->second_leg_gap_days = 7;
+            rounds->appearance_money = 0;
+            rounds->winner_prize = 0;
+            rounds->loser_prize = 0;
             return rounds;
         }
     }
@@ -394,10 +394,10 @@ u32 InterAmerCup::choose_entrant_clubs()
             return 0;
         }
     }
-    this->entry_records->field_4 = 0;
-    this->entry_records->field_5 = 0;
-    this->entry_records->field_a = 0;
-    this->entry_records->field_b = 0;
+    this->entry_records->seeding = 0;
+    this->entry_records->finishing_place = 0;
+    this->entry_records->second_seeding = 0;
+    this->entry_records->second_finishing_place = 0;
     return 1;
 }
 

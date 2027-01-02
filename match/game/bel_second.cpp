@@ -125,9 +125,9 @@ BelgianSecondDivisionObject::BelgianSecondDivisionObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_49 = 4;
-    self->field_4a = 3;
-    self->field_50 = 4;
+    self->substitutes_named = 4;
+    self->substitutes_allowed = 3;
+    self->rule_book_index = 4;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -247,8 +247,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -485,7 +485,7 @@ u32 League::pick_league_clubs_bel_second()
     }
     pay_each_club(0x9c40, 0);
     this->prize_pool = get_prize_pool(0x2710);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -536,7 +536,7 @@ void League::start_new_season_bel_second()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -579,27 +579,27 @@ void League::start_new_season_bel_second()
 // fn_00420110 exact
 SLOT(1, V4_0, void, (s32, s32));
 
-s32 League::copy_to_period_table(MatchFixture *source, Block145 *target)
+s32 League::copy_to_period_table(MatchFixture *source, MatchAttendance *target)
 {
     CompStats *stats;
     apply_result(source, target);
-    if (source->field_42 == -1) {
+    if (source->stage_index == -1) {
         s16 match_day_2 = source->round_number;
         if (match_day_2 < 10) {
-            source->field_42 = 0;
+            source->stage_index = 0;
         } else {
-            source->field_42 = match_day_2 >= 22 ? 2 : 1;
+            source->stage_index = match_day_2 >= 22 ? 2 : 1;
         }
-        if ((s32)this->current_stage < source->field_42) {
+        if ((s32)this->current_stage < source->stage_index) {
             do {
                 create_period_table((s8)(*(s8 *)&this->current_stage + 1));
-            } while ((s32)this->current_stage < source->field_42);
+            } while ((s32)this->current_stage < source->stage_index);
         }
         stats = this->stats;
         this->stats = 0;
-        ((V4_0 *)((s32 *)this->child_stages)[source->field_42])->call((s32)source, (s32)target);
+        ((V4_0 *)((s32 *)this->child_stages)[source->stage_index])->call((s32)source, (s32)target);
         this->stats = stats;
-        source->field_42 = -1;
+        source->stage_index = -1;
     }
     return 1;
 }
@@ -666,7 +666,7 @@ void BelSecond::create_playoff_group()
         }
         *(s8 *)((u8 *)&value + 3) = 0;
         s32 fixtures = ((V3c_2 *)self)->call(3, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)(self->field_c + 12) = (s32)new LeagueStageObject((s32)self, 4, club_list, 2, (s32)self->field_4, fixtures, value_3, self->field_c2, self->field_c3, self->field_c4, (s32)(self + 1), (u32)&value, self->year, 3, value_2, 20, 1, 0, 34, -1, 0, 2);
+        *(s32 *)(self->field_c + 12) = (s32)new LeagueStageObject((s32)self, 4, club_list, 2, (s32)self->competition, fixtures, value_3, self->field_c2, self->field_c3, self->field_c4, (s32)(self + 1), (u32)&value, self->year, 3, value_2, 20, 1, 0, 34, -1, 0, 2);
         free_memory(club_list);
         free_memory(fixtures);
         if (*(s32 *)(self->field_c + 12) == 0) REPORT_ERROR(bel_second_source, 709);
@@ -717,7 +717,7 @@ u32 League::create_period_table(s8 period)
             stage_id = 1083;
             table_size = 12;
         }
-        ((s32 *)this->child_stages)[period] = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&group_flags, this->year, period, stage_id, 0, 1, 0, 2, table_size, 0, 2);
+        ((s32 *)this->child_stages)[period] = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, period, stage_id, 0, 1, 0, 2, table_size, 0, 2);
         this->current_stage = (Club *)period;
         result = here::free_memory(club_list);
     }
@@ -787,19 +787,19 @@ s32 T::award_placing_news(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, 
 {
     if (stage == -1) {
         if (round == 5) {
-            ((T *)*(s32 *)staff_records)->record_league_title(club_2, (s32)((BelSecond *)this)->field_4);
+            ((T *)*(s32 *)staff_records)->record_league_title(club_2, (s32)((BelSecond *)this)->competition);
             return 0;
         }
         if (round == 0) {
-            ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->field_4, 100);
+            ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->competition, 100);
             return 0;
         }
         if (round == 1) {
-            ((T *)*(s32 *)staff_records)->add_club_achievement(club_2, (s32)((BelSecond *)this)->field_4, 0, 160, 45);
+            ((T *)*(s32 *)staff_records)->add_club_achievement(club_2, (s32)((BelSecond *)this)->competition, 0, 160, 45);
             return 0;
         }
         if (round == 3) {
-            ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->field_4);
+            ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->competition);
             return 0;
         }
     } else {
@@ -813,14 +813,14 @@ s32 T::award_placing_news(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, 
                         men[i].kind = -1;
                         return -1;
                     }
-                    ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->field_4, 50);
+                    ((T *)*(s32 *)staff_records)->record_promotion(club_2, (s32)((BelSecond *)this)->competition, 50);
                     men[i].kind = 0;
                 }
             }
             return 0;
         } else {
             if (stage == 4) {
-                if ((s32)((Club *)club_2)->division != (s32)((BelSecond *)this)->field_4) {
+                if ((s32)((Club *)club_2)->division != (s32)((BelSecond *)this)->competition) {
                     return -1;
                 }
                 if (round == 1) {
@@ -841,7 +841,7 @@ s32 T::award_placing_news(s32 club_2, s8 round, s8 stage, s32 prize, s32 match, 
                                 break;
                             }
                         }
-                        ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->field_4);
+                        ((T *)*(s32 *)staff_records)->record_relegation(club_2, (s32)((BelSecond *)this)->competition);
                     }
                 }
             }

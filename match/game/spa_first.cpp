@@ -63,7 +63,7 @@ SpanishFirstDivisionObject::SpanishFirstDivisionObject(s16 year, s32 competition
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 26;
+    self->rule_book_index = 26;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -565,7 +565,7 @@ u32 League::pick_league_teams_spa_first()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x3d090);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     // number 0x004c4b40
     pay_each_club(0x4c4b40, 0);
     return 1;
@@ -580,7 +580,7 @@ u32 SpaFirst::set_up_rules()
     u8 *base;
     u8 *vtable;
     base = (u8 *)self;
-    ((League *)base)->field_ab = 0;
+    ((League *)base)->match_rule_flags = 0;
     ((League *)base)->field_db = 0;
     base[0xbe] = 0;
     base[0xbf] = 0;
@@ -602,7 +602,7 @@ u32 SpaFirst::set_up_rules()
     ((League *)base)->lower_division_id = global_value;
     base[0x4a] = 3;
     base[0x52] = 2;
-    ((League *)base)->field_d9 = 0x43;
+    ((League *)base)->table_rule_flags = 0x43;
     base[0x49] = 7;
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)((u8 *)self + 0xa9), (void *)((u8 *)self + 0x3a), 0);
     ((League *)base)->fixture_list = result;
@@ -621,7 +621,7 @@ void League::start_new_season_spa_first()
     char *table;
     CompStats *stats;
     char *block;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     if (*(s32 *)((s32)competition_objects + SPANISH_SECOND_DIVISION_B * 4) != 0) {
         apply_promotion_and_relegation_spa_first();
     }

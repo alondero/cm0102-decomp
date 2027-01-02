@@ -74,9 +74,9 @@ void GameConfig::check_players_going_awol()
                                 club_now = club_of(person);
                                 club_contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club_now);
                                 if (club_contract != 0) {
-                                    if (((club_contract->field_45 & 0x8000) == 0 || random_below(person->professionalism) != 0) && ((club_contract->field_45 & 0x30000) == 0 || random_below(person->professionalism) != 0)) {
+                                    if (((club_contract->complaint_flags & 0x8000) == 0 || random_below(person->professionalism) != 0) && ((club_contract->complaint_flags & 0x30000) == 0 || random_below(person->professionalism) != 0)) {
                                         professionalism = person->professionalism;
-                                        if (professionalism >= 5 || (club_contract->field_45 & 0x7800) == 0 || random_below(professionalism) != 0) {
+                                        if (professionalism >= 5 || (club_contract->complaint_flags & 0x7800) == 0 || random_below(professionalism) != 0) {
                                             continue;
                                         }
                                     }
@@ -119,7 +119,7 @@ void update_squad_relationships()
                     if (first_club == second_club) {
                         club_2 = club_of(first_person);
                         StaffContracts *contract = (StaffContracts *)contract_manager_2->find_contract_with_club(first_person, club_2);
-                        if (contract != 0 && (contract->field_45 & 2048) != 0) {
+                        if (contract != 0 && (contract->complaint_flags & 2048) != 0) {
                             post_staff_apology_news(first_person, second_person);
                         }
                     }
@@ -157,7 +157,7 @@ void update_squad_relationships()
                             if (random_below(*(s8 *)named_895) == 0) {
                                 score -= 5;
                             }
-                            if (coach_contract->field_45 != 0 || random_below(100) == 0) {
+                            if (coach_contract->complaint_flags != 0 || random_below(100) == 0) {
                                 if (random_below(person->professionalism) == 0) {
                                     score -= 15;
                                 }
@@ -619,7 +619,7 @@ void GameConfig::shut_down_subsystems()
 {
     SpaCup *sound_manager_2;
     SpaCup *sound_manager_3;
-    if (this->field_0 == 0) {
+    if (this->source_config == 0) {
         free_picture_lists();
         sound_manager_3 = sound_manager;
         if (sound_manager_3 != 0) {
@@ -1125,18 +1125,18 @@ s32 T::save_game_config()
     s32 interface_language;
     GameConfig *master_config;
     *&locals.part_4 = 0x1553117c;
-    master_config = (GameConfig *)((s32)self->field_0);
+    master_config = (GameConfig *)((s32)self->source_config);
     if (master_config != 0) {
         master_config->options = self->options;
         ((GameConfig *)(*(s32 *)(s32)self))->language = self->language;
         ((GameConfig *)(*(s32 *)(s32)self))->region_index = self->region_index;
         ((GameConfig *)(*(s32 *)(s32)self))->days_setting = self->days_setting;
-        strcpy((s8 *)((s32)self->field_0 + 15), (s8 *)((s32)self + 15));
-        strcpy((s8 *)((s32)self->field_0 + 275), (s8 *)((s32)self + 275));
+        strcpy((s8 *)((s32)self->source_config + 15), (s8 *)((s32)self + 15));
+        strcpy((s8 *)((s32)self->source_config + 275), (s8 *)((s32)self + 275));
         ((GameConfig *)(*(s32 *)(s32)self))->has_saved_config = self->has_saved_config;
-        *(s32 *)((s32)self->field_0 + 535) = (s32)self->font_charset;
-        strcpy((s8 *)((s32)self->field_0 + 539), (s8 *)((s32)self + 539));
-        result = ((T *)(s32)self->field_0)->save_game_config();
+        *(s32 *)((s32)self->source_config + 535) = (s32)self->font_charset;
+        strcpy((s8 *)((s32)self->source_config + 539), (s8 *)((s32)self + 539));
+        result = ((T *)(s32)self->source_config)->save_game_config();
     } else {
         interface_language = self->language;
         if (get_current_language() != interface_language) {

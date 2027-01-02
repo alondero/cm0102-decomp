@@ -46,7 +46,7 @@ void PortugalAwards::create_awards(char *file_name)
     s32 nation = this->field_13;
     s32 id = 0;
     this->field_8 = 12;
-    NationAwardSet *awards = (NationAwardSet *)allocate(48);
+    NationObjectSlots *awards = (NationObjectSlots *)allocate(48);
     this->awards = awards;
     if (awards == 0) {
         REPORT_ERROR(portugal_awards_source, 104);

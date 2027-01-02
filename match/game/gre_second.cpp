@@ -62,7 +62,7 @@ GreekSecondDivisionObject::GreekSecondDivisionObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 32;
+    self->rule_book_index = 32;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -330,7 +330,7 @@ u32 League::pick_league_clubs_gre_second()
     }
     allocated = self->get_prize_pool(0x186a0);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x7a120, 0);
     return 1;
 }
@@ -378,7 +378,7 @@ void League::start_new_season_gre_second()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

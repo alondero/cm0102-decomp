@@ -590,7 +590,7 @@ u32 League::add_division_teams_nor_prm()
         return 0;
     }
     this->prize_pool = get_prize_pool(0xc350);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     return 1;
 }
 
@@ -607,7 +607,7 @@ u32 NorPrm::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 1;
@@ -638,7 +638,7 @@ void League::start_new_season_nor_prm()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     enter_top_clubs_in_cups();
     split_clubs_into_divisions_nor_prm();

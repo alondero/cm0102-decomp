@@ -30,7 +30,7 @@ u32 on_staff_note_click(s32 widget)
     Club **made_date;
     Club *reminder_date_high;
     Club **reminder_date;
-    manager = (Person *)page_managers[current_page].field_0;
+    manager = (Person *)page_managers[current_page].manager;
     s32 person_index = screens.get_page_value(0);
     person = &persons[person_index];
     s8 period = screens.get_page_value(2);
@@ -175,7 +175,7 @@ OceaniaClubChampionshipObject::OceaniaClubChampionshipObject(s16 year, s32 compe
     u8 frame[4];
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_42 = 2;
+    self->team_label_kind = 2;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
     if (year % 2 == 0) {
@@ -192,8 +192,8 @@ OceaniaClubChampionshipObject::OceaniaClubChampionshipObject(s16 year, s32 compe
             }
         }
     }
-    self->field_50 = 35;
-    self->field_51 = 15;
+    self->rule_book_index = 35;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -302,8 +302,8 @@ OceaniaClubChampionshipBase::~OceaniaClubChampionshipBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -609,7 +609,7 @@ void League::start_new_season_oceania_club_champ()
 {
     CompStats *stats;
     char *stage_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     stage_list = (char *)this->fixture_list;
     if (stage_list != 0) {
@@ -676,16 +676,16 @@ u32 League::create_single_group()
         ((s32 *)group_teams)[i++] = ((s32 *)this->entry_list)[i + 4];
     } while (i < 4);
     s32 rounds = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 4, group_teams, 1, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 2, 0, this->field_d9, -1, 0, 2);
+    *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, 4, group_teams, 1, (s32)this->competition, rounds, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 2, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     StageList *stages = (StageList *)this->child_stages;
-    if (stages->field_0 == 0) {
+    if (stages->first_stage == 0) {
         REPORT_ERROR(oceania_club_champ_source, 685);
         return 0;
     }
     this->current_stage = 0;
-    ((League *)stages->field_0)->send_group_draw_news();
+    ((League *)stages->first_stage)->send_group_draw_news();
     s32 result = 1;
     return result;
     return result;

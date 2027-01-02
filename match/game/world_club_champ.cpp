@@ -88,7 +88,7 @@ WorldClubChampionshipObject::WorldClubChampionshipObject(s16 year, s32 id)
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_42 = 2;
+    self->team_label_kind = 2;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
     while (1) {
@@ -98,8 +98,8 @@ WorldClubChampionshipObject::WorldClubChampionshipObject(s16 year, s32 id)
         }
         self->year = start_year + 1;
     }
-    self->field_50 = -1;
-    self->field_51 = 15;
+    self->rule_book_index = -1;
+    self->importance_rating = 15;
     NewsObject2 *is_loaded = self->load_stored_league(1);
     if (is_loaded == 0) {
         self->is_stage_created = is_loaded;
@@ -205,8 +205,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -526,7 +526,7 @@ u32 League::start_new_season_world_club_champ()
 {
     CompStats *compstats;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {
@@ -600,7 +600,7 @@ u32 League::build_group_stage_world_club_champ()
         slot++;
     } while (offset < 48);
     s32 fixtures = ((V3c_0 *)self)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, 0, value_2, self->field_51, 2, 0, self->field_d9, -1, 0, 2);
+    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, 0, value_2, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(fixtures);
     if (*(s32 *)self->child_stages == 0) {
         REPORT_ERROR(world_club_champ_source, 792);
@@ -617,7 +617,7 @@ u32 League::build_group_stage_world_club_champ()
         second_slot++;
     } while (second_offset < 48);
     s32 second_fixtures = ((V3c_0 *)self)->call(1, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)((s32)self->child_stages + 4) = (s32)new LeagueStageObject((s32)self, 4, teams, 1, (s32)self->competition, second_fixtures, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, 1, value_2, self->field_51, 2, 0, self->field_d9, -1, 0, 2);
+    *(s32 *)((s32)self->child_stages + 4) = (s32)new LeagueStageObject((s32)self, 4, teams, 1, (s32)self->competition, second_fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, 1, value_2, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(second_fixtures);
     if (*(s32 *)((s32)self->child_stages + 4) == 0) {
         REPORT_ERROR(world_club_champ_source, 818);

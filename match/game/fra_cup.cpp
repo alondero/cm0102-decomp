@@ -25,7 +25,7 @@ u32 FraCup::set_up_rules()
     vtable = (u8 *)((League *)base)->vtable;
     ((League *)base)->higher_division_id = SPANISH_FIRST_DIVISION;
     ((League *)base)->lower_division_id = 0xffffffffu;
-    ((League *)base)->field_d9 = 0x43;
+    ((League *)base)->table_rule_flags = 0x43;
     LeagueFixtureDate *call_result = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     ((League *)base)->fixture_list = call_result;
     return 1;
@@ -96,11 +96,11 @@ FrenchCupObject::FrenchCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 3;
-    self->field_4a = 3;
-    self->field_50 = 0xc;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 3;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0xc;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -261,19 +261,19 @@ RoundSchedule2 *FraCup::get_round_schedule(s8 mode, s32 round_count, s32 start_r
         } else {
             set_round_day((s32)schedule, 0, 10, 9, 0, -1, this->year);
             set_round_dates_with_time((s32)schedule, 0, 6, 10, 0, 5, 2, this->year, 0);
-            schedule->field_7 = 60;
-            schedule->field_9 = 0;
+            schedule->round_name_id = 60;
+            schedule->round_number = 0;
             schedule->field_b = 0;
-            schedule->field_d = 3;
-            schedule->field_17 = 4;
+            schedule->match_rule_flags = 3;
+            schedule->fixture_priority = 4;
             schedule->team_count = 40;
             schedule->tie_count = 20;
-            schedule->field_1c = 40;
-            schedule->field_f = 0;
-            schedule->field_1e = 0;
-            schedule->field_20 = 0;
-            schedule->field_21 = 1;
-            schedule->field_22 = 0;
+            schedule->new_entrant_count = 40;
+            schedule->replay_rule_flags = 0;
+            schedule->first_entrant_index = 0;
+            schedule->max_replays = 0;
+            schedule->leg_count = 1;
+            schedule->replay_delay_days = 0;
             *(s32 *)((s32)schedule + 92) = 0;
             *(s32 *)((s32)schedule + 96) = 0;
             *(s32 *)((s32)schedule + 100) = 0;

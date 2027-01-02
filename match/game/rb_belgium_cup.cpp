@@ -14,21 +14,21 @@ void RbBelgiumCup::get_belgian_cup_name(char *out, s32 size, s32 form)
 }
 
 // fn_007dbca0 exact
-RbArgentina *RbArgentina::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
+NationRuleBook *NationRuleBook::construct_belgian_cup_rules_rb_belgium_cup(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_belgian_cup_rules_rb_belgium_cup_text_1;
-    self->field_4 = 0;
-    self->field_5 = 4;
+    self->book_name = construct_belgian_cup_rules_rb_belgium_cup_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 4;
     self->field_6 = 5;
     u32 value = BELGIUM;
     self->nation_id = value;
     value = EUROPE;
     self->continent_id = value;
-    self->field_20 = 5;
-    self->field_1f = 4;
-    self->field_21 = 1;
+    self->second_book_id = 5;
+    self->domestic_book_id = 4;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

@@ -26,7 +26,7 @@ void NationAwards::give_norway_awards_on_date(Date *date)
         award_season_best(date, (Club *)*(s32 *)(this->awards + 16), -1, -1, -1, NORWAY, -1, 64, 17);
     }
     s16 day_2 = (*date).day;
-    if (day_2 == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day_2 == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year((s16)(date->year + 1));
         ((MonthAward *)*(s32 *)(this->awards + 28))->start_new_year((s16)(date->year + 1));
         ((MonthAward *)*(s32 *)(this->awards + 36))->start_new_year((s16)(date->year + 1));
@@ -40,11 +40,11 @@ void NorwayRules::give_norway_monthly_awards()
 {
     Person *first_record = (Person *)staff_records->find_manager_of_month(NORWEGIAN_PREMIER_DIVISION);
     if (first_record != 0) {
-        ((MonthAward *)this->month_awards[6])->record_winner(first_record->id, first_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)this->month_awards[6])->record_winner(first_record->id, first_record->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *second_record = (Person *)staff_records->find_manager_of_month(NORWEGIAN_FIRST_DIVISION);
     if (second_record != 0) {
-        ((MonthAward *)this->month_awards[9])->record_winner(second_record->id, second_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)this->month_awards[9])->record_winner(second_record->id, second_record->club->id, staff_records->current_month, staff_records->current_year);
     }
     ((MonthAward *)this->month_awards[7])->pick_month_winner(this->nation, -1);
     ((MonthAward *)this->month_awards[10])->pick_month_winner(this->nation, -1);
@@ -106,19 +106,19 @@ NorwegianTransferRulesObject::NorwegianTransferRulesObject(u32 a, u32 b, u32 c, 
             left_button_down = 0;
         }
     } else {
-        allocation->field_0 = 0x11;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 0x11;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 1;
         allocation->month = 8;
-        allocation->field_5 = 1;
+        allocation->is_opening_date = 1;
         allocation = (TransferWindowDate *)*(u32 *)(self + 4u) + 1;
-        allocation->field_0 = 0x11;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 0x11;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 0x1f;
         allocation->month = 7;
-        allocation->field_5 = 0;
+        allocation->is_opening_date = 0;
     }
 }
 
@@ -164,7 +164,7 @@ extern "C" s32 *memset(s32 *, s32, u32);
 void NorwayRules::fill_default_limits(s32 unused_value, SquadLimits *limits)
 {
     memset((s32 *)limits, -1, 42);
-    limits->field_5 = 2;
+    limits->max_non_eu_players = 2;
 }
 
 // fn_00794760 exact
@@ -192,7 +192,7 @@ void NorwayRules::send_deadline_news(Block223 *window, s8 deadline_stage, s32 ye
         Message message(4018, 0);
         ((NewsObject *)&message)->set_value(0, this->field_9);
         ((NewsObject *)&message)->set_value(1, deadline_stage);
-        ((NewsObject *)&message)->set_value(2, window->field_1);
+        ((NewsObject *)&message)->set_value(2, window->window_number);
         ((NewsObject *)&message)->set_value(3, date.day);
         ((NewsObject *)&message)->set_value(4, (u16)*(s32 *)&date.year);
         ((NewsObject *)&message)->set_value(5, this->nation->id);

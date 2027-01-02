@@ -222,7 +222,7 @@ s32 ItalyRules::check_italy_loan(ContractOffer *record, Club *club, Date *date, 
     s32 club_index;
     s32 offset;
     s32 clubs_2;
-    club_index = (s32)record->field_8;
+    club_index = (s32)record->buying_club_id;
     clubs_2 = (s32)clubs + club_index;
     offset = club_index * 9;
     deadline_flag = 0;

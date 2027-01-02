@@ -181,7 +181,7 @@ SwedishSecondDivisionObject::SwedishSecondDivisionObject(s16 year, s32 competiti
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 28;
+    self->rule_book_index = 28;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -190,18 +190,18 @@ SwedishSecondDivisionObject::SwedishSecondDivisionObject(s16 year, s32 competiti
         self->times_played = 2;
         self->points_for_win = 3;
         self->points_for_draw = 1;
-        self->field_c4 = 2;
-        self->field_42 = 1;
+        self->fixture_priority = 2;
+        self->team_label_kind = 1;
         self->sort_rules = 1;
-        self->field_c6 = 2;
-        self->field_c7 = 0;
-        self->field_be = 0;
-        self->field_bf = 1;
-        self->field_c0 = 1;
-        self->field_c1 = 2;
+        self->second_tie_break = 2;
+        self->third_tie_break = 0;
+        self->top_zone_places = 0;
+        self->second_zone_places = 1;
+        self->lower_zone_places = 1;
+        self->relegation_places = 2;
         self->higher_division_id = SWEDISH_FIRST_DIVISION;
         self->lower_division_id = -1;
-        self->field_d9 = 66;
+        self->table_rule_flags = 66;
         self->fixture_list = (LeagueFixtureDate *)(char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
         if (self->build_swe_second_entries() == 0) {
             REPORT_ERROR(swe_second_source, 80);
@@ -316,8 +316,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -568,7 +568,7 @@ u32 SweSecond::set_up_rules()
     base[0xc1] = 2;
     ((League *)base)->higher_division_id = SWEDISH_FIRST_DIVISION;
     ((League *)base)->lower_division_id = 0xffffffffu;
-    ((League *)base)->field_d9 = 0x42;
+    ((League *)base)->table_rule_flags = 0x42;
     ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
 }
@@ -584,7 +584,7 @@ void League::start_new_season_swe_second()
     char unused_2[256];
     CompStats *stats;
     char *rounds;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     rounds = (char *)this->fixture_list;
     if (rounds != 0) {
@@ -711,7 +711,7 @@ void League::build_swe_second_group(s8 group)
         REPORT_ERROR(swe_second_source, 656);
         return;
     }
-    League *league = (League *)new LeagueStageObject((s32)this, team_count, teams, 2, (s32)this->competition, fixtures, locals.part_4, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, group, locals.part_c, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    League *league = (League *)new LeagueStageObject((s32)this, team_count, teams, 2, (s32)this->competition, fixtures, locals.part_4, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, group, locals.part_c, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     s32 group_index = (s8)group;
     ((s32 *)this->child_stages)[group_index] = (s32)league;
     if (((s32 *)this->child_stages)[group_index] == 0) {

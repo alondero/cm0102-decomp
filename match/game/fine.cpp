@@ -583,15 +583,15 @@ u8 Fine::save_fines(char *path)
         REPORT_ERROR(fine_source, 273);
         return 0;
     }
-    s32 record_count = this->field_0->item_count;
+    s32 record_count = this->player_fine_list->item_count;
     if (write_buffered((char *)&record_count, 4, 1, file) != 1) {
         REPORT_ERROR(fine_source, 281);
         close_buffered_file((u32)&file);
         return 0;
     }
-    this->field_0->current_node = this->field_0->head_node;
-    for (s32 index = 0; index < this->field_0->item_count; index++) {
-        entry = (char *)this->field_0->next_item();
+    this->player_fine_list->current_node = this->player_fine_list->head_node;
+    for (s32 index = 0; index < this->player_fine_list->item_count; index++) {
+        entry = (char *)this->player_fine_list->next_item();
         if (entry == 0) {
             REPORT_ERROR(fine_source, 291);
             close_buffered_file((u32)&file);
@@ -881,7 +881,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                     if (player_4 != 0 && player_4->current_reputation > 0x1a5e && player_4->world_reputation > 3750 && player_4->current_ability > 120) {
                                         unhappy_age_years = *(s8 *)&person->age;
                                         if (unhappy_age_years > 19 && unhappy_age_years < 34) {
-                                            if (person->ambition > 15 && person->professionalism < 6 && person->loyalty < 6 && person->temperament < 6 && (club_contract->get_concerns() != 0 || club_contract->field_45 != 0) && club_contract->mood < -25 && club_contract->wants_to_leave() != 0) {
+                                            if (person->ambition > 15 && person->professionalism < 6 && person->loyalty < 6 && person->temperament < 6 && (club_contract->get_concerns() != 0 || club_contract->complaint_flags != 0) && club_contract->mood < -25 && club_contract->wants_to_leave() != 0) {
                                                 dispute_roll = random_below(person->loyalty + 2);
                                                 if (dispute_roll == 0) {
                                                     dispute_manager->add_dispute(person, club, 4, dispute_roll);
@@ -890,7 +890,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                             goto go_on_10;
                                         }
                                     }
-                                    if ((s8)(*(s8 *)&club_contract->field_45 & 32) != 0 && random_below(person->pressure) == 0 && person->loyalty < 5) {
+                                    if ((s8)(*(s8 *)&club_contract->complaint_flags & 32) != 0 && random_below(person->pressure) == 0 && person->loyalty < 5) {
                                         awol_roll = (Club *)random_below((person->temperament + 5) * person->temperament);
                                         if (awol_roll == 0) {
                                             awol_manager->send_person_awol(person, awol_roll, (s32)awol_roll);
@@ -985,8 +985,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 if (person->pressure < random_below(10)) {
                                     raising_index_table = person_contract_index;
                                     field_a_change = 0;
-                                    if (((PersonContractIndex *)raising_index_table)[person->id].field_a < 30) {
-                                        raised_field_address = (s32)&((PersonContractIndex *)raising_index_table)[person->id].field_a;
+                                    if (((PersonContractIndex *)raising_index_table)[person->id].unsettled_level < 30) {
+                                        raised_field_address = (s32)&((PersonContractIndex *)raising_index_table)[person->id].unsettled_level;
                                         field_a_change = 2;
                                         *(s8 *)raised_field_address += random_below(10) + 1;
                                     }
@@ -1100,7 +1100,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                                 pending_sackings = manager_manager_3->pending_sackings;
                                                 if (pending_sackings != 0) {
                                                     pending_sackings->append_item((u32)&sacking_request, 6);
-                                                    manager_manager_3->club_records[*(s32 *)((u8 *)&sacking_request + 2)].field_2 = manager_manager_3->club_records[*(s32 *)((u8 *)&sacking_request + 2)].field_2 | 2;
+                                                    manager_manager_3->club_records[*(s32 *)((u8 *)&sacking_request + 2)].status_flags = manager_manager_3->club_records[*(s32 *)((u8 *)&sacking_request + 2)].status_flags | 2;
                                                 }
                                             }
                                             Message o_frame_3c(0x1784, 0);
@@ -1126,8 +1126,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 }
                                 *(s16 *)confidence_address = clamped_confidence;
                                 manager_manager_6 = manager_manager;
-                                manager_manager_6->club_records[club->id].field_a -= 250;
-                                sacking_rating_a_address = (s32)&manager_manager_6->club_records[club->id].field_a;
+                                manager_manager_6->club_records[club->id].medium_term_confidence -= 250;
+                                sacking_rating_a_address = (s32)&manager_manager_6->club_records[club->id].medium_term_confidence;
                                 sacking_rating_a = *(s16 *)sacking_rating_a_address;
                                 if (sacking_rating_a < 1) {
                                     clamped_sacking_rating_a = 1;
@@ -1138,8 +1138,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 }
                                 *(s16 *)sacking_rating_a_address = clamped_sacking_rating_a;
                                 manager_manager_5 = manager_manager;
-                                manager_manager_5->club_records[club->id].field_c -= 250;
-                                sacking_rating_c_address = (s32)&manager_manager_5->club_records[club->id].field_c;
+                                manager_manager_5->club_records[club->id].long_term_confidence -= 250;
+                                sacking_rating_c_address = (s32)&manager_manager_5->club_records[club->id].long_term_confidence;
                                 sacking_rating_c = *(s16 *)sacking_rating_c_address;
                                 if (sacking_rating_c < 1) {
                                     clamped_sacking_rating_c = 1;
@@ -1155,8 +1155,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 return;
                             }
                             if (board_confidence < 0x109a && *(s8 *)(this->field_8 + person_club_id_copy) == (s8)board_patience_limit) {
-                                ((ClubBoardStanding *)((s32)manager_manager_3->club_records + board_record_offset))->field_a -= 100;
-                                limit_rating_a_address = (s32)&manager_manager_3->club_records[club->id].field_a;
+                                ((ClubBoardStanding *)((s32)manager_manager_3->club_records + board_record_offset))->medium_term_confidence -= 100;
+                                limit_rating_a_address = (s32)&manager_manager_3->club_records[club->id].medium_term_confidence;
                                 limit_rating_a = *(s16 *)limit_rating_a_address;
                                 if (limit_rating_a < 1) {
                                     clamped_limit_rating_a = 1;
@@ -1167,8 +1167,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 }
                                 *(s16 *)limit_rating_a_address = clamped_limit_rating_a;
                                 manager_manager_4 = manager_manager;
-                                manager_manager_4->club_records[club->id].field_c -= 100;
-                                limit_rating_c_address = (s32)&manager_manager_4->club_records[club->id].field_c;
+                                manager_manager_4->club_records[club->id].long_term_confidence -= 100;
+                                limit_rating_c_address = (s32)&manager_manager_4->club_records[club->id].long_term_confidence;
                                 limit_rating_c = *(s16 *)limit_rating_c_address;
                                 if (limit_rating_c < 1) {
                                     clamped_limit_rating_c = 1;
@@ -1184,8 +1184,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                 goto go_on_5;
                             }
                         }
-                        manager_manager_3->club_records[club->id].field_a -= 50;
-                        minor_rating_a_address = (s32)&manager_manager_3->club_records[club->id].field_a;
+                        manager_manager_3->club_records[club->id].medium_term_confidence -= 50;
+                        minor_rating_a_address = (s32)&manager_manager_3->club_records[club->id].medium_term_confidence;
                         minor_rating_a = *(s16 *)minor_rating_a_address;
                         if (minor_rating_a < 1) {
                             clamped_minor_rating_a = 1;
@@ -1196,8 +1196,8 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                         }
                         *(s16 *)minor_rating_a_address = clamped_minor_rating_a;
                         manager_manager_2 = manager_manager;
-                        manager_manager_2->club_records[club->id].field_c -= 50;
-                        minor_rating_c_address = (s32)&manager_manager_2->club_records[club->id].field_c;
+                        manager_manager_2->club_records[club->id].long_term_confidence -= 50;
+                        minor_rating_c_address = (s32)&manager_manager_2->club_records[club->id].long_term_confidence;
                         minor_rating_c = *(s16 *)minor_rating_c_address;
                         if (minor_rating_c < 1) {
                             clamped_minor_rating_c = 1;
@@ -1210,7 +1210,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                         go_on_5:;
                         punished_contract = (StaffContracts *)contract_manager_2->find_contract_with_club(person, club);
                         if (punished_contract != 0) {
-                            if (punished_contract->field_45 == 0) {
+                            if (punished_contract->complaint_flags == 0) {
                                 rated_player = person->player;
                                 if (rated_player == 0 || rated_player->current_reputation <= person->club->reputation) {
                                     this->post_penalty_news(person, kind, 0, day, 0);
@@ -1355,14 +1355,14 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
                                     }
                                 }
                             }
-                            if ((s8)(*(s8 *)&punished_contract->field_45 & 32) != 0 && random_below(person->pressure) == 0 && person->loyalty < 10) {
+                            if ((s8)(*(s8 *)&punished_contract->complaint_flags & 32) != 0 && random_below(person->pressure) == 0 && person->loyalty < 10) {
                                 awol_manager->send_person_awol(person, 0, 0);
                             }
                             go_on_9:;
                             player = person->player;
                             if (player != 0 && player->current_reputation > 0x1a5e && player->world_reputation > 3250 && player->current_ability > 120) {
                                 age_years = *(s8 *)&person->age;
-                                if (age_years > 19 && age_years < 34 && person->ambition > 10 && person->professionalism < 10 && person->loyalty < 10 && person->temperament < 10 && (punished_contract->get_concerns() != 0 || punished_contract->field_45 != 0) && punished_contract->mood < -25 && punished_contract->wants_to_leave() != 0 && ((s8)kind == 0 || random_below(person->loyalty) == 0)) {
+                                if (age_years > 19 && age_years < 34 && person->ambition > 10 && person->professionalism < 10 && person->loyalty < 10 && person->temperament < 10 && (punished_contract->get_concerns() != 0 || punished_contract->complaint_flags != 0) && punished_contract->mood < -25 && punished_contract->wants_to_leave() != 0 && ((s8)kind == 0 || random_below(person->loyalty) == 0)) {
                                     dispute_manager->add_dispute(person, club, 3, 1);
                                 }
                             }
@@ -1477,7 +1477,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                     do {
                                         if (((MatchFixture *)recent_fixture)->home_goals > -1) {
                                             memcpy(frame.values, (s32 *)recent_fixture, 79);
-                                            match_stats->read_match_stats_record((Club *)frame.values[2], (TacticsScreens2 *)&played);
+                                            match_stats->read_match_stats_record((Club *)frame.values[2], (MatchReportSheet *)&played);
                                             s32 first_case_club_id = person->club->id;
                                             if (*(s32 *)&played == first_case_club_id) {
                                                 first_case_side = (u32)&played.sides[0];
@@ -1554,7 +1554,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                 do {
                                     if (((MatchFixture *)result_3)->home_goals > -1) {
                                         memcpy(frame.values, (s32 *)result_3, 79);
-                                        match_stats->read_match_stats_record((Club *)frame.values[2], (TacticsScreens2 *)&played);
+                                        match_stats->read_match_stats_record((Club *)frame.values[2], (MatchReportSheet *)&played);
                                         s32 second_case_club_id = person->club->id;
                                         if (*(s32 *)&played == second_case_club_id) {
                                             second_case_side = (u32)&played.sides[0];
@@ -1614,7 +1614,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                 do {
                                     if (((MatchFixture *)third_case_fixture)->home_goals > -1) {
                                         memcpy(frame.values, (s32 *)third_case_fixture, 79);
-                                        match_stats->read_match_stats_record((Club *)frame.values[2], (TacticsScreens2 *)&played);
+                                        match_stats->read_match_stats_record((Club *)frame.values[2], (MatchReportSheet *)&played);
                                         s32 third_case_club_id = person->club->id;
                                         if (*(s32 *)&played == third_case_club_id) {
                                             third_case_side = (u32)&played.sides[0];

@@ -78,18 +78,18 @@ CroatianTransferRulesObject::CroatianTransferRulesObject(u32 a, u32 b, u32 c, u3
             left_button_down = 0;
         }
     } else {
-        allocation->field_0 = 5;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 5;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 1;
         allocation->month = 5;
-        allocation->field_5 = 1;
+        allocation->is_opening_date = 1;
         allocation = (TransferWindowDate *)*(u32 *)(self + 4u) + 1;
-        allocation->field_0 = 5;
-        allocation->field_1 = 0;
-        allocation->field_2 = -1;
+        allocation->nation_slot = 5;
+        allocation->window_number = 0;
+        allocation->weekday = -1;
         allocation->day = 0x1e;
         allocation->month = 2;
-        allocation->field_5 = 0;
+        allocation->is_opening_date = 0;
     }
 }

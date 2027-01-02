@@ -33,7 +33,7 @@ s32 is_record_of_current_nation(Person *person, StaffContracts *contract)
         }
     }
     if (contract != 0) {
-        value_9 = contract->field_14;
+        value_9 = contract->assist_bonus;
         if (value_9 != 0) {
             nation_6 = value_9->nation;
             if (nation_6 != 0 && nation_6->id == BELGIUM) {
@@ -42,12 +42,12 @@ s32 is_record_of_current_nation(Person *person, StaffContracts *contract)
         }
     }
     if ((person != 0 && (nation_5 = person->nation) != 0 && nation_5->id == FRANCE)
-        || (contract != 0 && contract->field_14 != 0 && (nation_4 = contract->field_14->nation) != 0 && nation_4->id == FRANCE)) {
+        || (contract != 0 && contract->assist_bonus != 0 && (nation_4 = contract->assist_bonus->nation) != 0 && nation_4->id == FRANCE)) {
         return 1;
     }
     if (contract != 0) {
-        if (contract->field_14 != 0) {
-            nation_3 = contract->field_14->nation;
+        if (contract->assist_bonus != 0) {
+            nation_3 = contract->assist_bonus->nation;
             if (nation_3 != 0 && nation_3->id == HOLLAND) {
                 return 1;
             }
@@ -55,7 +55,7 @@ s32 is_record_of_current_nation(Person *person, StaffContracts *contract)
     }
     nation_id = SWEDEN;
     if ((person != 0 && (person_nation = person->nation) != 0 && person_nation->id == nation_id)
-        || (contract != 0 && (competition = contract->field_14) != 0 && (competition_nation = competition->nation) != 0 && competition_nation->id == nation_id)) {
+        || (contract != 0 && (competition = contract->assist_bonus) != 0 && (competition_nation = competition->nation) != 0 && competition_nation->id == nation_id)) {
         return 1;
     }
     return 0;
@@ -783,7 +783,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
             row = 0;
             do {
                 pick_entry = (StaffRecords *)(row * 25 + (s32)award);
-                pick_number = pick_entry->field_14;
+                pick_number = pick_entry->current_month;
                 if (pick_number != 0) {
                     print_to_text(text_buffer, number_format, pick_number);
                 } else {
@@ -987,7 +987,7 @@ void open_award_nominations(void *input)
         return;
     }
     s32 index = (s32)current_page;
-    table_value = (Person *)page_managers[(u32)index].field_0;
+    table_value = (Person *)page_managers[(u32)index].manager;
     object_value = (AwardShortlist2 *)*(u32 *)(input_value + 0x1f);
     u32 slot_result = object_value->get_manager_vote_index(table_value);
     u32 matched = (u16)slot_result == 0xffff ? 1 : 0;
@@ -1057,7 +1057,7 @@ s16 draw_award_nominations()
         get_competition_colours(competition, (u32)&frame.title_text_colour, (u32)&frame.title_colour);
     } else {
         if (nation_award->area_kind == 1) {
-            get_club_colours(get_national_team((Nation *)nation_award->field_e), 1, (u32)&frame.title_text_colour, (u32)&frame.title_colour);
+            get_club_colours(get_national_team((Nation *)nation_award->continent), 1, (u32)&frame.title_text_colour, (u32)&frame.title_colour);
         } else {
             get_competition_colours(&competitions[FIFA_WORLD_CUP], (u32)&frame.title_text_colour, (u32)&frame.title_colour);
         }
@@ -1084,7 +1084,7 @@ s16 draw_award_nominations()
                 } else {
                     club = 0;
                 }
-                if (manager_vote_index == ((T *)shortlist)->get_manager_vote_index(page_managers[current_page].field_0)) {
+                if (manager_vote_index == ((T *)shortlist)->get_manager_vote_index(page_managers[current_page].manager)) {
                     *(s16 *)&frame.row_data_2[4] = pale_cyan_colour;
                 } else if (club != 0 && is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                     *(s16 *)&frame.row_data_2[4] = yellow_colour;
@@ -1093,7 +1093,7 @@ s16 draw_award_nominations()
                 }
                 format_person_name(person, frame.out, 200, 1);
                 print_to_text(text_buffer, text_format, frame.out);
-                if (page_value != 0 && ((T *)page_value_2->shortlist)->get_manager_vote_index(page_managers[current_page].field_0) == -1) {
+                if (page_value != 0 && ((T *)page_value_2->shortlist)->get_manager_vote_index(page_managers[current_page].manager) == -1) {
                     ((SearchEditSession *)&screens)->add_button(table_2, 0, row, 1, 0, 1, 3, *(s32 *)&frame.row_data_2[4], text_buffer, 1, (s32)person);
                 } else {
                     ((SearchEditSession *)&screens)->add_button(table_2, 0, row, 1, 0, 1, 3, *(s32 *)&frame.row_data_2[4], text_buffer, 2007, (s32)person);

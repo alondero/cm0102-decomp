@@ -834,7 +834,7 @@ void Awol::describe_awol_news(NewsObject *news, s32 is_board, CompText *comp_tex
         {
             char arguments[400];
             format_name_by_indexes(first_name_id, second_name_id, common_name_id, arguments, 400, 1, awol_person_index);
-            s32 page_manager = page_managers[current_page].field_0;
+            s32 page_manager = page_managers[current_page].manager;
             if (page_manager != 0 && (manager_club = *(s32 *)(page_manager + 57)) != 0 && club_index_2 == *(s32 *)manager_club) {
                 switch ((s32)awol_kind) {
                 case 4:

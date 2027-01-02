@@ -16,7 +16,7 @@ Comp *Comp::construct_cup()
     Comp *self = this;
     self->init_competition();
     self->field_0 = construct_cup_text_1;
-    self->field_ab = 0;
+    self->current_round = 0;
     self->round_count = 0;
     self->stage_kind = 1;
     return self;
@@ -373,7 +373,7 @@ u32 T::map_fixture_tree()
                             half_tie_offset = target_tie * 27;
                             if (random_below(2) != 0) {
                                 value_51 = (CupTie *)(half_tie_offset * 2 + *(s32 *)(*(s32 *)round_ties_address + draw_round * 4 + 4) - target_tie);
-                                if (value_51->field_a != -1) {
+                                if (value_51->home_source_tie != -1) {
                                     if (value_51->field_c == -1) {
                                         break;
                                     }
@@ -575,13 +575,13 @@ u32 T::map_fixture_tree()
                                 goto go_on_7;
                             }
                         }
-                        if (self->field_24 != -1 && home_index != -1) {
+                        if (self->neutral_stadium_id != -1 && home_index != -1) {
                             away_index = *(s16 *)(filled_tie + 2);
                             if (away_index != -1) {
                                 away_entrant_club = *(s32 *)((s32)self->entrants + away_index * 6);
                                 if (away_entrant_club != 0) {
                                     away_club_stadium = *(s32 *)(away_entrant_club + 105);
-                                    if (away_club_stadium != 0 && *(s32 *)away_club_stadium == self->field_24) {
+                                    if (away_club_stadium != 0 && *(s32 *)away_club_stadium == self->neutral_stadium_id) {
                                         *(s16 *)filled_tie = *(s16 *)(filled_tie + 2);
                                         *(s16 *)(*(s32 *)((s32)self->round_ties + fill_round * 4) + fill_tie * 2 + fill_tie * 4 + fill_tie * 16 + fill_tie * 32 - fill_tie + 2) = home_index;
                                         ties_round = fill_round;
@@ -700,7 +700,7 @@ s32 Cup::send_cup_progress_news(Club *club, s32 outcome, s32 outcome_data, Fixtu
                     }
                     news_manager->send_to_scope((char *)&news, club, this->competition, nation, continent, scope);
                 } else {
-                    if (((s8)outcome == 1 && match->field_30 == 150) || ((s8)outcome == 3 && match->field_30 == 140)) {
+                    if (((s8)outcome == 1 && match->round_name_id == 150) || ((s8)outcome == 3 && match->round_name_id == 140)) {
                         news_manager->send_to_competition((char *)&news, this->competition);
                     } else {
                         news_manager->send_to_club((char *)&news, club);
@@ -756,13 +756,13 @@ u32 Cup::record_club_cup_outcome(Club *club, s8 outcome, u32 value, u32 value_2,
             if (next_round < round_count) {
                 s16 round_name_id_2 = this->round_table[next_round].round_name_id;
                 if (round_name_id_2 != 140) {
-                    staff_records->add_club_achievement(club, this->competition, match->field_32, round_name_id_2, (s8)(round_index_2 * 99 / (round_count - 1) + 1));
+                    staff_records->add_club_achievement(club, this->competition, match->stage_name_id, round_name_id_2, (s8)(round_index_2 * 99 / (round_count - 1) + 1));
                     return 0;
                 }
             }
         } else {
             if (outcome == -1) {
-                ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, match->field_32, match->field_30, (s8)(match->round_index * 99 / this->round_count + 1));
+                ((T *)staff_records)->record_monthly_award((s32)club, (s32)this->competition, match->stage_name_id, match->round_name_id, (s8)(match->round_index * 99 / this->round_count + 1));
             }
         }
     }
@@ -834,10 +834,10 @@ u32 Cup::find_match_tie(Fixture *match)
         return -1;
     }
     for (s32 tie = 0; tie < this->round_table[match->round_index].tie_count; tie++) {
-        if (((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].home_entrant_index >= 0 && ((Club *)*(s32 *)((s32)this->entrants + ((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].home_entrant_index * 6))->id == (s32)match->field_c) {
+        if (((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].home_entrant_index >= 0 && ((Club *)*(s32 *)((s32)this->entrants + ((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].home_entrant_index * 6))->id == (s32)match->record_home_club) {
             return tie;
         }
-        if (((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].away_entrant_index >= 0 && ((Club *)*(s32 *)((s32)this->entrants + ((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].away_entrant_index * 6))->id == (s32)match->field_c) {
+        if (((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].away_entrant_index >= 0 && ((Club *)*(s32 *)((s32)this->entrants + ((CupTie *)((s32 *)this->round_ties)[match->round_index])[tie].away_entrant_index * 6))->id == (s32)match->record_home_club) {
             return tie;
         }
     }
@@ -1519,7 +1519,7 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
             played_tie_base = *(s32 *)((s32)self->round_ties + played_round_index * 4);
             played_tie_address = played_tie_base + tie_byte_offset;
             *(s32 *)text_2 = *(s16 *)(played_tie_base + tie_byte_offset + 18);
-            if (((CupRound *)((s32)self->round_table + played_round_index * 104))->field_21 == 2 && *&leg_selector_copy != 2) {
+            if (((CupRound *)((s32)self->round_table + played_round_index * 104))->leg_count == 2 && *&leg_selector_copy != 2) {
                 tie_outcome = ((V9c_1 *)(s32)self)->call(played_tie_address, (s32)match);
             } else {
                 tie_outcome = ((V98_2 *)(s32)self)->call((s32)match);
@@ -1528,13 +1528,13 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
             *&(*(s32 *)(whole_frame + 136)) = tie_outcome;
             scored_tie_address = *(s32 *)(ties_after_outcome + match->round_index * 4) + tie_byte_offset;
             if ((s32)match->home_club == *(s32 *)((s32)self->entrants + *(s16 *)scored_tie_address * 6)) {
-                *(s8 *)(scored_tie_address + 4) = match->field_3d;
+                *(s8 *)(scored_tie_address + 4) = match->home_result_code;
                 scored_tie_base = *(s32 *)((s32)self->round_ties + match->round_index * 4);
-                second_entrant_goals = match->field_3e;
+                second_entrant_goals = match->away_result_code;
             } else {
-                *(s8 *)(scored_tie_address + 4) = match->field_3e;
+                *(s8 *)(scored_tie_address + 4) = match->away_result_code;
                 scored_tie_base = *(s32 *)((s32)self->round_ties + match->round_index * 4);
-                second_entrant_goals = match->field_3d;
+                second_entrant_goals = match->home_result_code;
             }
             outcome_code = *&(*(s32 *)(whole_frame + 136));
             *(s8 *)(scored_tie_base + tie_byte_offset + 5) = second_entrant_goals;
@@ -1552,14 +1552,14 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
             }
             if (outcome_code == 3) {
                 *(s8 *)(*(s32 *)((s32)self->round_ties + match->round_index * 4) + tie_byte_offset + 51) = 1;
-                Date o_frame_1ac(match->field_2a, match->field_28);
+                Date o_frame_1ac(match->match_day, match->match_year);
                 ((T *)(u32)(u8 *)&o_frame_1ac)->copy_date((u32)&(((T *)(u32)(u8 *)&o_frame_1ac)->add_days_to_date(1)));
-                club_b = (s32)match->field_c;
+                club_b = (s32)match->record_home_club;
                 *(s32 *)day = *(s32 *)&o_frame_1ac;
                 round_2 = match->round_index;
                 *&(*(s32 *)(whole_frame + 136)) = *(s32 *)((u8 *)&o_frame_1ac + 2);
-                club_a = (s32)match->field_10;
-                competition = (s32)match->field_0;
+                club_a = (s32)match->record_away_club;
+                competition = (s32)match->source_fixture;
                 value_143 = fixture_manager;
                 *&(*(s8 *)(whole_frame + 3)) = 0;
                 fixture = (MatchFixture *)(((T *)value_143)->find_fixture_in_window((u32)&(*(s32 *)(whole_frame + 136)), (u32)day, (u32)&(*(s8 *)(whole_frame + 3)), 1, competition, round_2, club_a, club_b, -1, -1, -1));
@@ -1585,8 +1585,8 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                     result = 3;
                     return result;
                 }
-                fixture->field_3d = match->field_3e;
-                fixture->field_3e = match->field_3d;
+                fixture->home_result_code = match->away_result_code;
+                fixture->away_result_code = match->home_result_code;
                 result = 3;
                 return result;
             }
@@ -1594,9 +1594,9 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                 if (self->round_count == 1) {
                     arguments_2 = match->round_index;
                     replay_single_round = (CupRound *)((s32)self->round_table + arguments_2 * 104);
-                    if (replay_single_round->field_21 < 2) {
+                    if (replay_single_round->leg_count < 2) {
                         replay_limit_tie_address = tie_byte_offset + *(s32 *)((s32)self->round_ties + arguments_2 * 4);
-                        if (*(s8 *)(replay_limit_tie_address + 50) >= replay_single_round->field_20) {
+                        if (*(s8 *)(replay_limit_tie_address + 50) >= replay_single_round->replay_count) {
                             if (next_tie_index != -1) {
                                 print_to_text((u32)text_buffer, (u32)cup_apply_match_result_text_1, arguments_2, (s32)self->competition + 4);
                                 {
@@ -1643,7 +1643,7 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                 replay_round_ties = (s32)self->round_ties;
                 memcpy((s32 *)(*(u8 (*)[80])(whole_frame + 32)), (s32 *)(s32)match, 79);
                 if (*(s8 *)(*(s32 *)(replay_round_ties + match->round_index * 4) + *(s32 *)text_4 + 50) == 0) {
-                    Date o_frame_1b8(match->field_2a, match->field_28);
+                    Date o_frame_1b8(match->match_day, match->match_year);
                     ((T *)(u32)(u8 *)&o_frame_1b8)->copy_date((u32)&(((T *)(u32)(u8 *)&o_frame_1b8)->add_days_to_date(((CupRound *)((s32)self->round_table + match->round_index * 104))->field_22)));
                     no_value = -1;
                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42) = *(s16 *)&o_frame_1b8;
@@ -1703,7 +1703,7 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                     replay_round = (CupRound *)(match->round_index * 104 + replay_round_table);
                     replay_round_copy = replay_round;
                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 56) = replay_round->field_f;
-                    if (replay_round_copy->field_20 > 1) {
+                    if (replay_round_copy->replay_count > 1) {
                         *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) = *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) | 4;
                     } else {
                         *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) = *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) & 0xfbff;
@@ -1744,9 +1744,9 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                 if (self->round_count == 1) {
                     arguments = match->round_index;
                     extra_single_round = (CupRound *)((s32)self->round_table + arguments * 104);
-                    if (extra_single_round->field_21 < 2) {
+                    if (extra_single_round->leg_count < 2) {
                         extra_limit_tie_address = tie_byte_offset + *(s32 *)((s32)self->round_ties + arguments * 4);
-                        if (*(s8 *)(extra_limit_tie_address + 50) >= extra_single_round->field_20) {
+                        if (*(s8 *)(extra_limit_tie_address + 50) >= extra_single_round->replay_count) {
                             if (next_tie_index != -1) {
                                 print_to_text((u32)text_buffer, (u32)cup_apply_match_result_text_1, arguments, (s32)self->competition + 4);
                                 {
@@ -1811,7 +1811,7 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                     *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 63) = 1;
                 }
                 *(s8 *)(*(s32 *)((s32)self->round_ties + match->round_index * 4) + *(s32 *)text_4 + 50) += 1;
-                if (((CupRound *)((s32)self->round_table + match->round_index * 104))->field_20 != 0) {
+                if (((CupRound *)((s32)self->round_table + match->round_index * 104))->replay_count != 0) {
                     extra_stage_code = strip_stage_code_digit(*(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 48)) + 1;
                 } else {
                     extra_stage_code = strip_stage_code_digit(*(s16 *)(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 48)) + 5;
@@ -2135,13 +2135,13 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                         round_byte_offset = *(s32 *)text_2 * 104;
                         drawn_round = (CupRound *)((s32)self->round_table + round_byte_offset);
                         *&saved_table_offset = round_byte_offset;
-                        if (drawn_round->field_21 == 2) {
+                        if (drawn_round->leg_count == 2) {
                             *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 48) = drawn_round->round_name_id + 3;
                         } else {
                             *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 48) = drawn_round->round_name_id;
                         }
                         drawn_season_year = self->season_year;
-                        *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 50) = self->field_3a;
+                        *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 50) = self->stage_name_id;
                         *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 44) = drawn_season_year;
                         *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 52) = *(s16 *)((s32)drawn_round + 9);
                         ((V7c_5 *)(s32)self)->call((u32)(*(u8 (*)[80])(whole_frame + 32)));
@@ -2167,12 +2167,12 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                         *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 59) = -1;
                         *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 64) = 1;
                         *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 65) = 1;
-                        if (((CupRound *)fixture_round_address)->field_21 < 2 && (s16)(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 56) & 2048) != 0) {
+                        if (((CupRound *)fixture_round_address)->leg_count < 2 && (s16)(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 56) & 2048) != 0) {
                             round_byte_offset = *&saved_table_offset;
                             *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 56) = *(s8 *)((s32)self->entrants + *(s16 *)(*(s32 *)(draw_round_offset + (s32)self->round_ties) + next_tie_byte_offset) * 6 + 4) < *(s8 *)((s32)self->entrants + *(s16 *)(*(s32 *)(draw_round_offset + (s32)self->round_ties) + next_tie_byte_offset + 2) * 6 + 4) ? 2048 : 0x1000;
                             draw_round_offset = *&saved_round_offset;
                         }
-                        if (((CupRound *)fixture_round_address)->field_20 > 0 && ((CupRound *)fixture_round_address)->field_21 < 2) {
+                        if (((CupRound *)fixture_round_address)->replay_count > 0 && ((CupRound *)fixture_round_address)->leg_count < 2) {
                             *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) = *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) | 4;
                         } else {
                             *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) = *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) & 0xfbff;
@@ -2217,13 +2217,13 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                         Date result_3 = ((T *)(u32)game_date)->add_days_to_date(2);
                         date_round_table = (s32)self->round_table;
                         season_year_now = self->season_year;
-                        round_year_shift = ((CupRound *)(round_byte_offset + date_round_table))->field_5;
+                        round_year_shift = ((CupRound *)(round_byte_offset + date_round_table))->match_year_offset;
                         date_round_address = round_byte_offset + date_round_table;
                         round_year = round_year_shift + season_year_now;
                         earliest_year = (u16)*(s32 *)((u8 *)&result_3 + 2);
-                        if (round_year >= earliest_year && (round_year != earliest_year || *(s16 *)&result_3 < ((CupRound *)date_round_address)->field_3)) {
+                        if (round_year >= earliest_year && (round_year != earliest_year || *(s16 *)&result_3 < ((CupRound *)date_round_address)->match_day)) {
                             *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 40) = round_year_shift + season_year_now;
-                            *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42) = ((CupRound *)date_round_address)->field_3;
+                            *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42) = ((CupRound *)date_round_address)->match_day;
                             *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 63) = *(s8 *)(date_round_address + 6);
                         } else {
                             today_day = *(s16 *)game_date;
@@ -2231,12 +2231,12 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                             *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 42) = today_day;
                             *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 63) = *(s8 *)(date_round_address + 6);
                         }
-                        ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(date_round_address + 19), (u32)(*(u8 (*)[80])(whole_frame + 32)), self->field_24);
+                        ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(date_round_address + 19), (u32)(*(u8 (*)[80])(whole_frame + 32)), self->neutral_stadium_id);
                         check_round_table = (s32)self->round_table;
                         check_round = (CupRound *)(round_byte_offset + check_round_table);
-                        check_round_year = self->season_year + ((CupRound *)(round_byte_offset + check_round_table))->field_5;
+                        check_round_year = self->season_year + ((CupRound *)(round_byte_offset + check_round_table))->match_year_offset;
                         check_earliest_year = (u16)*(s32 *)((u8 *)&result_3 + 2);
-                        if (check_round_year < check_earliest_year || check_round_year == check_earliest_year && *(s16 *)&result_3 >= check_round->field_3) {
+                        if (check_round_year < check_earliest_year || check_round_year == check_earliest_year && *(s16 *)&result_3 >= check_round->match_day) {
                             ((T *)fixture_manager)->reschedule_fixture((u32)(*(u8 (*)[80])(whole_frame + 32)));
                         }
                         value_9 = *&(*(s8 *)(whole_frame + 3));
@@ -2268,7 +2268,7 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                             if (((T *)news_manager)->does_club_have_human_manager(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 28)) != 0 || ((T *)news_manager)->does_club_have_human_manager(*(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 32)) != 0) {
                                 Message news(20, 0);
                                 ((T *)(u32)(u8 *)&news)->set_value(0, *(s32 *)(s32)self->competition);
-                                ((T *)(u32)(u8 *)&news)->set_value(1, self->field_3a);
+                                ((T *)(u32)(u8 *)&news)->set_value(1, self->stage_name_id);
                                 ((T *)(u32)(u8 *)&news)->set_value(2, *(s16 *)(round_byte_offset + (s32)self->round_table + 7));
                                 ((T *)(u32)(u8 *)&news)->set_value(5, *(s8 *)(round_byte_offset + (s32)self->round_table + 33) == 2);
                                 ((T *)(u32)(u8 *)&news)->set_value(6, *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 4));
@@ -2285,8 +2285,8 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                                 ((T *)news_manager)->send_to_club((u32)(u8 *)&news, *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 32));
                             }
                             two_leg_round = (CupRound *)((s32)self->round_table + round_byte_offset);
-                            if (two_leg_round->field_21 == 2) {
-                                if (two_leg_round->field_20 > 0) {
+                            if (two_leg_round->leg_count == 2) {
+                                if (two_leg_round->replay_count > 0) {
                                     *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) = *(s8 *)((*(u8 (*)[80])(whole_frame + 32)) + 78) | 4;
                                 } else {
                                     *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) = *(s16 *)((*(u8 (*)[80])(whole_frame + 32)) + 77) & 0xfbff;
@@ -2322,7 +2322,7 @@ u32 T::apply_match_result(Fixture *match, s32 extra)  // fn_0051a150
                                 *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 12) = *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 16);
                                 stadium_round_table = (s32)self->round_table;
                                 *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 16) = value_14;
-                                stadium_setting = self->field_24;
+                                stadium_setting = self->neutral_stadium_id;
                                 *(s32 *)((*(u8 (*)[80])(whole_frame + 32)) + 28) = old_away_club;
                                 ((T *)stadium_manager)->assign_match_stadium(*(s32 *)(round_byte_offset + stadium_round_table + 19), (u32)(*(u8 (*)[80])(whole_frame + 32)), stadium_setting);
                                 o_frame_17c__own_2 = game_date_second_word;
@@ -2379,26 +2379,26 @@ u32 Cup2::decide_match_winner(Fixture *match)
     }
     s16 flags = match->match_flags;
     if ((s8)(flags & 16) != 0) {
-        match->field_3d = 1;
-        match->field_3e = 1;
+        match->home_result_code = 1;
+        match->away_result_code = 1;
     }
     s8 home_goals = match->home_goals;
     s8 away_goals = match->away_goals;
     if (home_goals > away_goals) {
-        if (match->field_3d == 1) {
-            match->field_3d = 2;
+        if (match->home_result_code == 1) {
+            match->home_result_code = 2;
         }
         if ((s16)(flags & 0x2000) != 0) {
-            match->field_3d -= 3;
+            match->home_result_code -= 3;
         }
         return 1;
     }
     if (home_goals < away_goals) {
-        if (match->field_3e == 1) {
-            match->field_3e = 2;
+        if (match->away_result_code == 1) {
+            match->away_result_code = 2;
         }
         if ((s16)(flags & 0x2000) != 0) {
-            match->field_3e -= 3;
+            match->away_result_code -= 3;
         }
         return 2;
     }
@@ -2406,29 +2406,29 @@ u32 Cup2::decide_match_winner(Fixture *match)
         s8 home_extra = match->home_extra_time_goals;
         s8 away_extra = match->away_extra_time_goals;
         if (home_extra > away_extra) {
-            s8 value = match->field_3d;
+            s8 value = match->home_result_code;
             if (value == 1) {
-                match->field_3d = 2;
+                match->home_result_code = 2;
                 return 1;
             }
             if ((s16)(flags & 0x2000) != 0) {
-                match->field_3d = value - 3;
+                match->home_result_code = value - 3;
                 return 1;
             }
-            match->field_3d = 3;
+            match->home_result_code = 3;
             return 1;
         }
         if (home_extra < away_extra) {
-            s8 value_2 = match->field_3e;
+            s8 value_2 = match->away_result_code;
             if (value_2 == 1) {
-                match->field_3e = 2;
+                match->away_result_code = 2;
                 return 2;
             }
             if ((s16)(flags & 0x2000) != 0) {
-                match->field_3e = value_2 - 3;
+                match->away_result_code = value_2 - 3;
                 return 2;
             }
-            match->field_3e = 3;
+            match->away_result_code = 3;
             return 2;
         }
     }
@@ -2436,29 +2436,29 @@ u32 Cup2::decide_match_winner(Fixture *match)
         s8 home_penalties = match->home_penalties;
         s8 away_penalties = match->away_penalties;
         if (home_penalties > away_penalties) {
-            s8 value_3 = match->field_3d;
+            s8 value_3 = match->home_result_code;
             if (value_3 == 1) {
-                match->field_3d = 2;
+                match->home_result_code = 2;
                 return 1;
             }
             if ((s16)(flags & 0x2000) != 0) {
-                match->field_3d = value_3 - 3;
+                match->home_result_code = value_3 - 3;
                 return 1;
             }
-            match->field_3d = ~flags & 1 | 4;
+            match->home_result_code = ~flags & 1 | 4;
             return 1;
         }
         if (home_penalties < away_penalties) {
-            s8 value_4 = match->field_3e;
+            s8 value_4 = match->away_result_code;
             if (value_4 == 1) {
-                match->field_3e = 2;
+                match->away_result_code = 2;
                 return 2;
             }
             if ((s16)(flags & 0x2000) != 0) {
-                match->field_3e = value_4 - 3;
+                match->away_result_code = value_4 - 3;
                 return 2;
             }
-            match->field_3e = ~flags & 1 | 4;
+            match->away_result_code = ~flags & 1 | 4;
             return 2;
         }
         print_to_text(out, decide_match_winner_text_1, home_goals, match->away_goals, match->home_extra_time_goals, match->away_extra_time_goals, home_penalties, away_penalties);
@@ -2466,20 +2466,20 @@ u32 Cup2::decide_match_winner(Fixture *match)
     }
     s16 match_flags_2 = match->match_flags;
     if ((s16)(match_flags_2 & 2048) != 0) {
-        match->field_3d = 8;
+        match->home_result_code = 8;
         return 1;
     }
     if ((s16)(match_flags_2 & 0x1000) != 0) {
-        match->field_3e = 8;
+        match->away_result_code = 8;
         return 2;
     }
     if ((s16)(match_flags_2 & 0x2000) != 0) {
         s8 value_6 = 0;
         s8 value_7 = 0;
-        s8 value_8 = match->field_3d - 1;
-        s8 value_9 = match->field_3e - 1;
-        match->field_3d = value_8;
-        match->field_3e = value_9;
+        s8 value_8 = match->home_result_code - 1;
+        s8 value_9 = match->away_result_code - 1;
+        match->home_result_code = value_8;
+        match->away_result_code = value_9;
         if (value_8 < value_9) {
             return 1;
         }
@@ -2495,10 +2495,10 @@ u32 Cup2::decide_match_winner(Fixture *match)
             do {
                 Club *entrant_club = ((EntrantList *)entry_records)->club;
                 if (entrant_club == home_club_2) {
-                    value_6 = ((EntrantList *)entry_records)->field_4;
+                    value_6 = ((EntrantList *)entry_records)->seeding;
                 }
                 if (entrant_club == away_club_2) {
-                    value_7 = ((EntrantList *)entry_records)->field_4;
+                    value_7 = ((EntrantList *)entry_records)->seeding;
                 }
                 entry_records += 6;
                 count--;
@@ -2618,7 +2618,7 @@ u32 T::draw_round(s32 round)
                 ((T *)(s32)self)->draw_round_randomly(round);
             }
             ((T *)(s32)self)->swap_home_and_away(round, -1);
-            if (((CupRound *)((s32)self->round_table + round_offset))->field_21 == 2) {
+            if (((CupRound *)((s32)self->round_table + round_offset))->leg_count == 2) {
                 ((T *)(s32)self)->separate_shared_ground_ties(round);
             }
             tie_offset = 0;
@@ -2650,7 +2650,7 @@ u32 T::draw_round(s32 round)
                         }
                         Message message(39, 0);
                         ((T *)(u32)(u8 *)&message)->set_value(0, *(s32 *)(s32)self->competition);
-                        ((T *)(u32)(u8 *)&message)->set_value(1, self->field_3a);
+                        ((T *)(u32)(u8 *)&message)->set_value(1, self->stage_name_id);
                         ((T *)(u32)(u8 *)&message)->set_value(2, ((CupRound *)((s32)self->round_table + round_offset))->round_name_id);
                         ((T *)(u32)(u8 *)&message)->set_value(4, self->group_index);
                         ((T *)(u32)(u8 *)&message)->set_value(5, round);
@@ -2945,7 +2945,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 *(s32 *)fixture = -1;
                 *(s32 *)&fixture[20] = 0;
             }
-            value_24 = self->field_3a;
+            value_24 = self->stage_name_id;
             *(s16 *)&fixture[44] = self->season_year;
             *(s16 *)&fixture[50] = value_24;
             setup_round_table = self->round_table;
@@ -2953,7 +2953,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
             saved_round_offset = table_offset;
             setup_round = (Player *)(table_offset + (s32)setup_round_table);
             round_name_id = setup_round->potential_ability;
-            if (((CupRound *)(table_offset + (s32)setup_round_table))->field_21 == 2) {
+            if (((CupRound *)(table_offset + (s32)setup_round_table))->leg_count == 2) {
                 round_name_id += 3;
             }
             *(s16 *)&fixture[48] = round_name_id;
@@ -2989,7 +2989,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
             ((V7c_0 *)self)->call((u32)fixture);
             leg_round_table = self->round_table;
             tie_round_record = table_offset + (s32)leg_round_table;
-            if (((CupRound *)(table_offset + (s32)leg_round_table))->field_21 < 2 && ((CupRound *)tie_round_record)->field_20 > 0) {
+            if (((CupRound *)(table_offset + (s32)leg_round_table))->leg_count < 2 && ((CupRound *)tie_round_record)->replay_count > 0) {
                 *(s8 *)&fixture[78] = *(s8 *)&fixture[78] | 4;
             } else {
                 *(s16 *)&fixture[77] = *(s16 *)&fixture[77] & 0xfbff;
@@ -3012,8 +3012,8 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 *(s32 *)&fixture[16] = -1;
             }
             cup_year = self->season_year;
-            *(s16 *)&fixture[40] = ((CupRound *)tie_round_record)->field_5 + cup_year;
-            *(s16 *)&fixture[42] = ((CupRound *)tie_round_record)->field_3;
+            *(s16 *)&fixture[40] = ((CupRound *)tie_round_record)->match_year_offset + cup_year;
+            *(s16 *)&fixture[42] = ((CupRound *)tie_round_record)->match_day;
             *(s8 *)&fixture[63] = *(s8 *)(tie_round_record + 6);
             if (round < self->round_count - 1) {
                 *(s16 *)&fixture[38] = *(s16 *)(tie_round_record + 107);
@@ -3022,7 +3022,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                 *(s16 *)&fixture[38] = 0;
                 *(s16 *)&fixture[36] = 0;
             }
-            stadium_manager->assign_match_stadium(*(s32 *)(tie_round_record + 19), (MatchFixture *)fixture, self->field_24);
+            stadium_manager->assign_match_stadium(*(s32 *)(tie_round_record + 19), (MatchFixture *)fixture, self->neutral_stadium_id);
             today_word = (Club *)*(s32 *)&game_date;
             *(s32 *)((u8 *)&frame__158 + 28) = (s32)game_date_second_word;
             *(s32 *)((u8 *)&frame__158 + 24) = (s32)today_word;
@@ -3036,7 +3036,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
             if ((((T *)news_manager)->does_club_have_human_manager(*(s32 *)&fixture[28]) != 0 || ((T *)news_manager)->does_club_have_human_manager(*(s32 *)&fixture[32]) != 0) && (s16)(*(s16 *)(table_offset + (s32)self->round_table + 13) & 256) == 0) {
                 Message news(20, 0);
                 ((NewsObject *)&news)->set_value(0, self->competition->id);
-                ((NewsObject *)&news)->set_value(1, self->field_3a);
+                ((NewsObject *)&news)->set_value(1, self->stage_name_id);
                 ((NewsObject *)&news)->set_value(2, *(s16 *)(table_offset + (s32)self->round_table + 7));
                 ((NewsObject *)&news)->set_value(5, *(s8 *)(table_offset + (s32)self->round_table + 33) == 2);
                 ((NewsObject *)&news)->set_value(6, *(s32 *)&fixture[4]);
@@ -3055,13 +3055,13 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
             if (*(s32 *)((s32)competition_objects + cup_competition_id * 4) != 0) {
                 check_round_table = self->round_table;
                 scheduled_round = (ScheduledRound2 *)(table_offset + (s32)check_round_table);
-                if (((CupRound *)(table_offset + (s32)check_round_table))->field_21 == 2) {
-                    if (scheduled_round->field_20 > 0) {
+                if (((CupRound *)(table_offset + (s32)check_round_table))->leg_count == 2) {
+                    if (scheduled_round->max_replays > 0) {
                         *(s8 *)&fixture[78] = *(s8 *)&fixture[78] | 4;
                     } else {
                         *(s16 *)&fixture[77] = *(s16 *)&fixture[77] & 0xfbff;
                     }
-                    *(s16 *)&fixture[48] = scheduled_round->field_7 + 4;
+                    *(s16 *)&fixture[48] = scheduled_round->round_name_id + 4;
                     {
                         Date date(scheduled_round->round_day, (s16)(scheduled_round->round_year_offset + self->season_year));
                         ((ClubRecords2 *)&date)->copy_date(&((T *)&date)->add_days_to_date(*(u8 *)(table_offset + (s32)self->round_table + 34)));
@@ -3086,7 +3086,7 @@ u32 Cup::schedule_tie_match(s16 round, s16 tie, s32 is_first_leg)
                     *(s32 *)&fixture[12] = *(s32 *)&fixture[16];
                     replay_round_table = self->round_table;
                     *(s32 *)&fixture[16] = old_home_id;
-                    replay_stadium_argument = self->field_24;
+                    replay_stadium_argument = self->neutral_stadium_id;
                     *(s32 *)&fixture[28] = old_away_club;
                     stadium_manager->assign_match_stadium(*(s32 *)(table_offset + (s32)replay_round_table + 19), (MatchFixture *)fixture, replay_stadium_argument);
                     replay_today_word = (Club *)*(s32 *)&game_date;
@@ -3957,7 +3957,7 @@ void Cup::swap_home_and_away(s16 round, s16 tie)
                         if (required_home_club != 0 && required_home_club == entrant_club) {
                             CupTie *round_ty = (CupTie *)((s32 *)this->round_ties)[round];
                             s16 entrant_index_3 = ((CupTie *)((s32)round_ty + tie_offset))->home_entrant_index;
-                            s16 next_tie = ((CupTie *)((s32)round_ty + tie_offset))->field_a;
+                            s16 next_tie = ((CupTie *)((s32)round_ty + tie_offset))->home_source_tie;
                             tie_address_2 = (s16 *)((s32)round_ty + tie_offset);
                             s16 next_round = tie_address_2[7];
                             *tie_address_2 = tie_address_2[1];
@@ -4000,7 +4000,7 @@ void Cup::swap_home_and_away(s16 round, s16 tie)
             } while (count_2 != 0);
             return;
         }
-    } else if (this->field_24 != -1 && tie < tie_end) {
+    } else if (this->neutral_stadium_id != -1 && tie < tie_end) {
         s32 tie_offset_3 = tie * 53;
         s32 count_3 = tie_end - tie;
         do {
@@ -4013,7 +4013,7 @@ void Cup::swap_home_and_away(s16 round, s16 tie)
                     Club *entrant_club_2 = (Club *)*(s32 *)((s32)this->entrants + entrant_index_7 * 6);
                     if (entrant_club_2 != 0) {
                         Stadium *stadium_2 = entrant_club_2->stadium;
-                        if (stadium_2 != 0 && stadium_2->id == this->field_24) {
+                        if (stadium_2 != 0 && stadium_2->id == this->neutral_stadium_id) {
                             s16 next_round_3 = pointer[7];
                             s16 next_tie_3 = pointer[5];
                             *pointer = entrant_index_7;
@@ -4077,7 +4077,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
                 REPORT_ERROR(cup_source, 0x1018);
             } else {
                 ((NewsObject *)&clash_news)->set_value(0, this->competition->id);
-                ((NewsObject *)&clash_news)->set_value(1, this->field_3a);
+                ((NewsObject *)&clash_news)->set_value(1, this->stage_name_id);
                 ((NewsObject *)&clash_news)->set_value(2, *(s16 *)(round_offset + (s32)this->round_table + 7));
                 ((NewsObject *)&clash_news)->set_value(5, *(s8 *)(round_offset + (s32)this->round_table + 33) == 2);
                 *(s32 *)((u8 *)&fixtures + 10) = *(s32 *)((u8 *)&fixtures + 2);
@@ -4086,12 +4086,12 @@ void Cup::move_clashing_matches(char *date, s32 round)
                     match_day_offset = 0;
                     do {
                         group_index = this->group_index;
-                        if (group_index == item->field_42) {
+                        if (group_index == item->stage_index) {
                             if (value_7 < 56) {
                                 checked_round_table = this->round_table;
                                 if (*(s8 *)(value_7 + (s32)checked_round_table + round_offset + 41) != -1) {
                                     memcpy((s32 *)moved_fixture, (s32 *)item, 79);
-                                    if (*(u16 *)((s32)item + 42) == ((CupRound *)((s32)checked_round_table + round_offset))->field_3 && (u16)item->match_year == ((CupRound *)((s32)checked_round_table + round_offset))->field_5 + this->season_year && *(u8 *)((s32)item + 63) == *(s8 *)((s32)checked_round_table + round_offset + 6) && item->field_42 == group_index) {
+                                    if (*(u16 *)((s32)item + 42) == ((CupRound *)((s32)checked_round_table + round_offset))->match_day && (u16)item->match_year == ((CupRound *)((s32)checked_round_table + round_offset))->match_year_offset + this->season_year && *(u8 *)((s32)item + 63) == *(s8 *)((s32)checked_round_table + round_offset + 6) && item->stage_index == group_index) {
                                         original_date = (Date *)new fn_00549ef0(item->match_day, item->match_year);
                                         Date moved_date;
                                         original_date->move_to_weekday(*(s8 *)(match_day_offset + round_offset + (s32)this->round_table + 39), &moved_date);
@@ -4119,7 +4119,7 @@ void Cup::move_clashing_matches(char *date, s32 round)
                                         stored_slot_address = match_day_offset + (s32)reloaded_round_table;
                                         stored_round_slot_address = stored_slot_address + round_offset;
                                         *(s8 *)&moved_fixture[63] = *(s8 *)(stored_slot_address + round_offset + 40);
-                                        value_3 = this->field_24;
+                                        value_3 = this->neutral_stadium_id;
                                         stadium_slot_address = match_day_offset + (s32)reloaded_round_table;
                                         *(s8 *)&moved_fixture[59] = *(s8 *)(stored_round_slot_address + 41);
                                         stadium_manager->assign_match_stadium(*(s32 *)(stadium_slot_address + round_offset + 35), (MatchFixture *)moved_fixture, value_3);
@@ -4154,11 +4154,11 @@ void Cup::move_clashing_matches(char *date, s32 round)
                             }
                             if (((T *)news_manager)->does_club_have_human_manager((s32)item->home_club) != 0 || ((T *)news_manager)->does_club_have_human_manager((s32)item->away_club) != 0) {
                                 if (((T *)news_manager)->does_club_have_human_manager((s32)item->home_club) != 0) {
-                                    ((NewsObject *)&clash_news)->set_value(3, (s32)item->field_c);
-                                    ((NewsObject *)&clash_news)->set_value(4, (s32)item->field_10);
+                                    ((NewsObject *)&clash_news)->set_value(3, (s32)item->record_home_club);
+                                    ((NewsObject *)&clash_news)->set_value(4, (s32)item->record_away_club);
                                 } else {
-                                    ((NewsObject *)&clash_news)->set_value(3, (s32)item->field_10);
-                                    ((NewsObject *)&clash_news)->set_value(4, (s32)item->field_c);
+                                    ((NewsObject *)&clash_news)->set_value(3, (s32)item->record_away_club);
+                                    ((NewsObject *)&clash_news)->set_value(4, (s32)item->record_home_club);
                                 }
                                 ((NewsObject *)&clash_news)->set_value(6, (s32)item->stadium_id);
                                 ((NewsObject *)&clash_news)->set_value(7, (u16)item->match_day);
@@ -4226,60 +4226,60 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
             single_home_goals = tie->name[16];
             single_away_goals = tie->name[17];
             if (single_home_goals > single_away_goals) {
-                match->field_3d = 1;
+                match->home_result_code = 1;
                 return 3;
             }
             if (single_home_goals < single_away_goals) {
-                match->field_3e = 1;
+                match->away_result_code = 1;
                 return 3;
             }
             single_home_extra_time = tie->name[20];
             single_away_extra_time = tie->name[21];
             if (single_home_extra_time > single_away_extra_time) {
-                match->field_3d = 1;
+                match->home_result_code = 1;
                 return 3;
             }
             if (single_home_extra_time >= single_away_extra_time && (s8)tie->name[22] > (s8)tie->name[23]) {
-                match->field_3d = 1;
+                match->home_result_code = 1;
                 return 3;
             }
-            match->field_3e = 1;
+            match->away_result_code = 1;
             return 3;
         }
         if ((s16)(*(s16 *)match_flags_address & 0x2000) != 0) {
             adjust_home_goals = tie->name[16];
             adjust_away_goals = tie->name[17];
             if (adjust_home_goals > adjust_away_goals) {
-                match->field_3d -= 3;
+                match->home_result_code -= 3;
                 return 3;
             }
             if (adjust_home_goals < adjust_away_goals) {
-                match->field_3e -= 3;
+                match->away_result_code -= 3;
                 return 3;
             }
             adjust_home_extra_time = tie->name[20];
             adjust_away_extra_time = tie->name[21];
             if (adjust_home_extra_time > adjust_away_extra_time) {
-                match->field_3d -= 3;
+                match->home_result_code -= 3;
                 return 3;
             }
             if (adjust_home_extra_time < adjust_away_extra_time) {
-                match->field_3e -= 3;
+                match->away_result_code -= 3;
                 return 3;
             }
             adjust_home_penalties = tie->name[22];
             adjust_away_penalties = tie->name[23];
             if (adjust_home_penalties > adjust_away_penalties) {
-                match->field_3d -= 3;
+                match->home_result_code -= 3;
                 return 3;
             }
             if (adjust_home_penalties < adjust_away_penalties) {
-                match->field_3e -= 3;
+                match->away_result_code -= 3;
                 return 3;
             }
-            lowered_away_marker = match->field_3e - 1;
-            match->field_3d--;
-            match->field_3e = lowered_away_marker;
+            lowered_away_marker = match->away_result_code - 1;
+            match->home_result_code--;
+            match->away_result_code = lowered_away_marker;
         }
         return 3;
     }
@@ -4323,49 +4323,49 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
             }
         }
         if ((s8)first_leg_home_won == second_leg_home_won) {
-            match->field_3d = 1;
-            match->field_3e = 1;
+            match->home_result_code = 1;
+            match->away_result_code = 1;
             return 4;
         }
         if ((s8)first_leg_home_won != 0) {
-            match->field_3e = 2;
+            match->away_result_code = 2;
             return 2;
         }
-        match->field_3d = 2;
+        match->home_result_code = 2;
         return 1;
     }
     if ((s16)(*(s16 *)match_flags_address & 0x2000) != 0) {
         home_goals_2 = match->home_goals;
         away_goals_2 = match->away_goals;
         if (home_goals_2 > away_goals_2) {
-            match->field_3d -= 3;
+            match->home_result_code -= 3;
         } else if (home_goals_2 < away_goals_2) {
-            match->field_3e -= 3;
+            match->away_result_code -= 3;
         } else {
             home_extra_time_goals_2 = match->home_extra_time_goals;
             away_extra_time_goals_2 = match->away_extra_time_goals;
             if (home_extra_time_goals_2 > away_extra_time_goals_2) {
-                match->field_3d -= 3;
+                match->home_result_code -= 3;
             } else if (home_extra_time_goals_2 < away_extra_time_goals_2) {
-                match->field_3e -= 3;
+                match->away_result_code -= 3;
             } else {
                 home_penalties_2 = match->home_penalties;
                 away_penalties_2 = match->away_penalties;
                 if (home_penalties_2 > away_penalties_2) {
-                    match->field_3d -= 3;
+                    match->home_result_code -= 3;
                 } else if (home_penalties_2 < away_penalties_2) {
-                    match->field_3e -= 3;
+                    match->away_result_code -= 3;
                 } else {
-                    reduced_away_marker = match->field_3e - 1;
-                    match->field_3d--;
-                    match->field_3e = reduced_away_marker;
+                    reduced_away_marker = match->away_result_code - 1;
+                    match->home_result_code--;
+                    match->away_result_code = reduced_away_marker;
                 }
             }
         }
-        if (match->field_3d < -5) {
+        if (match->home_result_code < -5) {
             return 1;
         }
-        return match->field_3e < -5 ? 2 : 4;
+        return match->away_result_code < -5 ? 2 : 4;
     }
     if (first_home_side_aggregate > first_away_side_aggregate) {
         return 2;
@@ -4374,11 +4374,11 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
         return 1;
     }
     if ((s16)(*(s16 *)match_flags_address & 2048) != 0) {
-        match->field_3d = 8;
+        match->home_result_code = 8;
         return 1;
     }
     if ((s16)(*(s16 *)match_flags_address & 0x1000) != 0) {
-        match->field_3e = 8;
+        match->away_result_code = 8;
         return 2;
     }
     if ((s8)(*(s16 *)match_flags_address & 2) != 0) {
@@ -4388,11 +4388,11 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
                 extra_time_score_away = tie->name[31];
                 if (extra_time_score_home + first_leg_away_goals == extra_time_score_away + (s8)tie->name[16]) {
                     if (extra_time_score_away > first_leg_away_goals) {
-                        match->field_3e = 6;
+                        match->away_result_code = 6;
                         return 2;
                     }
                     if (extra_time_score_away < first_leg_away_goals) {
-                        match->field_3d = 6;
+                        match->home_result_code = 6;
                         return 1;
                     }
                 }
@@ -4401,11 +4401,11 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
             extra_time_away_gain = (s8)tie->name[31] - (s8)tie->name[27];
             extra_time_home_gain = (s8)tie->name[30] - (s8)tie->name[26];
             if (extra_time_home_gain > extra_time_away_gain) {
-                match->field_3d = 3;
+                match->home_result_code = 3;
                 return 1;
             }
             if (extra_time_home_gain < extra_time_away_gain) {
-                match->field_3e = 3;
+                match->away_result_code = 3;
                 return 2;
             }
         }
@@ -4413,11 +4413,11 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
     if ((s8)(*(s16 *)match_flags_address & 4) == 0 && (s16)(*(s16 *)match_flags_address & 0x4000) == 0) {
         away_goals_for_first_home_side = tie->name[27];
         if (away_goals_for_first_away_side < away_goals_for_first_home_side) {
-            match->field_3e = 6;
+            match->away_result_code = 6;
             return 2;
         }
         if (away_goals_for_first_away_side > away_goals_for_first_home_side) {
-            match->field_3d = 6;
+            match->home_result_code = 6;
             return 1;
         }
     }
@@ -4426,20 +4426,20 @@ s32 Cup::decide_two_leg_winner(City *tie, Fixture *match)
         shootout_away_score = tie->name[33];
         if (shootout_away_score < shootout_home_score) {
             if ((s8)(*(s16 *)match_flags_address & 1) != 0) {
-                match->field_3d = 4;
+                match->home_result_code = 4;
                 return 1;
             }
-            match->field_3d = 5;
+            match->home_result_code = 5;
             return 1;
         }
         if (shootout_away_score <= shootout_home_score) {
             REPORT_ERROR(cup_source, 0x11d1);
         } else {
             if ((s8)(*(s16 *)match_flags_address & 1) != 0) {
-                match->field_3e = 4;
+                match->away_result_code = 4;
                 return 2;
             }
-            match->field_3e = 5;
+            match->away_result_code = 5;
             return 2;
         }
     }
@@ -4491,14 +4491,14 @@ s8 Cup::update_on_date(s32 date, s32 after_matches)
             if (stage > this->current_stage) {
                 if (this->current_stage < this->stage_count - 1) {
                     ((V28_1 *)this)->call();
-                } else if (this->field_4c == 0) {
+                } else if (this->is_season_recorded == 0) {
                     club_history->record_season((League *)this);
                     ((V30_2 *)this)->call();
                     statistics_2 = this->statistics;
                     if (statistics_2 != 0) {
                         statistics_2->update_season_end_records();
                     }
-                    this->field_4c = 1;
+                    this->is_season_recorded = 1;
                 }
             }
         }
@@ -5187,10 +5187,10 @@ loop_done:;
         }
         read_file(memory, 6, *(s16 *)value_5, file_2);
         for (k = 0; k < *(s16 *)value_4; k++) {
-            if (*(s32 *)((s32)self->field_14 + k * 6) != -1) {
-                *(s32 *)((s32)self->field_14 + k * 6) = *(s32 *)clubs + *(s32 *)((s32)self->field_14 + k * 6) * 581;
+            if (*(s32 *)((s32)self->listed_entries + k * 6) != -1) {
+                *(s32 *)((s32)self->listed_entries + k * 6) = *(s32 *)clubs + *(s32 *)((s32)self->listed_entries + k * 6) * 581;
             } else {
-                *(s32 *)((s32)self->field_14 + k * 6) = 0;
+                *(s32 *)((s32)self->listed_entries + k * 6) = 0;
             }
         }
     }
@@ -5360,7 +5360,7 @@ void Cup2::save_to_disk(s8 use_competition_id)
     s32 listed_count_address = (s32)self + 54;
     write_file(listed_count_address, 2, 1, file);
     for (s32 m = 0; m < *(s16 *)listed_count_address; m++) {
-        listed_base = self->field_14;
+        listed_base = self->listed_entries;
         s32 listed_address = m * 6 + (s32)listed_base;
         s32 listed_club_address = *(s32 *)(m * 6 + (s32)listed_base);
         if (listed_club_address != 0) {
@@ -5369,12 +5369,12 @@ void Cup2::save_to_disk(s8 use_competition_id)
             *(s32 *)listed_address = -1;
         }
     }
-    listed_rows = self->field_14;
+    listed_rows = self->listed_entries;
     if (listed_rows != 0) {
         write_file((s32)listed_rows, 6, self->field_38, file);
     }
     for (s32 n = 0; n < *(s16 *)listed_count_address; n++) {
-        restore_listed_rows = self->field_14;
+        restore_listed_rows = self->listed_entries;
         s32 restore_listed_address = (s32)restore_listed_rows + n * 6;
         s32 listed_club_id = *(s32 *)((s32)restore_listed_rows + n * 6);
         if (listed_club_id != -1) {
@@ -5441,7 +5441,7 @@ u32 Cup2::collect_possible_teams(s32 round, s32 tie, s32 out_teams, s32 out_coun
     if (out_teams != 0 && out_count != 0) {
         if (round >= 0 && tie != -1) {
             if (((CupTie *)((s32 *)this->round_ties)[round])[tie].home_entrant_index == -1) {
-                collect_possible_teams(((CupTie *)((s32 *)this->round_ties)[round])[tie].field_e, ((CupTie *)((s32 *)this->round_ties)[round])[tie].field_a, out_teams, out_count);
+                collect_possible_teams(((CupTie *)((s32 *)this->round_ties)[round])[tie].field_e, ((CupTie *)((s32 *)this->round_ties)[round])[tie].home_source_tie, out_teams, out_count);
             } else {
                 ((s16 *)out_teams)[*(s32 *)out_count] = ((CupTie *)((s32 *)this->round_ties)[round])[tie].home_entrant_index;
                 *(s32 *)out_count += 1;
@@ -5778,7 +5778,7 @@ void Cup::pay_round_prize_money(s32 winner, s32 loser, s16 round, Fixture *match
     s32 *pointer;
     s8 gate_code = *(s8 *)(winner + 5);
     s32 next_round_name = 0;
-    if (match->field_30 == 310 && gate_code == 1) {
+    if (match->round_name_id == 310 && gate_code == 1) {
         gate_code = 3;
     }
     CupRound *round_table = this->round_table;
@@ -5978,7 +5978,7 @@ void Cup::separate_shared_ground_ties(s16 round)
                             home_stadium = *(s32 *)(*(s32 *)((s32)home_entrant_list + home_entrant * 6) + 105);
                             if (home_stadium == *(s32 *)(*(s32 *)((s32)home_entrant_list + other_home_entrant * 6) + 105) && home_stadium != 0) {
                                 home_swap_offset = other_tie * 53;
-                                home_next_tie = ((CupTie *)(home_swap_offset + (s32)round_tie_list))->field_a;
+                                home_next_tie = ((CupTie *)(home_swap_offset + (s32)round_tie_list))->home_source_tie;
                                 home_old_entrant = ((CupTie *)(home_swap_offset + (s32)round_tie_list))->home_entrant_index;
                                 home_next_round = ((CupTie *)(home_swap_offset + (s32)round_tie_list))->field_e;
                                 ((CupTie *)(home_swap_offset + (s32)round_tie_list))->home_entrant_index = ((CupTie *)(home_swap_offset + (s32)round_tie_list))->away_entrant_index;
@@ -6011,7 +6011,7 @@ void Cup::separate_shared_ground_ties(s16 round)
                             away_stadium = *(s32 *)(*(s32 *)((s32)away_entrant_list + away_entrant * 6) + 105);
                             if (away_stadium == *(s32 *)(*(s32 *)((s32)away_entrant_list + other_away_entrant * 6) + 105) && away_stadium != 0) {
                                 away_swap_offset = other_tie * 53;
-                                away_next_tie = ((CupTie *)(away_swap_offset + (s32)round_tie_list))->field_a;
+                                away_next_tie = ((CupTie *)(away_swap_offset + (s32)round_tie_list))->home_source_tie;
                                 away_old_entrant = ((CupTie *)(away_swap_offset + (s32)round_tie_list))->home_entrant_index;
                                 away_next_round = ((CupTie *)(away_swap_offset + (s32)round_tie_list))->field_e;
                                 ((CupTie *)(away_swap_offset + (s32)round_tie_list))->home_entrant_index = ((CupTie *)(away_swap_offset + (s32)round_tie_list))->away_entrant_index;

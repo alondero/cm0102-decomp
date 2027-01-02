@@ -687,7 +687,7 @@ s32 on_training_click(s32 click)
             close_widget_id = fallback_widget_id;
         }
         if (close_widget_id == 9) {
-            if (session->field_802 != 0) {
+            if (session->has_unsaved_changes != 0) {
                 unsaved_message = format_text(text_buffer, on_training_click_text_7);
                 unsaved_title = format_text(frame.out, changes_made_title);
                 open_message_box(format_text(frame.text_cc, training_label), unsaved_title, unsaved_message, 1, fore_colour, back_colour, 207);

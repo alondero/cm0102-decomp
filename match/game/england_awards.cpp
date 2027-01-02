@@ -151,7 +151,7 @@ void EnglandAwards::create_awards(char *file)
     } else {
         this->award_count = 26;
     }
-    NationAwardSet *allocate_2 = (NationAwardSet *)allocate(this->award_count * 4);
+    NationObjectSlots *allocate_2 = (NationObjectSlots *)allocate(this->award_count * 4);
     this->awards = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(england_awards_source, 149);

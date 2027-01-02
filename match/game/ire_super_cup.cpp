@@ -137,27 +137,27 @@ IrishSuperCupObject::IrishSuperCupObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_49 = 7;
-    self->field_4a = 5;
-    self->field_50 = 16;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 5;
+    self->rule_book_index = 16;
     if (self->load_stored_league(1) == 0) {
-        self->field_c4 = 2;
-        self->field_c7 = 2;
+        self->fixture_priority = 2;
+        self->third_tie_break = 2;
         self->points_for_win = 3;
-        self->field_c8 = 3;
+        self->fourth_tie_break = 3;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = 0;
         self->child_stages = 0;
         self->times_played = 1;
         self->points_for_draw = 1;
-        self->field_42 = 1;
+        self->team_label_kind = 1;
         self->sort_rules = 4;
-        self->field_c6 = 1;
-        self->field_be = 0;
-        self->field_bf = 0;
-        self->field_c0 = 0;
-        self->field_c1 = 0;
+        self->second_tie_break = 1;
+        self->top_zone_places = 0;
+        self->second_zone_places = 0;
+        self->lower_zone_places = 0;
+        self->relegation_places = 0;
         self->higher_division_id = -1;
         self->lower_division_id = -1;
         self->fixture_list = (LeagueFixtureDate *)(char *)((V3c_0 *)self)->call(-1, (s32)&self->round_count, (s32)&self->competition_name_id, 0);
@@ -258,8 +258,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -433,7 +433,7 @@ void League::start_new_season_ire_super_cup()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

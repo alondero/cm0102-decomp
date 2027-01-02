@@ -115,11 +115,11 @@ GermanCupObject::GermanCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 6;
-    self->field_4a = 3;
-    self->field_50 = 0xe;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 6;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0xe;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }

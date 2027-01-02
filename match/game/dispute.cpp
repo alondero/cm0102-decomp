@@ -90,9 +90,9 @@ void Display::animate_widgets()
                     }
                 }
                 if ((widget_flags & 0x1000) != 0 && fast_tick != 0) {
-                    s16 value_6 = widget->field_72;
-                    widget->field_72 = widget->field_78;
-                    widget->field_78 = value_6;
+                    s16 value_6 = widget->fill_colour;
+                    widget->fill_colour = widget->text_colour;
+                    widget->text_colour = value_6;
                     if (*(s32 *)(page_displays[current_page].display + 0x12f545) != 0) {
                         draw_screen(widget->left, widget->top, widget->right, widget->bottom);
                     }

@@ -1655,22 +1655,22 @@ ScheduledRound2 *CroA1::get_round_schedule(s8 stage, s32 out_team_count, s32 out
         }
         set_round_day((s32)playoff_round, 0, 7, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)playoff_round, 0, 13, 4, 1, 5, 1, this->year, 0);
-        playoff_round->field_7 = 160;
-        playoff_round->field_9 = 0;
-        playoff_round->field_b = 0;
-        playoff_round->field_d = 512;
-        playoff_round->field_17 = 5;
+        playoff_round->round_name_id = 160;
+        playoff_round->fixture_round_number = 0;
+        playoff_round->draw_rule_flags = 0;
+        playoff_round->first_match_rule_flags = 512;
+        playoff_round->fixture_priority = 5;
         playoff_round->team_count = this->playoff_tie_count * 2;
         playoff_round->tie_count = this->playoff_tie_count;
-        playoff_round->field_1c = this->playoff_tie_count * 2;
+        playoff_round->new_entrant_count = this->playoff_tie_count * 2;
         playoff_round->match_rule_flags = 3;
-        playoff_round->field_1e = 0;
-        playoff_round->field_20 = 0;
-        playoff_round->field_21 = 2;
-        playoff_round->field_22 = 4;
-        playoff_round->field_5c = 0;
-        playoff_round->field_60 = 0;
-        playoff_round->field_64 = 0;
+        playoff_round->first_new_entrant = 0;
+        playoff_round->max_replays = 0;
+        playoff_round->legs_per_tie = 2;
+        playoff_round->replay_delay_days = 4;
+        playoff_round->match_prize_money = 0;
+        playoff_round->winner_prize_money = 0;
+        playoff_round->loser_prize_money = 0;
         return playoff_round;
     }
     return 0;
@@ -1723,7 +1723,7 @@ u32 League::pick_league_clubs_cro_a1()
     }
     allocated = self->get_prize_pool(0x7530);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x186a0, 0);
     return 1;
 }
@@ -1741,7 +1741,7 @@ u32 CroA1::set_up_rules()
     p[0xc2] = 3;
     p[0xc3] = 1;
     p[0xc4] = 2;
-    ((League *)p)->field_ab = 0;
+    ((League *)p)->match_rule_flags = 0;
     ((League *)p)->field_db = 0;
     p[0x42] = 1;
     p[0xc5] = 4;
@@ -1758,7 +1758,7 @@ u32 CroA1::set_up_rules()
     p[0x52] = 2;
     p[0x4a] = 3;
     p[0x49] = 7;
-    ((League *)p)->field_e6 = 1;
+    ((League *)p)->awaiting_next_phase = 1;
     ((League *)p)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
     return 1;
 }
@@ -1776,7 +1776,7 @@ void League::start_new_season_cro_a1()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     promote_and_relegate_clubs();
     split_clubs_into_divisions();
@@ -1798,7 +1798,7 @@ void League::start_new_season_cro_a1()
     this->child_stages = 0;
     this->stage = 0;
     this->current_stage = (Club *)-1;
-    this->field_4c = 1;
+    this->season_recorded = 1;
     if (((V8c_1 *)this)->call() == 0) {
         REPORT_ERROR(cro_a1_source, 448);
         return;

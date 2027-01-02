@@ -939,10 +939,10 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
             *(s32 *)((u8 *)&start_date + 4) = (s32)start_date_second_word;
             if (date_later((u32)&start_date, (u32)&game_date) == 0) {
                 shortest_club_id = record->field_72;
-                if (shortest_club_id != -1 && record->field_4a != -1) {
-                    current_club_id = record->field_4a;
+                if (shortest_club_id != -1 && record->current_club_id != -1) {
+                    current_club_id = record->current_club_id;
                     if (shortest_club_id == current_club_id) {
-                        current_start_first_word = record->field_4e;
+                        current_start_first_word = record->current_spell_start;
                         current_start_second_word = record->field_52;
                         *(s32 *)&current_start_copy = (s32)current_start_first_word;
                         *(s32 *)((u8 *)&current_start_copy + 4) = (s32)current_start_second_word;
@@ -950,28 +950,28 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
                     if (shortest_club_id == current_club_id && *(s16 *)((u8 *)&current_start_copy + 2) == record->field_78 && (s16)current_start_first_word == record->field_76) {
                         ((ClubRecords2 *)((s32)record + 126))->copy_date(&game_date);
                     } else {
-                        current_spell_start = (Date *)&record->field_4e;
+                        current_spell_start = (Date *)&record->current_spell_start;
                         club_4 = (Club **)&record->field_76;
                         shortest_end = (DbFiles *)((s32)record + 126);
-                        days_in_current_spell = ((DbFiles *)&game_date)->get_days_since(record->field_4e, record->field_52);
+                        days_in_current_spell = ((DbFiles *)&game_date)->get_days_since(record->current_spell_start, record->field_52);
                         shortest_start_first_word = *club_4;
                         shortest_start_second_word = (Person *)club_4[1];
                         current_days_for_shortest = days_in_current_spell;
                         if (current_days_for_shortest < shortest_end->get_days_since(shortest_start_first_word, shortest_start_second_word)) {
-                            record->field_72 = record->field_4a;
+                            record->field_72 = record->current_club_id;
                             ((ClubRecords2 *)club_4)->copy_date(current_spell_start);
                             ((ClubRecords2 *)((s32)record + 126))->copy_date(&game_date);
                         }
                     }
                 } else {
-                    first_spell_start = (Date *)&record->field_4e;
+                    first_spell_start = (Date *)&record->current_spell_start;
                     first_shortest_start = (ClubRecords2 *)&record->field_76;
-                    record->field_72 = record->field_4a;
+                    record->field_72 = record->current_club_id;
                     first_shortest_start->copy_date(first_spell_start);
                     ((ClubRecords2 *)((s32)record + 126))->copy_date(&game_date);
                 }
-                spell_start = (Date *)&record->field_4e;
-                if (record->field_5e != -1 && record->field_4a != -1) {
+                spell_start = (Date *)&record->current_spell_start;
+                if (record->field_5e != -1 && record->current_club_id != -1) {
                     club_2 = (Club **)((s32)record + 98);
                     longest_end = (DbFiles *)((s32)record + 106);
                     spell_days = ((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)spell_start, (Person *)spell_start->leap);
@@ -979,21 +979,21 @@ void T::record_manager_change(Person *person, Club *club, s8 joined)
                     longest_start_second_word = (Person *)club_2[1];
                     current_days_for_longest = spell_days;
                     if (current_days_for_longest > longest_end->get_days_since(longest_start_first_word, longest_start_second_word)) {
-                        record->field_5e = record->field_4a;
+                        record->field_5e = record->current_club_id;
                         ((ClubRecords2 *)club_2)->copy_date(spell_start);
                         ((ClubRecords2 *)((s32)record + 106))->copy_date((Date *)((s32)record + 86));
                     }
                 } else {
-                    record->field_5e = record->field_4a;
+                    record->field_5e = record->current_club_id;
                     ((ClubRecords2 *)((s32)record + 98))->copy_date(spell_start);
                     ((ClubRecords2 *)((s32)record + 106))->copy_date(&game_date);
                 }
                 self = (s32 *)saved_self;
             }
-            record->field_4a = -1;
+            record->current_club_id = -1;
             if (joined == 1) {
-                record->field_4a = club->id;
-                ((ClubRecords2 *)&record->field_4e)->copy_date(&game_date);
+                record->current_club_id = club->id;
+                ((ClubRecords2 *)&record->current_spell_start)->copy_date(&game_date);
                 ((ClubRecords2 *)((s32)record + 86))->copy_date((Date *)(u32)&Date(13, 11, 1975, -1));
                 record->field_b4++;
             }
@@ -1088,7 +1088,7 @@ void StaffRecords::record_final_places(Cup *competition)
     ((ClubRecords2 *)&transfer_record)->copy_date(&game_date);
     *(s8 *)((u8 *)&transfer_record + 12) = 10;
     *(s32 *)((u8 *)&transfer_record + 13) = competition->competition->id;
-    s32 manager = competition->field_3a;
+    s32 manager = competition->stage_name_id;
     *(s32 *)((u8 *)&transfer_record + 17) = manager;
     for (s16 i = 0; i < competition->team_count; i++) {
         Club *club = ((WcAsiaLeague *)competition)->get_team_entry(i)->club;
@@ -2488,7 +2488,7 @@ void T::record_transfer_history(s32 transfer)
     if (new_club != 0) {
         s32 buying_manager = *(s32 *)(new_club + 207);
         if (buying_manager != 0) {
-            if (is_player_job(((ClubTransferEntry *)transfer)->field_11) != 0) {
+            if (is_player_job(((ClubTransferEntry *)transfer)->new_job) != 0) {
                 s32 record = this->get_staff_record(buying_manager, 1);
                 if (record != 0) {
                     if (fee > *(s32 *)(record + 24)) {
@@ -2498,7 +2498,7 @@ void T::record_transfer_history(s32 transfer)
                         *(s32 *)(record + 12) = person->common_name->id;
                         ((T *)(record + 16))->copy_date((u32)game_date);
                         *(s32 *)(record + 24) = fee;
-                        *(s8 *)(record + 28) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
+                        *(s8 *)(record + 28) = (s32)((ClubTransferEntry *)transfer)->exchange_players != 0;
                         if (old_club != 0) {
                             value_2 = *(s32 *)old_club;
                         } else {
@@ -2509,10 +2509,10 @@ void T::record_transfer_history(s32 transfer)
                     }
                     *(s16 *)(record + 160) += 1;
                     *(s64 *)(record + 164) += fee;
-                    if ((s32)((ClubTransferEntry *)transfer)->field_4 != 0) {
-                        *(s16 *)(record + 162) += *(s16 *)(s32)((ClubTransferEntry *)transfer)->field_4;
-                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->field_4 + 10) = (s32)((ClubTransferEntry *)transfer)->field_4->head_node;
-                        while ((item_2 = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
+                    if ((s32)((ClubTransferEntry *)transfer)->exchange_players != 0) {
+                        *(s16 *)(record + 162) += *(s16 *)(s32)((ClubTransferEntry *)transfer)->exchange_players;
+                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->exchange_players + 10) = (s32)((ClubTransferEntry *)transfer)->exchange_players->head_node;
+                        while ((item_2 = ((T *)(s32)((ClubTransferEntry *)transfer)->exchange_players)->next_item()) != 0) {
                             *(s64 *)(record + 172) += ((Person *)(*(s32 *)persons + *(s32 *)item_2 * 110))->value;
                         }
                     }
@@ -2530,18 +2530,18 @@ void T::record_transfer_history(s32 transfer)
             *(s32 *)((u8 *)&rec_0 + 21) = person->second_name->id;
             *(s32 *)((u8 *)&rec_0 + 25) = person->common_name->id;
             *(s32 *)((u8 *)&rec_0 + 29) = fee;
-            *(s32 *)((u8 *)&rec_0 + 33) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
+            *(s32 *)((u8 *)&rec_0 + 33) = (s32)((ClubTransferEntry *)transfer)->exchange_players != 0;
             if (old_club != 0) {
                 *(s32 *)((u8 *)&rec_0 + 37) = *(s32 *)old_club;
             } else {
                 *(s32 *)((u8 *)&rec_0 + 37) = -1;
             }
-            *(s32 *)((u8 *)&rec_0 + 41) = ((ClubTransferEntry *)transfer)->field_11;
+            *(s32 *)((u8 *)&rec_0 + 41) = ((ClubTransferEntry *)transfer)->new_job;
             add_(buying_manager, (u32)(u8 *)&rec_0);
-            exchange = (s32)((ClubTransferEntry *)transfer)->field_4;
+            exchange = (s32)((ClubTransferEntry *)transfer)->exchange_players;
             if (exchange != 0) {
                 *(s32 *)(exchange + 10) = *(s32 *)(exchange + 2);
-                while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
+                while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->exchange_players)->next_item()) != 0) {
                     player = (Person *)(*(s32 *)persons + *(s32 *)exchange * 110);
                     *(s8 *)((u8 *)&rec_0 + 12) = 0x65;
                     *(s32 *)((u8 *)&rec_0 + 13) = player->id;
@@ -2551,7 +2551,7 @@ void T::record_transfer_history(s32 transfer)
                     *(s32 *)((u8 *)&rec_0 + 29) = 0;
                     *(s32 *)((u8 *)&rec_0 + 33) = 1;
                     *(s32 *)((u8 *)&rec_0 + 37) = *(s32 *)old_club;
-                    *(s32 *)((u8 *)&rec_0 + 41) = ((ClubTransferEntry *)transfer)->field_11;
+                    *(s32 *)((u8 *)&rec_0 + 41) = ((ClubTransferEntry *)transfer)->new_job;
                     add_(buying_manager, (u32)(u8 *)&rec_0);
                 }
             }
@@ -2570,7 +2570,7 @@ void T::record_transfer_history(s32 transfer)
                         *(s32 *)(selling_record + 49) = person->common_name->id;
                         ((T *)(selling_record + 53))->copy_date((u32)game_date);
                         *(s32 *)(selling_record + 61) = fee;
-                        *(s8 *)(selling_record + 65) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
+                        *(s8 *)(selling_record + 65) = (s32)((ClubTransferEntry *)transfer)->exchange_players != 0;
                         *(s32 *)(selling_record + 66) = *(s32 *)old_club;
                         if (new_club != 0) {
                             value = *(s32 *)(new_club);
@@ -2581,10 +2581,10 @@ void T::record_transfer_history(s32 transfer)
                     }
                     *(s16 *)(selling_record + 162) += 1;
                     *(s64 *)(selling_record + 172) += fee;
-                    if ((s32)((ClubTransferEntry *)transfer)->field_4 != 0) {
-                        *(s16 *)(selling_record + 160) += *(s16 *)(s32)((ClubTransferEntry *)transfer)->field_4;
-                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->field_4 + 10) = (s32)((ClubTransferEntry *)transfer)->field_4->head_node;
-                        while ((item = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
+                    if ((s32)((ClubTransferEntry *)transfer)->exchange_players != 0) {
+                        *(s16 *)(selling_record + 160) += *(s16 *)(s32)((ClubTransferEntry *)transfer)->exchange_players;
+                        *(s32 *)((s32)((ClubTransferEntry *)transfer)->exchange_players + 10) = (s32)((ClubTransferEntry *)transfer)->exchange_players->head_node;
+                        while ((item = ((T *)(s32)((ClubTransferEntry *)transfer)->exchange_players)->next_item()) != 0) {
                             *(s64 *)(selling_record + 164) += ((Person *)(*(s32 *)persons + *(s32 *)item * 110))->value;
                         }
                     }
@@ -2602,18 +2602,18 @@ void T::record_transfer_history(s32 transfer)
             *(s32 *)((u8 *)&rec_0 + 21) = person->second_name->id;
             *(s32 *)((u8 *)&rec_0 + 25) = person->common_name->id;
             *(s32 *)((u8 *)&rec_0 + 29) = fee;
-            *(s32 *)((u8 *)&rec_0 + 33) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
+            *(s32 *)((u8 *)&rec_0 + 33) = (s32)((ClubTransferEntry *)transfer)->exchange_players != 0;
             if (new_club != 0) {
                 *(s32 *)((u8 *)&rec_0 + 37) = *(s32 *)new_club;
             } else {
                 *(s32 *)((u8 *)&rec_0 + 37) = -1;
             }
-            *(s32 *)((u8 *)&rec_0 + 41) = ((ClubTransferEntry *)transfer)->field_11;
+            *(s32 *)((u8 *)&rec_0 + 41) = ((ClubTransferEntry *)transfer)->new_job;
             add_(selling_manager, (u32)(u8 *)&rec_0);
-            exchange = (s32)((ClubTransferEntry *)transfer)->field_4;
+            exchange = (s32)((ClubTransferEntry *)transfer)->exchange_players;
             if (exchange != 0) {
                 *(s32 *)(exchange + 10) = *(s32 *)(exchange + 2);
-                while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
+                while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->exchange_players)->next_item()) != 0) {
                     player = (Person *)(*(s32 *)persons + *(s32 *)exchange * 110);
                     *(s8 *)((u8 *)&rec_0 + 12) = 0x64;
                     *(s32 *)((u8 *)&rec_0 + 13) = player->id;
@@ -2642,13 +2642,13 @@ void T::record_transfer_history(s32 transfer)
         *(s32 *)((u8 *)&rec_0 + 13) = -1;
     }
     *(s32 *)((u8 *)&rec_0 + 17) = fee;
-    *(s32 *)((u8 *)&rec_0 + 21) = (s32)((ClubTransferEntry *)transfer)->field_4 != 0;
-    *(s32 *)((u8 *)&rec_0 + 25) = ((ClubTransferEntry *)transfer)->field_11;
+    *(s32 *)((u8 *)&rec_0 + 21) = (s32)((ClubTransferEntry *)transfer)->exchange_players != 0;
+    *(s32 *)((u8 *)&rec_0 + 25) = ((ClubTransferEntry *)transfer)->new_job;
     add_((s32)person, (u32)(u8 *)&rec_0);
-    exchange = (s32)((ClubTransferEntry *)transfer)->field_4;
+    exchange = (s32)((ClubTransferEntry *)transfer)->exchange_players;
     if (exchange != 0) {
         *(s32 *)(exchange + 10) = *(s32 *)(exchange + 2);
-        while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->field_4)->next_item()) != 0) {
+        while ((exchange = ((T *)(s32)((ClubTransferEntry *)transfer)->exchange_players)->next_item()) != 0) {
             player = (Person *)(*(s32 *)persons + *(s32 *)exchange * 110);
             *(s32 *)((u8 *)&rec_0 + 8) = *(s32 *)(s32)player->club;
             *(s32 *)((u8 *)&rec_0 + 13) = *(s32 *)old_club;
@@ -2677,10 +2677,10 @@ char *StaffRecords::settle_club_payments(Block151 *club_entry)
     s32 owed;
     s32 paid;
     result_2 = club_entry->field_4;
-    if (!(result_2 != 0 && (result_2 = *(s32 *)result_2) == EUROPE) && club_entry->field_0 == 0) {
+    if (!(result_2 != 0 && (result_2 = *(s32 *)result_2) == EUROPE) && club_entry->nation == 0) {
         return (char *)result_2;
     }
-    club_ptr = club_entry->field_0;
+    club_ptr = club_entry->nation;
     if (club_ptr != 0) {
         club_id = *(s32 *)club_ptr;
     } else {
@@ -2701,7 +2701,7 @@ char *StaffRecords::settle_club_payments(Block151 *club_entry)
                     ((ClubPayment *)slot)->paid_amount = paid + owed;
                     ((ClubPayment *)slot)->owed_amount = 0;
                 }
-                value_4 = argument->field_0;
+                value_4 = argument->nation;
                 if (value_4 != 0 && *(s8 *)(value_4 + 284) != 0) {
                     hall_of_fame->add_nation_entry(&persons[*(s32 *)(slot - 52)], club_id, ((ClubPayment *)slot)->paid_amount);
                     argument = club_entry;
@@ -2710,7 +2710,7 @@ char *StaffRecords::settle_club_payments(Block151 *club_entry)
                 ((ClubPayment *)slot)->club_id = -1;
             } else {
                 if (*(s32 *)payment_pointer == club_id) {
-                    argument_club = argument->field_0;
+                    argument_club = argument->nation;
                     if (argument_club != 0 && *(s8 *)(argument_club + 284) != 0) {
                         hall_of_fame->add_nation_entry(&persons[*(s32 *)(slot - 52)], club_id, ((ClubPayment *)slot)->owed_amount);
                         argument = club_entry;
@@ -2895,7 +2895,7 @@ struct T {
 void T::roll_monthly_records(s32 date)
 {
     s32 self = (s32)this;
-    if (((T *)date)->month_index() != *(u16 *)(self + 20) || *(s16 *)(date + 2) != ((StaffRecords *)self)->field_16) {
+    if (((T *)date)->month_index() != *(u16 *)(self + 20) || *(s16 *)(date + 2) != ((StaffRecords *)self)->current_year) {
         s32 left = *(s32 *)non_player_count + 16;
         E210 *p = *(E210 **)(self + 8);
         for (; left > 0; left--, p++) {
@@ -2903,7 +2903,7 @@ void T::roll_monthly_records(s32 date)
             p->y = 0;
         }
         *(s16 *)(self + 20) = ((T *)date)->month_index();
-        ((StaffRecords *)self)->field_16 = *(s16 *)(date + 2);
+        ((StaffRecords *)self)->current_year = *(s16 *)(date + 2);
     }
     if (((DbFiles *)date)->day_of_year == 0) {
         E210 *q = *(E210 **)(self + 8);
@@ -3175,11 +3175,11 @@ u32 StaffRecords::describe_person_history(Date *a1, CompText *a2)
                 }
                 ranked_award_variant = frame.part_7;
                 if (ranked_award_variant == 1) {
-                    format_text(text_buffer, person_history_text_11, ((Row101 *)all_awards)[ranked_award_index].field_37, ((Row101 *)all_awards)[ranked_award_index].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
+                    format_text(text_buffer, person_history_text_11, ((Row101 *)all_awards)[ranked_award_index].name_gender, ((Row101 *)all_awards)[ranked_award_index].name_gender, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
                 } else if (ranked_award_variant == 2) {
-                    format_text(text_buffer, person_history_text_12, ((Row101 *)all_awards)[ranked_award_index].field_37, ((Row101 *)all_awards)[ranked_award_index].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
+                    format_text(text_buffer, person_history_text_12, ((Row101 *)all_awards)[ranked_award_index].name_gender, ((Row101 *)all_awards)[ranked_award_index].name_gender, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
                 } else {
-                    format_text(text_buffer, person_history_text_13, ((Row101 *)all_awards)[ranked_award_index].field_37, ((Row101 *)all_awards)[ranked_award_index].field_37, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
+                    format_text(text_buffer, person_history_text_13, ((Row101 *)all_awards)[ranked_award_index].name_gender, ((Row101 *)all_awards)[ranked_award_index].name_gender, frame.text_1c, (s32)&((Row101 *)all_awards)[ranked_award_index] + 4);
                 }
                 ranked_award_offset = ranked_award_index * 101;
                 a2->set_text(text_buffer);
@@ -3652,8 +3652,8 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
                 cleared_record->nation_id = -1;
                 cleared_record->field_c6 = -1;
                 cleared_record->club_id = -1;
-                cleared_record->field_5e = -1;
-                cleared_record->field_72 = -1;
+                cleared_record->longest_spell_club_id = -1;
+                cleared_record->shortest_spell_club_id = -1;
             } else {
                 break;
             }
@@ -3698,8 +3698,8 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
                 }
             }
         }
-        if (record->field_5e == -1) {
-            record->field_5e = record->club_id;
+        if (record->longest_spell_club_id == -1) {
+            record->longest_spell_club_id = record->club_id;
             {
                 char longest_start_date[8];
                 ((T *)&record->field_62)->copy_date((u32)longest_start_date, (s32)record + 78);
@@ -3709,7 +3709,7 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
             date_2 = (Date *)((s32)record + 78);
             longest_spell_days = ((DbFiles *)((s32)record + 106))->get_days_since(record->field_62, record->field_66);
             if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date_2, (Person *)date_2->leap) > longest_spell_days) {
-                record->field_5e = record->club_id;
+                record->longest_spell_club_id = record->club_id;
                 {
                     char new_longest_date[8];
                     ((T *)&record->field_62)->copy_date((u32)new_longest_date, (s32)date_2);
@@ -3717,9 +3717,9 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
                 }
             }
         }
-        shortest_club_id = record->field_72;
+        shortest_club_id = record->shortest_spell_club_id;
         if (shortest_club_id == -1) {
-            record->field_72 = record->club_id;
+            record->shortest_spell_club_id = record->club_id;
             {
                 char shortest_start_date[8];
                 ((T *)&record->field_76)->copy_date((u32)shortest_start_date, (s32)record + 78);
@@ -3743,7 +3743,7 @@ u32 StaffRecords::get_staff_record(Person *person, s32 create)
             date = (Date *)((s32)record + 78);
             shortest_spell_days = ((DbFiles *)((s32)record + 126))->get_days_since((Club *)*(s32 *)((s32)record + 118), record->field_7a);
             if (((DbFiles *)&game_date)->get_days_since((Club *)*(s32 *)date, (Person *)date->leap) < shortest_spell_days) {
-                record->field_72 = record->club_id;
+                record->shortest_spell_club_id = record->club_id;
                 {
                     char new_shortest_date[8];
                     ((T *)&record->field_76)->copy_date((u32)new_shortest_date, (s32)date);
@@ -3874,8 +3874,8 @@ s32 StaffRecords::clear_staff_record(NonPlayer *non_player)
     record->nation_id = -1;
     record->field_c6 = -1;
     record->club_id = -1;
-    record->field_5e = -1;
-    record->field_72 = -1;
+    record->longest_spell_club_id = -1;
+    record->shortest_spell_club_id = -1;
     return -1;
 }
 
@@ -3968,7 +3968,7 @@ u32 StaffRecords::load(char *file_name)
             }
         }
     }
-    if (read_buffered((char *)&this->field_14, 2, 1, file_handle) != 1) {
+    if (read_buffered((char *)&this->current_month, 2, 1, file_handle) != 1) {
         {
             char unused_11[256];
             {
@@ -3978,7 +3978,7 @@ u32 StaffRecords::load(char *file_name)
             }
         }
     }
-    if (read_buffered((char *)&this->field_16, 2, 1, file_handle) != 1) {
+    if (read_buffered((char *)&this->current_year, 2, 1, file_handle) != 1) {
         {
             char unused_13[256];
             {
@@ -4050,7 +4050,7 @@ void StaffRecords::save(char *file_name)
         left_button_down = 0;
         return;
     }
-    if (write_buffered((char *)&this->field_14, 2, 1, out_file) != 1) {
+    if (write_buffered((char *)&this->current_month, 2, 1, out_file) != 1) {
         {
             char file_name_6[256];
             {
@@ -4063,7 +4063,7 @@ void StaffRecords::save(char *file_name)
         left_button_down = 0;
         return;
     }
-    if (write_buffered((char *)&this->field_16, 2, 1, out_file) != 1) {
+    if (write_buffered((char *)&this->current_year, 2, 1, out_file) != 1) {
         {
             char file_name_7[256];
             {

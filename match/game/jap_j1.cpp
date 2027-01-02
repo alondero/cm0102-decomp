@@ -73,9 +73,9 @@ JapaneseJLeagueOneObject::JapaneseJLeagueOneObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 19;
+    self->rule_book_index = 19;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 15;
+        self->importance_rating = 15;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)3;
@@ -360,7 +360,7 @@ u32 League::collect_division_clubs_jap_j1()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x186a0);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     pay_each_club(0x2dc6c0, 0);
     return 1;
 }
@@ -378,7 +378,7 @@ u32 JapJ1::set_up_rules_3()
     p[0xc2] = 3;
     p[0xc3] = 1;
     p[0xc4] = 2;
-    ((League *)p)->field_ab = 0x82;
+    ((League *)p)->match_rule_flags = 0x82;
     ((League *)p)->field_db = 0;
     p[0x42] = 1;
     p[0xc5] = 1;
@@ -393,7 +393,7 @@ u32 JapJ1::set_up_rules_3()
     ((League *)p)->lower_division_id = (u32)JAPANESE_J_LEAGUE_2;
     p[0x52] = 2;
     p[0x4a] = 3;
-    ((League *)p)->field_d9 = 8;
+    ((League *)p)->table_rule_flags = 8;
     p[0x49] = 5;
     ((League *)p)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
     return 1;
@@ -414,7 +414,7 @@ void T::start_new_season_jap_j1()
 {
     char unused[256];
     char unused_2[256];
-    ((League *)this)->field_4c = 0;
+    ((League *)this)->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     ((League *)this)->free_table(0);
     LeagueFixtureDate *value = ((League *)this)->fixture_list;
@@ -484,15 +484,15 @@ u32 T::record_match_result_jap_j1(u32 record, u32 option)
 {
     u32 self = (u32)this;
     ((T *)self)->apply_result(record, option);
-    if (((MatchFixture *)record)->field_42 == -1) {
-        if (((MatchFixture *)record)->round_number >= 15) ((MatchFixture *)record)->field_42 = 1; else *(s8 *)(record + 0x42) = 0;
+    if (((MatchFixture *)record)->stage_index == -1) {
+        if (((MatchFixture *)record)->round_number >= 15) ((MatchFixture *)record)->stage_index = 1; else *(s8 *)(record + 0x42) = 0;
         while (((T *)self)->level < ((R *)record)->wanted)
         ((T *)self)->create_stage_league_jap_j1((u8)(s32)((League *)self)->current_stage + 1);
         CompStats *saved = (CompStats *)((u32)((League *)self)->stats);
         *(u32 *)(self + 8) = 0;
-        ((V4_0 *)*(u32 *)((u32)((League *)self)->child_stages + ((MatchFixture *)record)->field_42 * 4))->call(record, option);
+        ((V4_0 *)*(u32 *)((u32)((League *)self)->child_stages + ((MatchFixture *)record)->stage_index * 4))->call(record, option);
         *(u32 *)(self + 8) = (s32)saved;
-        ((MatchFixture *)record)->field_42 = -1;
+        ((MatchFixture *)record)->stage_index = -1;
     }
     return 1;
 }
@@ -576,7 +576,7 @@ u32 League::create_stage_league_jap_j1(s8 stage)
             ((s32 *)entrants)[index] = ((R59 *)this->table_entries)[index].id;
         }
         s32 title = stage != 0 ? 1082 : 1081;
-        ((s32 *)this->child_stages)[stage] = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&stage_flags, this->year, stage, title, 0, 1, 0, 8, 15, 0, 2);
+        ((s32 *)this->child_stages)[stage] = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&stage_flags, this->year, stage, title, 0, 1, 0, 8, 15, 0, 2);
         this->current_stage = (Club *)stage;
         result = here::free_memory((s32)entrants);
     }

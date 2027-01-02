@@ -8,7 +8,7 @@ void Utils::set_squad_limits(Competition *competition, SquadLimits *limits)
 {
     memset((s32 *)limits, -1, 42);
     if (competition != 0 && competition->id != AMERICAN_MLS_ALL_STARS) {
-        limits->field_2 = 4;
+        limits->max_foreign_players = 4;
     }
 }
 

@@ -68,16 +68,16 @@ struct EnglandRulesObject : RuleBookObject {  // fn_007dcf90
 EnglandRulesObject::EnglandRulesObject(s32 file)
     : RuleBookObject(file)
 {
-    RbArgentina *self = (RbArgentina *)this;
+    NationRuleBook *self = (NationRuleBook *)this;
     u8 frame[4];
-    self->field_4 = 0;
-    self->field_5 = 9;
+    self->scope_kind = 0;
+    self->rule_book_id = 9;
     self->field_6 = 5;
     self->nation_id = ENGLAND;
     self->continent_id = EUROPE;
-    self->field_1f = 9;
-    self->field_20 = -1;
-    self->field_21 = 1;
+    self->domestic_book_id = 9;
+    self->second_book_id = -1;
+    self->continental_book_id = 1;
     self->field_22 = 0;
 }
 
@@ -124,8 +124,8 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
     weight = (s32)match;
     ban_matches = 0;
     reason = 255;
-    if (card->field_2c == 0) {
-        result = card->field_2d;
+    if (card->yellow_cards == 0) {
+        result = card->red_cards;
         if (result == 0) {
             return result;
         }
@@ -141,7 +141,7 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
     } while (sundays < 2);
     Date date_4(1, 2, (s16)(match->season_year + 1), -1);
     record = (s32)get_player_record((char *)card->person_id, 1);
-    yellows = card->field_2c;
+    yellows = card->yellow_cards;
     if (yellows != 0) {
         old_total = *(u8 *)(record + 4);
         if (old_total < 5) {
@@ -193,13 +193,13 @@ s8 RuleBook::record_england_cards(PlayerCardTally *card, MatchFixture *match)
         }
     }
     go_on_2:;
-    result = card->field_2d;
+    result = card->red_cards;
     if (result != 0) {
-        card_count = card->field_2c;
+        card_count = card->yellow_cards;
         if (card_count == 0) {
-            offence = card->field_2e;
+            offence = card->first_card_offence;
         } else if (card_count == 1) {
-            offence = card->field_2f;
+            offence = card->second_card_offence;
         } else {
             offence = -1;
         }

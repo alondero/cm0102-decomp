@@ -149,7 +149,7 @@ EuropeanSuperCupObject::EuropeanSuperCupObject(u16 year, u32 competition)
         }
         return;
     }
-    self->field_a3 = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->field_3a, 0);
+    self->field_a3 = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (s32)&self->stage_name_id, 0);
     if ((s32)((Cup *)self)->map_fixture_tree() < 0) {
         {
             char file_name_1[256];
@@ -289,21 +289,21 @@ RoundScheduleTable *EurSuperCup::get_round_schedule(s8 stage, s32 team_total, s3
             set_round_day((s32)rounds, 0, 4, 6, 0, 5, this->field_40);
             set_round_dates_with_time((s32)rounds, 0, 24, 7, 0, 4, 2, this->field_40, 0x8000);
             rounds->team_count = 2;
-            rounds->field_1c = 2;
-            rounds->field_7 = 0;
-            rounds->field_9 = 0;
-            rounds->field_b = 0;
-            rounds->field_d = 131;
-            rounds->field_17 = 8;
+            rounds->new_entrant_count = 2;
+            rounds->round_name_id = 0;
+            rounds->round_number = 0;
+            rounds->draw_flags = 0;
+            rounds->match_flags = 131;
+            rounds->fixture_priority = 8;
             rounds->tie_count = 1;
             rounds->match_rule_flags = 0;
-            rounds->field_1e = 0;
-            rounds->field_20 = 0;
-            rounds->field_21 = 1;
-            rounds->field_22 = 0;
-            rounds->field_5c = 0;
-            rounds->field_60 = 0;
-            rounds->field_64 = 0;
+            rounds->first_new_entrant = 0;
+            rounds->max_replays = 0;
+            rounds->leg_count = 1;
+            rounds->second_leg_gap_days = 0;
+            rounds->appearance_money = 0;
+            rounds->winner_prize = 0;
+            rounds->loser_prize = 0;
             return rounds;
         }
     }
@@ -338,10 +338,10 @@ u32 Cup::init_super_cup_teams()
         REPORT_ERROR(eur_super_cup_source, 213);
         return 0;
     }
-    entrants->field_4 = 0;
-    this->entrants->field_5 = 0;
-    this->entrants->field_a = 0;
-    this->entrants->field_b = 0;
+    entrants->seeding = 0;
+    this->entrants->finishing_place = 0;
+    this->entrants->second_seeding = 0;
+    this->entrants->second_finishing_place = 0;
     return 1;
 }
 
@@ -360,7 +360,7 @@ void Cup::start_new_season_eur_super_cup()
     CompStats *statistics;
     char *entrants;
     entrants = (char *)this->entrants;
-    this->field_4c = 0;
+    this->is_season_recorded = 0;
     if (entrants != 0) {
         free_memory((s32)entrants);
         this->entrants = 0;

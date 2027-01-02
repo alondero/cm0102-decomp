@@ -86,9 +86,9 @@ ArgentinePremierDivisionObject::ArgentinePremierDivisionObject(s16 year, s32 id)
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_50 = 3;
+    self->rule_book_index = 3;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 15;
+        self->importance_rating = 15;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)2;
@@ -491,7 +491,7 @@ u32 League::pick_league_clubs()
     }
     allocated = self->get_prize_pool(0xc350);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x7a120, 0);
     return 1;
 }
@@ -509,7 +509,7 @@ u32 ArgPrm::set_up_rules()
     p[0xc2] = 3;
     p[0xc3] = 1;
     p[0xc4] = 2;
-    ((League *)p)->field_ab = 0;
+    ((League *)p)->match_rule_flags = 0;
     ((League *)p)->field_db = 0;
     p[0x42] = 1;
     p[0xc5] = 1;
@@ -524,7 +524,7 @@ u32 ArgPrm::set_up_rules()
     ((League *)p)->lower_division_id = (u32)ARGENTINE_SECOND_DIVISION;
     p[0x52] = 2;
     p[0x4a] = 3;
-    ((League *)p)->field_d9 = 0x41;
+    ((League *)p)->table_rule_flags = 0x41;
     p[0x49] = 5;
     ((League *)p)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (u32)&((League *)p)->round_count, (u32)&((League *)p)->competition_name_id, 0);
     return 1;
@@ -550,7 +550,7 @@ void League::start_new_season_arg_prm()
     set_club_professional_status(1, 3, -3, 1);
     ((League *)*(s32 *)this->child_stages)->set_club_professional_status(1, 3, -3, 1);
     ((League *)((s32 *)competition_objects)[ARGENTINE_SECOND_DIVISION])->set_club_professional_status(1, 3, -3, 1);
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -627,7 +627,7 @@ void League::create_stages()
             }
         }
         s32 fixtures_a = ((V3c_0 *)this)->call(0, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, this->times_played, (s32)this->competition, fixtures_a, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 0, value_2, this->field_51, 1, 0, this->field_d9, -1, (s32)this->prize_pool, this->field_e1);
+        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, this->times_played, (s32)this->competition, fixtures_a, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 0, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, (s32)this->prize_pool, this->prize_payout_mode);
         free_memory(fixtures_a);
         if (*(s32 *)this->child_stages == 0) {
             {
@@ -640,7 +640,7 @@ void League::create_stages()
             }
         } else {
             s32 fixtures_b = ((V3c_0 *)this)->call(1, (u32)&value, (u32)&value_2, 0);
-            *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures_b, value, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (s32)&this->field_be, this->year, 1, value_2, this->field_51, 1, 0, 0, -1, 0, this->field_e1);
+            *(s32 *)(this->child_stages + 4) = (s32)new LeagueStageObject((s32)this, this->team_count, club_list, 2, (s32)this->competition, fixtures_b, value, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (s32)&this->top_zone_places, this->year, 1, value_2, this->importance_rating, 1, 0, 0, -1, 0, this->prize_payout_mode);
             free_memory(fixtures_b);
             if (*(s32 *)(this->child_stages + 4) == 0) {
                 REPORT_ERROR(arg_prm_source, 722);
@@ -655,16 +655,16 @@ void League::create_stages()
 }
 
 // fn_00405c50 exact
-s32 League::copy_without_stats(MatchFixture *source, Block145 *target)
+s32 League::copy_without_stats(MatchFixture *source, MatchAttendance *target)
 {
     CompStats *stats;
     apply_result(source, target);
     stats = this->stats;
     this->stats = 0;
-    s8 kind = source->field_42;
-    source->field_42 = 1;
+    s8 kind = source->stage_index;
+    source->stage_index = 1;
     apply_result(source, target);
-    source->field_42 = kind;
+    source->stage_index = kind;
     this->stats = stats;
     return 1;
 }

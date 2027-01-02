@@ -309,10 +309,10 @@ u8 Scrman::run_screen_loop()
                         }
                         *(s32 *)(this->current_seat * 768 + (s32)this + 2026) = 0;
                         ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->reset_screen(1);
-                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f53d = 1;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->is_drawing_suppressed = 1;
                         ((void (*)())((s32 *)*(s32 *)(this->current_seat * 768 + (s32)this + 2018))[0])();
-                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f53d = 0;
-                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->field_12f4fa = 0;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->is_drawing_suppressed = 0;
+                        ((Display *)*(s32 *)(this->current_seat * 768 + (s32)this + 2044))->is_dimmed = 0;
                         drawn_seat_offset = this->current_seat * 768;
                         drawn_seat_address = drawn_seat_offset + (s32)this;
                         seat_client_number = *(s16 *)(drawn_seat_offset + (s32)this + 2004);
@@ -443,14 +443,14 @@ u8 Scrman::run_screen_loop()
         again:;
             while (1) {
                 if (exit_code == -12) {
-                    this->field_3802 = (char *)always_zero;
+                    this->packet_command_count = (char *)always_zero;
                     if ((u32)((s32)always_zero + 1) > this->field_3806) {
                         REPORT_ERROR(scrman_source, 133);
                     } else {
                         *(s8 *)(this->packet_buffer + (s32)always_zero) = 4;
-                        this->field_3802++;
+                        this->packet_command_count++;
                     }
-                    ((T *)this->connection)->send_packet(this->packet_buffer, (s32)this->field_3802, this->packet_sender);
+                    ((T *)this->connection)->send_packet(this->packet_buffer, (s32)this->packet_command_count, this->packet_sender);
                 }
                 switch_index = exit_code + 13;
                 switch ((s32)switch_index) {
@@ -724,7 +724,7 @@ u8 Scrman::run_screen_loop()
     } while (all_seats_done == 0 && exit_code != -7);
     format_text(text_buffer, run_screen_loop_text_4);
     packet_buffer = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     command_write_position = packet_buffer->buffer_position;
     if ((u32)(command_write_position + 1) > packet_buffer->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
@@ -765,7 +765,7 @@ u8 Scrman::run_screen_loop()
             if (client_number == 0) {
                 ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet_buffer);
             } else {
-                result = ((T *)this->connection)->send_packet(packet_buffer->buffer_start, (s32)this->field_3802, client_number);
+                result = ((T *)this->connection)->send_packet(packet_buffer->buffer_start, (s32)this->packet_command_count, client_number);
                 if (result == 0) REPORT_ERROR(scrman_source_2, 869);
             }
         }
@@ -935,7 +935,7 @@ void Scrman::run_network_client()
             }
         }
         pump_messages();
-        if (((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f551 != (s32)left_button_down_2) {
+        if (((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->is_awaiting_input != (s32)left_button_down_2) {
             is_left_button_down = (s32)left_button_down_2;
             widget = ((T *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->poll_input();
             if ((s16)widget != -1 && (s16)widget != (s16)last_widget) {
@@ -952,10 +952,10 @@ void Scrman::run_network_client()
                         while (1) {
                             reply = 0;
                             ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->reset_screen(1);
-                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f53d = 1;
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->is_drawing_suppressed = 1;
                             ((void (*)())*(s32 *)*(s32 *)(self->current_seat * 768 + (s32)self + 2018))();
-                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f53d = (s32)left_button_down_2;
-                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->field_12f4fa = (s32)left_button_down_2;
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->is_drawing_suppressed = (s32)left_button_down_2;
+                            ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->is_dimmed = (s32)left_button_down_2;
                             ((Display *)*(s32 *)(self->current_seat * 768 + (s32)self + 2044))->draw_screen(-1, -1, -1, -1);
                             while (reply != -11) {
                                 pump_messages();
@@ -1011,7 +1011,7 @@ void Scrman::run_network_client()
         }
     }
     packet = (Display *)&self->packet_buffer;
-    self->field_3802 = left_button_down_2;
+    self->packet_command_count = left_button_down_2;
     buffer_position_4 = packet->buffer_position;
     if ((u32)(buffer_position_4 + 1) > packet->buffer_size) {
         {
@@ -1042,7 +1042,7 @@ void Scrman::run_network_client()
     }
     local_display = (Display *)((s32)self + 0x132ea5);
     local_display->receive_screen_message(self->connection, (s32)left_button_down_2, packet);
-    self->field_3802 = left_button_down_2;
+    self->packet_command_count = left_button_down_2;
     buffer_position_2 = packet->buffer_position;
     if ((u32)(buffer_position_2 + 1) > packet->buffer_size) {
         {
@@ -1655,7 +1655,7 @@ void push_player_seat(s32 sender)
     s32 target;
     if (network_connection == 0 || is_network_host != 0) {
         seat = 0;
-        while (((s16 *)seat_page_depths)[seat] != 0 && seat_page_history[seat].field_0 != (s16)sender) {
+        while (((s16 *)seat_page_depths)[seat] != 0 && seat_page_history[seat].seat_person_id != (s16)sender) {
             seat++;
             if (seat >= 16) {
                 return;
@@ -1881,14 +1881,14 @@ s32 T::close_player_seat(s32 person, s16 seat)
         return 0;
     }
     if (seat == 0) {
-        seat_page_history->field_0 = 0;
+        seat_page_history->seat_person_id = 0;
         *(s16 *)seat_page_depths = 1;
         seat_first_redraw_flag = 1;
-        page_managers->field_0 = 0;
+        page_managers->manager = 0;
         seat_first_oldest_page = 0;
         seat_first_newest_page = 0;
         seat_first_current_page = 0;
-        seat_modal_page_counts->field_0 = 0;
+        seat_modal_page_counts->modal_page_count = 0;
         seat_first_stored_page_count = 0;
         page_displays->display = (u32)shared_seat_display;
         seat_first_waiting_flag = 0;
@@ -1897,14 +1897,14 @@ s32 T::close_player_seat(s32 person, s16 seat)
         seat_continue_countdown_starts->field_0 = -1;
         return self->open_page(self->initial_page_draw, self->initial_page_click, self->initial_page_modal, self->initial_page_leave, self->initial_page_enter);
     }
-    self->field_3802 = 0;
+    self->packet_command_count = 0;
     if (self->field_3806 < 1) {
         REPORT_ERROR(scrman_source, 133);
     } else {
         *(s8 *)self->packet_buffer = 4;
-        self->field_3802++;
+        self->packet_command_count++;
     }
-    return ((T *)self->connection)->send_packet(self->packet_buffer, (s32)self->field_3802, seat);
+    return ((T *)self->connection)->send_packet(self->packet_buffer, (s32)self->packet_command_count, seat);
 }
 
 // fn_007ffcd0 exact
@@ -2047,7 +2047,7 @@ s16 Scrman::find_person_seat(Person *person)
 void Scrman::send_signal_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
@@ -2059,7 +2059,7 @@ void Scrman::send_signal_packet()
         ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet);
         return;
     }
-    char *n = this->field_3802;
+    char *n = this->packet_command_count;
     s32 text = packet->buffer_start;
     s32 sent = this->connection->send_packet(text, n, sender);
     if (sent == 0) REPORT_ERROR(scrman_source_2, 2480);
@@ -2594,7 +2594,7 @@ void Scrman::send_control_byte(s16 control, s8 value)
     NewTransferRuleScreens *connection;
     NewTransferRuleScreens *connection_2;
     packet = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     s32 buffer_position = packet->buffer_position;
     if ((u32)(buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
@@ -2634,7 +2634,7 @@ void Scrman::send_control_byte(s16 control, s8 value)
         return;
     }
     s32 buffer_start_2 = packet->buffer_start;
-    early_1 = this->field_3802;
+    early_1 = this->packet_command_count;
     if (this->connection->send_packet(buffer_start_2, early_1, sender) == 0) REPORT_ERROR(scrman_source_2, 2817);
 }
 
@@ -3310,7 +3310,7 @@ void T::send_start_print_packet(s16 value)
 void Scrman::send_free_print_lines_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
@@ -3322,7 +3322,7 @@ void Scrman::send_free_print_lines_packet()
         ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet);
         return;
     }
-    char *n = this->field_3802;
+    char *n = this->packet_command_count;
     s32 text = packet->buffer_start;
     s32 sent = this->connection->send_packet(text, n, sender);
     if (sent == 0) REPORT_ERROR(scrman_source_2, 3303);
@@ -3391,7 +3391,7 @@ void T::send_caption_packet(s32 caption)
 void Scrman::send_blank_print_line_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
@@ -3403,7 +3403,7 @@ void Scrman::send_blank_print_line_packet()
         ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet);
         return;
     }
-    char *n = this->field_3802;
+    char *n = this->packet_command_count;
     s32 text = packet->buffer_start;
     s32 sent = this->connection->send_packet(text, n, sender);
     if (sent == 0) REPORT_ERROR(scrman_source_2, 3353);
@@ -3413,7 +3413,7 @@ void Scrman::send_blank_print_line_packet()
 void Scrman::send_print_lines_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
@@ -3425,7 +3425,7 @@ void Scrman::send_print_lines_packet()
         ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet);
         return;
     }
-    char *n = this->field_3802;
+    char *n = this->packet_command_count;
     s32 text = packet->buffer_start;
     s32 sent = this->connection->send_packet(text, n, sender);
     if (sent == 0) REPORT_ERROR(scrman_source_2, 3376);
@@ -3435,7 +3435,7 @@ void Scrman::send_print_lines_packet()
 void Scrman::send_print_dialog_packet()
 {
     Display *packet = (Display *)&this->packet_buffer;
-    this->field_3802 = 0;
+    this->packet_command_count = 0;
     if ((u32)(packet->buffer_position + 1) > packet->buffer_size) {
         REPORT_ERROR(scrman_source, 133);
     } else {
@@ -3447,7 +3447,7 @@ void Scrman::send_print_dialog_packet()
         ((Display *)((s32)this + 0x3844))->receive_screen_message(this->connection, 0, packet);
         return;
     }
-    char *n = this->field_3802;
+    char *n = this->packet_command_count;
     s32 text = packet->buffer_start;
     s32 sent = this->connection->send_packet(text, n, sender);
     if (sent == 0) REPORT_ERROR(scrman_source_2, 3399);

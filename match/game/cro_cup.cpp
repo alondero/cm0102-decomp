@@ -66,11 +66,11 @@ CroatianCupObject::CroatianCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0x21;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0x21;
+    self->is_draw_complete = 0;
     if (!((Cup2 *)self)->load_from_disk(1)) {
         if (!((CroCup *)self)->pick_cup_entrants()) {
             {
@@ -236,19 +236,19 @@ RoundSchedule2 *CroCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_out,
         } else {
             set_round_day((s32)p, 0, 0x10, 6, 0, 4, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 0, 0xf, 7, 0, 6, 1, (u32)(s32)(s16)self->year, 0);
-            p->field_7 = 0xe6;
-            p->field_9 = 0;
+            p->round_name_id = 0xe6;
+            p->round_number = 0;
             p->field_b = 0;
-            p->field_d = 1;
-            p->field_17 = 4;
+            p->match_rule_flags = 1;
+            p->fixture_priority = 4;
             p->team_count = 0x20;
             p->tie_count = 0x10;
-            p->field_1c = 0x20;
-            p->field_f = 0;
-            p->field_1e = 0;
-            p->field_20 = 0;
-            p->field_21 = 1;
-            p->field_22 = 0;
+            p->new_entrant_count = 0x20;
+            p->replay_rule_flags = 0;
+            p->first_entrant_index = 0;
+            p->max_replays = 0;
+            p->leg_count = 1;
+            p->replay_delay_days = 0;
             *(u32 *)((u32)p + 0x5c) = 0;
             *(u32 *)((u32)p + 0x60) = 0xffffffffu;
             *(u32 *)((u32)p + 100) = 0;

@@ -196,7 +196,7 @@ s32 HumanManager::reset_manager_record(Person *person)
     Search search;
     ((ClubScreens2 *)&frame__10)->construct();
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             REPORT_ERROR(human_manager_source, 174);
             result = 0;
@@ -263,9 +263,9 @@ s32 HumanManager::reset_manager_record(Person *person)
     staff_contracts = (StaffContracts *)((s32)record_block + 0x9a09);
     staff_contracts->person_id = (Person *)*(s32 *)&search;
     staff_contracts->club_index = (Club *)*(s32 *)((u8 *)&search + 4);
-    staff_contracts->field_8 = *(s32 *)((u8 *)&search + 8);
+    staff_contracts->signing_on_fee = *(s32 *)((u8 *)&search + 8);
     staff_contracts->wage = *(s32 *)((u8 *)&search + 12);
-    dword_cursor = &staff_contracts->field_10;
+    dword_cursor = &staff_contracts->goal_bonus;
     s32 dwords_remaining = 3;
     s32 source_cursor = (u32)((u8 *)&search + 16);
     do {
@@ -276,29 +276,29 @@ s32 HumanManager::reset_manager_record(Person *person)
         source_cursor = next_source;
     } while (dwords_remaining != 0);
     s32 source_distance = (u32)&search - (s32)staff_contracts;
-    byte_cursor = &staff_contracts->field_1c;
+    byte_cursor = &staff_contracts->non_promotion_release_clause;
     s32 byte_limit_base = -(s32)staff_contracts - 28;
     do {
         *byte_cursor = *(s8 *)(source_distance + (s32)byte_cursor);
         byte_cursor++;
     } while ((u32)(byte_limit_base + (s32)byte_cursor) < 5);
     start_date = (ClubRecords2 *)&staff_contracts->start_date;
-    staff_contracts->field_21 = (Club *)*(s32 *)((u8 *)&search + 33);
+    staff_contracts->release_fee = (Club *)*(s32 *)((u8 *)&search + 33);
     start_date->copy_date((Date *)((u8 *)&search + 37));
     ((ClubRecords2 *)&staff_contracts->expiry_date)->copy_date((Date *)((u8 *)&search + 45));
     ((SBits0_6 *)&staff_contracts->contract_type)->field = ((SBits0_6 *)((u8 *)&search + 53))->field;
     ((SBits6_1 *)&staff_contracts->contract_type)->field = ((SBits6_1 *)((u8 *)&search + 53))->field;
     ((Bits7_1 *)&staff_contracts->contract_type)->field = ((Bits7_1 *)((u8 *)&search + 53))->field;
     staff_contracts->field_36 = *(s32 *)((u8 *)&search + 54);
-    staff_contracts->field_3a = *(s8 *)((u8 *)&search + 58);
-    staff_contracts->field_3b = *(s16 *)((u8 *)&search + 59);
+    staff_contracts->squad_number = *(s8 *)((u8 *)&search + 58);
+    staff_contracts->club_appearances = *(s16 *)((u8 *)&search + 59);
     staff_contracts->happiness = *(s8 *)((u8 *)&search + 61);
-    staff_contracts->field_3e = *(s8 *)((u8 *)&search + 62);
-    staff_contracts->field_3f = *(s8 *)((u8 *)&search + 63);
+    staff_contracts->consecutive_matches_missed = *(s8 *)((u8 *)&search + 62);
+    staff_contracts->consecutive_matches_played = *(s8 *)((u8 *)&search + 63);
     staff_contracts->concerns = *(s32 *)((u8 *)&search + 64);
     staff_contracts->mood = *(s8 *)((u8 *)&search + 68);
-    staff_contracts->field_45 = *(s32 *)((u8 *)&search + 69);
-    staff_contracts->field_49 = *(s8 *)((u8 *)&search + 73);
+    staff_contracts->complaint_flags = *(s32 *)((u8 *)&search + 69);
+    staff_contracts->wants_to_leave_confirmed = *(s8 *)((u8 *)&search + 73);
     staff_contracts->offer_id = (Person *)*(s32 *)((u8 *)&search + 74);
     staff_contracts->flags = *(s8 *)((u8 *)&search + 78);
     s8 squad_status = staff_contracts->squad_status;
@@ -344,7 +344,7 @@ s32 HumanManager::reset_manager_record(Person *person)
 Formation *HumanManager::get_current_tactics(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -384,7 +384,7 @@ void HumanManager::choose_current_tactics(s32 flag, Club *club, Person *person)
     s32 manager_index;
     s32 person_id;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             return;
         }
@@ -423,7 +423,7 @@ void HumanManager::choose_current_tactics(s32 flag, Club *club, Person *person)
 u32 HumanManager::get_current_team_selection(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -459,7 +459,7 @@ u32 HumanManager::get_current_team_selection(Person *person)
 u32 HumanManager::get_previous_team_selection(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -495,7 +495,7 @@ u32 HumanManager::get_previous_team_selection(Person *person)
 u32 HumanManager::get_tactics_view_pointer(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -531,7 +531,7 @@ u32 HumanManager::get_tactics_view_pointer(Person *person)
 u32 HumanManager::get_saved_tactics_view_pointer(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -567,7 +567,7 @@ u32 HumanManager::get_saved_tactics_view_pointer(Person *person)
 u32 HumanManager::get_current_team_selection_5(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -605,7 +605,7 @@ char *HumanManager::get_manager_folder(char *person, s8 kind)
     char unused[256];
     char unused_2[256];
     if (person == 0) {
-        person = (char *)page_managers[current_page].field_0;
+        person = (char *)page_managers[current_page].manager;
         if (person == 0) {
             REPORT_ERROR(human_manager_source, 585);
             return 0;
@@ -654,7 +654,7 @@ u32 T::get_recent_file(s8 index, s32 out, s32 size, s32 strip_folder, s32 person
         *(s8 *)out = 0;
         if (index >= 0 && index <= 3) {
             if (person == 0) {
-                person = page_managers[current_page].field_0;
+                person = page_managers[current_page].manager;
                 if (person == 0) {
                     {
                         {
@@ -859,7 +859,7 @@ s32 T::remember_recent_file(const char *path, s32 person, s8 kind)  // fn_005fcb
 s16 HumanManager::get_manager_short_setting(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -895,7 +895,7 @@ s16 HumanManager::get_manager_short_setting(Person *person)
 void HumanManager::set_manager_short_setting(s16 short_setting, Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -933,7 +933,7 @@ Person *HumanManager::get_holiday_value(Person *person)
     char unused[256];
     char unused_2[256];
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             REPORT_ERROR(human_manager_source, 999);
             return 0;
@@ -941,7 +941,7 @@ Person *HumanManager::get_holiday_value(Person *person)
     }
     s32 manager_index = person->id - person_count + 16;
     if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
-        return (Person *)this->manager_records[manager_index].field_9a01;
+        return (Person *)this->manager_records[manager_index].holiday_setting;
     }
     return 0;
 }
@@ -954,7 +954,7 @@ Club *HumanManager::set_holiday_value(s32 holiday_value, Person *person)
     Club *result;
     s32 national_job_nation;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_name[256];
@@ -981,12 +981,12 @@ Club *HumanManager::set_holiday_value(s32 holiday_value, Person *person)
         return result;
     }
     if (holiday_value != 0) {
-        national_job_nation = (s32)&this->manager_records[i].field_9a01;
+        national_job_nation = (s32)&this->manager_records[i].holiday_setting;
         if (*(s32 *)national_job_nation == 0) {
             this->holiday_count = this->holiday_count + 1;
         }
     } else {
-        national_job_nation = (s32)&this->manager_records[i].field_9a01;
+        national_job_nation = (s32)&this->manager_records[i].holiday_setting;
         if (*(s32 *)national_job_nation != 0) {
             this->holiday_count = this->holiday_count - 1;
         }
@@ -1011,7 +1011,7 @@ Club *HumanManager::set_holiday_value(s32 holiday_value, Person *person)
 u32 HumanManager::is_first_option_set(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1048,7 +1048,7 @@ void HumanManager::set_first_option(s8 option_value, Person *person)
 {
     MatchDay *match_day_2;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1092,7 +1092,7 @@ u32 HumanManager::is_second_option_set(Person *person, Person *blocked_out)
         blocked_out->id = 0;
     }
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1137,7 +1137,7 @@ void HumanManager::set_second_option(s8 value, Person *person)
 {
     MatchDay *match_day_2;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1178,7 +1178,7 @@ void HumanManager::set_second_option(s8 value, Person *person)
 StaffContracts *HumanManager::get_manager_contract(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1214,7 +1214,7 @@ StaffContracts *HumanManager::get_manager_contract(Person *person)
 s32 HumanManager::get_negotiation_pointers(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1250,7 +1250,7 @@ s32 HumanManager::get_negotiation_pointers(Person *person)
 s32 HumanManager::get_negotiation_pointers_2(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1286,7 +1286,7 @@ s32 HumanManager::get_negotiation_pointers_2(Person *person)
 s32 HumanManager::get_manager_stored_value(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1322,7 +1322,7 @@ s32 HumanManager::get_manager_stored_value(Person *person)
 u32 HumanManager::set_manager_stored_value(s32 stored_value, Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1359,7 +1359,7 @@ u32 HumanManager::set_manager_stored_value(s32 stored_value, Person *person)
 char *HumanManager::get_manager_text_buffer(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1395,7 +1395,7 @@ char *HumanManager::get_manager_text_buffer(Person *person)
 char *HumanManager::get_manager_password_buffer(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1431,7 +1431,7 @@ char *HumanManager::get_manager_password_buffer(Person *person)
 s32 HumanManager::get_absence_value(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1471,7 +1471,7 @@ u32 HumanManager::set_absence_value(s32 absence_value, Person *person)
     s32 result;
     s32 result_2;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_name[256];
@@ -1531,14 +1531,14 @@ s32 HumanManager::is_same_as_pending_fixture(MatchFixture *fixture, Person *pers
         left_button_down = 0;
     } else {
         if (person == 0) {
-            person = (Person *)page_managers[current_page].field_0;
+            person = (Person *)page_managers[current_page].manager;
             if (person == 0) {
                 return 0;
             }
         }
         s32 manager_index = person->id - person_count + 16;
         if (manager_index >= 0 && manager_index <= this->manager_count - 1) {
-            if (fixture->slot_kind == this->manager_records[manager_index].field_9b13 && fixture->match_day == this->manager_records[manager_index].field_9afe && fixture->match_year == this->manager_records[manager_index].field_9afc && fixture->fixture_type == this->manager_records[manager_index].pending_fixture && fixture->round_number == this->manager_records[manager_index].field_9b08 && fixture->field_c == this->manager_records[manager_index].field_9ae0 && fixture->field_10 == this->manager_records[manager_index].field_9ae4) {
+            if (fixture->slot_kind == this->manager_records[manager_index].field_9b13 && fixture->match_day == this->manager_records[manager_index].field_9afe && fixture->match_year == this->manager_records[manager_index].field_9afc && fixture->fixture_type == this->manager_records[manager_index].pending_fixture && fixture->round_number == this->manager_records[manager_index].field_9b08 && fixture->record_home_club == this->manager_records[manager_index].field_9ae0 && fixture->record_away_club == this->manager_records[manager_index].field_9ae4) {
                 return 1;
             }
         } else {
@@ -1589,7 +1589,7 @@ u32 HumanManager::set_pending_fixture(MatchFixture *fixture, Person *person)
     char unused[512];
     MatchDay *match_day_2;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             return 0;
         }
@@ -1631,15 +1631,15 @@ u32 HumanManager::is_fixture_valid_to_pend(MatchFixture *fixture, Person *person
         REPORT_ERROR(human_manager_source, 1799);
     } else {
         if (person == 0) {
-            person = (Person *)page_managers[current_page].field_0;
+            person = (Person *)page_managers[current_page].manager;
             if (person == 0) {
                 return 0;
             }
         }
         if (fixture->home_goals <= -1) {
-            s32 is_managed_by_human_2 = is_managed_by_human(fixture->home_club, 0, fixture->field_40, person, 0);
+            s32 is_managed_by_human_2 = is_managed_by_human(fixture->home_club, 0, fixture->home_is_first_team, person, 0);
             if (is_managed_by_human_2 == 0) {
-                s32 is_managed_by_human_3 = is_managed_by_human(fixture->away_club, is_managed_by_human_2, fixture->field_41, person, is_managed_by_human_2);
+                s32 is_managed_by_human_3 = is_managed_by_human(fixture->away_club, is_managed_by_human_2, fixture->away_is_first_team, person, is_managed_by_human_2);
                 if (is_managed_by_human_3 == 0) {
                     s8 competition = is_managed_by_human_3;
                     if (active_nation_count > 0) {
@@ -1650,8 +1650,8 @@ u32 HumanManager::is_fixture_valid_to_pend(MatchFixture *fixture, Person *person
                                 MatchFixture *item = (MatchFixture *)fixtures->next_item();
                                 if (item != 0) {
                                     do {
-                                        s32 is_managed_by_human_4 = is_managed_by_human(item->home_club, 0, item->field_40, person, 0);
-                                        if (is_managed_by_human_4 != 0 || is_managed_by_human(item->away_club, is_managed_by_human_4, item->field_41, person, is_managed_by_human_4) != 0) {
+                                        s32 is_managed_by_human_4 = is_managed_by_human(item->home_club, 0, item->home_is_first_team, person, 0);
+                                        if (is_managed_by_human_4 != 0 || is_managed_by_human(item->away_club, is_managed_by_human_4, item->away_is_first_team, person, is_managed_by_human_4) != 0) {
                                             return 0;
                                         }
                                         item = (MatchFixture *)fixtures->next_item();
@@ -1717,7 +1717,7 @@ u32 T::clear_stale_pending_fixtures()
 ClubScreens2 *HumanManager::get_screen_settings(Club *person)
 {
     if (person == 0) {
-        person = (Club *)page_managers[current_page].field_0;
+        person = (Club *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1753,7 +1753,7 @@ ClubScreens2 *HumanManager::get_screen_settings(Club *person)
 s8 HumanManager::get_match_option(s8 index, Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -1796,7 +1796,7 @@ void HumanManager::set_match_option(s8 index, s32 option_value, Person *person)
     Formation *club_formation;
     Person *selected_player;
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             REPORT_ERROR(human_manager_source, 1980);
             return;
@@ -1832,7 +1832,7 @@ void HumanManager::set_match_option(s8 index, s32 option_value, Person *person)
 Club *HumanManager::get_saved_lineup(Person *person)
 {
     if (person == 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         if (person == 0) {
             {
                 char file_type[256];
@@ -2286,7 +2286,7 @@ void T::add_player_note(s32 player, s32 value, s32 manager)
     char unused_2[256];
     if (player != 0) {
         if (manager == 0) {
-            manager = page_managers[current_page].field_0;
+            manager = page_managers[current_page].manager;
             if (manager == 0) {
                 REPORT_ERROR(human_manager_source, 2483);
                 return;
@@ -2347,7 +2347,7 @@ void HumanManager::remove_player_note(Person *player, ManagerPerson *manager)
     Key_ key;
     if (player != 0) {
         if (manager == 0) {
-            manager = (ManagerPerson *)page_managers[current_page].field_0;
+            manager = (ManagerPerson *)page_managers[current_page].manager;
             if (manager == 0) {
                 REPORT_ERROR(human_manager_source, 2562);
                 return;
@@ -2388,7 +2388,7 @@ u32 HumanManager::get_player_note(Person *player, ManagerPerson *manager)
     u8 text[32];
     if (player != 0) {
         if (manager == 0) {
-            manager = (ManagerPerson *)page_managers[current_page].field_0;
+            manager = (ManagerPerson *)page_managers[current_page].manager;
             if (manager == 0) {
                 {
                     char file_type[256];
@@ -2443,7 +2443,7 @@ u32 HumanManager::has_player_note(Person *player, ManagerPerson *manager)
     char file_name[256];
     if (player != 0) {
         if (manager == 0) {
-            manager = (ManagerPerson *)page_managers[current_page].field_0;
+            manager = (ManagerPerson *)page_managers[current_page].manager;
             if (manager == 0) {
                 return 0;
             }
@@ -2479,7 +2479,7 @@ void HumanManager::change_player_note(Person *player, char *text, ManagerPerson 
     char unused_2[256];
     if (player != 0) {
         if (manager == 0) {
-            manager = (ManagerPerson *)page_managers[current_page].field_0;
+            manager = (ManagerPerson *)page_managers[current_page].manager;
             if (manager == 0) {
                 REPORT_ERROR(human_manager_source, 2762);
                 return;
@@ -2529,14 +2529,14 @@ u32 is_managed_by_human(Club *club, s32 ignore_absence, u8 forced, Person *perso
                 human_manager = human_managers;
                 person_2 = person;
                 if (person == 0) {
-                    person_2 = (Person *)page_managers[current_page].field_0;
+                    person_2 = (Person *)page_managers[current_page].manager;
                     if (person_2 == 0) {
                         REPORT_ERROR(human_manager_source, 999);
                         goto go_on;
                     }
                 }
                 manager_index = person_2->id - person_count + 16;
-                if (manager_index >= 0 && manager_index <= human_manager->manager_count - 1 && human_manager->manager_records[manager_index].field_9a01 != 0) {
+                if (manager_index >= 0 && manager_index <= human_manager->manager_count - 1 && human_manager->manager_records[manager_index].holiday_setting != 0) {
                     goto go_on_2;
                 }
             }
@@ -2573,7 +2573,7 @@ u32 is_managed_by_current_human(Club *club, s32 ignore_absence, s8 forced)
     Person *person_2;
     Person *person_3;
     while (club != 0) {
-        person = (Person *)page_managers[current_page].field_0;
+        person = (Person *)page_managers[current_page].manager;
         person_3 = club->manager;
         if (person_3 != 0 && person == person_3) {
             if (ignore_absence == 0) {
@@ -2583,14 +2583,14 @@ u32 is_managed_by_current_human(Club *club, s32 ignore_absence, s8 forced)
                 human_manager = human_managers;
                 person_2 = person;
                 if (person == 0) {
-                    person_2 = (Person *)page_managers[current_page].field_0;
+                    person_2 = (Person *)page_managers[current_page].manager;
                     if (person_2 == 0) {
                         REPORT_ERROR(human_manager_source, 999);
                         goto go_on;
                     }
                 }
                 manager_index = person_2->id - person_count + 16;
-                if (manager_index >= 0 && manager_index <= human_manager->manager_count - 1 && human_manager->manager_records[manager_index].field_9a01 != 0) {
+                if (manager_index >= 0 && manager_index <= human_manager->manager_count - 1 && human_manager->manager_records[manager_index].holiday_setting != 0) {
                     goto go_on_2;
                 }
             }
@@ -2650,7 +2650,7 @@ void HumanManager::prune_squad_order()
     Nation *national_team_database;
     s8 order_state;
     s32 national_job_nation;
-    manager = (Person *)page_managers[current_page].field_0;
+    manager = (Person *)page_managers[current_page].manager;
     if (manager == 0) {
         REPORT_ERROR(human_manager_source, 2960);
         return;
@@ -2700,7 +2700,7 @@ Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
 {
     char unused[512];
     if (manager == 0) {
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         if (manager == 0) {
             REPORT_ERROR(human_manager_source, 3062);
             return 0;
@@ -2732,7 +2732,7 @@ Person *HumanManager::get_squad_order_entry(s8 slot, Person *manager)
 s32 HumanManager::set_squad_order_entry(s8 slot, Person *player, ManagerPerson *manager)
 {
     if (manager == 0) {
-        manager = (ManagerPerson *)page_managers[current_page].field_0;
+        manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -2808,7 +2808,7 @@ u32 HumanManager::remove_from_squad_order(Person *player, ManagerPerson *manager
     s32 result;
     s32 i;
     if (manager == 0) {
-        manager = (ManagerPerson *)page_managers[current_page].field_0;
+        manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_name[256];
@@ -2862,7 +2862,7 @@ u32 HumanManager::remove_from_squad_order(Person *player, ManagerPerson *manager
 void HumanManager::clear_squad_order_slot(s8 slot, ManagerPerson *manager)
 {
     if (manager == 0) {
-        manager = (ManagerPerson *)page_managers[current_page].field_0;
+        manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -2916,7 +2916,7 @@ void HumanManager::clear_squad_order_slot(s8 slot, ManagerPerson *manager)
 s32 HumanManager::swap_squad_order_entries(s8 first_slot, s8 second_slot, ManagerPerson *manager)
 {
     if (manager == 0) {
-        manager = (ManagerPerson *)page_managers[current_page].field_0;
+        manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_type[256];
@@ -2981,7 +2981,7 @@ u8 HumanManager::find_squad_order_slot(Person *player, ManagerPerson *manager)
     char unused_2[256];
     s16 result;
     if (manager == 0) {
-        manager = (ManagerPerson *)page_managers[current_page].field_0;
+        manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager == 0) {
             {
                 char file_name[256];

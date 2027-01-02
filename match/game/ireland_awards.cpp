@@ -50,7 +50,7 @@ void IrelandAwards::create_awards(char *file)
     s16 early_1 = (s16)(year + 1);
     s32 nation = this->field_13;
     this->field_8 = 18;
-    NationAwardSet *allocate_2 = (NationAwardSet *)allocate(72);
+    NationObjectSlots *allocate_2 = (NationObjectSlots *)allocate(72);
     this->awards = allocate_2;
     if (allocate_2 == 0) {
         REPORT_ERROR(ireland_awards_source, 127);

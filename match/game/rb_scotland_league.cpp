@@ -17,16 +17,16 @@ u32 RuleBook::apply_scottish_points_ban(s32 person_id, MatchFixture *match)
     s8 ban_matches = 0;
     CardTally *record = get_player_record((char *)person_id, 1);
     if ((u16)record->disciplinary_points >= 16) {
-        u8 flags = record->field_a;
+        u8 flags = record->past_points_ban_counts;
         s16 points_used = 0;
         s8 high_bits = flags >> 3 & 7;
         s8 low_bits = flags & 7;
         do {
-            s8 counter = record->field_b;
+            s8 counter = record->points_ban_count;
             if ((u8)(counter & 7) < 7) {
-                ((Bits0_3 *)&record->field_b)->field = counter + 1;
+                ((Bits0_3 *)&record->points_ban_count)->field = counter + 1;
             }
-            s32 counter_byte = (s32)&record->field_b;
+            s32 counter_byte = (s32)&record->points_ban_count;
             record->disciplinary_points -= 16;
             points_used += 16;
             ban_matches += (((Bits0_3 *)counter_byte)->field + low_bits + high_bits);
@@ -107,19 +107,19 @@ void T::shift_point_history()
 }
 
 // fn_007e29e0 exact
-RbArgentina *RbArgentina::construct_south_america_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_south_america_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_south_america_rules_text_1;
-    self->field_4 = 2;
-    self->field_5 = 2;
+    self->book_name = construct_south_america_rules_text_1;
+    self->scope_kind = 2;
+    self->rule_book_id = 2;
     self->field_6 = 10;
     self->nation_id = 0xffffffffu;
     self->continent_id = SOUTH_AMERICA;
-    *(s8 *)&self->field_1f = -1;
-    *(s8 *)&self->field_20 = -1;
-    self->field_21 = 2;
+    *(s8 *)&self->domestic_book_id = -1;
+    *(s8 *)&self->second_book_id = -1;
+    self->continental_book_id = 2;
     self->field_22 = 0;
     return self;
 }

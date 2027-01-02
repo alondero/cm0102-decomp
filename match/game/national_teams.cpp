@@ -672,7 +672,7 @@ void NationalTeams::update_national_teams(Date *today)
                     call_up_for_fixture(fixture);
                     competition = fixture->competition;
                     if (competition == 0 || competition->id != FIFA_WORLD_CUP && competition->id != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES && competition->id != EUROPEAN_FOOTBALL_CHAMPIONSHIP && competition->id != COPA_AMERICA && competition->id != AFRICAN_CUP_OF_NATIONS && competition->id != ASIAN_CUP && competition->id != OCEANIA_NATIONS_CUP && competition->id != FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES && competition->id != CONFEDERATIONS_CUP) {
-                        if (is_youth_national_team(fixture->home_club) == 0 && fixture->field_40 != 0) {
+                        if (is_youth_national_team(fixture->home_club) == 0 && fixture->home_uses_first_team != 0) {
                             record_club_release(fixture->home_club, 0, fixture);
                             record_club_release(fixture->away_club, 0, fixture);
                             fixture_flags = fixture->field_4d;
@@ -698,7 +698,7 @@ void NationalTeams::update_national_teams(Date *today)
                     call_up_for_fixture(match);
                     match_competition = match->competition;
                     if (match_competition == 0 || match_competition->id != FIFA_WORLD_CUP && match_competition->id != FOOTBALL_TOURNAMENT_OF_THE_OLYMPIC_GAMES && match_competition->id != EUROPEAN_FOOTBALL_CHAMPIONSHIP && match_competition->id != COPA_AMERICA && match_competition->id != AFRICAN_CUP_OF_NATIONS && match_competition->id != ASIAN_CUP && match_competition->id != OCEANIA_NATIONS_CUP && match_competition->id != FOOTBALL_TOURNAMENT_OF_THE_ASIAN_GAMES && match_competition->id != CONFEDERATIONS_CUP) {
-                        if (is_youth_national_team(match->home_club) == 0 && match->field_40 != 0) {
+                        if (is_youth_national_team(match->home_club) == 0 && match->home_uses_first_team != 0) {
                             record_club_release(match->home_club, 0, match);
                             record_club_release(match->away_club, 0, match);
                             flags = match->field_4d;
@@ -836,7 +836,7 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                         if (other_person_id != -1 && (j < 11 || *(s8 *)(other_slot + 50) != -1)) {
                             other_person = &persons[other_person_id];
                             if (other_person == 0 || other_person->id < person_count) {
-                                ((PersonContractIndex *)person_contract_index)[other_person->id].field_c = ((PersonContractIndex *)person_contract_index)[other_person->id].field_c | 2;
+                                ((PersonContractIndex *)person_contract_index)[other_person->id].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[other_person->id].fitness_and_cap_flags | 2;
                                 if (other_team->nation == other_person->second_nation) {
                                     other_person->second_nation = other_person->nation;
                                     other_person->nation = other_team->nation;
@@ -898,7 +898,7 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                 } else {
                     rated_team = fixture->away_club;
                 }
-                is_competitive = fixture->field_40;
+                is_competitive = fixture->home_is_first_team;
                 if (is_youth_national_team(rated_team) == 0) {
                     squad_type = is_competitive != 0 ? 0 : 1;
                 } else {
@@ -962,7 +962,7 @@ void NationalTeams::call_up_for_fixture(ScheduledMatch *fixture)
     s32 *youth_date;
     s32 *senior_date;
     Person *today_part;
-    if ((fixture->field_40 != 0 || ((Bits0_1 *)((s32)fixture + 78))->field == 0) && (is_youth_national_team(fixture->home_club) == 0 || (s8)(*(s8 *)((s32)fixture + 78) & 2) == 0)) {
+    if ((fixture->home_uses_first_team != 0 || ((Bits0_1 *)((s32)fixture + 78))->field == 0) && (is_youth_national_team(fixture->home_club) == 0 || (s8)(*(s8 *)((s32)fixture + 78) & 2) == 0)) {
         Date match_date(fixture->match_day, fixture->match_year);
         today_part = game_date_second_word;
         *(s32 *)&frame__0 = *(s32 *)&game_date;
@@ -1968,10 +1968,10 @@ LinkedList *NationalTeams::find_nearby_opponents(Club *club, ScheduledMatch *fix
         if (is_youth_national_team(club) != 0) {
             fixture = (ScheduledMatch *)get_youth_national_team(match->away_club->nation);
             opponents->append_item((u32)&fixture, 4);
-            *(s8 *)&fixture = match->field_40;
+            *(s8 *)&fixture = match->home_uses_first_team;
         } else {
             opponents->append_item((s32)&match->away_club, 4);
-            *(s8 *)&fixture = match->field_40;
+            *(s8 *)&fixture = match->home_uses_first_team;
         }
     } else {
         if (is_youth_national_team(club) != 0) {
@@ -1980,7 +1980,7 @@ LinkedList *NationalTeams::find_nearby_opponents(Club *club, ScheduledMatch *fix
         } else {
             opponents->append_item(home_slot, 4);
         }
-        *(s8 *)&fixture = match->field_40;
+        *(s8 *)&fixture = match->home_uses_first_team;
     }
     {
         Date match_date(match->match_day, match->match_year);
@@ -2742,7 +2742,7 @@ char *NationalTeams::format_club_call_up_news(NewsObject *news, s32 full, CompTe
             copy_target = (u32)*(u8 (*)[300])(s32)&whole_frame[212];
             goto go_on_3;
         } else {
-            format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, first_club->field_52, first_club->field_52, other_club->field_52, other_club->field_52, (s32)first_club + 56, (s32)other_club + 56);
+            format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, first_club->short_name_gender, first_club->short_name_gender, other_club->short_name_gender, other_club->short_name_gender, (s32)first_club + 56, (s32)other_club + 56);
             club_table_2 = clubs;
         }
     } else if (club_count_2 == 3) {
@@ -2756,22 +2756,22 @@ char *NationalTeams::format_club_call_up_news(NewsObject *news, s32 full, CompTe
                 copy_target = (u32)*(u8 (*)[300])(s32)&whole_frame[212];
                 goto go_on_3;
             } else {
-                format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, first_club->field_52, first_club->field_52, other_club->field_52, other_club->field_52, (s32)first_club + 56, (s32)other_club + 56);
+                format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, first_club->short_name_gender, first_club->short_name_gender, other_club->short_name_gender, other_club->short_name_gender, (s32)first_club + 56, (s32)other_club + 56);
                 club_table_2 = clubs;
             }
         } else {
             third_club = (Block60 *)*(s32 *)&whole_frame[8];
             if (first_club == third_club) {
-                format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, first_club->field_52, first_club->field_52, second_club->field_52, second_club->field_52, (s32)first_club + 56, (s32)second_club + 56);
+                format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, first_club->short_name_gender, first_club->short_name_gender, second_club->short_name_gender, second_club->short_name_gender, (s32)first_club + 56, (s32)second_club + 56);
                 club_table_2 = clubs;
             } else {
-                third_club_gender = third_club->field_52;
-                second_club_gender = second_club->field_52;
+                third_club_gender = third_club->short_name_gender;
+                second_club_gender = second_club->short_name_gender;
                 if (second_club == third_club) {
                     format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_list_format, second_club_gender, second_club_gender, third_club_gender, third_club_gender, (s32)second_club + 56, (s32)third_club + 56);
                     club_table_2 = clubs;
                 } else {
-                    format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_call_up_news_text_6, first_club->field_52, first_club->field_52, second_club_gender, second_club_gender, third_club_gender, third_club_gender, (s32)first_club + 56, (s32)second_club + 56, (s32)third_club + 56);
+                    format_text((char *)(u32)*(u8 (*)[300])(s32)&whole_frame[212], club_call_up_news_text_6, first_club->short_name_gender, first_club->short_name_gender, second_club_gender, second_club_gender, third_club_gender, third_club_gender, (s32)first_club + 56, (s32)second_club + 56, (s32)third_club + 56);
                     club_table_2 = clubs;
                 }
             }
@@ -2780,7 +2780,7 @@ char *NationalTeams::format_club_call_up_news(NewsObject *news, s32 full, CompTe
     if (full != 0) {
         if (player_count_3 == 1) {
             if (club_count_2 == 1) {
-                format_text(text_buffer, club_call_up_news_text_7, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, first_club->field_52, first_club->field_52, (u32)*(u8 (*)[200])(s32)&whole_frame[512], (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
+                format_text(text_buffer, club_call_up_news_text_7, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, first_club->short_name_gender, first_club->short_name_gender, (u32)*(u8 (*)[200])(s32)&whole_frame[512], (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
             } else {
                 one_player_club_gender = ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender;
                 if (club_count_2 < 4) {
@@ -2791,7 +2791,7 @@ char *NationalTeams::format_club_call_up_news(NewsObject *news, s32 full, CompTe
             }
         } else if (player_count_3 == 2) {
             if (club_count_2 == 1) {
-                format_text(text_buffer, club_call_up_news_text_10, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, first_club->field_52, first_club->field_52, (u32)*(u8 (*)[200])(s32)&whole_frame[512], (u32)*(u8 (*)[200])(s32)&whole_frame[712], (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
+                format_text(text_buffer, club_call_up_news_text_10, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, first_club->short_name_gender, first_club->short_name_gender, (u32)*(u8 (*)[200])(s32)&whole_frame[512], (u32)*(u8 (*)[200])(s32)&whole_frame[712], (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
             } else {
                 two_player_club_gender = ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender;
                 if (club_count_2 < 4) {
@@ -2802,7 +2802,7 @@ char *NationalTeams::format_club_call_up_news(NewsObject *news, s32 full, CompTe
             }
         } else if (player_count_3 == 3) {
             if (club_count_2 == 1) {
-                format_text(text_buffer, club_call_up_news_text_13, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, first_club->field_52, first_club->field_52, (u32)*(u8 (*)[200])(s32)&whole_frame[512], (u32)*(u8 (*)[200])(s32)&whole_frame[712], (u32)*(u8 (*)[200])(s32)&whole_frame[912], (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
+                format_text(text_buffer, club_call_up_news_text_13, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender, first_club->short_name_gender, first_club->short_name_gender, (u32)*(u8 (*)[200])(s32)&whole_frame[512], (u32)*(u8 (*)[200])(s32)&whole_frame[712], (u32)*(u8 (*)[200])(s32)&whole_frame[912], (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
             } else {
                 three_player_club_gender = ((Club *)(called_club_offset + (s32)club_table_2))->short_name_gender;
                 if (club_count_2 < 4) {
@@ -2817,7 +2817,7 @@ char *NationalTeams::format_club_call_up_news(NewsObject *news, s32 full, CompTe
                 write_number_word(player_count_3, (char *)out_text, 50, 1);
                 *(s8 *)out_text = fold_character(*(s32 *)out_text);
                 if (club_count_2 == 1) {
-                    format_text(text_buffer, club_call_up_news_text_16, clubs[team_id].short_name_gender, clubs[team_id].short_name_gender, ((Club *)(called_club_offset + (s32)clubs))->short_name_gender, ((Club *)(called_club_offset + (s32)clubs))->short_name_gender, first_club->field_52, first_club->field_52, out_text, clubs[team_id].short_name, (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
+                    format_text(text_buffer, club_call_up_news_text_16, clubs[team_id].short_name_gender, clubs[team_id].short_name_gender, ((Club *)(called_club_offset + (s32)clubs))->short_name_gender, ((Club *)(called_club_offset + (s32)clubs))->short_name_gender, first_club->short_name_gender, first_club->short_name_gender, out_text, clubs[team_id].short_name, (u32)*(u8 (*)[100])(s32)&whole_frame[112], (u32)*(u8 (*)[300])(s32)&whole_frame[212]);
                 } else {
                     team_row_step = team_id * 9;
                     if (club_count_2 < 4) {
@@ -5133,7 +5133,7 @@ void NationalTeams::call_up_replacement(Nation *nation, s8 squad_type, s8 positi
                 rules = player_regen;
                 if (rules == 0 || rules->get_retirement_flags(candidate) == 0 || (s8)squad_type == 0) {
                     other_team = (s32)candidate->national_job_nation;
-                    if ((other_team == 0 || *(s32 *)(other_team + 83) == (s32)nation) && (candidate->nation == nation || other_team == 0 && candidate->international_caps == 0 && (s8)(((PersonContractIndex *)person_contract_index)[candidate->id].field_c & 2) == 0 && candidate->second_nation == nation) && discipline_manager->check_player_suspended(candidate, &competitions[FIFA_WORLD_CUP], 1, 0) == 0 && (s8)(get_player_position_mask(candidate->player) & positions & 127) != 0) {
+                    if ((other_team == 0 || *(s32 *)(other_team + 83) == (s32)nation) && (candidate->nation == nation || other_team == 0 && candidate->international_caps == 0 && (s8)(((PersonContractIndex *)person_contract_index)[candidate->id].fitness_and_cap_flags & 2) == 0 && candidate->second_nation == nation) && discipline_manager->check_player_suspended(candidate, &competitions[FIFA_WORLD_CUP], 1, 0) == 0 && (s8)(get_player_position_mask(candidate->player) & positions & 127) != 0) {
                         current_team = (s32)candidate->national_job_nation;
                         if (current_team != 0) {
                             if (candidate->national_job == 11) {

@@ -605,50 +605,50 @@ void draw_training_screen()
     format_text(text_buffer, filter_label);
     area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, *(s32 *)whole_frame, 780, *(s32 *)whole_frame + 20, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, all_positions_label);
-    if (((Bits0_1 *)&training_schedule->field_d)->field != 0) {
+    if (((Bits0_1 *)&training_schedule->side_flags)->field != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 1, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 1, area);
     }
     format_text(text_buffer, goalkeepers_label);
-    if ((s8)(training_schedule->field_d & 2) != 0) {
+    if ((s8)(training_schedule->side_flags & 2) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 2, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 2, area);
     }
     format_text(text_buffer, defenders_label);
-    if ((s8)(training_schedule->field_d & 4) != 0) {
+    if ((s8)(training_schedule->side_flags & 4) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 4, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 4, area);
     }
     format_text(text_buffer, midfielders_label);
-    if ((s8)(training_schedule->field_d & 8) != 0) {
+    if ((s8)(training_schedule->side_flags & 8) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 8, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 8, area);
     }
     format_text(text_buffer, attackers_label);
-    if ((s8)(training_schedule->field_d & 16) != 0) {
+    if ((s8)(training_schedule->side_flags & 16) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 16, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 16, area);
     }
     ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area);
     format_text(text_buffer, all_sides_label);
-    if ((s8)(training_schedule->field_d & 32) != 0) {
+    if ((s8)(training_schedule->side_flags & 32) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 32, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 32, area);
     }
     format_text(text_buffer, left_sided_label);
-    if ((s8)(training_schedule->field_d & 64) != 0) {
+    if ((s8)(training_schedule->side_flags & 64) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 64, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 64, area);
     }
     format_text(text_buffer, central_label);
-    if ((s8)(training_schedule->field_d & 128) != 0) {
+    if ((s8)(training_schedule->side_flags & 128) != 0) {
         ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 128, area);
     } else {
         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 17, 128, area);

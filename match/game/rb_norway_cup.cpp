@@ -102,21 +102,21 @@ s32 RbNorwayCup::is_holland_near_ban(s32 record, s32 out_count, s32 out_extra, s
 }
 
 // fn_007e1150 exact
-RbArgentina *RbArgentina::construct_norway_league_rules(u32 input)
+NationRuleBook *NationRuleBook::construct_norway_league_rules(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     self->construct_rule_book(input);
-    self->field_0 = construct_norway_league_rules_text_1;
-    self->field_4 = 0;
-    self->field_5 = 0x15;
+    self->book_name = construct_norway_league_rules_text_1;
+    self->scope_kind = 0;
+    self->rule_book_id = 0x15;
     self->field_6 = 0xa;
     u32 first = NORWAY;
     self->nation_id = first;
     u32 second = EUROPE;
     self->continent_id = second;
-    self->field_1f = 0x15;
-    self->field_20 = 0x16;
-    self->field_21 = 1;
+    self->domestic_book_id = 0x15;
+    self->second_book_id = 0x16;
+    self->continental_book_id = 1;
     self->field_22 = 0;
     return self;
 }

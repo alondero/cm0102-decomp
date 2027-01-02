@@ -531,7 +531,7 @@ void Injury::update_injuries_daily()
                     }
                     condition_offset = index * 31;
                     transfer_rules = (TransferRules *)((s32)this->player_conditions + condition_offset);
-                    if (transfer_rules->field_e == -1) {
+                    if (transfer_rules->continent == -1) {
                         if (transfer_rules->area_kind > -1) {
                             condition_entry = (s8 *)((s32)this->player_conditions + condition_offset);
                             if (!(random_below(100) <= person->player->injury_proneness * 10 + condition_entry[30] * 2 + condition_entry[19] * 2 - 30)) {
@@ -776,10 +776,10 @@ void Injury::reset_player_fitness(s32 index)
     entry->jadedness = 0;
     entry->injury_index = -1;
     entry->recurring_type = -1;
-    entry->field_14 = (Club *)-1;
-    entry->field_18 = (Club *)-1;
+    entry->injury_history_first_offset = (Club *)-1;
+    entry->injury_history_last_offset = (Club *)-1;
     entry->field_1d = -1;
-    ((PersonContractIndex *)person_contract_index)[index].field_c = ((PersonContractIndex *)person_contract_index)[index].field_c & 254;
+    ((PersonContractIndex *)person_contract_index)[index].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[index].fitness_and_cap_flags & 254;
 }
 
 // fn_0062c080 plays alone
@@ -848,7 +848,7 @@ void Injury::apply_match_fatigue(MatchFixture *match, char *team_data)
                     fatigue_amount = condition_loss_then_minutes / 100;
                     *(s16 *)&condition_loss_then_minutes = minutes_played;
                     fatigue_amount += condition_loss_then_minutes;
-                    if (match->field_40 == 0) {
+                    if (match->home_is_first_team == 0) {
                         fatigue_amount = (s16)fatigue_amount / 2;
                     } else if (*(s8 *)&player->age > random_below(3) + 33) {
                         fatigue_amount = (s32)((double)(s16)fatigue_amount * 1.25);
@@ -968,12 +968,12 @@ u8 Injury::get_injury_state(Person *player)
             if (this->player_conditions[player->id].injury_index != -1) {
                 u8 text[8];
                 Fixture *injury_record = (Fixture *)(this->player_conditions[player->id].injury_index * 48 + (s32)this->injury_records);
-                ((T *)&game_date)->get_span_between_dates((u32)text, (s32)injury_record->away_club, (s32)injury_record->field_24);
+                ((T *)&game_date)->get_span_between_dates((u32)text, (s32)injury_record->away_club, (s32)injury_record->day_away_club);
                 s32 day_number = (u16)*(s32 *)&text[2] * 365 + *(s16 *)text;
-                if (day_number < injury_record->field_2a) {
+                if (day_number < injury_record->match_day) {
                     return 2;
                 }
-                s8 result = day_number < injury_record->field_28;
+                s8 result = day_number < injury_record->match_year;
                 return result;
             }
         }
@@ -1470,8 +1470,8 @@ void Injury::create_injury_records()
             allocate_2->condition = 0x2710;
             allocate_2->recurring_type = -1;
             allocate_2->injury_index = -1;
-            allocate_2->field_14 = (Club *)-1;
-            allocate_2->field_18 = (Club *)-1;
+            allocate_2->injury_history_first_offset = (Club *)-1;
+            allocate_2->injury_history_last_offset = (Club *)-1;
             allocate_2->field_1d = -1;
             allocate_2->field_1e = 50;
             if (person->player != player) {
@@ -1802,11 +1802,11 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
             duration_days = total_days;
             *(s32 *)frame.text = (u16)total_days;
             for (j = 0; j < duration_days; j++) {
-                if (((PersonContractIndex *)person_contract_index)[player->id].field_a >= 100) {
+                if (((PersonContractIndex *)person_contract_index)[player->id].unsettled_level >= 100) {
                     break;
                 }
                 if (random_below(player->player->natural_fitness * 5 + 12) == 0) {
-                    ((PersonContractIndex *)person_contract_index)[player->id].field_a += 1;
+                    ((PersonContractIndex *)person_contract_index)[player->id].unsettled_level += 1;
                 }
             }
             if (is_starting == 0) {
@@ -2262,14 +2262,14 @@ void Injury::process_injury_returns()
             if (ending_record <= (u32)((s32)this->return_records + this->return_count * 22 - 22)) {
                 ending_period_address = ending_record + 8;
                 while (1) {
-                    value_7 = ((ClubScreens2 *)ending_period_address)->field_0;
-                    value_9 = ((ClubScreens2 *)ending_period_address)->field_4;
+                    value_7 = ((ClubScreens2 *)ending_period_address)->view_flags;
+                    value_9 = ((ClubScreens2 *)ending_period_address)->column_flags;
                     *(s32 *)(u8 (*)[8])(s32)&date_buffer[8] = value_7;
                     *(s32 *)((u8 *)(u8 (*)[8])(s32)&date_buffer[8] + 4) = value_9;
                     value_8 = *(u16 *)((u8 *)(u8 (*)[8])(s32)&date_buffer[8] + 2);
                     if (value_8 <= ending_today_year && (value_8 < ending_today_year || (s16)value_7 <= (s16)ending_today_word)) {
-                        record_end_word = ((ClubScreens2 *)ending_period_address)->field_0;
-                        record_end_second_word = ((ClubScreens2 *)ending_period_address)->field_4;
+                        record_end_word = ((ClubScreens2 *)ending_period_address)->view_flags;
+                        record_end_second_word = ((ClubScreens2 *)ending_period_address)->column_flags;
                         *(s32 *)&o_frame_28_plain = record_end_word;
                         record_end_year = *(u16 *)((u8 *)&o_frame_28_plain + 2);
                         if (record_end_year >= ending_today_year && (record_end_year > ending_today_year || (s16)record_end_word >= (s16)ending_today_word)) {
@@ -2452,7 +2452,7 @@ void Injury::clear_player_injury(Person *player, s32 send_news)
         if (injury_index_2 != -1) {
             record = (char *)(injury_index_2 * 48 + (s32)this->injury_records);
             if (*record != 81) {
-                ((FileLlist *)this->history_list)->append_file_record((s32)&this->player_conditions[person_id].field_14, (s32)&this->player_conditions[person_id].field_18, record);
+                ((FileLlist *)this->history_list)->append_file_record((s32)&this->player_conditions[person_id].injury_history_first_offset, (s32)&this->player_conditions[person_id].injury_history_last_offset, record);
             }
             if (send_news != 0) {
                 club = player->club;
@@ -2659,7 +2659,7 @@ char *Injury::get_injury_history(Person *player)
     if (history_list == 0) {
         return 0;
     }
-    return history_list->read_file_records(this->player_conditions[player->id].field_14, this->player_conditions[player->id].field_18);
+    return history_list->read_file_records(this->player_conditions[player->id].injury_history_first_offset, this->player_conditions[player->id].injury_history_last_offset);
 }
 
 // fn_0062ece0 exact
@@ -3421,12 +3421,12 @@ u32 Injury::describe_time_out(Person *player, char *out, s32 size, s8 use_longer
             *out = 0;
         } else {
             Fixture *injury_record = (Fixture *)(injury_slot * 48 + (s32)this->injury_records);
-            Date date = ((T *)&game_date)->get_span_between_dates((s32)injury_record->away_club, (s32)injury_record->field_24);
+            Date date = ((T *)&game_date)->get_span_between_dates((s32)injury_record->away_club, (s32)injury_record->day_away_club);
             s32 day_number = (u16)*(s32 *)&date.year * 365 + date.day;
             if (use_longer == 0) {
-                end_day = injury_record->field_2a;
+                end_day = injury_record->match_day;
             } else {
-                end_day = injury_record->field_28;
+                end_day = injury_record->match_year;
             }
             result = format_time_length(end_day - day_number, out, size, form);
         }
@@ -3577,7 +3577,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                     value_2 = 1;
                     outcome_code = 0;
                 } else {
-                    if ((contract->field_45 & 0x20000) != 0) {
+                    if ((contract->complaint_flags & 0x20000) != 0) {
                         first_complaint_roll = random_below(player->professionalism);
                         complaint_cleared = 0;
                         if (first_complaint_roll > random_below(25)) {
@@ -3777,7 +3777,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
                         }
                     }
                 }
-                ((PersonContractIndex *)person_contract_index)[player->id].field_c = ((PersonContractIndex *)person_contract_index)[player->id].field_c & 254;
+                ((PersonContractIndex *)person_contract_index)[player->id].fitness_and_cap_flags = ((PersonContractIndex *)person_contract_index)[player->id].fitness_and_cap_flags & 254;
             }
         }
         go_on_6:;
@@ -4054,5 +4054,5 @@ u32 T::free_injury_history(Person *player)
         do_nothing_at_all();
         exit_program(-1);
     }
-    return ((T *)((Injury *)this)->history_list)->reset_file_record_index((s32)&((Injury *)this)->player_conditions[player->id].field_14, (s32)&((Injury *)this)->player_conditions[player->id].field_18);
+    return ((T *)((Injury *)this)->history_list)->reset_file_record_index((s32)&((Injury *)this)->player_conditions[player->id].injury_history_first_offset, (s32)&((Injury *)this)->player_conditions[player->id].injury_history_last_offset);
 }

@@ -6,7 +6,7 @@
 s16 Formation::measure_text_width(s32 font_size, s32 style, s32 value)
 {
     Discipline *glyph;
-    if (*(s32 *)this->field_0 == 0) {
+    if (*(s32 *)this->font_cache == 0) {
         return 0;
     }
     update_text_style(font_size, style);
@@ -112,7 +112,7 @@ void T::update_text_style(s16 style, u8 scale)
     s32 result_2;
     s32 callbacks;
     s8 value_4;
-    value_3 = self->field_0;
+    value_3 = self->font_cache;
     callbacks = 0;
     value_4 = style;
     value_2 = style;
@@ -176,7 +176,7 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
     char *plain_bitmap;
     char *output_pixel;
     char *old_bitmap;
-    GlyphCache *table = (GlyphCache *)this->field_0;
+    GlyphCache *table = (GlyphCache *)this->font_cache;
     s32 cached_count = table->glyph_count;
     s16 search_index = 0;
     if (cached_count > 0) {
@@ -234,10 +234,10 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
         glyph->field_4 = table->face->field_a4;
         glyph->field_8 = table->face->field_ce + 4;
         glyph->field_c = table->face->field_d6 + 4;
-        glyph->field_10 = table->face->field_d2 + 4;
+        glyph->bitmap_height = table->face->field_d2 + 4;
         s32 value_9 = table->face->field_94;
         glyph->style_flags = flags;
-        s32 bitmap_size = glyph->field_10 * glyph->field_c;
+        s32 bitmap_size = glyph->bitmap_height * glyph->field_c;
         glyph->field_18 = value_9;
         glyph->font_id = font;
         glyph->char_code = char_code;
@@ -245,7 +245,7 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
         glyph->bitmap = (s32)output_pixel;
         s16 pixel_row = 0;
         glyph_words = (s32 *)glyph;
-        if (glyph->field_10 > 0) {
+        if (glyph->bitmap_height > 0) {
             do {
                 s32 bitmap_width = glyph_words[2];
                 s16 pixel_column = 0;
@@ -309,8 +309,8 @@ Discipline *Formation::get_glyph_record(s32 flags, s32 font, s16 char_code)
         glyph->field_4 = table->face->field_a4;
         glyph->field_8 = table->face->field_ce;
         glyph->field_c = table->face->field_d6;
-        glyph->field_10 = table->face->field_d2;
-        s32 plain_bitmap_size = glyph->field_10 * glyph->field_c;
+        glyph->bitmap_height = table->face->field_d2;
+        s32 plain_bitmap_size = glyph->bitmap_height * glyph->field_c;
         s32 value_20 = table->face->field_94;
         glyph->style_flags = flags;
         glyph->field_18 = value_20;
@@ -541,10 +541,10 @@ u32 load_font_list()
 u32 Formation::swap_header_words()
 {
     Formation *self = this;
-    self->field_0 = ((u32)self->field_0 & 0xff0000 | (u32)self->field_0 >> 16) >> 8 | ((u32)self->field_0 * 0x10000 | (u32)self->field_0 & 0xff00) * 256;
-    self->field_4 = (self->field_4 & 0xff0000 | self->field_4 >> 16) >> 8 | (self->field_4 * 0x10000 | self->field_4 & 0xff00) * 256;
-    self->field_8 = (self->field_8 & 0xff0000 | self->field_8 >> 16) >> 8 | (self->field_8 * 0x10000 | self->field_8 & 0xff00) * 256;
-    self->field_c = (self->field_c & 0xff0000 | self->field_c >> 16) >> 8 | (self->field_c * 0x10000 | self->field_c & 0xff00) * 256;
+    self->font_cache = ((u32)self->font_cache & 0xff0000 | (u32)self->font_cache >> 16) >> 8 | ((u32)self->font_cache * 0x10000 | (u32)self->font_cache & 0xff00) * 256;
+    self->table_checksum = (self->table_checksum & 0xff0000 | self->table_checksum >> 16) >> 8 | (self->table_checksum * 0x10000 | self->table_checksum & 0xff00) * 256;
+    self->table_offset = (self->table_offset & 0xff0000 | self->table_offset >> 16) >> 8 | (self->table_offset * 0x10000 | self->table_offset & 0xff00) * 256;
+    self->table_length = (self->table_length & 0xff0000 | self->table_length >> 16) >> 8 | (self->table_length * 0x10000 | self->table_length & 0xff00) * 256;
     return 1;
 }
 
@@ -647,7 +647,7 @@ Formation *Formation::reset_formation()
     *pointer = 0x15552221;
     pointer[1] = 10;
     memcpy(pointer + 2, pointer, 80);
-    this->field_5b4 = 0x12121212;
+    this->slot_flags = 0x12121212;
     this->field_5b8 = 0x12121212;
     this->field_5bc = 0x1212;
     this->field_5be = 18;
@@ -675,9 +675,9 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
         return this;
     }
     if (side == 0) {
-        club_index = match->field_4;
+        club_index = match->fixture_type;
     } else {
-        club_index = match->field_0;
+        club_index = match->source_fixture;
     }
     format_text((char *)this, load_formation_for_side_text_1, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name_gender, clubs[(s32)club_index].short_name);
     PlayerRatingTally *text_pos = (PlayerRatingTally *)&this->slot_positions[11];
@@ -700,7 +700,7 @@ Formation *Formation::load_formation_for_side(Fixture *match, s8 side)
     *pointer = 0x15552221;
     pointer[1] = 10;
     memcpy(pointer + 2, pointer, 80);
-    this->field_5b4 = 0x12121212;
+    this->slot_flags = 0x12121212;
     this->field_5b8 = 0x12121212;
     this->field_5bc = 0x1212;
     this->field_5be = 18;
@@ -1993,7 +1993,7 @@ u32 Formation::reset_slot_people()
 {
     Formation *self = this;
     for (s16 i = 0; i < 11u; ++i) {
-        u32 address = (s32)&self->field_5b4 + i;
+        u32 address = (s32)&self->slot_flags + i;
         u8 slot_flags = *(u8 *)address;
         if ((slot_flags & 4u) != 0 && (slot_flags & 8u) != 0) {
             *(u8 *)address = 2;
@@ -2342,7 +2342,7 @@ s32 T::load_formation(s32 path, s32 quiet, s32 offset)
             swap_bytes_in_qwords((s64 *)(self + 1), 11);
         }
     }
-    if (read_file((s32)&self->field_5b4, 11, 1, file) != 1) {
+    if (read_file((s32)&self->slot_flags, 11, 1, file) != 1) {
         if (quiet == 0) {
             char message[200];
             print_to_text(message, load_formation_text_18, path);
@@ -2575,7 +2575,7 @@ u32 Formation::save_formation(char *path, s32 quiet, s32 encoded)
                                     }
                                     REPORT_ERROR(formation_source, 2687);
                                 }
-                                if (write_file((s32)&this->field_5b4, 11, 1, file_handle) != 1 && quiet == 0) {
+                                if (write_file((s32)&this->slot_flags, 11, 1, file_handle) != 1 && quiet == 0) {
                                     {
                                         char out_12[200];
                                         print_to_text(out_12, save_formation_text_12, path);

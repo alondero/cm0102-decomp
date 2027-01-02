@@ -133,12 +133,12 @@ DutchAmstelCupObject::DutchAmstelCupObject(u32 year, u32 competition)
     self->year = (u16)year;
     self->competition = (Competition *)competition;
     self->entry_list = 0;
-    self->field_4a = 3;
-    self->field_49 = 7;
-    self->field_50 = 0x0f;
-    self->field_51 = 0x0c;
+    self->substitutes_allowed = 3;
+    self->substitutes_named = 7;
+    self->rule_book_index = 0x0f;
+    self->importance_rating = 0x0c;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 0x28;
+        self->table_rule_flags = 0x28;
         self->group_index = -1;
         self->current_stage = (Club *)0xffffffffu;
         self->stage = (char *)0x14;
@@ -502,23 +502,23 @@ u32 HolCup::set_competition_rules()
     League *base;
     u32 (__fastcall *slot)(void *, u32, void *, void *, u32);
     base = (League *)self;
-    base->field_c4 = 4;
+    base->fixture_priority = 4;
     base->sort_rules = 4;
-    base->field_c8 = 0;
-    base->field_bf = 0;
-    base->field_c0 = 0;
-    base->field_c1 = 0;
-    base->field_c7 = 2;
-    base->field_be = 2;
+    base->fourth_tie_break = 0;
+    base->second_zone_places = 0;
+    base->lower_zone_places = 0;
+    base->relegation_places = 0;
+    base->third_tie_break = 2;
+    base->top_zone_places = 2;
     base->higher_division_id = -1;
     base->lower_division_id = -1;
     base->times_played = 1;
     base->points_for_win = 3;
     base->points_for_draw = 1;
-    base->field_c6 = 1;
-    base->field_42 = 1;
+    base->second_tie_break = 1;
+    base->team_label_kind = 1;
     base->prize_pool = (char *)800000;
-    Block42 *vtable = base->vtable;
+    VirtualTable *vtable = base->vtable;
     slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->field_3c;
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&base->round_count, (void *)&base->competition_name_id, 0);
     base->fixture_list = result;
@@ -569,7 +569,7 @@ void League::reset_for_next_season()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -692,7 +692,7 @@ s32 League::create_qualifying_group_hol_cup(s32 group)
             entry_offset += 4;
         } while (count_2 < (s16)team_count);
     }
-    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, team_count, teams, 1, (s32)this->competition, buffer, value_2, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&options, this->year, group, value_3, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, team_count, teams, 1, (s32)this->competition, buffer, value_2, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&options, this->year, group, value_3, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     free_memory(teams);
     free_memory(buffer);
     child_stage = (League *)((s32 *)this->child_stages)[group];
@@ -973,11 +973,11 @@ s32 HolCup::reward_club_for_fate(Club *club, s8 fate, s8 stage_index, s32 value,
     } else {
         if (stage_index == 19) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 5));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 5));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 76))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 5));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 76))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 5));
                 return 0;
             }
             if (fate == 1) {

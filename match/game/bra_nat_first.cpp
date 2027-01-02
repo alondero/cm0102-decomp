@@ -62,9 +62,9 @@ BrazilianFirstDivisionObject::BrazilianFirstDivisionObject(s16 year, s32 competi
     CompStats *new_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 6;
+    self->rule_book_index = 6;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 10;
+        self->importance_rating = 10;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)1;
@@ -183,8 +183,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -421,7 +421,7 @@ u32 BraNatFirst::set_league_rules()
     ((League *)base)->lower_division_id = BRAZILIAN_NATIONAL_SECOND_DIVISION;
     base[0x4a] = 3;
     vtable = (u8 *)((League *)base)->vtable;
-    ((League *)base)->field_d9 = 8;
+    ((League *)base)->table_rule_flags = 8;
     base[0x52] = 2;
     base[0x49] = 7;
     ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
@@ -441,7 +441,7 @@ void League::start_new_season_bra_nat_first()
     char unused_2[256];
     CompStats *stats;
     char *schedule;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     pick_national_qualifiers();
     promote_lower_clubs();

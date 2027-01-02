@@ -79,7 +79,7 @@ SwedishFirstDivisionObject::SwedishFirstDivisionObject(s16 year, s32 competition
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 28;
+    self->rule_book_index = 28;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -198,8 +198,8 @@ fn_0088e820::~fn_0088e820()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -306,21 +306,21 @@ ScheduledRound2 *SweFirst::get_round_schedule(s8 stage, s32 round_count, s32 nam
         set_round_day((s32)playoff_round, 0, 9, 10, 0, 0, this->year);
         set_round_dates_with_time((s32)playoff_round, 0, 15, 10, 0, 6, 1, this->year, 0);
         playoff_round->team_count = 2;
-        playoff_round->field_1c = 2;
-        playoff_round->field_21 = 2;
-        playoff_round->field_7 = 160;
-        playoff_round->field_9 = 0;
-        playoff_round->field_b = 0;
-        playoff_round->field_d = 0;
-        playoff_round->field_17 = 5;
+        playoff_round->new_entrant_count = 2;
+        playoff_round->legs_per_tie = 2;
+        playoff_round->round_name_id = 160;
+        playoff_round->fixture_round_number = 0;
+        playoff_round->draw_rule_flags = 0;
+        playoff_round->first_match_rule_flags = 0;
+        playoff_round->fixture_priority = 5;
         playoff_round->tie_count = 1;
         playoff_round->match_rule_flags = 3;
-        playoff_round->field_1e = 0;
-        playoff_round->field_20 = 0;
-        playoff_round->field_22 = 7;
-        playoff_round->field_5c = 0;
-        playoff_round->field_60 = 0;
-        playoff_round->field_64 = 0;
+        playoff_round->first_new_entrant = 0;
+        playoff_round->max_replays = 0;
+        playoff_round->replay_delay_days = 7;
+        playoff_round->match_prize_money = 0;
+        playoff_round->winner_prize_money = 0;
+        playoff_round->loser_prize_money = 0;
         return playoff_round;
     }
     return 0;
@@ -374,7 +374,7 @@ u32 SweFirst::set_up_rules()
     p[0xc2] = 3;
     p[0xc3] = 1;
     p[0xc4] = 2;
-    ((League *)p)->field_ab = 0;
+    ((League *)p)->match_rule_flags = 0;
     ((League *)p)->field_db = 0;
     p[0x42] = 1;
     p[0xc5] = 1;
@@ -415,7 +415,7 @@ void League::start_new_season_swe_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

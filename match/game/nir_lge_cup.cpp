@@ -154,12 +154,12 @@ NorthernIrishLeagueCupObject::NorthernIrishLeagueCupObject(s16 year, s32 competi
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_4a = 3;
-    self->field_49 = 5;
-    self->field_50 = 36;
-    self->field_51 = 12;
+    self->substitutes_allowed = 3;
+    self->substitutes_named = 5;
+    self->rule_book_index = 36;
+    self->importance_rating = 12;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)4;
@@ -471,23 +471,23 @@ u32 NirLgeCup::set_up_rules()
     League *base;
     u32 (__fastcall *slot)(void *, u32, void *, void *, u32);
     base = (League *)self;
-    base->field_c4 = 4;
-    base->field_c7 = 4;
-    base->field_c8 = 0;
-    base->field_bf = 0;
-    base->field_c0 = 0;
-    base->field_c1 = 0;
-    base->field_c6 = 2;
-    base->field_be = 2;
+    base->fixture_priority = 4;
+    base->third_tie_break = 4;
+    base->fourth_tie_break = 0;
+    base->second_zone_places = 0;
+    base->lower_zone_places = 0;
+    base->relegation_places = 0;
+    base->second_tie_break = 2;
+    base->top_zone_places = 2;
     base->higher_division_id = -1;
     base->lower_division_id = -1;
     base->times_played = 1;
     base->points_for_win = 3;
     base->points_for_draw = 1;
     base->sort_rules = 1;
-    base->field_42 = 1;
+    base->team_label_kind = 1;
     base->prize_pool = (char *)100000;
-    Block42 *vtable = base->vtable;
+    VirtualTable *vtable = base->vtable;
     slot = (u32 (__fastcall *)(void *, u32, void *, void *, u32))vtable->field_3c;
     LeagueFixtureDate *result = (LeagueFixtureDate *)((V3c_0 *)self)->call(0xffffffffu, (void *)&base->round_count, (void *)&base->competition_name_id, 0);
     base->fixture_list = result;
@@ -506,7 +506,7 @@ void League::start_new_season_nir_lge_cup()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -610,7 +610,7 @@ u32 League::create_group_nir_lge_cup(s32 group)
                 break;
             }
         }
-        ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, 5, group_teams, 1, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&group_flags, this->year, group, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+        ((s32 *)this->child_stages)[group] = (s32)new LeagueStageObject((s32)this, 5, group_teams, 1, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&group_flags, this->year, group, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
         free_memory(group_teams);
         free_memory(rounds);
         group_league = (League *)((s32 *)this->child_stages)[group];
@@ -774,11 +774,11 @@ s32 NirLgeCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value
     } else {
         if (stage_index == 3) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 3));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 3));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 12))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 3));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 12))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 3));
                 return 0;
             }
             if (fate == 1) {

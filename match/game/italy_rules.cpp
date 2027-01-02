@@ -60,7 +60,7 @@ void ArgentinaRules::record_award_winner_italy_rules(TeamAward *award)
 {
     Finance *windows;
     windows = (Finance *)this->windows;
-    if ((s32)award == windows->field_0 || (s32)award == (s32)windows->field_28 || (s32)award == (s32)windows->field_3c || (s32)award == (s32)windows->field_50 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && ((s32)award == (s32)windows->field_64 || (s32)award == (s32)windows->field_78 || award == windows->field_8c)) {
+    if ((s32)award == windows->club_finance_records || (s32)award == (s32)windows->placed_club_11 || (s32)award == (s32)windows->placed_club_16 || (s32)award == (s32)windows->placed_club_21 || (s8)(*(s8 *)(this->field_e + 284) & 4) != 0 && ((s32)award == (s32)windows->placed_club_26 || (s32)award == (s32)windows->placed_club_31 || award == windows->field_8c)) {
         pick_team_of_week(award->division->id, award);
     }
 }
@@ -157,7 +157,7 @@ s32 ItalyRules::can_sign_player(Club *buyer, Person *person, Club *seller, Date 
             return can_register_signing(buyer, person, seller, date, reason_out);
         }
         if (is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 24)) != 0) {
-            if (seller != 0 && (contract_manager_2->find_contract(person) == 0 || contract_manager_2->find_contract(person)->field_49 == 0)) {
+            if (seller != 0 && (contract_manager_2->find_contract(person) == 0 || contract_manager_2->find_contract(person)->wants_to_leave_confirmed == 0)) {
                 if (reason_out != 0) {
                     *(s16 *)reason_out = 9;
                 }
@@ -177,7 +177,7 @@ u32 ItalyRules::can_complete_transfer(ContractOffer *deal, Club *club, Date *dat
 {
     Date *date;
     s32 date_ptr;
-    if (club == &clubs[(s32)deal->field_8]) {
+    if (club == &clubs[(s32)deal->buying_club_id]) {
         date = date_arg;
         if (is_window_open(date, (u32)&date_arg) != 0) {
             if (is_date_in_window(date, this->transfer_windows) == 0 && is_date_in_window(date, (Block223 *)((s32)this->transfer_windows + 12)) == 0) {

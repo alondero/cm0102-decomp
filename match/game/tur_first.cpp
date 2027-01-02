@@ -62,7 +62,7 @@ TurkishPremierDivisionObject::TurkishPremierDivisionObject(s16 year, s32 competi
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 37;
+    self->rule_book_index = 37;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -383,7 +383,7 @@ u32 League::set_up_teams()
         return 0;
     }
     this->prize_pool = 0;
-    this->field_e1 = 2;
+    this->prize_payout_mode = 2;
     pay_each_club(0xf4240, 0);
     return 1;
 }
@@ -401,7 +401,7 @@ u32 TurFirst::set_up_rules()
     s[0xc2] = 3;
     s[0xc3] = 1;
     s[0xc4] = 2;
-    ((League *)s)->field_ab = 0;
+    ((League *)s)->match_rule_flags = 0;
     ((League *)s)->field_db = 0;
     s[0x42] = 1;
     s[0xc5] = 4;
@@ -433,7 +433,7 @@ void League::start_new_season_tur_first()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     move_reserve_league_clubs();
     split_clubs_into_groups();

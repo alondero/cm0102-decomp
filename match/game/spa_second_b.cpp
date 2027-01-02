@@ -64,7 +64,7 @@ SpanishSecondBObject::SpanishSecondBObject(s16 year, s32 competition)
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 26;
+    self->rule_book_index = 26;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -187,8 +187,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -343,14 +343,14 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
         }
         set_round_day((s32)cup_rounds, 0, 15, 4, 1, 0, this->year);
         set_round_dates_with_time((s32)cup_rounds, 0, 21, 4, 1, 6, 1, this->year, 0);
-        cup_rounds->field_7 = 0;
-        cup_rounds->field_9 = 0;
-        cup_rounds->field_b = 0;
-        cup_rounds->field_d = 0;
-        cup_rounds->field_17 = 5;
+        cup_rounds->round_name_id = 0;
+        cup_rounds->fixture_round_number = 0;
+        cup_rounds->draw_rule_flags = 0;
+        cup_rounds->first_match_rule_flags = 0;
+        cup_rounds->fixture_priority = 5;
         cup_rounds->team_count = 4;
         cup_rounds->tie_count = 2;
-        cup_rounds->field_1c = 4;
+        cup_rounds->new_entrant_count = 4;
     } else {
         if (stage == 8) {
             value = 0;
@@ -367,26 +367,26 @@ ScheduledRound2 *SpaSecondB::get_round_schedule(s8 stage, s32 round_count, Sched
             }
             set_round_day((s32)cup_rounds, 0, 29, 4, 1, 0, this->year);
             set_round_dates_with_time((s32)cup_rounds, 0, 4, 5, 1, 6, 1, this->year, 0);
-            cup_rounds->field_7 = 0;
-            cup_rounds->field_9 = 0;
-            cup_rounds->field_b = 0;
-            cup_rounds->field_d = 0;
-            cup_rounds->field_17 = 5;
+            cup_rounds->round_name_id = 0;
+            cup_rounds->fixture_round_number = 0;
+            cup_rounds->draw_rule_flags = 0;
+            cup_rounds->first_match_rule_flags = 0;
+            cup_rounds->fixture_priority = 5;
             cup_rounds->team_count = 2;
             cup_rounds->tie_count = 1;
-            cup_rounds->field_1c = 2;
+            cup_rounds->new_entrant_count = 2;
         } else {
             return 0;
         }
     }
     cup_rounds->match_rule_flags = 3;
-    cup_rounds->field_1e = value;
-    cup_rounds->field_20 = value;
-    cup_rounds->field_21 = 2;
-    cup_rounds->field_22 = 7;
-    cup_rounds->field_5c = value;
-    cup_rounds->field_60 = value;
-    cup_rounds->field_64 = value;
+    cup_rounds->first_new_entrant = value;
+    cup_rounds->max_replays = value;
+    cup_rounds->legs_per_tie = 2;
+    cup_rounds->replay_delay_days = 7;
+    cup_rounds->match_prize_money = value;
+    cup_rounds->winner_prize_money = value;
+    cup_rounds->loser_prize_money = value;
     return cup_rounds;
     return 0;
 }
@@ -468,7 +468,7 @@ u32 SpaSecondB::set_up_rules()
     base[0x4a] = 3;
     vtable = (u8 *)((League *)base)->vtable;
     ((League *)base)->lower_division_id = 0xffffffffu;
-    ((League *)base)->field_d9 = 0x42;
+    ((League *)base)->table_rule_flags = 0x42;
     base[0x49] = 5;
     ((League *)base)->fixture_list = (LeagueFixtureDate *)((V3c_0 *)self)->call(-1, (void *)&((League *)base)->round_count, (void *)&((League *)base)->competition_name_id, 0);
     return 1;
@@ -485,7 +485,7 @@ void League::start_new_season_spa_second_b()
     char unused_2[256];
     CompStats *stats;
     char *rounds;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     rounds = (char *)this->fixture_list;
     if (rounds != 0) {
@@ -568,7 +568,7 @@ u32 League::build_group_stage(s32 group)
     Competition *division;
     s32 division_id;
     Competition *reserve_division;
-    s32 field_address = (s32)&this->field_be;
+    s32 field_address = (s32)&this->top_zone_places;
     s16 count = 0;
     *(s8 *)&group_flags = 0;
     *(s8 *)((u8 *)&group_flags + 1) = 4;
@@ -632,7 +632,7 @@ u32 League::build_group_stage(s32 group)
         }
         return result;
     }
-    League *league = (League *)new LeagueStageObject((s32)this, needed, club_list, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, field_address, this->year, group, value_2, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    League *league = (League *)new LeagueStageObject((s32)this, needed, club_list, 2, (s32)this->competition, rounds, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, field_address, this->year, group, value_2, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     s32 group_index = (s8)group;
     ((s32 *)this->child_stages)[group_index] = (s32)league;
     if (((s32 *)this->child_stages)[group_index] == 0) {

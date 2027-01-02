@@ -42,7 +42,7 @@ TransferRules *TransferRules::construct_discipline_record(u32 first, s32 second,
     self->create_transfer_rules(first, second, third, fourth, fifth);
     self->vtable = construct_discipline_record_text_1;
     self->rule_count = 0;
-    self->field_4 = 0;
+    self->transfer_windows = 0;
     self->field_15 = 1;
     return self;
 }
@@ -427,7 +427,7 @@ Tactics *Tactics::construct_tactics(char *file)
                                     REPORT_ERROR(tactics_source, 180);
                                 }
                                 capacity = club_count + 32;
-                                self->field_605 = capacity;
+                                self->club_tactics_count = capacity;
                                 allocate_2 = (char *)allocate(capacity * 145);
                                 value = 0;
                                 record = 0;
@@ -436,7 +436,7 @@ Tactics *Tactics::construct_tactics(char *file)
                                     REPORT_ERROR(tactics_source, 195);
                                     return self;
                                 }
-                                for (i = 0; i < self->field_605; i++) {
+                                for (i = 0; i < self->club_tactics_count; i++) {
                                     slot = record + (s32)self->club_tactics;
                                     memset((s32 *)slot, 0, 145);
                                     row = slot + 2;
@@ -453,17 +453,17 @@ Tactics *Tactics::construct_tactics(char *file)
                                     pair[1] = -1;
                                 }
                                 total = self->user_formation_count + self->preset_formation_count;
-                                self->field_4 = total;
+                                self->formation_result_count = total;
                                 object = allocate_object(total * 40);
                                 byte_offset = 0;
                                 value = 0;
-                                self->field_0 = object;
+                                self->formation_results = object;
                                 if (object == 0) {
                                     REPORT_ERROR(tactics_source, 226);
                                     return self;
                                 }
-                                for (j = 0; j < self->field_4; j = j + 1, byte_offset = byte_offset + 40) {
-                                    item = byte_offset + (s32)self->field_0;
+                                for (j = 0; j < self->formation_result_count; j = j + 1, byte_offset = byte_offset + 40) {
+                                    item = byte_offset + (s32)self->formation_results;
                                     memset((s32 *)item, 0, 40);
                                     *(s16 *)item = j;
                                 }
@@ -520,13 +520,13 @@ void Tactics::free_all_tactics()
     if (club_data != 0) {
         free_memory((s32)club_data);
         self->club_tactics = 0;
-        self->field_605 = 0;
+        self->club_tactics_count = 0;
     }
-    records = self->field_0;
+    records = self->formation_results;
     if (records != 0) {
         delete_object((s32)records);
-        self->field_0 = 0;
-        self->field_4 = 0;
+        self->formation_results = 0;
+        self->formation_result_count = 0;
     }
 }
 
@@ -559,7 +559,7 @@ u32 Tactics::record_formation_results(MatchFixture *match)
                 if (club == 0) {
                     REPORT_ERROR(tactics_source, 522);
                 } else {
-                    FormationResults *record = (FormationResults *)((s32)this->field_0 + this->club_tactics[club->id].formation_index * 40);
+                    FormationResults *record = (FormationResults *)((s32)this->formation_results + this->club_tactics[club->id].formation_index * 40);
                     fill_match_record(match, club, (MatchRecordSummary *)&match_summary);
                     record->games_played += 1;
                     s8 goals_for = *(s8 *)((u8 *)&match_summary + 25);
@@ -952,7 +952,7 @@ u32 Tactics::clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup,
         return 0;
     }
     if (restore == 0) {
-        ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].field_0;
+        ManagerPerson *manager = (ManagerPerson *)page_managers[current_page].manager;
         if (manager != 0 && use_backup != 0) {
             s32 manager_index = person_count - manager->person_id - 1;
             if (manager_index >= 0 && manager_index < 16) {
@@ -988,7 +988,7 @@ u32 Tactics::clear_or_restore_selection(Club *club, s32 reserve, s32 use_backup,
         return 1;
     }
     if (use_backup != 0) {
-        s32 page_manager = page_managers[current_page].field_0;
+        s32 page_manager = page_managers[current_page].manager;
         if (page_manager != 0) {
             s32 manager_slot = person_count - *(s32 *)page_manager - 1;
             if (manager_slot >= 0 && manager_slot < 16) {
@@ -1037,7 +1037,7 @@ s32 Tactics::has_selection_backup(Club *club, u32 reserve)
     s32 w;
     if (self->selection_backup_count != 0u) {
         w = (s32)(s16)current_page;
-        base = page_managers[(u32)w].field_0;
+        base = page_managers[(u32)w].manager;
         if (base != 0u) {
             n = person_count;
             index = n - *(u32 *)base - 1u;
@@ -1654,7 +1654,7 @@ u32 Tactics::copy_club_record_in(Club *club, s32 record, s32 reserve)
     if (slot == -1) {
         return 0;
     }
-    if (slot >= this->field_605) {
+    if (slot >= this->club_tactics_count) {
         return 0;
     }
     memcpy((s32 *)&this->club_tactics[slot], (s32 *)record, 145);
@@ -1917,7 +1917,7 @@ s32 Tactics::load_tactics(char *path)
                     } while (user_index < *(s32 *)user_count_address);
                 }
             }
-            choice_count_address = (s32)&self->field_605;
+            choice_count_address = (s32)&self->club_tactics_count;
             if (read_buffered((char *)choice_count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
                 REPORT_ERROR(tactics_source, 2131);
                 close_buffered_file((u32)text);
@@ -1993,8 +1993,8 @@ s32 Tactics::load_tactics(char *path)
                             slot_bytes_left--;
                             *(s32 *)&text[4] += 1;
                         } while (slot_bytes_left != 0);
-                        choices_to_convert = self->field_605;
-                        choice_count_address = (s32)&self->field_605;
+                        choices_to_convert = self->club_tactics_count;
+                        choice_count_address = (s32)&self->club_tactics_count;
                         old_choice_index++;
                         old_field_address = old_record_start + 137;
                         *(s32 *)&text[4] = old_field_address;
@@ -2020,7 +2020,7 @@ s32 Tactics::load_tactics(char *path)
                     return result;
                 }
             }
-            entry_count_address = (s32)&self->field_4;
+            entry_count_address = (s32)&self->formation_result_count;
             if (read_buffered((char *)entry_count_address, 4, 1, (ZipArchive *)*(s32 *)text) != 1) {
                 REPORT_ERROR(tactics_source, 2205);
                 close_buffered_file((u32)text);
@@ -2028,7 +2028,7 @@ s32 Tactics::load_tactics(char *path)
                 return result;
             }
             entries = allocate_object(*(s32 *)entry_count_address * 40);
-            self->field_0 = entries;
+            self->formation_results = entries;
             if (entries == null_pointer) {
                 REPORT_ERROR(tactics_source, 2214);
                 close_buffered_file((u32)text);
@@ -2099,7 +2099,7 @@ s32 Tactics::load_tactics(char *path)
                                 }
                                 cleared_choice = (s32)&self->club_tactics[extra_choice_index];
                                 memset((s32 *)cleared_choice, 0, 145);
-                                choice_count_address = (s32)&self->field_605;
+                                choice_count_address = (s32)&self->club_tactics_count;
                                 memset((s32 *)(cleared_choice + 2), -1, 80);
                                 cleared_choice_tail = cleared_choice + 86;
                                 memset((s32 *)(cleared_choice + 94), -1, 40);
@@ -2170,7 +2170,7 @@ s32 Tactics::load_tactics(char *path)
                             }
                         }
                         j++;
-                    } while (j < self->field_605);
+                    } while (j < self->club_tactics_count);
                 }
                 close_buffered_file((u32)text);
                 result = 1;
@@ -2277,7 +2277,7 @@ u32 Tactics::save_tactics(char *path)
         close_buffered_file((u32)&output_file);
         return 0;
     }
-    s32 record_count = (s32)&this->field_605;
+    s32 record_count = (s32)&this->club_tactics_count;
     if (write_buffered((char *)record_count, 4, 1, output_file) != 1) {
         {
             char file_name_7[256];
@@ -2306,7 +2306,7 @@ u32 Tactics::save_tactics(char *path)
         close_buffered_file((u32)&output_file);
         return 0;
     }
-    s32 row_count = (s32)&this->field_4;
+    s32 row_count = (s32)&this->formation_result_count;
     if (write_buffered((char *)row_count, 4, 1, output_file) != 1) {
         {
             char file_name_9[256];
@@ -2321,7 +2321,7 @@ u32 Tactics::save_tactics(char *path)
         close_buffered_file((u32)&output_file);
         return 0;
     }
-    if (write_buffered(this->field_0, 40, *(s32 *)row_count, output_file) != *(s32 *)row_count) {
+    if (write_buffered(this->formation_results, 40, *(s32 *)row_count, output_file) != *(s32 *)row_count) {
         {
             char file_name_10[256];
             {

@@ -1040,7 +1040,7 @@ u32 FogOfWar::load_font_for_size(s32 size)
 }
 
 // fn_005b0d80 plays
-u32 Formation::draw_text_line(s32 bounds, Block42 *x_position, s32 y_position, s32 flags, s32 font_size, u32 colour, s32 text, s32 clip_fn)
+u32 Formation::draw_text_line(s32 bounds, VirtualTable *x_position, s32 y_position, s32 flags, s32 font_size, u32 colour, s32 text, s32 clip_fn)
 {
     Formation *self = this;
     s32 *font_data;
@@ -1067,7 +1067,7 @@ u32 Formation::draw_text_line(s32 bounds, Block42 *x_position, s32 y_position, s
     s16 face_pixel;
     u8 face_dest_green;
     u8 face_dest_red;
-    font_data = (s32 *)self->field_0;
+    font_data = (s32 *)self->font_cache;
     if (*font_data == 0) {
         return 0;
     }

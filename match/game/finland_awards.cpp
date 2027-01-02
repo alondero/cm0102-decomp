@@ -854,7 +854,7 @@ TeamAward *FinlandAwards2::create_finland_awards(char *file_name_2)
     s32 index = 0;
     s32 group = this->field_13;
     this->field_8 = 14;
-    NationAwardSet *allocate_2 = (NationAwardSet *)allocate(56);
+    NationObjectSlots *allocate_2 = (NationObjectSlots *)allocate(56);
     this->awards = allocate_2;
     if (allocate_2 == 0) {
         {

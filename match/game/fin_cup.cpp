@@ -148,11 +148,11 @@ FinnishCupObject::FinnishCupObject(u16 value, u32 value_2)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 7;
-    self->field_4a = 3;
-    self->field_50 = 0xb;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 7;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 0xb;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -323,19 +323,19 @@ void *FinCup::get_round_schedule(s8 mode, u16 *round_count, u16 *extra_days, u32
         } else {
             set_round_day((s32)pvVar1, 0, 0xf, 3, 0, 5, (s32)self->year);
             set_round_dates_with_time((s32)pvVar1, 0, 0x1d, 3, 0, 5, 1, (s32)self->year, 0);
-            ((RoundSchedule2 *)pvVar1)->field_7 = 0x1e;
-            ((RoundSchedule2 *)pvVar1)->field_9 = 0;
+            ((RoundSchedule2 *)pvVar1)->round_name_id = 0x1e;
+            ((RoundSchedule2 *)pvVar1)->round_number = 0;
             ((RoundSchedule2 *)pvVar1)->field_b = 0;
-            ((RoundSchedule2 *)pvVar1)->field_d = 3;
-            ((RoundSchedule2 *)pvVar1)->field_17 = 4;
+            ((RoundSchedule2 *)pvVar1)->match_rule_flags = 3;
+            ((RoundSchedule2 *)pvVar1)->fixture_priority = 4;
             ((RoundSchedule2 *)pvVar1)->team_count = 0x40;
             ((RoundSchedule2 *)pvVar1)->tie_count = 0x20;
-            ((RoundSchedule2 *)pvVar1)->field_1c = 0x40;
-            ((RoundSchedule2 *)pvVar1)->field_f = 0;
-            ((RoundSchedule2 *)pvVar1)->field_1e = 0;
-            ((RoundSchedule2 *)pvVar1)->field_20 = 0;
-            ((RoundSchedule2 *)pvVar1)->field_21 = 1;
-            ((RoundSchedule2 *)pvVar1)->field_22 = 0;
+            ((RoundSchedule2 *)pvVar1)->new_entrant_count = 0x40;
+            ((RoundSchedule2 *)pvVar1)->replay_rule_flags = 0;
+            ((RoundSchedule2 *)pvVar1)->first_entrant_index = 0;
+            ((RoundSchedule2 *)pvVar1)->max_replays = 0;
+            ((RoundSchedule2 *)pvVar1)->leg_count = 1;
+            ((RoundSchedule2 *)pvVar1)->replay_delay_days = 0;
             *(u32 *)((u32)pvVar1 + 0x5c) = 0;
             *(u32 *)((u32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 100) = 0;

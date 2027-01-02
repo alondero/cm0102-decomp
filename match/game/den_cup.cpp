@@ -78,9 +78,9 @@ DanishCupObject::DanishCupObject(u16 year, u32 competition)
     self->group_index = -1;
     self->current_stage = 0xffffffffu;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_50 = 8;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->discipline_rules_id = 8;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -97,8 +97,8 @@ DanishCupObject::DanishCupObject(u16 year, u32 competition)
     }
     self->prize_fund = 0xc3500;
     self->rounds = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (u32)self + 0x3c, (u32)self + 0x3a, 0);
-    self->field_49 = 4;
-    self->field_4a = 3;
+    self->substitutes_named = 4;
+    self->substitutes_allowed = 3;
     if (((Cup *)self)->map_fixture_tree() == 0) {
         {
             char file_name_1[256];

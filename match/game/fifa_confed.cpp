@@ -863,7 +863,7 @@ ConfederationsCupObject::ConfederationsCupObject(s16 year, s32 competition)
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
     while (1) {
@@ -873,8 +873,8 @@ ConfederationsCupObject::ConfederationsCupObject(s16 year, s32 competition)
         }
         self->year = year_value + 1;
     }
-    self->field_50 = 0;
-    self->field_51 = 15;
+    self->rule_book_index = 0;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
         self->is_stage_created = 0;
         self->group_index = -1;
@@ -979,8 +979,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -1057,22 +1057,22 @@ ScheduledRound2 *FifaConfed::get_round_schedule(s8 stage, s32 round_count, s32 e
         set_round_broadcast_slot(final_rounds, 0, 0, 6, 1, 3, 64);
         set_round_broadcast_slot(final_rounds, 0, 1, 6, 1, 3, 4);
         set_round_broadcast_slot(final_rounds, 0, 2, -1, -1, -1, 0);
-        final_rounds->field_7 = 130;
-        final_rounds->field_9 = 0;
-        final_rounds->field_b = 0;
-        final_rounds->field_d = 899;
-        final_rounds->field_17 = 10;
+        final_rounds->round_name_id = 130;
+        final_rounds->fixture_round_number = 0;
+        final_rounds->draw_rule_flags = 0;
+        final_rounds->first_match_rule_flags = 899;
+        final_rounds->fixture_priority = 10;
         final_rounds->team_count = 4;
         final_rounds->tie_count = 2;
-        final_rounds->field_1c = 4;
+        final_rounds->new_entrant_count = 4;
         final_rounds->match_rule_flags = 0;
-        final_rounds->field_1e = 0;
-        final_rounds->field_20 = 0;
-        final_rounds->field_21 = 1;
-        final_rounds->field_22 = 0;
-        final_rounds->field_5c = 0;
-        final_rounds->field_60 = 0;
-        final_rounds->field_64 = 0;
+        final_rounds->first_new_entrant = 0;
+        final_rounds->max_replays = 0;
+        final_rounds->legs_per_tie = 1;
+        final_rounds->replay_delay_days = 0;
+        final_rounds->match_prize_money = 0;
+        final_rounds->winner_prize_money = 0;
+        final_rounds->loser_prize_money = 0;
         set_round_day((s32)final_rounds, 1, 7, 7, 0, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 1, 9, 7, 0, 2, 1, this->year, 4);
         *(s16 *)((s32)final_rounds + 111) = 150;
@@ -1276,11 +1276,11 @@ s32 FifaConfed::award_club_outcome(Club *club, s8 stage, s8 event, s32 param_a, 
     } else {
         if (event == 1) {
             if (stage == 0) {
-                staff_records->add_club_achievement(club, this->competition, match_info->field_32, ((Cup *)*(s32 *)(this->stages + 4))->round_table[match_info->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match_info->round_index, 2));
+                staff_records->add_club_achievement(club, this->competition, match_info->stage_name_id, ((Cup *)*(s32 *)(this->stages + 4))->round_table[match_info->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match_info->round_index, 2));
                 return 0;
             }
             if (stage == -1) {
-                staff_records->record_monthly_award(club, this->competition, match_info->field_32, match_info->field_30, here::interpolate_percentage(50, 100, match_info->round_index, 5));
+                staff_records->record_monthly_award(club, this->competition, match_info->stage_name_id, match_info->round_name_id, here::interpolate_percentage(50, 100, match_info->round_index, 5));
                 return 0;
             }
             if (stage != 4) {
@@ -1310,7 +1310,7 @@ s32 League::start_new_season_fifa_confed()
 {
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -1383,7 +1383,7 @@ u32 League::create_second_group()
         count++;
     } while (entry_offset < 32);
     s32 draw_buffer = ((V3c_0 *)self)->call(0, (u32)&value, (u32)&value_2, 0);
-    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, clubs_list, 1, (s32)self->competition, draw_buffer, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, 0, value_2, self->field_51, 2, 0, self->field_d9, -1, 0, 2);
+    *(s32 *)self->child_stages = (s32)new LeagueStageObject((s32)self, 4, clubs_list, 1, (s32)self->competition, draw_buffer, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, 0, value_2, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(clubs_list);
     free_memory(draw_buffer);
     s32 first_child_stage = (s32)self->child_stages;

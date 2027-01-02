@@ -117,7 +117,7 @@ void Cup::send_next_round_opponent_news(s16 round, s16 tie)
             }
             Message news(38, 0);
             ((NewsObject *)&news)->set_value(0, this->competition->id);
-            ((NewsObject *)&news)->set_value(1, this->field_3a);
+            ((NewsObject *)&news)->set_value(1, this->stage_name_id);
             ((NewsObject *)&news)->set_value(2, ((CupRound *)((s32)this->round_table + round_offset))->round_name_id);
             if (known_club != 0) {
                 ((NewsObject *)&news)->set_value(3, known_club->id);
@@ -647,7 +647,7 @@ u32 T::load_stage(s32 file)
         }
     }
     for (s32 j = 0; j < ((CupStage *)this)->round_count; j++) {
-        if (read_file(((s32 *)((CupStage *)this)->field_ad)[j], ((CupStage *)this)->rounds[j].field_1a * 53, 1, (char *)file) != 1) {
+        if (read_file(((s32 *)((CupStage *)this)->round_ties)[j], ((CupStage *)this)->rounds[j].tie_count * 53, 1, (char *)file) != 1) {
             REPORT_ERROR(cup_stage_source, 378);
             shut_down_game();
             do_nothing_at_all();
@@ -661,7 +661,7 @@ u32 T::load_stage(s32 file)
 void CupStage::save_stage(char *file)
 {
     s32 end_marker = -1;
-    if (this->rounds != 0 && this->entrant_records != 0 && this->field_ad != 0) {
+    if (this->rounds != 0 && this->entrant_records != 0 && this->round_ties != 0) {
         write_file((s32)this + 40, 4, 1, file);
         write_file((s32)this + 81, 1, 1, file);
         write_file((s32)this + 73, 1, 1, file);
@@ -717,7 +717,7 @@ void CupStage::save_stage(char *file)
         s32 count_3 = 0;
         if (this->round_count > 0) {
             do {
-                write_file(((s32 *)this->field_ad)[count_3], this->rounds[count_3].field_1a * 53, 1, file);
+                write_file(((s32 *)this->round_ties)[count_3], this->rounds[count_3].tie_count * 53, 1, file);
                 count_3++;
             } while (count_3 < this->round_count);
             return;
@@ -826,8 +826,8 @@ u32 T::make_split_fixtures()  // fn_005241e0
         return -1;
     }
     for (round = 0; round < self->round_count; round++) {
-        *(s32 *)((s32)self->field_ad + round * 4) = allocate(((Row104_424 *)(round * 104 + (s32)self->rounds))->field_1a * 53);
-        if (*(s32 *)((s32)self->field_ad + round * 4) == 0) {
+        *(s32 *)((s32)self->round_ties + round * 4) = allocate(((Row104_424 *)(round * 104 + (s32)self->rounds))->tie_count * 53);
+        if (*(s32 *)((s32)self->round_ties + round * 4) == 0) {
             {
                 u8 file_name_1[256];
                 u8 file_type_2[256];
@@ -852,52 +852,52 @@ u32 T::make_split_fixtures()  // fn_005241e0
         self->field_ac = 0;
         for (k = 0; k < self->round_count; k++) {
             tie = 0;
-            if (((Row104_424 *)(k * 104 + (s32)self->rounds))->field_1a > 0) {
+            if (((Row104_424 *)(k * 104 + (s32)self->rounds))->tie_count > 0) {
                 do {
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4)) = -1;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 2) = -1;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 6) = -1;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 8) = 0;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 10) = -1;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 12) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 50) = 0;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 14) = -1;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 16) = -1;
-                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 18) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 52) = 0;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 20) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 21) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 28) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 29) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 22) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 23) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 24) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 25) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 26) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 27) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 30) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 31) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 38) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 39) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 32) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) + 33) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4)) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 2) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 6) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 8) = 0;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 10) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 12) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 50) = 0;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 14) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 16) = -1;
+                    *(s16 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 18) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 52) = 0;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 20) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 21) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 28) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 29) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 22) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 23) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 24) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 25) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 26) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 27) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 30) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 31) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 38) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 39) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 32) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) + 33) = -1;
                     tie++;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 19) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 18) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 17) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 16) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 13) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 12) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 5) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 4) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 11) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 10) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 9) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 8) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 7) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 6) = -1;
-                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->field_ad + k * 4) - 2) = 0;
-                } while (tie < ((Row104_424 *)(k * 104 + (s32)self->rounds))->field_1a);
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 19) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 18) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 17) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 16) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 13) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 12) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 5) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 4) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 11) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 10) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 9) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 8) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 7) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 6) = -1;
+                    *(s8 *)(tie * 53 + *(s32 *)((s32)self->round_ties + k * 4) - 2) = 0;
+                } while (tie < ((Row104_424 *)(k * 104 + (s32)self->rounds))->tie_count);
             }
         }
         draw_rounds = self->round_count;
@@ -914,7 +914,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
                     } else {
                         target_start = random_below(*(s16 *)(draw_offset + (s32)self->rounds + 130));
                     }
-                    next_ties = *(s32 *)((s32)self->field_ad + draw_round * 4 + 4);
+                    next_ties = *(s32 *)((s32)self->round_ties + draw_round * 4 + 4);
                     target_tie = target_start;
                     while (1) {
                         target_record = target_tie * 53 + next_ties;
@@ -941,7 +941,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
                                     } else {
                                         later_start = random_below(*(s16 *)((s32)self->rounds + draw_offset + 234));
                                         later_tie = later_start;
-                                        later_ties = *(s32 *)((s32)self->field_ad + draw_round * 4 + 8);
+                                        later_ties = *(s32 *)((s32)self->round_ties + draw_round * 4 + 8);
                                         later_record = later_tie * 53 + later_ties;
                                         later_candidate = later_start;
                                         if (*(s16 *)(later_record + 10) != -1) {
@@ -974,9 +974,9 @@ u32 T::make_split_fixtures()  // fn_005241e0
                                                 } else {
                                                     away_slot_offset = later_candidate * 53;
                                                     *(s16 *)(later_ties + away_slot_offset + 12) = feeder_tie;
-                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 8) + away_slot_offset + 16) = draw_round;
-                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = later_candidate;
-                                                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 0;
+                                                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4 + 8) + away_slot_offset + 16) = draw_round;
+                                                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 6) = later_candidate;
+                                                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 8) = 0;
                                                     goto go_on;
                                                 }
                                             }
@@ -984,21 +984,21 @@ u32 T::make_split_fixtures()  // fn_005241e0
                                         }
                                         home_slot_offset = later_start * 53;
                                         *(s16 *)(later_ties + home_slot_offset + 10) = feeder_tie;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 8) + home_slot_offset + 14) = draw_round;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = later_start;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 1;
+                                        *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4 + 8) + home_slot_offset + 14) = draw_round;
+                                        *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 6) = later_start;
+                                        *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 8) = 1;
                                     go_on:;
                                         no_entry = -1;
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 18) = draw_round + 2;
+                                        *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 18) = draw_round + 2;
                                         goto next_round;
                                     }
                                 }
                             } else {
                                 next_away_offset = target_tie * 53;
                                 *(s16 *)(next_ties + next_away_offset + 12) = feeder_tie;
-                                *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 4) + next_away_offset + 16) = draw_round;
-                                *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = target_tie;
-                                *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 0;
+                                *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4 + 4) + next_away_offset + 16) = draw_round;
+                                *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 6) = target_tie;
+                                *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 8) = 0;
                                 goto go_on_2;
                             }
                         } else {
@@ -1007,17 +1007,17 @@ u32 T::make_split_fixtures()  // fn_005241e0
                     }
                     next_home_offset = target_tie * 53;
                     *(s16 *)(next_ties + next_home_offset + 10) = feeder_tie;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4 + 4) + next_home_offset + 14) = draw_round;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 6) = target_tie;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 8) = 1;
+                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4 + 4) + next_home_offset + 14) = draw_round;
+                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 6) = target_tie;
+                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 8) = 1;
                 go_on_2:;
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + draw_round * 4) + feeder_tie * 53 + 18) = draw_round + 1;
+                    *(s16 *)(*(s32 *)((s32)self->round_ties + draw_round * 4) + feeder_tie * 53 + 18) = draw_round + 1;
                 next_round:;
                     feeder_tie++;
                 } while (feeder_tie < *(s16 *)(draw_offset + (s32)self->rounds + 26));
             }
         }
-        if (self->rounds->field_1a == 0) {
+        if (self->rounds->tie_count == 0) {
             self->field_b1 = 1;
             return 1;
         }
@@ -1030,7 +1030,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
                     seek_start = new_entrant_number / 2;
                     seek_tie = seek_start;
                     while (1) {
-                        entry_round_ties = *(s32 *)((s32)self->field_ad + entry_round_copy * 4);
+                        entry_round_ties = *(s32 *)((s32)self->round_ties + entry_round_copy * 4);
                         seek_offset = seek_tie * 53;
                         seek_record = entry_round_ties + seek_offset;
                         home_index = *(s16 *)(entry_round_ties + seek_offset);
@@ -1038,7 +1038,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
                             break;
                         }
                         if (*(s16 *)(seek_record + 2) == (s16)no_entry && *(s16 *)(seek_record + 12) == (s16)no_entry) {
-                            *(s16 *)(*(s32 *)((s32)self->field_ad + entry_round_copy * 4) + seek_tie * 53 + 2) = *(s16 *)(entry_offset + (s32)self->rounds + 30) + new_entrant_number;
+                            *(s16 *)(*(s32 *)((s32)self->round_ties + entry_round_copy * 4) + seek_tie * 53 + 2) = *(s16 *)(entry_offset + (s32)self->rounds + 30) + new_entrant_number;
                             goto next_round_2;
                         }
                         if (self->field_24 != no_entry && home_index != (s16)no_entry) {
@@ -1049,7 +1049,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
                                     home_stadium = *(s32 *)(away_club + 105);
                                     if (home_stadium != 0 && *(s32 *)home_stadium == self->field_24) {
                                         *(s16 *)seek_record = *(s16 *)(seek_record + 2);
-                                        *(s16 *)(*(s32 *)((s32)self->field_ad + entry_round * 4) + seek_offset + 2) = home_index;
+                                        *(s16 *)(*(s32 *)((s32)self->round_ties + entry_round * 4) + seek_offset + 2) = home_index;
                                     }
                                 }
                                 entry_round_copy = entry_round;
@@ -1072,7 +1072,7 @@ u32 T::make_split_fixtures()  // fn_005241e0
                             return no_entry;
                         }
                     }
-                    *(s16 *)(*(s32 *)((s32)self->field_ad + entry_round_copy * 4) + seek_tie * 53) = *(s16 *)(entry_offset + (s32)self->rounds + 30) + new_entrant_number;
+                    *(s16 *)(*(s32 *)((s32)self->round_ties + entry_round_copy * 4) + seek_tie * 53) = *(s16 *)(entry_offset + (s32)self->rounds + 30) + new_entrant_number;
                 next_round_2:;
                     new_entrant_number++;
                 } while (new_entrant_number < *(s16 *)(entry_offset + (s32)self->rounds + 28));

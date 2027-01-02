@@ -22,7 +22,7 @@ void NationAwards::run_daily_awards_australia_rules(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 32), AUSTRALIAN_NATIONAL_SOCCER_LEAGUE);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 4))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 8))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 12))->start_new_year(date->year);
@@ -35,7 +35,7 @@ void AustraliaRules2::present_season_awards()
 {
     Person *player = (Person *)staff_records->find_manager_of_month(AUSTRALIAN_NATIONAL_SOCCER_LEAGUE);
     if (player != 0) {
-        ((MonthAward *)*(s32 *)(this->month_awards + 4))->record_winner(player->id, player->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)(this->month_awards + 4))->record_winner(player->id, player->club->id, staff_records->current_month, staff_records->current_year);
     }
     ((MonthAward *)*(s32 *)(this->month_awards + 8))->pick_month_winner(this->field_a, -1);
     ((MonthAward *)*(s32 *)(this->month_awards + 12))->pick_month_winner(this->field_a, 21);
@@ -418,11 +418,11 @@ void AwardManager::record_match_ratings(StaffContracts *record, char *base)
     Competition *p;
     Nation *q;
     group = 0;
-    if ((u8)record->field_3a == 1) {
+    if ((u8)record->squad_number == 1) {
         return;
     }
     if (record != 0) {
-        p = record->field_14;
+        p = record->assist_bonus;
         if (p != 0) {
             q = p->nation;
             if (q != 0) {

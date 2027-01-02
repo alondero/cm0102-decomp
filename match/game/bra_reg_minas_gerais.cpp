@@ -75,9 +75,9 @@ MinasGeraisChampionshipObject::MinasGeraisChampionshipObject(s16 year, s32 compe
     League *self = (League *)this;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 7;
+    self->rule_book_index = 7;
     if (self->load_stored_league(1) == 0) {
-        self->field_51 = 15;
+        self->importance_rating = 15;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)3;
@@ -195,8 +195,8 @@ fn_00433f90::~fn_00433f90()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -324,21 +324,21 @@ ScheduledRound2 *BraRegMinasGerais::get_round_schedule(s8 stage, s32 out_round_c
         set_round_day((s32)final_rounds, 0, 4, 5, 0, 0, this->year);
         set_round_dates_with_time((s32)final_rounds, 0, 10, 5, 0, 6, 1, this->year, 0);
         final_rounds->team_count = 2;
-        final_rounds->field_1c = 2;
-        final_rounds->field_21 = 2;
-        final_rounds->field_7 = 150;
-        final_rounds->field_9 = 0;
-        final_rounds->field_b = 0;
-        final_rounds->field_d = 512;
-        final_rounds->field_17 = 8;
+        final_rounds->new_entrant_count = 2;
+        final_rounds->legs_per_tie = 2;
+        final_rounds->round_name_id = 150;
+        final_rounds->fixture_round_number = 0;
+        final_rounds->draw_rule_flags = 0;
+        final_rounds->first_match_rule_flags = 512;
+        final_rounds->fixture_priority = 8;
         final_rounds->tie_count = 1;
         final_rounds->match_rule_flags = 2052;
-        final_rounds->field_1e = 0;
-        final_rounds->field_20 = 0;
-        final_rounds->field_22 = 7;
-        final_rounds->field_5c = 0;
-        final_rounds->field_60 = 0x55730;
-        final_rounds->field_64 = 0x186a0;
+        final_rounds->first_new_entrant = 0;
+        final_rounds->max_replays = 0;
+        final_rounds->replay_delay_days = 7;
+        final_rounds->match_prize_money = 0;
+        final_rounds->winner_prize_money = 0x55730;
+        final_rounds->loser_prize_money = 0x186a0;
         return final_rounds;
     }
     return 0;
@@ -390,7 +390,7 @@ void League::start_new_season_bra_reg_minas_gerais()
     char *new_stages;
     CompStats *stats;
     char *schedule;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     schedule = (char *)this->fixture_list;
     if (schedule != 0) {
@@ -556,7 +556,7 @@ s32 BraRegMinasGerais::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 
                         return 0;
                     }
                     if (outcome == 2 || outcome == -1) {
-                        staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(30, 50, match->round_index, 1));
+                        staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(30, 50, match->round_index, 1));
                         *(s8 *)(index * 59 + this->table + 55) = -2;
                         break;
                     }
@@ -637,23 +637,23 @@ void BraRegMinasGerais::set_club_status_2(Club *club, s8 stage, s8 low, u8 middl
 // fn_00435130 exact
 SLOT(1, V4_0, void, (s32, s32));
 
-u32 League::record_match_result(MatchFixture *fixture, Block145 *option)
+u32 League::record_match_result(MatchFixture *fixture, MatchAttendance *option)
 {
     CompStats *saved_stats;
     apply_result(fixture, option);
-    if (fixture->field_42 == -1) {
+    if (fixture->stage_index == -1) {
         s16 round_number = fixture->round_number;
-        s32 value = (s32)&fixture->field_42;
+        s32 value = (s32)&fixture->stage_index;
         *(s8 *)value = round_number >= 11;
-        while ((s32)this->current_stage < fixture->field_42) {
+        while ((s32)this->current_stage < fixture->stage_index) {
             create_stage_league((s8)(*(s8 *)&this->current_stage + 1));
         }
         saved_stats = this->stats;
         this->stats = 0;
-        s8 stage = fixture->field_42;
+        s8 stage = fixture->stage_index;
         ((V4_0 *)((s32 *)this->child_stages)[stage])->call((s32)fixture, (s32)option);
         this->stats = saved_stats;
-        fixture->field_42 = -1;
+        fixture->stage_index = -1;
     }
     return 1;
 }
@@ -690,7 +690,7 @@ u32 League::create_stage_league(s8 stage)
             ((s32 *)entrants)[index] = ((R59 *)this->table_entries)[index].id;
         }
         s32 title = stage != 0 ? 1082 : 1081;
-        ((s32 *)this->child_stages)[stage] = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&value, this->year, stage, title, 0, 1, 0, 8, 11, 0, 2);
+        ((s32 *)this->child_stages)[stage] = (s32)new LeagueStageObject((s32)this, this->team_count, (s32)entrants, 1, (s32)this->competition, 0, 0, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&value, this->year, stage, title, 0, 1, 0, 8, 11, 0, 2);
         this->current_stage = (Club *)stage;
         result = here::free_memory((s32)entrants);
     }

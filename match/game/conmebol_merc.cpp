@@ -119,11 +119,11 @@ CopaMercosurObject::CopaMercosurObject(u32 year, u32 competition)
     CompStats *child;
     self->year = (u16)year;
     self->competition = (Competition *)competition;
-    self->field_50 = 2;
+    self->rule_book_index = 2;
     self->entry_list = 0;
-    self->field_51 = 0x0f;
+    self->importance_rating = 0x0f;
     if (!self->load_stored_league(1)) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->group_index = -1;
         self->current_stage = (Club *)0xffffffffu;
         self->stage = (char *)5;
@@ -245,8 +245,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -435,7 +435,7 @@ u32 ConmebolMerc::set_up_rules()
     this->field_c7 = 3;
     this->field_4a = 3;
     this->field_c6 = 2;
-    this->field_be = 1;
+    this->qualifiers_per_group = 1;
     this->field_bf = 0;
     this->field_42 = 2;
     this->field_c0 = 0;
@@ -462,7 +462,7 @@ void League::start_new_season_conmebol_merc()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -577,7 +577,7 @@ u32 T::create_group_stage_conmebol_merc(s32 group_index)
             } while (count < value_3);
         }
         s32 rounds = ((V3c_0 *)(s32)self)->call(group_index, (u32)&value, (u32)&value_2, 0);
-        *(s32 *)((s32)self->child_stages + group_index * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, clubs, self->times_played, (s32)self->competition, rounds, *&value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)self + 197, (s32)self + 190, self->year, group_index, *&value_2, self->field_51, 2, 0, self->field_d9, -1, 0, 2);
+        *(s32 *)((s32)self->child_stages + group_index * 4) = (s32)(u32)new LeagueStageObject((s32)self, self->team_count, clubs, self->times_played, (s32)self->competition, rounds, *&value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)self + 197, (s32)self + 190, self->year, group_index, *&value_2, self->importance_rating, 2, 0, self->table_rule_flags, -1, 0, 2);
         free_memory(clubs);
         free_memory(rounds);
         s32 value_4 = *(s32 *)((s32)self->child_stages + group_index * 4);
@@ -654,7 +654,7 @@ void ConmebolMerc::create_merc_knockout_stage()
     s32 group_index;
     s32 group_offset;
     stage_offset = 0;
-    second_places = (u32)new LeagueStageObject((s32)self, 5, 0, 0, (s32)self->competition, 0, 0, self->field_c2, self->field_c3, 0, (s32)&self->field_c5, (s32)&self->field_be, self->year, -2, 0, 0, 1, 0, 2, -1, 0, 2);
+    second_places = (u32)new LeagueStageObject((s32)self, 5, 0, 0, (s32)self->competition, 0, 0, self->field_c2, self->field_c3, 0, (s32)&self->field_c5, (s32)&self->qualifiers_per_group, self->year, -2, 0, 0, 1, 0, 2, -1, 0, 2);
     group_offset = 0;
     do {
         if (group_offset == 0) {
@@ -673,7 +673,7 @@ void ConmebolMerc::create_merc_knockout_stage()
     } else {
         copy_index = 0;
         club_count_2 = 0;
-        if (self->field_be > 0) {
+        if (self->qualifiers_per_group > 0) {
             table_entry = 0;
             club_count_2 = 0;
             club_cursor = clubs_2;
@@ -685,11 +685,11 @@ void ConmebolMerc::create_merc_knockout_stage()
                 copy_index = copy_index + 1;
                 club_cursor = next_club_cursor;
                 table_entry = table_entry_2;
-            } while (copy_index < self->field_be);
+            } while (copy_index < self->qualifiers_per_group);
         }
         do {
             club_slot = (s32 *)(clubs_2 + club_count_2 * 4);
-            for (j = 0; j < self->field_be; j = j + 1) {
+            for (j = 0; j < self->qualifiers_per_group; j = j + 1) {
                 *club_slot = (s32)((WcAsiaLeague *)*(s32 *)(stage_offset + self->stages))->get_team_entry(j)->club;
                 club_count_2 = club_count_2 + 1;
                 club_slot = club_slot + 1;
@@ -824,11 +824,11 @@ s32 ConmebolMerc::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 va
     }
     if (stage_index == 4) {
         if (fate == -1) {
-            staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 2));
+            staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 2));
             return 0;
         }
         if (fate == 0) {
-            staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 16))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 2));
+            staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 16))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 2));
             return 0;
         }
         if (fate == 1) {

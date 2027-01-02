@@ -143,7 +143,7 @@ TransferRules *AwardManager::get_nation_awards(Nation *nation)
     }
     for (s8 index = 0; index < 30; index++) {
         awards = (TransferRules *)((s32 *)this->nation_awards)[index];
-        if (awards != 0 && awards->area_kind == 1 && awards->field_e == (s32)nation) {
+        if (awards != 0 && awards->area_kind == 1 && awards->continent == (s32)nation) {
             return awards;
         }
     }
@@ -155,7 +155,7 @@ SLOT(3, Vc_0, s32, (s32, s32, s32));
 
 u32 AwardManager::describe_award_item(Club *nation_slot, Club *award_slot, NewsObject2 *news, CompText *comp_text, s32 extra)
 {
-    return ((Vc_0 *)((s32 *)((TransferRules *)((s32 *)this->nation_awards)[(s32)nation_slot])->field_4)[(s32)award_slot])->call((s32)news, (s32)comp_text, extra);
+    return ((Vc_0 *)((s32 *)((TransferRules *)((s32 *)this->nation_awards)[(s32)nation_slot])->transfer_windows)[(s32)award_slot])->call((s32)news, (s32)comp_text, extra);
 }
 
 // fn_00414420 exact
@@ -187,7 +187,7 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
     news_date = ((NewsObject *)news)->get_value(2);
     value_2 = ((NewsObject *)news)->get_value(3);
     value_9 = ((NewsObject *)news)->get_value(4);
-    award_entry = ((s32 *)((TransferRules *)((s32 *)this->nation_awards)[nation_index])->field_4)[award_index];
+    award_entry = ((s32 *)((TransferRules *)((s32 *)this->nation_awards)[nation_index])->transfer_windows)[award_index];
     award_holder = award_entry + 5;
     if (is_voting == 0) {
         format_text(text_buffer, shortlist_news_text_1, *(s8 *)(*(s32 *)award_holder + 82), *(s8 *)(*(s32 *)award_holder + 82), *(s32 *)award_holder + 56);
@@ -200,14 +200,14 @@ void AwardManager::describe_shortlist_news(NewsObject2 *news, CompText *comp_tex
         if (shortlist != 0) {
             *(Words2 *)&news_date = *(Words2 *)(u32)&Date(news_date, value_2);
             if (*(s16 *)((u8 *)&news_date + 2) == *(s16 *)(shortlist + 58) && (s16)news_date == *(s16 *)(shortlist + 56)) {
-                early_1 = (Person *)page_managers[current_page].field_0;
+                early_1 = (Person *)page_managers[current_page].manager;
                 manager_vote_index = ((AwardShortlist2 *)shortlist)->get_manager_vote_index(early_1);
                 if (manager_vote_index >= 0) {
                     vote_table = *(s32 *)shortlist;
                     pointer = (s32 *)(manager_vote_index * 14 + vote_table);
                     club_index = pointer[1];
                     fill_person_record(&persons[*pointer], (s32 *)&person_ref);
-                    person = (Person *)page_managers[current_page].field_0;
+                    person = (Person *)page_managers[current_page].manager;
                     news_manager->set_news_value(person, news->news_id, 4, 1, 0);
                     news_manager->set_news_value(person, news->news_id, 5, club_index, 0);
                     news_manager->set_news_value(person, news->news_id, 6, *(s32 *)((u8 *)&person_ref + 12), 0);
@@ -332,7 +332,7 @@ u32 AwardManager::find_award_by_name(s32 key)
                     u32 q = ((u32 *)list)[(u32)j];
                     if (*(u32 *)(q + 5) == key) {
                         TransferRules *row2 = (TransferRules *)((u32 *)self->nation_awards)[i];
-                        u32 list2 = row2->field_4;
+                        u32 list2 = row2->transfer_windows;
                         return ((u32 *)list2)[(u32)j];
                     }
                     j++;
@@ -360,7 +360,7 @@ u32 AwardManager::find_award_by_competition(Competition *key)
                     u32 q = ((u32 *)list)[(u32)j];
                     if (*(u32 *)(q + 9) == (u32)key) {
                         TransferRules *row2 = (TransferRules *)((u32 *)self->nation_awards)[i];
-                        u32 list2 = row2->field_4;
+                        u32 list2 = row2->transfer_windows;
                         return ((u32 *)list2)[(u32)j];
                     }
                     j++;

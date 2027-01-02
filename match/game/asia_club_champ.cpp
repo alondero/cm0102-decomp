@@ -132,13 +132,13 @@ AsianChampionsCupObject::AsianChampionsCupObject(u16 year_arg, u32 competition_a
     self->current_stage = 0xffffffffu;
     self->stage_count = 4;
     self->field_43 = 1;
-    self->field_42 = 2;
+    self->participant_kind = 2;
     self->field_1c = 0xffffffffu;
     self->field_20 = 0xffffffffu;
     self->entrant_clubs = 0;
-    self->field_50 = 0x29;
-    self->field_49 = 5;
-    self->field_4a = 3;
+    self->discipline_rules_id = 0x29;
+    self->substitutes_named = 5;
+    self->substitutes_allowed = 3;
     if (((Cup2 *)self)->load_from_disk(1) != 0) {
         return;
     }
@@ -150,7 +150,7 @@ AsianChampionsCupObject::AsianChampionsCupObject(u16 year_arg, u32 competition_a
         self->stages = 0;
     }
     self->field_51 = 0xf;
-    self->field_b1 = 0;
+    self->is_draw_complete = 0;
     if (((AsiaClubChamp *)self)->pick_qualifiers() == 0) {
         {
             char file_name[256];
@@ -349,22 +349,22 @@ u32 AsiaClubChamp::build_round_schedule(s8 stage, s32 team_total, s32 name_id, s
                 set_round_broadcast_slot(final_rounds, 0, 0, 3, 1, 3, 16);
                 set_round_broadcast_slot(final_rounds, 0, 1, 3, 2, 3, 16);
                 set_round_broadcast_slot(final_rounds, 0, 2, -1, -1, -1, 0);
-                final_rounds->field_7 = 130;
-                final_rounds->field_9 = 0;
-                final_rounds->field_b = 0;
-                final_rounds->field_d = 899;
-                final_rounds->field_17 = 6;
+                final_rounds->round_name_id = 130;
+                final_rounds->fixture_round_number = 0;
+                final_rounds->draw_rule_flags = 0;
+                final_rounds->first_match_rule_flags = 899;
+                final_rounds->fixture_priority = 6;
                 final_rounds->team_count = 4;
                 final_rounds->tie_count = 2;
-                final_rounds->field_1c = 4;
+                final_rounds->new_entrant_count = 4;
                 final_rounds->match_rule_flags = 0;
-                final_rounds->field_1e = 0;
-                final_rounds->field_20 = 0;
-                final_rounds->field_21 = 1;
-                final_rounds->field_22 = 0;
-                final_rounds->field_5c = 0;
-                final_rounds->field_60 = 0;
-                final_rounds->field_64 = 0;
+                final_rounds->first_new_entrant = 0;
+                final_rounds->max_replays = 0;
+                final_rounds->legs_per_tie = 1;
+                final_rounds->replay_delay_days = 0;
+                final_rounds->match_prize_money = 0;
+                final_rounds->winner_prize_money = 0;
+                final_rounds->loser_prize_money = 0;
                 set_round_day((s32)final_rounds, 1, 25, 4, 1, 4, this->year);
                 set_round_dates_with_time((s32)final_rounds, 1, 26, 4, 1, 5, 2, this->year, 16);
                 *(s16 *)((s32)final_rounds + 111) = 150;
@@ -1168,7 +1168,7 @@ s32 AsiaClubChamp::award_placing_news(Club *club, s8 round, s8 stage, s32 prize,
     if (stage < 1) {
         if (round != -1 && round != 2) {
             if (round == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, *(s16 *)(this->fixtures + match->round_index * 104 + 111), (s8)here::interpolate_percentage(1, 80, match->round_index, 2));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, *(s16 *)(this->fixtures + match->round_index * 104 + 111), (s8)here::interpolate_percentage(1, 80, match->round_index, 2));
                 return 0;
             }
             if (round == 1) {
@@ -1176,7 +1176,7 @@ s32 AsiaClubChamp::award_placing_news(Club *club, s8 round, s8 stage, s32 prize,
                 return 0;
             }
         } else {
-            staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(1, 80, match->round_index, 2));
+            staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(1, 80, match->round_index, 2));
             return 0;
         }
     } else {
@@ -1253,37 +1253,37 @@ s32 AsiaClubChamp::record_final_placings()
     }
     here::sort_array((s32)sorted_clubs, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
     here::sort_array((s32)sorted_clubs + this->entrant_count * 4, this->entrant_count, 4, (u32)compare_club_reputation_nulls_last);
-    this->history->add_club_result((Club *)sorted_clubs->field_0, 1);
+    this->history->add_club_result((Club *)sorted_clubs->club_finance_records, 1);
     this->history->add_club_result((Club *)sorted_clubs->competition, 3);
     this->history->add_club_result((Club *)sorted_clubs->club_id, 5);
     this->history->add_club_result(sorted_clubs->stages, 7);
-    this->history->add_club_result((Club *)sorted_clubs->field_10, 9);
-    this->history->add_club_result((Club *)sorted_clubs->field_14, 9);
+    this->history->add_club_result((Club *)sorted_clubs->highest_wage, 9);
+    this->history->add_club_result((Club *)sorted_clubs->wage_limit, 9);
     this->history->add_club_result(sorted_clubs->average_table, 9);
-    this->history->add_club_result(sorted_clubs->field_1c, 9);
-    this->history->add_club_result(sorted_clubs->field_20, 17);
-    this->history->add_club_result(sorted_clubs->field_24, 17);
-    this->history->add_club_result(sorted_clubs->field_28, 17);
-    this->history->add_club_result(sorted_clubs->field_2c, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_8, 9);
+    this->history->add_club_result(sorted_clubs->placed_club_9, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_10, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_11, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_12, 17);
     this->history->add_club_result(sorted_clubs->current_stage, 17);
     this->history->add_club_result(sorted_clubs->average_count, 17);
-    this->history->add_club_result(sorted_clubs->field_38, 17);
-    this->history->add_club_result(sorted_clubs->field_3c, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_15, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_16, 17);
     this->history->add_club_result(sorted_clubs->year, 1);
     this->history->add_club_result(sorted_clubs->group_index, 3);
-    this->history->add_club_result(sorted_clubs->field_48, 5);
-    this->history->add_club_result(sorted_clubs->field_4c, 7);
-    this->history->add_club_result(sorted_clubs->field_50, 9);
-    this->history->add_club_result(sorted_clubs->field_54, 9);
-    this->history->add_club_result(sorted_clubs->field_58, 9);
-    this->history->add_club_result((Club *)sorted_clubs->field_5c, 9);
+    this->history->add_club_result(sorted_clubs->placed_club_19, 5);
+    this->history->add_club_result(sorted_clubs->placed_club_20, 7);
+    this->history->add_club_result(sorted_clubs->placed_club_21, 9);
+    this->history->add_club_result(sorted_clubs->placed_club_22, 9);
+    this->history->add_club_result(sorted_clubs->placed_club_23, 9);
+    this->history->add_club_result((Club *)sorted_clubs->placed_club_24, 9);
     this->history->add_club_result(sorted_clubs->field_60, 17);
-    this->history->add_club_result(sorted_clubs->field_64, 17);
-    this->history->add_club_result(sorted_clubs->field_68, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_26, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_27, 17);
     this->history->add_club_result(sorted_clubs->field_6c, 17);
     this->history->add_club_result(sorted_clubs->field_70, 17);
     this->history->add_club_result(sorted_clubs->field_74, 17);
-    this->history->add_club_result(sorted_clubs->field_78, 17);
+    this->history->add_club_result(sorted_clubs->placed_club_31, 17);
     this->history->add_club_result(sorted_clubs->field_7c, 17);
     return here::free_memory((s32)sorted_clubs);
 }

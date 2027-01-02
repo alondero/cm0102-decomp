@@ -61,11 +61,11 @@ IrishSeniorChallengeCupObject::IrishSeniorChallengeCupObject(s16 year, s32 compe
     self->group_index = -1;
     self->current_stage = -1;
     self->stage_count = 0;
-    self->field_42 = 1;
-    self->field_49 = 5;
-    self->field_4a = 3;
-    self->field_50 = 16;
-    self->field_b1 = 0;
+    self->participant_kind = 1;
+    self->substitutes_named = 5;
+    self->substitutes_allowed = 3;
+    self->discipline_rules_id = 16;
+    self->is_draw_complete = 0;
     if (((Cup2 *)self)->load_from_disk(1) == 0) {
         if (((IreChalCup *)self)->draw_cup_entrants() == 0) {
             REPORT_ERROR(ire_chal_cup_source, 67);
@@ -206,19 +206,19 @@ RoundSchedule2 *IreChalCup::get_round_schedule(u8 mode, u32 count_out, u32 zero_
         } else {
             set_round_day((s32)p, 0, 1, 10, 0, 0, (u32)(s32)(s16)self->year);
             set_round_dates_with_time((s32)p, 0, 0x1c, 10, 0, 6, 1, (u32)(s32)(s16)self->year, 0);
-            p->field_7 = 10;
-            p->field_9 = 0;
+            p->round_name_id = 10;
+            p->round_number = 0;
             p->field_b = 0;
-            p->field_d = 0;
-            p->field_17 = 4;
+            p->match_rule_flags = 0;
+            p->fixture_priority = 4;
             p->team_count = 0x14;
             p->tie_count = 10;
-            p->field_1c = 0x14;
-            p->field_f = 3;
-            p->field_1e = 0;
-            p->field_20 = 1;
-            p->field_21 = 1;
-            p->field_22 = 0;
+            p->new_entrant_count = 0x14;
+            p->replay_rule_flags = 3;
+            p->first_entrant_index = 0;
+            p->max_replays = 1;
+            p->leg_count = 1;
+            p->replay_delay_days = 0;
             *(u32 *)((u32)p + 0x5c) = 0;
             *(u32 *)((u32)p + 0x60) = 0xffffffffu;
             *(u32 *)((u32)p + 100) = 0;

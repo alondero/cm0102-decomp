@@ -51,11 +51,11 @@ void GrePrm::set_club_status(Club *club, s8 stage, u8 first, u8 second, u8 third
 // fn_005ea3d0 exact
 void GrePrm::set_fixture_rule_flags(MatchFixture *fixture)
 {
-    if (fixture->field_30 == 10) {
-        fixture->field_4d &= 0xff77; *(u16 *)((s32)fixture + 77) |= 119;
+    if (fixture->round_name_id == 10) {
+        fixture->substitute_rules &= 0xff77; *(u16 *)((s32)fixture + 77) |= 119;
         return;
     }
-    fixture->field_4d &= 0xff37; *(u16 *)((s32)fixture + 77) |= 55;
+    fixture->substitute_rules &= 0xff37; *(u16 *)((s32)fixture + 77) |= 55;
 }
 
 // fn_005ea410 exact
@@ -119,7 +119,7 @@ GreekPremierDivisionObject::GreekPremierDivisionObject(s16 year, s32 competition
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 32;
+    self->rule_book_index = 32;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -379,7 +379,7 @@ u32 League::pick_league_clubs_gre_prm()
     }
     allocated = self->get_prize_pool(0x186a0);
     self->prize_pool = allocated;
-    self->field_e1 = 1;
+    self->prize_payout_mode = 1;
     self->pay_each_club(0x7a120, 0);
     return 1;
 }
@@ -428,7 +428,7 @@ void League::start_new_season_gre_prm()
     char *child_stages;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(0);
     promote_lower_clubs_gre_prm();
     free_table(0);

@@ -92,7 +92,7 @@ u32 RecordUtils::can_both_sides_play(MatchFixture *a1, s32 a2)
     Date &o_frame_0 = *(new (date_storage) Date);
     home_empty_slots = 0;
     if (a2 != 0) {
-        if (a1->field_30 == 0) {
+        if (a1->round_name_id == 0) {
             turkish_home_club = a1->home_club;
             if (turkish_home_club->nation->id == TURKEY) {
                 turkish_division = turkish_home_club->division;
@@ -101,7 +101,7 @@ u32 RecordUtils::can_both_sides_play(MatchFixture *a1, s32 a2)
                     return can_play;
                 }
             }
-            v30 = a1->field_32;
+            v30 = a1->stage_name_id;
             if (v30 != 1048 && v30 != 1049 && v30 != 160) {
                 {
                     Date o_frame_10(26, 11, a1->match_year, -1);
@@ -248,7 +248,7 @@ u32 RuleBook::record_match_result(MatchFixture *record, u32 value)
     if (is_national_team(record->home_club) != 0) {
         return 1;
     }
-    if (record->field_40 == 0 || get_linked_club(record->home_club, (Person *)&out_info, 1) != 0 && out_info == 0) {
+    if (record->home_is_first_team == 0 || get_linked_club(record->home_club, (Person *)&out_info, 1) != 0 && out_info == 0) {
         if (((T *)news_manager)->does_club_have_human_manager((s32)record->home_club) == 0) {
             linked = get_linked_club(record->home_club, 0, 1);
             if (linked == 0 || ((T *)news_manager)->does_club_have_human_manager((s32)linked) == 0) {
@@ -258,13 +258,13 @@ u32 RuleBook::record_match_result(MatchFixture *record, u32 value)
         } else {
             manager = record->home_club->manager;
         }
-        if (record->field_40 == 0 || human_managers->is_first_option_set(manager) == 0) {
+        if (record->home_is_first_team == 0 || human_managers->is_first_option_set(manager) == 0) {
             Message news(37, 0);
             fill_match_record(record, record->home_club, (MatchRecordSummary *)&match_summary);
             *(s8 *)&news_index = 0;
             write_match_record((ScoutReport *)&match_summary, (NewsObject *)&news, (u32)&news_index);
-            ((NewsObject *)&news)->set_value((*(s8 *)&news_index)++, record->field_40 == 0);
-            ((NewsObject *)&news)->set_value((*(s8 *)&news_index)++, record->field_41 == 0);
+            ((NewsObject *)&news)->set_value((*(s8 *)&news_index)++, record->home_is_first_team == 0);
+            ((NewsObject *)&news)->set_value((*(s8 *)&news_index)++, record->away_is_first_team == 0);
             competition = (Competition *)record->stadium;
             if (competition != 0) {
                 competition_id = competition->id;
@@ -276,7 +276,7 @@ u32 RuleBook::record_match_result(MatchFixture *record, u32 value)
         }
     }
 go_on:;
-    if (record->field_41 == 0 || get_linked_club(record->away_club, (Person *)&out_info, 1) != 0 && out_info == 0) {
+    if (record->away_is_first_team == 0 || get_linked_club(record->away_club, (Person *)&out_info, 1) != 0 && out_info == 0) {
         if (((T *)news_manager)->does_club_have_human_manager((s32)record->away_club) == 0) {
             away_linked = get_linked_club(record->away_club, 0, 1);
             if (away_linked == 0 || ((T *)news_manager)->does_club_have_human_manager((s32)away_linked) == 0) {
@@ -286,13 +286,13 @@ go_on:;
         } else {
             away_manager = record->away_club->manager;
         }
-        if (record->field_41 == 0 || human_managers->is_first_option_set(away_manager) == 0) {
+        if (record->away_is_first_team == 0 || human_managers->is_first_option_set(away_manager) == 0) {
             Message news_2(37, 0);
             fill_match_record(record, record->away_club, (MatchRecordSummary *)&match_summary);
             *(s8 *)&news_index = 0;
             write_match_record((ScoutReport *)&match_summary, (NewsObject *)&news_2, (u32)&news_index);
-            ((NewsObject *)&news_2)->set_value((*(s8 *)&news_index)++, record->field_41 == 0);
-            ((NewsObject *)&news_2)->set_value((*(s8 *)&news_index)++, record->field_40 == 0);
+            ((NewsObject *)&news_2)->set_value((*(s8 *)&news_index)++, record->away_is_first_team == 0);
+            ((NewsObject *)&news_2)->set_value((*(s8 *)&news_index)++, record->home_is_first_team == 0);
             stadium_2 = record->stadium;
             if (stadium_2 != 0) {
                 stadium_id = stadium_2->id;
@@ -414,11 +414,11 @@ struct A1 {
 };
 struct ListObject { u8 body[0xe]; ListObject(); };  // fn_0068d020
 
-RbArgentina *RbArgentina::construct_rule_book(u32 input)
+NationRuleBook *NationRuleBook::construct_rule_book(u32 input)
 {
-    RbArgentina *self = this;
+    NationRuleBook *self = this;
     u32 scratch[129];
-    self->field_0 = construct_rule_book_text_1;
+    self->book_name = construct_rule_book_text_1;
     self->field_7 = (LinkedList *)new ListObject();
     self->field_b = 0;
     self->field_f = 0;
@@ -464,7 +464,7 @@ struct Held4 { u8 gap[0x4]; Date date; Held4() {} ~Held4() {} };
 struct Held4n14t70 { Held4 part; u8 gap_c[0x8]; Date date_14; u8 rest[0x54]; Held4n14t70() {} ~Held4n14t70() {} };
 SLOT(6, V18_0, s32, (s32));
 
-s32 RbArgentina::load_rule_book(s32 file)
+s32 NationRuleBook::load_rule_book(s32 file)
 {
     s16 frame__0;
     Club *clubs_2;
@@ -627,7 +627,7 @@ void RuleBook::apply_due_bans(s32 date)
                     this->pending_bans->remove_matching_item((char *)ban);
                     this->pending_bans->current_node = this->pending_bans->head_node;
                 } else {
-                    discipline_manager->serve_ban_match(ban->person_id, this->field_5, 0);
+                    discipline_manager->serve_ban_match(ban->person_id, this->body_index, 0);
                     if (*(s16 *)(record + 6) == -1) {
                         ban->flags = ban->flags & 254;
                         ban->field_6f = 1;
@@ -675,7 +675,7 @@ void RuleBook::expire_old_records()
         if (person_id != -1) {
             s16 ban_index = record->ban_index;
             if (ban_index == -1) {
-                person_ban = discipline_manager->find_parked_ban((char *)person_id, this->field_4);
+                person_ban = discipline_manager->find_parked_ban((char *)person_id, this->ban_slot);
             } else {
                 discipline = discipline_manager;
                 s8 years = 2;
@@ -688,7 +688,7 @@ void RuleBook::expire_old_records()
                 }
                 if ((u16)game_year - ban->ban_year >= years) {
                     discipline->remove_ban((char *)person_id, ban_index);
-                    person_ban = discipline_manager->find_parked_ban((char *)record->banned_player, this->field_4);
+                    person_ban = discipline_manager->find_parked_ban((char *)record->banned_player, this->ban_slot);
                 } else {
                     record->field_4 = 0;
                     s8 kept_flag_bits = record->field_d & 192;
@@ -698,11 +698,11 @@ void RuleBook::expire_old_records()
                     continue;
                 }
             }
-            if (person_ban != 0 && *(s8 *)((s32)person_ban + 5) == this->field_5) {
+            if (person_ban != 0 && *(s8 *)((s32)person_ban + 5) == this->body_index) {
                 person_ban->next_node = (ListNode *)-1;
                 record->banned_player = -1;
             } else {
-                discipline_manager->set_ban_slot((char *)record->banned_player, this->field_4, this->field_5, -1);
+                discipline_manager->set_ban_slot((char *)record->banned_player, this->ban_slot, this->body_index, -1);
                 record->banned_player = -1;
             }
         }
@@ -743,7 +743,7 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
         human = 1;
     }
     if (home_counts != 0 && apply != 0) {
-        if (is_national_team(fixture->home_club) != 0 && is_youth_national_team(fixture->home_club) == 0 && fixture->field_40 != 0) {
+        if (is_national_team(fixture->home_club) != 0 && is_youth_national_team(fixture->home_club) == 0 && fixture->home_is_first_team != 0) {
             discipline_manager->serve_nation_bans(fixture->home_club);
         } else {
             for (i = 50; i != 0; i--) {
@@ -751,7 +751,7 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
                 if (*(s32 *)((s32)fixture->home_club + offset + 215) != 0 && *(s32 *)*(s32 *)((s32)fixture->home_club + offset + 215) < person_count) {
                     contract = (Person *)contract_manager_2->find_contract(player);
                     if (contract == 0 || ((Bits0_6 *)&contract->nation_contract_expires.leap)->field != 5) {
-                        discipline_manager->serve_ban_match(player->id, this->field_5, 1);
+                        discipline_manager->serve_ban_match(player->id, this->body_index, 1);
                     }
                 }
                 offset += 4;
@@ -759,7 +759,7 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
         }
     }
     if (away_counts != 0 && apply != 0) {
-        if (is_national_team(fixture->away_club) != 0 && is_youth_national_team(fixture->away_club) == 0 && fixture->field_41 != 0) {
+        if (is_national_team(fixture->away_club) != 0 && is_youth_national_team(fixture->away_club) == 0 && fixture->away_is_first_team != 0) {
             discipline_manager->serve_nation_bans(fixture->away_club);
         } else {
             for (offset = 0, k = 50; k != 0; k--, offset += 4) {
@@ -767,7 +767,7 @@ void RuleBook::record_fixture_discipline(MatchFixture *fixture, char *stats, s32
                 if (away_player != 0 && away_player->id < person_count) {
                     away_contract = (Person *)contract_manager_2->find_contract(away_player);
                     if (away_contract == 0 || ((Bits0_6 *)&away_contract->nation_contract_expires.leap)->field != 5) {
-                        discipline_manager->serve_ban_match(away_player->id, this->field_5, 1);
+                        discipline_manager->serve_ban_match(away_player->id, this->body_index, 1);
                     }
                 }
             }
@@ -811,11 +811,11 @@ CardTally *RuleBook::get_player_record(char *person_id, s32 create)
     char *grown;
     ListNode *capacity;
     char *records;
-    s32 index = discipline_manager->get_slot_ban_date(person_id, this->field_4, this->field_5);
+    s32 index = discipline_manager->get_slot_ban_date(person_id, this->ban_slot, this->body_index);
     if (index == -1) {
         if (create != 0) {
-            s32 person_ban = (s32)discipline_manager->find_parked_ban(person_id, this->field_4);
-            if (person_ban != 0 && *(s8 *)(person_ban + 5) == this->field_5) {
+            s32 person_ban = (s32)discipline_manager->find_parked_ban(person_id, this->ban_slot);
+            if (person_ban != 0 && *(s8 *)(person_ban + 5) == this->body_index) {
                 REPORT_ERROR(ruling_body_source, 661);
             }
             capacity = this->record_capacity;
@@ -837,13 +837,13 @@ CardTally *RuleBook::get_player_record(char *person_id, s32 create)
             YearRatings *record = (YearRatings *)&this->records[(s32)this->record_count];
             record->ratings = 0;
             record->rating_count = 0;
-            record->field_8 = 0;
-            record->field_c = 0;
+            record->rating_capacity = 0;
+            record->rating_year = 0;
             this->records[(s32)this->record_count].ban_index = -1;
             this->records[(s32)this->record_count].banned_player = (s32)person_id;
             index = (s32)this->record_count;
             this->record_count = (ListNode *)(index + 1);
-            discipline_manager->set_ban_slot(person_id, this->field_4, this->field_5, index);
+            discipline_manager->set_ban_slot(person_id, this->ban_slot, this->body_index, index);
         } else {
             return 0;
         }
@@ -851,7 +851,7 @@ CardTally *RuleBook::get_player_record(char *person_id, s32 create)
     if (index < (s32)this->record_capacity && index >= 0) {
         return (CardTally *)&this->records[index];
     }
-    discipline_manager->set_ban_slot(person_id, this->field_4, this->field_5, -1);
+    discipline_manager->set_ban_slot(person_id, this->ban_slot, this->body_index, -1);
     return 0;
 }
 
@@ -905,12 +905,12 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
     Person *person_2;
     s32 result;
     s16 count;
-    s32 index = discipline_manager->get_slot_ban_date((char *)person->id, this->field_4, this->field_5);
+    s32 index = discipline_manager->get_slot_ban_date((char *)person->id, this->ban_slot, this->body_index);
     if (index != -1) {
         if (this->records == 0) {
             REPORT_ERROR(ruling_body_source, 816);
         } else {
-            discipline_manager->serve_ban_match(person->id, this->field_5, 0);
+            discipline_manager->serve_ban_match(person->id, this->body_index, 0);
             s16 ban_index = this->records[index].ban_index;
             if (ban_index != -1) {
                 PlayerBan *ban = (PlayerBan *)((s32)discipline_manager->ban_records + ban_index * 20);
@@ -930,9 +930,9 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
                                 Club *club = fixture->home_club;
                                 if (person->club != club && (s32)person->national_job_nation != (s32)club) {
                                     club = fixture->away_club;
-                                    side_flag = fixture->field_41;
+                                    side_flag = fixture->away_is_first_team;
                                 } else {
-                                    side_flag = fixture->field_40;
+                                    side_flag = fixture->home_is_first_team;
                                 }
                                 fixture_manager->collect_club_fixtures(*(s16 *)((s32)ban + 4), ban->field_6, *(s32 *)&date, year, club->id, (LinkedList *)&list, -1, -2, (s8)((u8)(side_flag == 0) == 0));
                                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 2);
@@ -941,7 +941,7 @@ u32 RuleBook::is_player_banned(Person *person, s32 global_only, s16 matches_ahea
                                     count = 0;
                                     do {
                                         if (match->home_goals == -1) {
-                                            MatchFixture *base_fixture = match->field_0;
+                                            MatchFixture *base_fixture = match->source_fixture;
                                             if ((s32)base_fixture >= 0) {
                                                 s32 fixture_type_2 = fixture->fixture_type;
                                                 if (fixture_type_2 >= 0) {
@@ -1033,21 +1033,21 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
     if (size < 100) {
         REPORT_ERROR(ruling_body_source, 967);
     } else {
-        index = discipline_manager->get_slot_ban_date((char *)person->id, this->field_4, this->field_5);
+        index = discipline_manager->get_slot_ban_date((char *)person->id, this->ban_slot, this->body_index);
         if (index != -1) {
             record = (s32)&this->records[index];
-            discipline_manager->serve_ban_match(person->id, this->field_5, 0);
+            discipline_manager->serve_ban_match(person->id, this->body_index, 0);
             ban_index = *(s16 *)(record + 6);
             if (ban_index != -1) {
                 ban = (BanRecord *)((s32)discipline_manager->ban_records + ban_index * 20);
                 count = 0;
                 while (1) {
                     ban_rule_book = *(s8 *)(count + (s32)ban + 12);
-                    if (ban_rule_book != -1 && ban_rule_book != this->field_5) {
+                    if (ban_rule_book != -1 && ban_rule_book != this->body_index) {
                         result = 0;
                         return result;
                     }
-                    if (ban_rule_book != this->field_5) {
+                    if (ban_rule_book != this->body_index) {
                         count++;
                         if (count >= 4) {
                             break;
@@ -1056,7 +1056,7 @@ u32 RuleBook::describe_player_ban(Person *person, char *out, s32 size)
                         break;
                     }
                 }
-                if ((s8)(ban->flags & 2) != 0 && this->field_5 == 0) {
+                if ((s8)(ban->flags & 2) != 0 && this->body_index == 0) {
                     format_text(frame.out_2, ban_scope_text_1);
                 } else {
                     ((V10_0 *)this)->call((u32)frame.out_2, 100, 4);
@@ -1171,11 +1171,11 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
     s8 counted_second_strictness;
     s8 counted_first_strictness;
     s8 offence;
-    s8 card_count = card->field_2c;
+    s8 card_count = card->yellow_cards;
     if (card_count == 0) {
-        offence = card->field_2e;
+        offence = card->first_card_offence;
     } else if (card_count == 1) {
-        offence = card->field_2f;
+        offence = card->second_card_offence;
     } else {
         return 0;
     }
@@ -1183,7 +1183,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
         u32 counted_offence_case = offence - 9;
         switch ((s32)counted_offence_case) {
         case 0:
-            counted_first_strictness = this->field_6;
+            counted_first_strictness = this->disciplinary_strictness;
             if (counted_first_strictness >= 3) {
                 if (counted_first_strictness < 8) {
                     matches = -255;
@@ -1197,7 +1197,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
             }
             break;
         case 1:
-            counted_second_strictness = this->field_6;
+            counted_second_strictness = this->disciplinary_strictness;
             if (counted_second_strictness >= 3) {
                 if (counted_second_strictness < 5) {
                     matches = -255;
@@ -1217,11 +1217,11 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
             }
             break;
         case 2:
-            matches = (u8)(this->field_6 * 8 / 20 + 4);
+            matches = (u8)(this->disciplinary_strictness * 8 / 20 + 4);
             days = -1;
             break;
         case 3:
-            matches = (u8)(this->field_6 * 28 / 20 + 12);
+            matches = (u8)(this->disciplinary_strictness * 28 / 20 + 12);
             days = -1;
             break;
         default:
@@ -1231,7 +1231,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
         u32 offence_case = offence - 9;
         switch ((s32)offence_case) {
         case 0:
-            dated_first_strictness = this->field_6;
+            dated_first_strictness = this->disciplinary_strictness;
             if (dated_first_strictness >= 3) {
                 if (dated_first_strictness < 8) {
                     days = 7;
@@ -1244,7 +1244,7 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
             }
             return 0;
         case 1:
-            dated_second_strictness = this->field_6;
+            dated_second_strictness = this->disciplinary_strictness;
             if (dated_second_strictness >= 3) {
                 if (dated_second_strictness < 5) {
                     days = 7;
@@ -1267,12 +1267,12 @@ u32 RuleBook::build_ban_from_card(BanRecord *ban, PlayerCardTally *card, s32 cou
             }
             return 0;
         case 2:
-            ban_weeks = this->field_6 * 8 / 20 + 4;
+            ban_weeks = this->disciplinary_strictness * 8 / 20 + 4;
             days = ban_weeks * 7;
             matches = -1;
             break;
         case 3:
-            ban_weeks = this->field_6 * 28 / 20 + 12;
+            ban_weeks = this->disciplinary_strictness * 28 / 20 + 12;
             days = ban_weeks * 7;
             matches = -1;
             break;
@@ -1309,13 +1309,13 @@ void RuleBook::compact_player_records()
                 if ((s32)source != (s32)target) {
                     target->ratings = source->ratings;
                     target->rating_count = source->rating_count;
-                    target->field_8 = source->field_8;
-                    target->field_c = source->field_c;
-                    person_ban = discipline_manager->find_parked_ban(source->ratings, this->field_4);
-                    if (person_ban != 0 && *(s8 *)((s32)person_ban + 5) == this->field_5) {
+                    target->rating_capacity = source->rating_capacity;
+                    target->rating_year = source->rating_year;
+                    person_ban = discipline_manager->find_parked_ban(source->ratings, this->ban_slot);
+                    if (person_ban != 0 && *(s8 *)((s32)person_ban + 5) == this->body_index) {
                         person_ban->next_node = kept;
                     } else {
-                        discipline_manager->set_ban_slot(source->ratings, this->field_4, this->field_5, (s32)kept);
+                        discipline_manager->set_ban_slot(source->ratings, this->ban_slot, this->body_index, (s32)kept);
                     }
                 }
                 target++;

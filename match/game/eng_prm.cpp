@@ -131,7 +131,7 @@ EnglishPremierDivisionObject::EnglishPremierDivisionObject(s16 year, s32 competi
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_50 = 9;
+    self->rule_book_index = 9;
     self->required_capacity = 0x2710;
     self->required_seats = 0x2710;
     if (self->load_stored_league(1) == 0) {
@@ -549,7 +549,7 @@ u32 League::select_league_clubs_eng_prm()
         return 0;
     }
     this->prize_pool = get_prize_pool(0x3d090);
-    this->field_e1 = 1;
+    this->prize_payout_mode = 1;
     if ((u16)game_year > 1999) {
         pay_each_club(12000000, 0);
         return 1;
@@ -570,7 +570,7 @@ u32 EngPrm::set_up_rules()
     base[0xc2] = 3;
     base[0xc3] = 1;
     base[0xc4] = 2;
-    ((League *)base)->field_ab = 0;
+    ((League *)base)->match_rule_flags = 0;
     ((League *)base)->field_db = 0;
     base[0x42] = 1;
     base[0xc5] = 1;
@@ -602,7 +602,7 @@ void League::start_new_season_eng_prm()
     League *league;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     ((Vb0_0 *)this)->call(1);
     if (((s32 *)competition_objects)[ENGLISH_CONFERENCE] != 0) {
         replace_relegated_with_non_league();

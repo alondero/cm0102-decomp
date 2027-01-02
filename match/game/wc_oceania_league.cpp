@@ -103,10 +103,10 @@ WcOceaniaQualifyingObject::WcOceaniaQualifyingObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = (s32)WORLD_CUP_ASIAN_QUALIFYING_SECTION;
     self->lower_division_id = WORLD_CUP_SOUTH_AMERICAN_QUALIFYING_SECTION;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if ((year - 2000) % 4 == 1) {
         self->year = year - 1;
     }
@@ -116,9 +116,9 @@ WcOceaniaQualifyingObject::WcOceaniaQualifyingObject(s16 year, s32 id)
         } while ((self->year - 2000) % 4 != 0);
     }
     self->is_stage_created = 0;
-    self->field_51 = 10;
+    self->importance_rating = 10;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->collect_entrants_wc_oceania_league();
         self->stage = (char *)3;
         compstats = (CompStats *)new CompetitionStatsObject((s32)self);
@@ -329,21 +329,21 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         set_round_day((s32)final_round, 0, 28, 3, 1, 3, this->year);
         set_round_dates_with_time((s32)final_round, 0, 20, 5, 1, 2, 2, this->year, 0);
         final_round->team_count = 2;
-        final_round->field_1c = 2;
-        final_round->field_7 = 150;
-        final_round->field_9 = 0;
-        final_round->field_b = 0;
-        final_round->field_d = 0;
-        final_round->field_17 = 10;
+        final_round->new_entrant_count = 2;
+        final_round->round_name_id = 150;
+        final_round->fixture_round_number = 0;
+        final_round->draw_rule_flags = 0;
+        final_round->first_match_rule_flags = 0;
+        final_round->fixture_priority = 10;
         final_round->tie_count = 1;
         final_round->match_rule_flags = 3;
-        final_round->field_1e = 0;
-        final_round->field_20 = 0;
-        final_round->field_21 = 2;
-        final_round->field_22 = 4;
-        final_round->field_5c = 0;
-        final_round->field_60 = 0;
-        final_round->field_64 = 0;
+        final_round->first_new_entrant = 0;
+        final_round->max_replays = 0;
+        final_round->legs_per_tie = 2;
+        final_round->replay_delay_days = 4;
+        final_round->match_prize_money = 0;
+        final_round->winner_prize_money = 0;
+        final_round->loser_prize_money = 0;
         return (s32)final_round;
     }
     if (stage == 2) {
@@ -361,21 +361,21 @@ s32 WcOceaniaLeague::get_round_schedule(s8 stage, s32 out_rounds, s32 out_name_i
         set_round_day((s32)playoff, 0, 23, 10, 1, 3, this->year);
         set_round_dates_with_time((s32)playoff, 0, 2, 11, 1, 5, 1, this->year, 0);
         playoff->team_count = 2;
-        playoff->field_1c = 2;
-        playoff->field_7 = 0;
-        playoff->field_9 = 0;
-        playoff->field_b = 0;
-        playoff->field_d = 0;
-        playoff->field_17 = 10;
+        playoff->new_entrant_count = 2;
+        playoff->round_name_id = 0;
+        playoff->round_number = 0;
+        playoff->draw_flags = 0;
+        playoff->match_flags = 0;
+        playoff->fixture_priority = 10;
         playoff->tie_count = 1;
         playoff->match_rule_flags = 3;
-        playoff->field_1e = 0;
-        playoff->field_20 = 0;
-        playoff->field_21 = 2;
-        playoff->field_22 = 7;
-        playoff->field_5c = 0;
-        playoff->field_60 = 0;
-        playoff->field_64 = 0;
+        playoff->first_new_entrant = 0;
+        playoff->max_replays = 0;
+        playoff->leg_count = 2;
+        playoff->second_leg_gap_days = 7;
+        playoff->appearance_money = 0;
+        playoff->winner_prize = 0;
+        playoff->loser_prize = 0;
         return (s32)playoff;
     }
     return 0;
@@ -570,7 +570,7 @@ void League::start_new_season_wc_oceania_league()
     CompStats *compstats;
     char *entrant_block;
     char *fixtures;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixtures = (char *)this->fixture_list;
     if (fixtures != 0) {
@@ -673,16 +673,16 @@ u32 League::build_first_stage()
             } while (i < count);
         }
         s32 fixtures = ((V3c_0 *)this)->call(0, (u32)&value_3, (u32)&value_2, 0);
-        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, size, teams, 1, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&stage_flags, this->year, 0, value_2, this->field_51, 4, 0, this->field_d9, -1, 0, 2);
+        *(s32 *)this->child_stages = (s32)new LeagueStageObject((s32)this, size, teams, 1, (s32)this->competition, fixtures, value_3, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&stage_flags, this->year, 0, value_2, this->importance_rating, 4, 0, this->table_rule_flags, -1, 0, 2);
         free_memory(teams);
         free_memory(fixtures);
         StageList *stages = (StageList *)this->child_stages;
-        if (stages->field_0 == 0) {
+        if (stages->first_stage == 0) {
             REPORT_ERROR(wc_oceania_league_source, 875);
             result = 0;
         } else {
             this->current_stage = 0;
-            ((League *)stages->field_0)->send_group_draw_news();
+            ((League *)stages->first_stage)->send_group_draw_news();
             result = 1;
         }
     }
@@ -755,12 +755,12 @@ void WcAsiaLeague::build_final()
         return;
     }
     *teams = (s32)get_team_entry(0)->club;
-    teams[1] = (s32)((WcAsiaLeague *)this->stages->field_0)->get_team_entry(0)->club;
+    teams[1] = (s32)((WcAsiaLeague *)this->stages->first_stage)->get_team_entry(0)->club;
     s32 fixtures = ((V3c_0 *)this)->call(1, (u32)&frame__0, (u32)&frame__4, 0);
-    this->stages->field_4 = (s32)new CupStageObject((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 1, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
+    this->stages->second_stage = (s32)new CupStageObject((s32)this, 2, (s32)teams, *(s32 *)&frame__0, (s32)this->competition, fixtures, this->year, 1, 4, *(s32 *)&frame__4, 20, 0, 0, 0, 0);
     free_memory((s32)teams);
     free_memory(fixtures);
-    cup = (Cup *)this->stages->field_4;
+    cup = (Cup *)this->stages->second_stage;
     if (cup == 0) {
         REPORT_ERROR(wc_oceania_league_source, 995);
         return;
@@ -807,13 +807,13 @@ void WcAsiaLeague::build_intercontinental_playoff()
         REPORT_ERROR(wc_oceania_league_source, 1027);
         return;
     }
-    final_tie = (Cup *)this->stages->field_4;
+    final_tie = (Cup *)this->stages->second_stage;
     i = 0;
     count = final_tie->team_count;
     found = 0;
     if (count > 0) {
         ties = final_tie->entrants;
-        status_byte = &ties->field_5;
+        status_byte = &ties->finishing_place;
         do {
             if (*status_byte == 1) {
                 found = 1;

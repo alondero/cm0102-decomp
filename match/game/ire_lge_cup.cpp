@@ -522,7 +522,7 @@ void League::start_new_season_ire_lge_cup()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -638,7 +638,7 @@ u32 League::create_group(CompStats *group)
             index++;
         } while (taken < (s16)group_size);
     }
-    League *group_league = (League *)new LeagueStageObject((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, locals.part_10, this->points_for_win, this->points_for_draw, this->field_c4, (s32)&this->sort_rules, (u32)&locals.part_4, this->year, (s32)group, locals.part_14, this->field_51, 1, 0, this->field_d9, -1, 0, 2);
+    League *group_league = (League *)new LeagueStageObject((s32)this, group_size, group_clubs, 1, (s32)this->competition, round_dates, locals.part_10, this->points_for_win, this->points_for_draw, this->fixture_priority, (s32)&this->sort_rules, (u32)&locals.part_4, this->year, (s32)group, locals.part_14, this->importance_rating, 1, 0, this->table_rule_flags, -1, 0, 2);
     ((s32 *)this->child_stages)[(s32)group] = (s32)group_league;
     free_memory(group_clubs);
     free_memory(round_dates);
@@ -899,11 +899,11 @@ s32 IreLgeCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value
     } else {
         if (stage_index == 7) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 3));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 3));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 28))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 3));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 28))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 3));
                 return 0;
             }
             if (fate == 1) {

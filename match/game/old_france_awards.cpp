@@ -25,7 +25,7 @@ void NationAwards::give_old_france_awards_on_date(Date *date)
         award_league_team(FINNISH_FIRST_DIVISION, (Club *)*(s32 *)(this->awards + 36));
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 20))->start_new_year(date->year);
     }
     update_month_ratings(date);
@@ -92,7 +92,7 @@ void OldFranceAwards::create_old_france_awards(char *save_file)
     s32 owner = this->field_13;
     s32 award_count = 0;
     this->field_8 = 14;
-    NationAwardSet *award_list = (NationAwardSet *)allocate(56);
+    NationObjectSlots *award_list = (NationObjectSlots *)allocate(56);
     this->awards = award_list;
     if (award_list == 0) {
         REPORT_ERROR(old_france_awards_source, 107);

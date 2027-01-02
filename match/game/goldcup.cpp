@@ -144,18 +144,18 @@ CopaAmericaObject::CopaAmericaObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if ((year - 1996) % 2 != 1) {
         do {
             self->year += 1;
         } while ((self->year - 1996) % 2 != 1);
     }
-    self->field_51 = 15;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->is_stage_created = 0;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -259,8 +259,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -349,22 +349,22 @@ ScheduledRound2 *Goldcup::get_round_schedule(s8 stage, s32 team_total, s32 name_
         set_round_broadcast_slot(final_rounds, 0, 2, 0, 1, 3, 256);
         set_round_broadcast_slot(final_rounds, 0, 3, 0, 2, 3, 128);
         set_round_broadcast_slot(final_rounds, 0, 4, -1, -1, -1, 0);
-        final_rounds->field_7 = 120;
-        final_rounds->field_9 = 0;
-        final_rounds->field_b = 0;
-        final_rounds->field_d = 259;
-        final_rounds->field_17 = 10;
+        final_rounds->round_name_id = 120;
+        final_rounds->fixture_round_number = 0;
+        final_rounds->draw_rule_flags = 0;
+        final_rounds->first_match_rule_flags = 259;
+        final_rounds->fixture_priority = 10;
         final_rounds->team_count = 8;
         final_rounds->tie_count = 4;
-        final_rounds->field_1c = 8;
+        final_rounds->new_entrant_count = 8;
         final_rounds->match_rule_flags = 0;
-        final_rounds->field_1e = 0;
-        final_rounds->field_20 = 0;
-        final_rounds->field_21 = 1;
-        final_rounds->field_22 = 0;
-        final_rounds->field_5c = 0;
-        final_rounds->field_60 = 0;
-        final_rounds->field_64 = 0;
+        final_rounds->first_new_entrant = 0;
+        final_rounds->max_replays = 0;
+        final_rounds->legs_per_tie = 1;
+        final_rounds->replay_delay_days = 0;
+        final_rounds->match_prize_money = 0;
+        final_rounds->winner_prize_money = 0;
+        final_rounds->loser_prize_money = 0;
         set_round_day((s32)final_rounds, 1, 18, 6, 0, 1, this->year);
         set_round_dates_with_time((s32)final_rounds, 1, 19, 6, 0, 2, 1, this->year, 1);
         set_round_broadcast_slot(final_rounds, 1, 0, 2, 1, 3, 64);
@@ -548,11 +548,11 @@ s32 Goldcup::award_club_outcome(Club *club, s8 outcome, s8 stage, s32 round, Fix
     } else {
         if (stage == 2) {
             if (outcome == 0) {
-                staff_records->add_club_achievement(club, this->competition, fixture->field_32, ((Cup *)*(s32 *)(this->stages + 8))->round_table[fixture->round_index + 1].round_name_id, (s8)here::interpolate_percentage(40, 100, fixture->round_index, 3));
+                staff_records->add_club_achievement(club, this->competition, fixture->stage_name_id, ((Cup *)*(s32 *)(this->stages + 8))->round_table[fixture->round_index + 1].round_name_id, (s8)here::interpolate_percentage(40, 100, fixture->round_index, 3));
                 return 0;
             }
             if (outcome == -1) {
-                staff_records->record_monthly_award(club, this->competition, fixture->field_32, fixture->field_30, here::interpolate_percentage(40, 100, fixture->round_index, 3));
+                staff_records->record_monthly_award(club, this->competition, fixture->stage_name_id, fixture->round_name_id, here::interpolate_percentage(40, 100, fixture->round_index, 3));
                 return 0;
             }
             if (outcome == 1) {
@@ -581,7 +581,7 @@ void League::start_new_season_goldcup()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -648,7 +648,7 @@ u32 League::create_group_stage_goldcup(s32 group)
         team = team + 1;
     } while (team < 4);
     s32 fixtures = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, group, value_2, self->field_51, 4, 0, self->field_d9, -1, 0, 2);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, fixtures, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(fixtures);
     if (((s32 *)self->child_stages)[group] == 0) {
@@ -706,7 +706,7 @@ void Goldcup::create_knockout_round()
         if (stage_index_2 == -1) {
             memcpy((s32 *)*(s32 *)(decider + 177), (s32 *)(this->table + 118), 59);
         } else {
-            memcpy((s32 *)(stage_index_2 * 59 + *(s32 *)(decider + 177) + 59), (s32 *)(((KnockoutStage *)((s32 *)this->stages)[stage_index_2])->field_b1 + 2), 59);
+            memcpy((s32 *)(stage_index_2 * 59 + *(s32 *)(decider + 177) + 59), (s32 *)(((KnockoutStage *)((s32 *)this->stages)[stage_index_2])->stage_teams + 2), 59);
         }
         stage_index = stage_index_2 + 1;
         *(s32 *)(stage_index_2 * 59 + *(s32 *)(decider + 177) + 68) = 0;
@@ -1421,7 +1421,7 @@ char *present_screen_area(s32 left, s32 top, s32 right, s32 bottom)
             back_surface_pointer = (char *)screen_surface;
             if (back_surface_pointer != 0) {
                 if (primary_surface_pointer != back_surface_pointer) {
-                    clipped_result = clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect);
+                    clipped_result = clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, (s32 *)(u32)frame.rect);
                     if (clipped_result != 0) {
                         if (is_screen_greyed_out != 0) {
                             grey_out_screen_area(left, top, right, bottom);
@@ -1540,7 +1540,7 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
     if (is_display_disabled == 0) {
         frame.value = 0;
         memset((s32 *)frame.text_bc, 0, 0x3fffc);
-        if (screen_surface != 0 && steps != 0 && clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect) != 0) {
+        if (screen_surface != 0 && steps != 0 && clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, (s32 *)(u32)frame.rect) != 0) {
             image = (s32 *)copy_screen_area(*(s32 *)frame.rect, *(s32 *)&frame.rect[4], *(s32 *)&frame.rect[8], *(s32 *)&frame.rect[12], 0);
             if (image != 0) {
                 s32 last_row = image[1] - 1;
@@ -1719,7 +1719,7 @@ void fade_in_screen_area(s32 left, s32 top, s32 right, s32 bottom, s32 steps)
 }
 
 // fn_005e3680 exact
-char *clip_rect_to_screen(Block42 *first_point, s32 y1, Block42 *second_point, s32 y2, s32 *rect)
+char *clip_rect_to_screen(VirtualTable *first_point, s32 y1, VirtualTable *second_point, s32 y2, s32 *rect)
 {
     s32 is_inside = 1;
     if (is_display_disabled != 0) {
@@ -1754,7 +1754,7 @@ char *clip_rect_to_screen(Block42 *first_point, s32 y1, Block42 *second_point, s
         rect[1] = 0;
         is_inside = 0;
     }
-    Block42 *max_x = (Block42 *)(screen_width - 1);
+    VirtualTable *max_x = (VirtualTable *)(screen_width - 1);
     if ((s32)first_point > (s32)max_x) {
         rect[2] = (s32)max_x;
         is_inside = 0;
@@ -1771,7 +1771,7 @@ char *clip_rect_to_screen(Block42 *first_point, s32 y1, Block42 *second_point, s
 extern "C" s32 abs(s32);
 #pragma pack(1)
 
-s32 draw_line(s32 x1, s32 y1, Block42 *x2, s32 y2, s8 style, s16 colour)
+s32 draw_line(s32 x1, s32 y1, VirtualTable *x2, s32 y2, s8 style, s16 colour)
 {
     struct Frame {
         s32 rect[4];
@@ -1793,7 +1793,7 @@ s32 draw_line(s32 x1, s32 y1, Block42 *x2, s32 y2, s8 style, s16 colour)
     if (display_disabled_flag == 0) {
         surface_present = (char *)screen_surface;
         if (surface_present != 0) {
-            clip_visible = clip_rect_to_screen((Block42 *)x1, y1, x2, y2, (s32 *)(u32)frame.rect);
+            clip_visible = clip_rect_to_screen((VirtualTable *)x1, y1, x2, y2, (s32 *)(u32)frame.rect);
             if (clip_visible != 0) {
                 if (frame.rect[1] == frame.rect[3]) {
                     s32 horizontal_surface = screen_surface;
@@ -1847,7 +1847,7 @@ s32 draw_line(s32 x1, s32 y1, Block42 *x2, s32 y2, s8 style, s16 colour)
                     if (diagonal_lock_result == 0) {
                         if (abs((s32)x2 - x1) < abs(y2 - y1)) {
                             if (y1 > y2) {
-                                Block42 *steep_swap_x = (Block42 *)x1;
+                                VirtualTable *steep_swap_x = (VirtualTable *)x1;
                                 x1 = (s32)x2;
                                 x2 = steep_swap_x;
                                 s32 steep_swap_y = y1;
@@ -1895,7 +1895,7 @@ s32 draw_line(s32 x1, s32 y1, Block42 *x2, s32 y2, s8 style, s16 colour)
                             }
                         } else {
                             if (x1 > (s32)x2) {
-                                Block42 *flat_swap_x = (Block42 *)x1;
+                                VirtualTable *flat_swap_x = (VirtualTable *)x1;
                                 x1 = (s32)x2;
                                 x2 = flat_swap_x;
                                 s32 flat_swap_y = y1;
@@ -1962,20 +1962,20 @@ void draw_box(s32 left, s32 top, s32 right, s32 bottom, s8 style, s32 colour)
     s32 values[25];
     if (is_display_disabled == 0) {
         if ((s8)(style & 1) != 0) {
-            draw_line(left, top, (Block42 *)right, top, 1, colour);
-            draw_line(right, top, (Block42 *)right, bottom, 1, colour);
-            draw_line(right, bottom, (Block42 *)left, bottom, 1, colour);
-            draw_line(left, bottom, (Block42 *)left, top, 1, colour);
+            draw_line(left, top, (VirtualTable *)right, top, 1, colour);
+            draw_line(right, top, (VirtualTable *)right, bottom, 1, colour);
+            draw_line(right, bottom, (VirtualTable *)left, bottom, 1, colour);
+            draw_line(left, bottom, (VirtualTable *)left, top, 1, colour);
             return;
         }
         if ((s8)(style & 2) != 0) {
-            draw_line(left, top, (Block42 *)right, top, 2, colour);
-            draw_line(right, top, (Block42 *)right, bottom, 2, colour);
-            draw_line(right, bottom, (Block42 *)left, bottom, 2, colour);
-            draw_line(left, bottom, (Block42 *)left, top, 2, colour);
+            draw_line(left, top, (VirtualTable *)right, top, 2, colour);
+            draw_line(right, top, (VirtualTable *)right, bottom, 2, colour);
+            draw_line(right, bottom, (VirtualTable *)left, bottom, 2, colour);
+            draw_line(left, bottom, (VirtualTable *)left, top, 2, colour);
             return;
         }
-        if (screen_surface != 0 && clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, rect) != 0) {
+        if (screen_surface != 0 && clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, rect) != 0) {
             s32 old_width = rect[2];
             s32 old_height = rect[3];
             values[20] = (u16)colour;
@@ -1991,7 +1991,7 @@ void draw_box(s32 left, s32 top, s32 right, s32 bottom, s8 style, s32 colour)
 // fn_005e3ce0 plays
 #pragma pack(1)
 
-void draw_mask(Block42 *value, s32 top, s16 colour, s32 mask)
+void draw_mask(VirtualTable *value, s32 top, s16 colour, s32 mask)
 {
     struct Frame {
         u8 unused[4];
@@ -2002,7 +2002,7 @@ void draw_mask(Block42 *value, s32 top, s16 colour, s32 mask)
     if (is_display_disabled == 0 && screen_surface != 0 && mask != 0) {
         s32 height = *(u8 *)(mask + 1);
         s32 width = *(u8 *)mask;
-        if (clip_rect_to_screen(value, top, (Block42 *)(width + (s32)value - 1), height + top - 1, (s32 *)(u32)frame.rect) != 0) {
+        if (clip_rect_to_screen(value, top, (VirtualTable *)(width + (s32)value - 1), height + top - 1, (s32 *)(u32)frame.rect) != 0) {
             s32 screen_surface_2 = screen_surface;
             frame.values[0] = 108;
             if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)frame.rect, (u32)frame.values, 33, 0) == 0) {
@@ -2044,7 +2044,7 @@ char *copy_screen_area(s32 left, s32 top, s32 right, s32 bottom, char *reuse)
     if (screen_surface == 0) {
         return 0;
     }
-    clip_visible = clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, rect);
+    clip_visible = clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, rect);
     if (clip_visible == 0) {
         return clip_visible;
     }
@@ -2098,11 +2098,11 @@ char *copy_screen_area(s32 left, s32 top, s32 right, s32 bottom, char *reuse)
 // fn_005e3fd0 exact
 extern "C" s32 *memcpy(s32 *, s32 *, u32);
 
-void draw_saved_image(Block42 *area, s32 top, char *image)
+void draw_saved_image(VirtualTable *area, s32 top, char *image)
 {
     s32 rect[4];
     s32 values[27];
-    if (is_display_disabled == 0 && screen_surface != 0 && image != 0 && clip_rect_to_screen(area, top, (Block42 *)(*(s32 *)image + (s32)area - 1), *(s32 *)(image + 4) + top - 1, rect) != 0) {
+    if (is_display_disabled == 0 && screen_surface != 0 && image != 0 && clip_rect_to_screen(area, top, (VirtualTable *)(*(s32 *)image + (s32)area - 1), *(s32 *)(image + 4) + top - 1, rect) != 0) {
         s32 screen_surface_2 = screen_surface;
         values[0] = 108;
         if (((s32 (__stdcall *)(s32, s32, s32, s32, s32))*(s32 *)(*(s32 *)screen_surface_2 + 100))(screen_surface_2, (u32)rect, (u32)values, 33, 0) == 0) {
@@ -2232,7 +2232,7 @@ void dim_screen_area(s32 left, s32 top, s32 right, s32 bottom)
     s16 *colour_entry;
     s16 pixel_colour;
     s16 packed_high_bits;
-    if (is_display_disabled == 0 && screen_surface != 0 && clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect) != 0) {
+    if (is_display_disabled == 0 && screen_surface != 0 && clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, (s32 *)(u32)frame.rect) != 0) {
         if (is_dimmed_colour_table_built == 0) {
             s32 channel_mask = display_blue_mask;
             s32 green_mask = display_green_mask;

@@ -28,7 +28,7 @@ void NationAwards::give_scottish_year_awards(Date *date)
         award_league_team(SCOTTISH_THIRD_DIVISION, (Club *)*(s32 *)(this->awards + 104));
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 16))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 20))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 24))->start_new_year(date->year);
@@ -66,19 +66,19 @@ void ScotlandRules::pick_scottish_month_awards()
     Club *club_7;
     Person *manager = (Person *)staff_records->find_manager_of_month(SCOTTISH_PREMIER_DIVISION);
     if (manager != 0) {
-        this->awards->field_10->record_winner(manager->id, manager->club->id, staff_records->field_14, staff_records->field_16);
+        this->awards->field_10->record_winner(manager->id, manager->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *manager_2 = (Person *)staff_records->find_manager_of_month(SCOTTISH_FIRST_DIVISION);
     if (manager_2 != 0) {
-        ((MonthAward *)*(s32 *)((s32)this->awards + 40))->record_winner(manager_2->id, manager_2->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 40))->record_winner(manager_2->id, manager_2->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *manager_3 = (Person *)staff_records->find_manager_of_month(SCOTTISH_SECOND_DIVISION);
     if (manager_3 != 0) {
-        ((MonthAward *)*(s32 *)((s32)this->awards + 64))->record_winner(manager_3->id, manager_3->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 64))->record_winner(manager_3->id, manager_3->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *manager_4 = (Person *)staff_records->find_manager_of_month(SCOTTISH_THIRD_DIVISION);
     if (manager_4 != 0) {
-        ((MonthAward *)*(s32 *)((s32)this->awards + 88))->record_winner(manager_4->id, manager_4->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)((s32)this->awards + 88))->record_winner(manager_4->id, manager_4->club->id, staff_records->current_month, staff_records->current_year);
     }
     PlayerRatingTally *best = this->month_ratings->find_best_rated(SCOTTISH_PREMIER_DIVISION, -1);
     if (best != 0) {

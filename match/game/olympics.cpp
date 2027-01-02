@@ -31,7 +31,7 @@ void NationAwards::give_olympic_awards_on_date(Date *date)
         award_top_three_managers(date, (MonthAward *)*(s32 *)(this->awards + 60), IRISH_PREMIER_DIVISION);
     }
     s16 day = (*date).day;
-    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].field_0) {
+    if (day == nation_award_days[here::find_nation_slot_key_nation((s32)this->nation)].award_day) {
         ((MonthAward *)*(s32 *)(this->awards + 36))->start_new_year(date->year);
         ((MonthAward *)*(s32 *)(this->awards + 64))->start_new_year(date->year);
     }
@@ -43,11 +43,11 @@ void Olympics::give_olympic_monthly_awards()
 {
     Person *first_record = (Person *)staff_records->find_manager_of_month(IRISH_PREMIER_DIVISION);
     if (first_record != 0) {
-        ((MonthAward *)*(s32 *)&this->competition->name[32])->record_winner(first_record->id, first_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)&this->competition->name[32])->record_winner(first_record->id, first_record->club->id, staff_records->current_month, staff_records->current_year);
     }
     Person *second_record = (Person *)staff_records->find_manager_of_month(IRISH_FIRST_DIVISION);
     if (second_record != 0) {
-        ((MonthAward *)*(s32 *)&this->competition->short_name[8])->record_winner(second_record->id, second_record->club->id, staff_records->field_14, staff_records->field_16);
+        ((MonthAward *)*(s32 *)&this->competition->short_name[8])->record_winner(second_record->id, second_record->club->id, staff_records->current_month, staff_records->current_year);
     }
 }
 
@@ -122,18 +122,18 @@ OlympicFootballTournamentObject::OlympicFootballTournamentObject(s16 year, s32 c
     CompStats *stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_42 = 4;
+    self->team_label_kind = 4;
     self->higher_division_id = -1;
     self->lower_division_id = -1;
-    self->field_50 = 0;
+    self->rule_book_index = 0;
     if ((year - 1996) % 4 != 0) {
         do {
             self->year += 1;
         } while ((self->year - 1996) % 4 != 0);
     }
-    self->field_51 = 15;
+    self->importance_rating = 15;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->is_stage_created = 0;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -241,8 +241,8 @@ OlympicFootballTournamentBase::~OlympicFootballTournamentBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -338,22 +338,22 @@ ScheduledRound2 *Olympics::get_round_schedule(s8 stage, s32 round_count, s32 sta
             set_round_broadcast_slot(knockout_rounds, 0, 2, 5, 2, 3, 64);
             set_round_broadcast_slot(knockout_rounds, 0, 3, 5, 2, 3, 4);
             set_round_broadcast_slot(knockout_rounds, 0, 4, -1, -1, -1, 0);
-            knockout_rounds->field_7 = 120;
-            knockout_rounds->field_9 = 0;
-            knockout_rounds->field_b = 0;
-            knockout_rounds->field_d = 771;
-            knockout_rounds->field_17 = 10;
+            knockout_rounds->round_name_id = 120;
+            knockout_rounds->fixture_round_number = 0;
+            knockout_rounds->draw_rule_flags = 0;
+            knockout_rounds->first_match_rule_flags = 771;
+            knockout_rounds->fixture_priority = 10;
             knockout_rounds->team_count = 8;
             knockout_rounds->tie_count = 4;
-            knockout_rounds->field_1c = 8;
+            knockout_rounds->new_entrant_count = 8;
             knockout_rounds->match_rule_flags = 0;
-            knockout_rounds->field_1e = 0;
-            knockout_rounds->field_20 = 0;
-            knockout_rounds->field_21 = 1;
-            knockout_rounds->field_22 = 0;
-            knockout_rounds->field_5c = 0;
-            knockout_rounds->field_60 = 0;
-            knockout_rounds->field_64 = 0;
+            knockout_rounds->first_new_entrant = 0;
+            knockout_rounds->max_replays = 0;
+            knockout_rounds->legs_per_tie = 1;
+            knockout_rounds->replay_delay_days = 0;
+            knockout_rounds->match_prize_money = 0;
+            knockout_rounds->winner_prize_money = 0;
+            knockout_rounds->loser_prize_money = 0;
             set_round_day((s32)knockout_rounds, 1, 24, 8, 0, 6, this->year);
             set_round_dates_with_time((s32)knockout_rounds, 1, 26, 8, 0, 1, 1, this->year, 0);
             set_round_broadcast_slot(knockout_rounds, 1, 0, 2, 2, 3, 64);
@@ -542,11 +542,11 @@ s32 Olympics::award_club_outcome(Club *club, s8 place, s8 stage, s32 unused_valu
     } else {
         if (stage == 3) {
             if (place == 0) {
-                staff_records->add_club_achievement(club, this->competition, preferences_2->field_32, ((Cup *)this->stages[3])->round_table[preferences_2->round_index + 1].round_name_id, (s8)here::interpolate_percentage(40, 100, preferences_2->round_index, 3));
+                staff_records->add_club_achievement(club, this->competition, preferences_2->stage_name_id, ((Cup *)this->stages[3])->round_table[preferences_2->round_index + 1].round_name_id, (s8)here::interpolate_percentage(40, 100, preferences_2->round_index, 3));
                 return 0;
             }
             if (place == -1) {
-                staff_records->record_monthly_award(club, this->competition, preferences_2->field_32, preferences_2->field_30, here::interpolate_percentage(40, 100, preferences_2->round_index, 3));
+                staff_records->record_monthly_award(club, this->competition, preferences_2->stage_name_id, preferences_2->round_name_id, here::interpolate_percentage(40, 100, preferences_2->round_index, 3));
                 return 0;
             }
             if (place == 1) {
@@ -571,7 +571,7 @@ void League::start_new_season_olympics()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -639,7 +639,7 @@ u32 League::create_olympic_group(s32 group)
         out_entry++;
     } while (left != 0);
     s32 rounds = ((V3c_0 *)self)->call(group, (u32)&value, (u32)&value_2, 0);
-    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, rounds, value, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (s32)&self->field_be, self->year, group, value_2, self->field_51, 4, 0, self->field_d9, -1, 0, 2);
+    ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, group_teams, 1, (s32)self->competition, rounds, value, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (s32)&self->top_zone_places, self->year, group, value_2, self->importance_rating, 4, 0, self->table_rule_flags, -1, 0, 2);
     free_memory(group_teams);
     free_memory(rounds);
     if (((s32 *)self->child_stages)[group] == 0) {

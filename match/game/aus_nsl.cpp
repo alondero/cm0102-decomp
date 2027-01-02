@@ -83,8 +83,8 @@ AustralianSoccerLeagueObject::AustralianSoccerLeagueObject(s16 year, s32 id)
     CompStats *compstats;
     self->year = year;
     self->competition = (Competition *)id;
-    self->field_50 = 34;
-    self->field_51 = 10;
+    self->rule_book_index = 34;
+    self->importance_rating = 10;
     if (self->load_stored_league(1) == 0) {
         self->group_index = -1;
         self->current_stage = (Club *)-1;
@@ -210,8 +210,8 @@ AfricanNationsBase::~AfricanNationsBase()
     for (s32 index = 0; index <= (s32)self->current_stage; index++) {
         League *element = (League *)((u32 *)self->child_stages)[(u32)index];
         if (element != 0) {
-            Block42 *vtable = element->vtable;
-            slot = (void (__fastcall *)(u32, u32))vtable->field_0;
+            VirtualTable *vtable = element->vtable;
+            slot = (void (__fastcall *)(u32, u32))vtable->deleting_destructor;
             ((V0_0 *)element)->call(1u);
         }
     }
@@ -344,23 +344,23 @@ RoundScheduleTable *AusNsl::build_round_schedule(s8 stage, s32 team_total, s32 n
     }
     set_round_day((s32)decider_rounds, 0, 1, 6, 1, 0, this->year);
     set_round_dates_with_time((s32)decider_rounds, 0, 7, 6, 1, 5, 1, this->year, 0);
-    decider_rounds->field_7 = 0;
-    decider_rounds->field_9 = 0;
-    decider_rounds->field_b = 0;
-    decider_rounds->field_d = 131;
-    decider_rounds->field_17 = 5;
+    decider_rounds->round_name_id = 0;
+    decider_rounds->round_number = 0;
+    decider_rounds->draw_flags = 0;
+    decider_rounds->match_flags = 131;
+    decider_rounds->fixture_priority = 5;
     decider_rounds->team_count = 2;
     decider_rounds->tie_count = 1;
-    decider_rounds->field_1c = 2;
+    decider_rounds->new_entrant_count = 2;
     decider_rounds->match_rule_flags = 0;
-    decider_rounds->field_11 = 0;
-    decider_rounds->field_1e = 0;
-    decider_rounds->field_20 = 0;
-    decider_rounds->field_21 = 1;
-    decider_rounds->field_22 = 0;
-    decider_rounds->field_5c = 0;
-    decider_rounds->field_60 = 0x2ee0;
-    decider_rounds->field_64 = 0x1388;
+    decider_rounds->replay_match_flags = 0;
+    decider_rounds->first_new_entrant = 0;
+    decider_rounds->max_replays = 0;
+    decider_rounds->leg_count = 1;
+    decider_rounds->second_leg_gap_days = 0;
+    decider_rounds->appearance_money = 0;
+    decider_rounds->winner_prize = 0x2ee0;
+    decider_rounds->loser_prize = 0x1388;
     return decider_rounds;
 }
 
@@ -503,10 +503,10 @@ void AusNsl::award_finalist_prizes()
         s32 entrant_list = (s32)((Cup *)*(s32 *)(this->stages + 4))->entrants;
         s32 count = ((Cup *)*(s32 *)(this->stages + 4))->team_count;
         do {
-            if (((EntrantList *)entrant_list)->field_5 == 1) {
+            if (((EntrantList *)entrant_list)->finishing_place == 1) {
                 winner = ((EntrantList *)entrant_list)->club;
             }
-            if (((EntrantList *)entrant_list)->field_5 == 2) {
+            if (((EntrantList *)entrant_list)->finishing_place == 2) {
                 runner_up = ((EntrantList *)entrant_list)->club;
             }
             entrant_list += 6;
@@ -526,7 +526,7 @@ void League::start_new_season_aus_nsl()
     char unused_2[256];
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {

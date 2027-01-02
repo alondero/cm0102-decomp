@@ -31,7 +31,7 @@ void draw_ban_appeal_confirm()
     set_person_background(person, 0, 0);
     draw_menubar(4, 0);
     get_club_colours(club, 1, (u32)&colour_a, (u32)&colour_b);
-    format_person_name((Person *)page_managers[current_page].field_0, text_buffer, 2000, 1);
+    format_person_name((Person *)page_managers[current_page].manager, text_buffer, 2000, 1);
     screens.draw_title_bar(colour_b, colour_a, text_buffer);
     format_text(text_buffer, please_confirm_title);
     screens.draw_heading(text_buffer, 1);
@@ -80,7 +80,7 @@ s32 handle_ban_appeal_confirm(s32 button)
     if (row_kind_again == 2) {
         s32 person_index = screens.get_page_value(4);
         person = &persons[person_index];
-        manager = (Person *)page_managers[current_page].field_0;
+        manager = (Person *)page_managers[current_page].manager;
         s8 appeal_kind = screens.get_page_value(18);
         *(s8 *)text = screens.get_page_value(10);
         *(s8 *)&text[1] = screens.get_page_value(11);
@@ -136,20 +136,20 @@ Display *Display::construct_display(s32 mode)
     self->drag_background = 0;
     self->is_local_only = 0;
     self->is_screen_done = 0;
-    self->field_12f53d = 0;
+    self->is_drawing_suppressed = 0;
     self->field_12f535 = 0;
     self->is_drawn = 0;
     self->buffer_start = 0;
     self->picture_name = 1;
-    self->field_12f529 = 0;
+    self->print_job = 0;
     self->area_count = 0;
     self->widget_count = 0;
     self->new_widget_count = 0;
     self->new_area_count = 0;
     self->hotkey_result = -1;
     self->hotkey = 0;
-    self->field_12f501 = -1;
-    self->field_12f503 = -1;
+    self->left_click_result = -1;
+    self->right_click_result = -1;
     return self;
 }
 
@@ -169,20 +169,20 @@ fn_0055efe0::~fn_0055efe0()
     char *drag_background;
     char *drag_background_2;
     s32 *list;
-    list = (s32 *)self->field_12f529;
+    list = (s32 *)self->print_job;
     if (list != 0) {
         s16 index = 0;
         if (list[1] > 0) {
             s32 index_value = 0;
             do {
                 free_memory(((s32 *)*list)[index_value]);
-                list = (s32 *)self->field_12f529;
+                list = (s32 *)self->print_job;
                 index++;
                 index_value = index;
             } while (index_value < list[1]);
         }
-        free_memory(*(s32 *)self->field_12f529);
-        self->field_12f529 = 0;
+        free_memory(*(s32 *)self->print_job);
+        self->print_job = 0;
     }
     s32 shared_buffer_2 = shared_buffer;
     if (shared_buffer_2 != 0) {
@@ -285,12 +285,12 @@ void __stdcall reset_saved_widget_count(u32 index)  // fn_0055f290
 void Display::flip_screen_once()
 {
     Display *self = this;
-    u32 value = self->field_12f4fa;
+    u32 value = self->is_dimmed;
     if (value != 0) {
         value;
         return;
     }
-    self->field_12f4fa = 1;
+    self->is_dimmed = 1;
     dim_screen_area(0, 0, 0x31fu, 0x257u);
     present_screen_area(0, 0, 0x31fu, 0x257u);
 }
@@ -309,7 +309,7 @@ u32 T::draw_screen(s16 left, s16 top, s16 right, s16 bottom)
     char *picture;
     char *picture_name;
     picture_name = screens.get_page_background();
-    if (((Display *)this)->field_12f53d != 0) {
+    if (((Display *)this)->is_drawing_suppressed != 0) {
         return 1;
     }
     pressed_hotkey = 0;
@@ -355,7 +355,7 @@ u32 T::draw_screen(s16 left, s16 top, s16 right, s16 bottom)
             ((Area *)(((Display *)this)->draw_order[i] * 3057 + (s32)this + 4))->draw_area(1);
         }
     }
-    if (((Display *)this)->field_12f4fa != 0 && is_screen_dimming_enabled != 0) {
+    if (((Display *)this)->is_dimmed != 0 && is_screen_dimming_enabled != 0) {
         dim_screen_area(0, 0, 799, 599);
     }
     if (((Display *)this)->field_12f535 != 0) {
@@ -387,21 +387,21 @@ s16 Display::poll_input()
         }
     }
     if (is_left_click_pending != 0) {
-        if (this->field_12f501 != -1) {
+        if (this->left_click_result != -1) {
             set_cursor_kind(0);
             is_left_click_pending = 0;
-            s16 result = this->field_12f501;
-            this->field_12f501 = -1;
+            s16 result = this->left_click_result;
+            this->left_click_result = -1;
             return result;
         }
         is_left_click_pending = 0;
     }
     if (is_right_click_pending != 0) {
-        if (this->field_12f503 != -1) {
+        if (this->right_click_result != -1) {
             set_cursor_kind(0);
             is_right_click_pending = 0;
-            s16 result_b = this->field_12f503;
-            this->field_12f503 = -1;
+            s16 result_b = this->right_click_result;
+            this->right_click_result = -1;
             return result_b;
         }
         is_right_click_pending = 0;
@@ -489,9 +489,9 @@ void Display::reset_screen(s32 destroy_items)
     self->field_12f549 = 0;
     self->field_12f54d = 0;
     self->edited_widget_index = -1;
-    self->field_12f551 = 0;
+    self->is_awaiting_input = 0;
     self->is_screen_done = 0;
-    self->field_12f4fa = 0;
+    self->is_dimmed = 0;
     if (text != 0) {
         free_image(text);
         self->drag_background = 0;
@@ -952,12 +952,12 @@ s16 Display::poll_mouse_over_items()
     } while ((s16)pass <= 2);
     if (clicked != -1) {
         clicked_widget_address = (Block196 *)(clicked * 396 + (s32)self);
-        popup_index = clicked_widget_address->field_ba9da;
+        popup_index = clicked_widget_address->popup_area_index;
         clicked_widget = clicked_widget_address;
         if (popup_index != -1) {
             ((Area *)(popup_index * 3057 + (s32)self + 4))->redraw_and_refresh();
             self->buffer_start = 1;
-            self->popup_area_index = clicked_widget->field_ba9da;
+            self->popup_area_index = clicked_widget->popup_area_index;
             left_button_down = 0;
             if (clicked_widget->field_ba966 == 0) {
                 clicked = -1;
@@ -1065,7 +1065,7 @@ s16 Display::poll_popup_items()
                                     if (clicked != 0) {
                                         hovered = item;
                                     }
-                                    if (popup_block->field_ba966 == 0 && popup_block->field_ba9da == -1) {
+                                    if (popup_block->field_ba966 == 0 && popup_block->popup_area_index == -1) {
                                         goto go_on;
                                     }
                                     pending_cursor_kind = 2;
@@ -1075,7 +1075,7 @@ s16 Display::poll_popup_items()
                             if (popup_block->field_baae6 == 0) {
                                 goto go_on_2;
                             }
-                            if (popup_block->field_ba9da == -1) {
+                            if (popup_block->popup_area_index == -1) {
                                 ((Guio *)((s32)popup_block + 0xba95e))->clear_highlight();
                             }
                         go_on:;
@@ -1086,7 +1086,7 @@ s16 Display::poll_popup_items()
                             if ((u32)(current_tick_count - popup_block->field_ba9ae) < 300) {
                                 goto go_on_4;
                             }
-                            value_5 = popup_block->field_ba9da;
+                            value_5 = popup_block->popup_area_index;
                             if (value_5 == -1) {
                                 goto go_on_4;
                             }
@@ -1097,7 +1097,7 @@ s16 Display::poll_popup_items()
                         go_on_3:;
                         go_on_4:;
                             if (popup_block->field_baae6 != 0 && (u32)(current_tick_count - popup_block->field_ba9ae) >= 300) {
-                                shown_index = popup_block->field_ba9da;
+                                shown_index = popup_block->popup_area_index;
                                 if (shown_index != -1) {
                                     if (*(s32 *)(shown_index + ((s32)self + shown_index * 3056) + 3053) == 0 && (s16)pass == 2) {
                                         ((Area *)(shown_index + ((s32)self + shown_index * 3056) + 4))->redraw_and_refresh();
@@ -1158,7 +1158,7 @@ s16 Display::drag_scrollbar()
                 area->favourite_staff[2] = (Person *)((s32)favourite_staff_2 + delta);
                 area->disliked_staff[0] = (Person *)((s32)disliked_staff + delta);
                 if (area->disliked_staff[1] != 0) {
-                    draw_saved_image((Block42 *)area->id, (s32)area->favourite_clubs[0], (char *)area->disliked_staff[1]);
+                    draw_saved_image((VirtualTable *)area->id, (s32)area->favourite_clubs[0], (char *)area->disliked_staff[1]);
                     free_image((char *)area->disliked_staff[1]);
                     area->disliked_staff[1] = 0;
                 }
@@ -1230,7 +1230,7 @@ u32 Display::drag_widget()
     s32 right;
     s32 delta_x;
     s32 old_right;
-    Block42 *old_left;
+    VirtualTable *old_left;
     s32 top;
     s32 left;
     char *background_before_move;
@@ -1276,7 +1276,7 @@ u32 Display::drag_widget()
             }
             left = (s32)self->hover_left + delta_x;
             top = self->hover_top + delta_y;
-            self->hover_left = (Block42 *)left;
+            self->hover_left = (VirtualTable *)left;
             right = self->hover_right + delta_x;
             bottom = self->hover_bottom + delta_y;
             self->hover_top = top;
@@ -1404,7 +1404,7 @@ u32 Display::edit_text_field(s16 item)
     s32 length;
     s32 insert_at;
     s32 count;
-    Block42 *message_size;
+    VirtualTable *message_size;
     s32 message_size_2;
     s8 hotkey;
     s32 cursor;
@@ -1451,7 +1451,7 @@ u32 Display::edit_text_field(s16 item)
             widget->message_sizes[190833] = 0;
             image_10 = (char *)widget->message_sizes[190756];
             if (image_10 != 0) {
-                draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_10);
+                draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_10);
             }
             ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
             last_key_pressed = 0;
@@ -1463,7 +1463,7 @@ u32 Display::edit_text_field(s16 item)
                 widget->message_sizes[190754] = -1;
                 image_9 = (char *)widget->message_sizes[190756];
                 if (image_9 != 0) {
-                    draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_9);
+                    draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_9);
                 }
                 ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                 last_key_pressed = 0;
@@ -1477,7 +1477,7 @@ u32 Display::edit_text_field(s16 item)
         widget->message_sizes[190754] = -1;
         image_8 = (char *)widget->message_sizes[190756];
         if (image_8 != 0) {
-            draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_8);
+            draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_8);
         }
         guio_2 = (Guio *)((s32)widget + 0xba95e);
         guio_2->draw_widget(0);
@@ -1496,7 +1496,7 @@ u32 Display::edit_text_field(s16 item)
         widget->message_sizes[190833] = 0;
         image_7 = (char *)widget->message_sizes[190756];
         if (image_7 != 0) {
-            draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_7);
+            draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_7);
         }
         ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
         this->edited_widget_index = -1;
@@ -1513,7 +1513,7 @@ u32 Display::edit_text_field(s16 item)
                 widget->message_sizes[190753] = abs(widget->message_sizes[190753]);
                 image_6 = (char *)widget->message_sizes[190756];
                 if (image_6 != 0) {
-                    draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_6);
+                    draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_6);
                 }
                 guio->draw_widget(0);
                 present_screen_area(widget->message_sizes[190741], widget->message_sizes[190742], widget->message_sizes[190743], widget->message_sizes[190744]);
@@ -1526,13 +1526,13 @@ u32 Display::edit_text_field(s16 item)
             widget->message_sizes[190754] = cursor - 1;
             image_5 = (char *)widget->message_sizes[190756];
             if (image_5 != zero) {
-                draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_5);
+                draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_5);
             }
         } else if (cursor > -1 && cursor < (s32)strlen((char *)&frame.arguments) && key == 39) {
             widget->message_sizes[190754] = cursor + 1;
             image_4 = (char *)widget->message_sizes[190756];
             if (image_4 != zero) {
-                draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_4);
+                draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_4);
                 ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                 last_key_pressed = (s32)zero;
                 pressed_hotkey = 0;
@@ -1551,7 +1551,7 @@ u32 Display::edit_text_field(s16 item)
                 widget->message_sizes[190833] = 1;
                 image_3 = (char *)widget->message_sizes[190756];
                 if (image_3 != zero) {
-                    draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_3);
+                    draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_3);
                 }
                 ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                 last_key_pressed = (s32)zero;
@@ -1569,7 +1569,7 @@ u32 Display::edit_text_field(s16 item)
                     widget->message_sizes[190833] = 1;
                     image_2 = (char *)widget->message_sizes[190756];
                     if (image_2 != zero) {
-                        draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image_2);
+                        draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image_2);
                     }
                     ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                     last_key_pressed = (s32)zero;
@@ -1601,7 +1601,7 @@ u32 Display::edit_text_field(s16 item)
                         length = strlen((char *)&frame.arguments);
                         print_to_text(frame.out, edit_text_field_text_1, &frame.arguments, hotkey);
                         message_size_2 = widget->message_sizes[190743];
-                        message_size = (Block42 *)widget->message_sizes[190741];
+                        message_size = (VirtualTable *)widget->message_sizes[190741];
                         if (here::get_text_width(*(s16 *)((s32)widget + 0xba9d4), (u32)frame.out) <= message_size_2 - (s32)message_size - 10) {
                             insert_at = widget->message_sizes[190754];
                             if (insert_at < length) {
@@ -1619,7 +1619,7 @@ u32 Display::edit_text_field(s16 item)
                             image = (char *)widget->message_sizes[190756];
                             *(s8 *)((u32)frame.text + length) = 0;
                             if (image != 0) {
-                                draw_saved_image((Block42 *)widget->message_sizes[190741], widget->message_sizes[190742], image);
+                                draw_saved_image((VirtualTable *)widget->message_sizes[190741], widget->message_sizes[190742], image);
                             }
                             ((Guio *)((s32)widget + 0xba95e))->set_widget_text((char *)&frame.arguments, 1);
                         }
@@ -1685,7 +1685,7 @@ u32 Display::update_scrollbar(s16 area)
             scroll_bar->higher_division_id = line_down_position;
             *(s8 *)&scroll_bar->current_stage = 2;
         } else if (click_x >= bar_left) {
-            if (click_x <= (s32)scroll_bar->stats && click_y >= (s32)scroll_bar->match_list && click_y <= scroll_bar->field_24 - 1) {
+            if (click_x <= (s32)scroll_bar->stats && click_y >= (s32)scroll_bar->match_list && click_y <= scroll_bar->host_stadium_id - 1) {
                 scroll_bar->higher_division_id = scroll_bar->higher_division_id - *(u8 *)(area_base + 2992) > 0 ? scroll_bar->higher_division_id - *(u8 *)(area_base + 2992) : 0;
             } else if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= (s32)(scroll_bar->prize_pool + 1) && click_y <= (s32)scroll_bar->qualified) {
                 s32 page_down_position = *(u8 *)(area_base + 2992) + scroll_bar->higher_division_id;
@@ -1694,7 +1694,7 @@ u32 Display::update_scrollbar(s16 area)
                     page_down_position = page_down_limit;
                 }
                 scroll_bar->higher_division_id = page_down_position;
-            } else if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= scroll_bar->field_24 && click_y <= (s32)scroll_bar->prize_pool) {
+            } else if (click_x >= bar_left && click_x <= (s32)scroll_bar->stats && click_y >= scroll_bar->host_stadium_id && click_y <= (s32)scroll_bar->prize_pool) {
                 self->buffer_start = 2;
                 s32 drag_start_y = mouse_y;
                 self->dragged_area_index = area;
@@ -1707,7 +1707,7 @@ u32 Display::update_scrollbar(s16 area)
     if (scroll_position != old_position) {
         s32 thumb_length = scroll_bar->lower_division_id;
         s32 thumb_top = ((s32)scroll_bar->qualified - thumb_length - (s32)scroll_bar->match_list + 1) * scroll_position / scroll_bar->average_table + (s32)scroll_bar->match_list;
-        scroll_bar->field_24 = thumb_top;
+        scroll_bar->host_stadium_id = thumb_top;
         old_image = scroll_bar->stage;
         scroll_bar->prize_pool = (char *)(thumb_top + thumb_length - 1);
         if (old_image != 0) {
@@ -3799,7 +3799,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         return 0xffff;
     case 3:
         if (this->is_screen_done == 0) {
-            this->field_12f551 = 1;
+            this->is_awaiting_input = 1;
             draw_screen(-1, -1, -1, -1);
             return 0xffff;
         }
@@ -4388,7 +4388,7 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         packet->read_string((u32)*(u8 (*)[256])(s32)&whole_frame[1012]);
         whole_frame_2 = *(s32 *)&whole_frame[144];
         step = *(s32 *)*(u8 (*)[10])(s32)&whole_frame[104];
-        this->field_12f551 = 0;
+        this->is_awaiting_input = 0;
         show_progress_bar((char *)(u32)*(u8 (*)[256])(s32)&whole_frame[1012], step, whole_frame_2);
         result_3 = is_screen_dimming_enabled;
         if (result_3 != 0) {
@@ -4481,8 +4481,8 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                 return 0xffff;
             }
         }
-        this->field_12f551 = 1;
-        this->field_12f4fa = 0;
+        this->is_awaiting_input = 1;
+        this->is_dimmed = 0;
         result_3 = (u32)this;
         if (this->is_drawn != 0) {
             draw_screen(-1, -1, -1, -1);
@@ -4571,16 +4571,16 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         is_right_click_pending = 0;
         return 0xffff;
     case 19:
-        packet->read_packet_word((s32)&this->field_12f501);
+        packet->read_packet_word((s32)&this->left_click_result);
         return 0xffff;
     case 20:
-        packet->read_packet_word((s32)&this->field_12f503);
+        packet->read_packet_word((s32)&this->right_click_result);
         return 0xffff;
     case 21:
         printer.print_text_lines(0, 0, 0);
         return 0xffff;
     case 22:
-        result_3 = this->field_12f529;
+        result_3 = this->print_job;
         if (result_3 != 0) {
             printer.print_text_lines(*(s32 *)result_3, *(s32 *)(result_3 + 4), *(s16 *)(result_3 + 8));
             return 0xffff;
@@ -4588,26 +4588,26 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         return 0xffff;
     case 23:
         result_3 = allocate_zeroed(1, 10);
-        this->field_12f529 = result_3;
+        this->print_job = result_3;
         if (result_3 != 0) {
             packet->read_packet_word(result_3 + 8);
             return 0xffff;
         }
         return 0xffff;
     case 24:
-        result_3 = this->field_12f529;
+        result_3 = this->print_job;
         if (result_3 != 0) {
             s16 count = 0;
             if (*(s32 *)(result_3 + 4) > 0) {
                 s32 count_2 = 0;
                 do {
-                    free_memory(((s32 *)*(s32 *)this->field_12f529)[count_2]);
+                    free_memory(((s32 *)*(s32 *)this->print_job)[count_2]);
                     count++;
                     count_2 = count;
-                } while (count_2 < *(s32 *)(this->field_12f529 + 4));
+                } while (count_2 < *(s32 *)(this->print_job + 4));
             }
-            free_memory(*(s32 *)this->field_12f529);
-            this->field_12f529 = 0;
+            free_memory(*(s32 *)this->print_job);
+            this->print_job = 0;
             return 0xffff;
         }
         return 0xffff;
@@ -4616,15 +4616,15 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
         if (screen_message_type == 25) {
             packet->read_string((u32)*(u8 (*)[256])(s32)&whole_frame[1012]);
         }
-        result_3 = this->field_12f529;
+        result_3 = this->print_job;
         if (result_3 != 0) {
             result_3 = resize_memory_block(*(s32 *)result_3, *(s32 *)(result_3 + 4) * 4 + 4);
             if (result_3 != 0) {
-                *(s32 *)this->field_12f529 = result_3;
+                *(s32 *)this->print_job = result_3;
                 if (*(s8 *)(*(u8 (*)[8])(s32)&whole_frame[12] + 4) == 25) {
-                    pointer = (s32 *)this->field_12f529;
+                    pointer = (s32 *)this->print_job;
                     ((s32 *)*pointer)[pointer[1]] = allocate(strlen((char *)(s8 *)*(u8 (*)[256])(s32)&whole_frame[1012]) + 1);
-                    result_3 = this->field_12f529;
+                    result_3 = this->print_job;
                     s32 string_slot_index = *(s32 *)(result_3 + 4);
                     text = (char *)((s32 *)*(s32 *)result_3)[string_slot_index];
                     if (text != 0) {
@@ -4634,9 +4634,9 @@ u32 Display::receive_screen_message(NewTransferRuleScreens *network, s32 player,
                     }
                     return 0xffff;
                 }
-                result_3 = this->field_12f529;
+                result_3 = this->print_job;
                 ((s32 *)*(s32 *)result_3)[*(s32 *)(result_3 + 4)] = 0;
-                *(s32 *)(this->field_12f529 + 4) += 1;
+                *(s32 *)(this->print_job + 4) += 1;
             }
         }
         return 0xffff;
@@ -5491,6 +5491,6 @@ u32 T::send_widget_update(s32 network, s16 item)
         show_message((u32)message_title, (u32)message_body, zero);
         return 0;
     }
-    self->field_12f551 = zero;
+    self->is_awaiting_input = zero;
     return 1;
 }

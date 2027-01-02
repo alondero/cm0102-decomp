@@ -171,7 +171,7 @@ void Physio::send_physio_report(Person *physio, Person *player)
         PlayerInjury *injury = injury_manager->get_current_injury(player);
         if (injury != 0) {
             ((NewsObject *)&message)->set_value(14, injury->injury_type);
-            ((NewsObject *)&message)->set_value(15, injury->field_2c);
+            ((NewsObject *)&message)->set_value(15, injury->days_remaining);
         } else {
             ((NewsObject *)&message)->set_value(14, -1);
             ((NewsObject *)&message)->set_value(15, -1);

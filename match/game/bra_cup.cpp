@@ -66,9 +66,9 @@ BrazilianCupObject::BrazilianCupObject(u16 arg, u32 id)
     ((CupCompetition *)self)->group_index = -1;
     ((CupCompetition *)self)->current_stage = 0xffffffffu;
     ((CupCompetition *)self)->stage_count = 0;
-    ((CupCompetition *)self)->field_42 = 1;
-    ((CupCompetition *)self)->field_50 = 6;
-    ((CupCompetition *)self)->field_b1 = 0;
+    ((CupCompetition *)self)->participant_kind = 1;
+    ((CupCompetition *)self)->discipline_rules_id = 6;
+    ((CupCompetition *)self)->is_draw_complete = 0;
     if (!((Cup2 *)self)->load_from_disk(1)) {
         ((BraCup *)self)->pick_entrant_clubs();
         if (!((BraCup *)self)->create_entry_records()) {
@@ -82,8 +82,8 @@ BrazilianCupObject::BrazilianCupObject(u16 arg, u32 id)
             }
             return;
         } else {
-            ((CupCompetition *)self)->field_49 = 7;
-            ((CupCompetition *)self)->field_4a = 3;
+            ((CupCompetition *)self)->substitutes_named = 7;
+            ((CupCompetition *)self)->substitutes_allowed = 3;
             ((CupCompetition *)self)->prize_fund = 0x7a120;
             CompStats *stats = (CompStats *)((V3c_0 *)self)->call(0xffffffffu, (void *)(self + 60), (void *)(self + 58), 0);
             ((CupCompetition *)self)->rounds = stats;
@@ -238,19 +238,19 @@ void *BraCup::build_round_schedule(s8 stage, u16 *team_total, u16 *name_id, u32 
         } else {
             set_round_day((u32)pvVar1, 0, 0x12, 0, 0, 6, (s32)bra_cup->year);
             set_round_dates_with_time((u32)pvVar1, 0, 0x17, 1, 0, 2, 2, (s32)bra_cup->year, 0);
-            ((RoundSchedule2 *)pvVar1)->field_7 = 10;
-            ((RoundSchedule2 *)pvVar1)->field_9 = 0;
+            ((RoundSchedule2 *)pvVar1)->round_name_id = 10;
+            ((RoundSchedule2 *)pvVar1)->round_number = 0;
             ((RoundSchedule2 *)pvVar1)->field_b = 0;
-            ((RoundSchedule2 *)pvVar1)->field_d = 0;
-            ((RoundSchedule2 *)pvVar1)->field_17 = 4;
+            ((RoundSchedule2 *)pvVar1)->match_rule_flags = 0;
+            ((RoundSchedule2 *)pvVar1)->fixture_priority = 4;
             ((RoundSchedule2 *)pvVar1)->team_count = 0x36;
             ((RoundSchedule2 *)pvVar1)->tie_count = 0x1b;
-            ((RoundSchedule2 *)pvVar1)->field_1c = 0x36;
-            ((RoundSchedule2 *)pvVar1)->field_f = 1;
-            ((RoundSchedule2 *)pvVar1)->field_1e = 0;
-            ((RoundSchedule2 *)pvVar1)->field_20 = 0;
-            ((RoundSchedule2 *)pvVar1)->field_21 = 2;
-            ((RoundSchedule2 *)pvVar1)->field_22 = 0xe;
+            ((RoundSchedule2 *)pvVar1)->new_entrant_count = 0x36;
+            ((RoundSchedule2 *)pvVar1)->replay_rule_flags = 1;
+            ((RoundSchedule2 *)pvVar1)->first_entrant_index = 0;
+            ((RoundSchedule2 *)pvVar1)->max_replays = 0;
+            ((RoundSchedule2 *)pvVar1)->leg_count = 2;
+            ((RoundSchedule2 *)pvVar1)->replay_delay_days = 0xe;
             *(u32 *)((u32)pvVar1 + 0x5c) = 0;
             *(u32 *)((u32)pvVar1 + 0x60) = 0xffffffffu;
             *(u32 *)((u32)pvVar1 + 100) = 0;
@@ -456,9 +456,9 @@ SLOT(15, V3c_0, u32, (u32, void *, void *, u32));
 u32 BraCup::set_fixtures_and_prize()
 {
     u8 *self = (u8 *)this;
-    Block42 *table = ((League *)self)->vtable;
-    ((League *)self)->field_49 = 7;
-    ((League *)self)->field_4a = 3;
+    VirtualTable *table = ((League *)self)->vtable;
+    ((League *)self)->substitutes_named = 7;
+    ((League *)self)->substitutes_allowed = 3;
     ((League *)self)->prize_pool = (char *)0x7a120;
     u32 result = ((V3c_0 *)self)->call(0xffffffffu, (void *)&((League *)self)->times_played, (void *)&((League *)self)->competition_name_id, 0);
     ((League *)self)->custom_row_compare = result;

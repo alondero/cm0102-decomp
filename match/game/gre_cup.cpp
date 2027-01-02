@@ -159,7 +159,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 blue_divisor;
     s32 blue_mask;
     s32 middle_y;
-    Block42 *line_right;
+    VirtualTable *line_right;
     s16 dark_line_colour;
     s32 dark_third;
     s16 dark_high_bits;
@@ -200,7 +200,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
     s32 inner_right;
     s32 ring_bottom;
     s32 left_offset;
-    Block42 *ring_left;
+    VirtualTable *ring_left;
     s32 line_y;
     s16 row_colour;
     s32 row_third;
@@ -237,7 +237,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 fill_colour = 0;
                 colour = 0;
             } else {
-                clipped = clip_rect_to_screen((Block42 *)left, top, (Block42 *)left, top, (s32 *)(u32)frame.rect);
+                clipped = clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)left, top, (s32 *)(u32)frame.rect);
                 colour = (s32)clipped;
                 fill_colour = (s32)clipped;
                 if (clipped != 0) {
@@ -293,7 +293,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                         }
                         column_colour = column_high_bits | (u8)((u8)column_third >> 3);
                     }
-                    draw_line(line_x, top, (Block42 *)line_x, bottom, 2, column_colour);
+                    draw_line(line_x, top, (VirtualTable *)line_x, bottom, 2, column_colour);
                     line_x++;
                     column_fade -= 100;
                 } while (line_x <= right);
@@ -326,7 +326,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     }
                     row_colour = row_high_bits | (u8)((u8)row_third >> 3);
                 }
-                draw_line(left, line_y, (Block42 *)right, line_y, 2, row_colour);
+                draw_line(left, line_y, (VirtualTable *)right, line_y, 2, row_colour);
                 line_y++;
                 row_fade -= 100;
             } while (line_y <= bottom);
@@ -418,13 +418,13 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                             near_edge_colour = far_edge_colour;
                             far_edge_colour = swapped_colour;
                         }
-                        ring_left = (Block42 *)(left_offset + ring_top);
-                        draw_line((s32)ring_left, ring_top, (Block42 *)ring_right, ring_top, 2, near_edge_colour);
+                        ring_left = (VirtualTable *)(left_offset + ring_top);
+                        draw_line((s32)ring_left, ring_top, (VirtualTable *)ring_right, ring_top, 2, near_edge_colour);
                         ring_bottom = bottom + ring_right - border_width - inner_right;
                         draw_line((s32)ring_left, ring_top, ring_left, ring_bottom, 2, near_edge_colour);
                         below_ring_top = ring_top + 1;
-                        draw_line(ring_right, ring_bottom, (Block42 *)(left_offset + below_ring_top), ring_bottom, 2, far_edge_colour);
-                        draw_line(ring_right, ring_bottom, (Block42 *)ring_right, below_ring_top, 2, far_edge_colour);
+                        draw_line(ring_right, ring_bottom, (VirtualTable *)(left_offset + below_ring_top), ring_bottom, 2, far_edge_colour);
+                        draw_line(ring_right, ring_bottom, (VirtualTable *)ring_right, below_ring_top, 2, far_edge_colour);
                         shade_step += 66;
                         ring_top--;
                         ring_right++;
@@ -461,7 +461,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                     }
                     underline_colour = underline_high_bits | (u8)((u8)underline_third >> 3);
                 }
-                draw_line(left + 2, bottom, (Block42 *)(right - 2), bottom, 1, underline_colour);
+                draw_line(left + 2, bottom, (VirtualTable *)(right - 2), bottom, 1, underline_colour);
             } else if ((style & 1024) != 0) {
                 if ((style & 0x4000) != 0) {
                     if ((style & 0x8000) != 0) {
@@ -470,15 +470,15 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                         rule_y = (bottom - top) / 2 + top;
                     }
                     if ((style & 0x2000) != 0) {
-                        draw_line(left, rule_y, (Block42 *)right, rule_y, 1, colour);
+                        draw_line(left, rule_y, (VirtualTable *)right, rule_y, 1, colour);
                     } else {
-                        draw_line(left, rule_y, (Block42 *)right, rule_y, 2, colour);
+                        draw_line(left, rule_y, (VirtualTable *)right, rule_y, 2, colour);
                     }
                 } else {
                     if ((style & 0x2000) != 0) {
-                        draw_line(left, top, (Block42 *)right, bottom, 1, colour);
+                        draw_line(left, top, (VirtualTable *)right, bottom, 1, colour);
                     } else {
-                        draw_line(left, top, (Block42 *)right, bottom, 2, colour);
+                        draw_line(left, top, (VirtualTable *)right, bottom, 2, colour);
                     }
                 }
             }
@@ -536,7 +536,7 @@ u32 draw_panel(s32 left, s32 top, s32 right, s32 bottom, s32 style, u16 colour, 
                 dark_line_colour = dark_high_bits | (u8)((u8)dark_third >> 3);
             }
             middle_y = (bottom - top) / 2 + top;
-            line_right = (Block42 *)(right - 2);
+            line_right = (VirtualTable *)(right - 2);
             draw_line(left + 2, middle_y, line_right, middle_y, 2, dark_line_colour);
             draw_line(left + 2, middle_y + 1, line_right, middle_y + 1, 2, light_line_colour);
         }
@@ -567,7 +567,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
     s32 line_top;
     s32 line_advance;
     s32 line_height;
-    Block42 *line_x;
+    VirtualTable *line_x;
     s32 dark_colour;
     u16 background_pixel;
     s32 dark_high_bits;
@@ -686,12 +686,12 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     }
                 }
                 if ((s8)(style & 1) != 0) {
-                    line_x = (Block42 *)left;
+                    line_x = (VirtualTable *)left;
                 } else {
                     if ((s8)(style & 64) != 0) {
-                        line_x = (Block42 *)(right - get_text_width(font, line) + 1);
+                        line_x = (VirtualTable *)(right - get_text_width(font, line) + 1);
                     } else {
-                        line_x = (Block42 *)((width - get_text_width(font, line)) / 2 + left);
+                        line_x = (VirtualTable *)((width - get_text_width(font, line)) / 2 + left);
                     }
                 }
                 if ((s8)(style & 32) != 0) {
@@ -701,7 +701,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                         background_pixel = 0;
                     } else if (screen_surface == 0) {
                         background_pixel = 0;
-                    } else if (clip_rect_to_screen((Block42 *)(half_width + left), half_height + top, (Block42 *)(half_width + left), half_height + top, (s32 *)(u32)*(u8 (*)[16])(s32)&whole_frame[8]) == 0) {
+                    } else if (clip_rect_to_screen((VirtualTable *)(half_width + left), half_height + top, (VirtualTable *)(half_width + left), half_height + top, (s32 *)(u32)*(u8 (*)[16])(s32)&whole_frame[8]) == 0) {
                         background_pixel = 0;
                     } else {
                         s32 surface = screen_surface;
@@ -736,7 +736,7 @@ void draw_text_in_box(s32 left, s32 top, s32 right, s32 bottom, s32 style, s32 f
                     } else {
                         light_colour = 0;
                     }
-                    draw_glyph_text((Block42 *)((s32)line_x + 1), line_top + 1, font, light_colour, line, marked_index);
+                    draw_glyph_text((VirtualTable *)((s32)line_x + 1), line_top + 1, font, light_colour, line, marked_index);
                     if (is_display_disabled != 0) {
                         dark_colour = 0;
                     } else {
@@ -912,7 +912,7 @@ void draw_rounded_shape(s32 left, s32 top, s32 right, s32 bottom, s8 style, s16 
         if (object != 0) {
             pointer = (s32 *)object;
             for (s32 i = 0; i < span_height + 3; i = i + 1, pointer = pointer + 2) {
-                Block42 *x2 = (Block42 *)pointer[1];
+                VirtualTable *x2 = (VirtualTable *)pointer[1];
                 if (x2 != 0) {
                     draw_line(*pointer, i + inner_top - 1, x2, i + inner_top - 1, 2, colour);
                 }
@@ -1089,7 +1089,7 @@ char *grey_out_screen_area(s32 left, s32 top, s32 right, s32 bottom)
     if (is_display_disabled_2 == 0) {
         screen_surface_2 = (char *)screen_surface;
         if (screen_surface_2 != 0) {
-            clip_visible = clip_rect_to_screen((Block42 *)left, top, (Block42 *)right, bottom, (s32 *)(u32)frame.rect);
+            clip_visible = clip_rect_to_screen((VirtualTable *)left, top, (VirtualTable *)right, bottom, (s32 *)(u32)frame.rect);
             if (clip_visible != 0) {
                 s32 screen_surface_3 = screen_surface;
                 frame.values[0] = 108;
@@ -1498,12 +1498,12 @@ GreekCupObject::GreekCupObject(s16 year, s32 competition)
     CompStats *comp_stats;
     self->year = year;
     self->competition = (Competition *)competition;
-    self->field_4a = 3;
-    self->field_49 = 7;
-    self->field_50 = 32;
-    self->field_51 = 12;
+    self->substitutes_allowed = 3;
+    self->substitutes_named = 7;
+    self->rule_book_index = 32;
+    self->importance_rating = 12;
     if (self->load_stored_league(1) == 0) {
-        self->field_d9 = 40;
+        self->table_rule_flags = 40;
         self->group_index = -1;
         self->current_stage = (Club *)-1;
         self->stage = (char *)11;
@@ -1926,7 +1926,7 @@ void League::start_new_season_gre_cup()
     char *entry_list;
     CompStats *stats;
     char *fixture_list;
-    this->field_4c = 0;
+    this->season_recorded = 0;
     free_table(0);
     fixture_list = (char *)this->fixture_list;
     if (fixture_list != 0) {
@@ -2025,7 +2025,7 @@ u32 League::create_qualifying_group_gre_cup(s32 group)
             count++;
         } while (count_2 != 0);
         left_button_down_2 = 0;
-        ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, members, 1, (s32)self->competition, teams, value_3, self->points_for_win, self->points_for_draw, self->field_c4, (s32)&self->sort_rules, (u32)&value, self->year, group, value_2, self->field_51, 1, 0, self->field_d9, -1, 0, 2);
+        ((s32 *)self->child_stages)[group] = (s32)new LeagueStageObject((s32)self, 4, members, 1, (s32)self->competition, teams, value_3, self->points_for_win, self->points_for_draw, self->fixture_priority, (s32)&self->sort_rules, (u32)&value, self->year, group, value_2, self->importance_rating, 1, 0, self->table_rule_flags, -1, 0, 2);
         free_memory(members);
         free_memory(teams);
         league = (League *)((s32 *)self->child_stages)[group];
@@ -2201,11 +2201,11 @@ s32 GreCup::award_club_outcome(Club *club, s8 fate, s8 stage_index, s32 value, F
     } else {
         if (stage_index == 10) {
             if (fate == -1) {
-                staff_records->record_monthly_award(club, this->competition, match->field_32, match->field_30, here::interpolate_percentage(50, 100, match->round_index, 5));
+                staff_records->record_monthly_award(club, this->competition, match->stage_name_id, match->round_name_id, here::interpolate_percentage(50, 100, match->round_index, 5));
                 return 0;
             }
             if (fate == 0) {
-                staff_records->add_club_achievement(club, this->competition, match->field_32, ((Cup *)*(s32 *)(this->stages + 40))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 5));
+                staff_records->add_club_achievement(club, this->competition, match->stage_name_id, ((Cup *)*(s32 *)(this->stages + 40))->round_table[match->round_index + 1].round_name_id, (s8)here::interpolate_percentage(50, 100, match->round_index, 5));
                 return 0;
             }
             if (fate == 1) {
