@@ -1209,7 +1209,7 @@ def main() -> None:
     parser.add_argument("--only", type=Path, help="a file of addresses, one per line")
     parser.add_argument("--exact", action="store_true", help="the exact sources: a test of this tool")
     parser.add_argument("--at-once", type=int, default=6, help="how many games play side by side")
-    parser.add_argument("--seconds", type=int, default=LIMIT, help="the longest a run may take; a season takes half an hour")
+    parser.add_argument("--seconds", type=int, default=0, help="the longest a run may take (default: three times what the original took, at least 600)")
     parser.add_argument("--work", type=Path, help="where `reference` puts its raw logs, 2 bytes for each random number (default: beside the kept runs)")
     a = parser.parse_args()
     if a.what == "show":
@@ -1219,12 +1219,12 @@ def main() -> None:
             carry(copy_of(str(a.out or "HEAD"), Path(folder)))
         return show()
     if a.what == "ask":
-        return ask(a.out or env.ROOT / "CM0102/Runtime/play-ask", min(a.seconds, 900) if a.seconds != LIMIT else 60, a.at_once)
+        return ask(a.out or env.ROOT / "CM0102/Runtime/play-ask", min(a.seconds, 900) or 60, a.at_once)
     if a.what == "check":
         sys.exit(not check(a.out or env.ROOT / "CM0102/Runtime/play-check", (a.scenario,) if a.scenario else CHECKED, a.seconds))
     a.scenario = a.scenario or "play-days"
     if a.what == "reference":
-        return reference(str(a.out or a.scenario), a.seconds, a.work)
+        return reference(str(a.out or a.scenario), a.seconds or LIMIT, a.work)
     if a.what == "watch":
         return watch(str(a.out or a.scenario))
     if a.out is None:

@@ -59,3 +59,9 @@ def test_a_chain_ends_at_the_last_record():
     assert merge.ends({"Row5": "Row9", "Row9": "Club"}) == {"Row5": "Club", "Row9": "Club"}
     with pytest.raises(merge.Refused):
         merge.ends({"Row5": "Row9", "Row9": "Row5"})
+
+
+def test_only_an_exact_source_that_changes_speaks_against_a_pair():
+    sources = {1: ("a", True), 2: ("b", True), 3: ("c", False), 4: ("d", False), 5: ("e", True)}
+    new = {1: "a2", 2: "b", 3: "c2", 4: "d2", 5: "e2"}
+    assert merge.lost(sources, new, dict.fromkeys(sources, b"x"), {1: b"y", 2: b"y", 3: b"y", 4: None, 5: b"x"}) == [1, 4]

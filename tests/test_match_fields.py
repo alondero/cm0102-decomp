@@ -98,6 +98,48 @@ def test_an_address_in_a_record_is_the_address_of_its_field():
     assert printed("s32 i;\nprint(*(s32 *)&clubs + i * 96 + 4);").splitlines()[-1] == "print((s32)clubs[i].name);"
 
 
+SCREEN = """struct Widget {
+    s32 id;
+    s16 colours[3];
+    u8 unknown_a[2];
+};
+struct Line {
+    s16 first;
+    Widget parts[2];
+};
+struct Screen {
+    s32 mode;
+    Widget widgets[10];
+    Line lines[5];
+    s16 count;
+};
+"""
+
+
+@pytest.mark.parametrize("before, now", [
+    ("v = *(s32 *)(screen + i * 12 + 4);", "v = screen->widgets[i].id;"),
+    ("v = *(s16 *)(screen + i * 12 + j * 2 + 10);", "v = screen->widgets[i].colours[j + 1];"),
+    ("v = *(s32 *)(screen + i * 12 + 16);", "v = screen->widgets[i + 1].id;"),
+    ("v = *(s32 *)(screen + i * 12 - 8);", "v = screen->widgets[i - 1].id;"),
+    ("v = *(s32 *)(screen + 28);", "v = screen->widgets[2].id;"),
+    ("v = *(s32 *)(screen + i * 26 + j * 12 + 126);", "v = screen->lines[i].parts[j].id;"),
+    ("v = *(s32 *)(screen + i * 12 + 12);", "v = *(s32 *)((s32)screen + i * 12 + 12);"),              # cuts across what nobody knows
+    ("v = *(s16 *)(screen + i * 2 + 4);", "v = *(s16 *)((s32)screen + i * 2 + 4);"),                   # not the step of the table
+    ("v = *(s32 *)(screen + 256);", "v = screen[1].mode;"),
+    ("v = *(s32 *)(block + 256);", "v = *(s32 *)((s32)block + 256);"),                         # an early tool's record
+    ("print(screen + i * 12 + 4);", "print((s32)&screen->widgets[i]);"),
+    ("print(screen + i * 12 - 8);", "print((s32)&screen->widgets[i - 1]);"),
+    ("print(screen + i * 12 + 6);", "print((s32)screen + i * 12 + 6);"),
+])
+def test_rows_of_a_table_in_a_record(monkeypatch, before, now):
+    block = SCREEN[SCREEN.index("struct Screen"):].replace("Screen", "Block1")
+    s = kinds.Shapes({**HEADERS, "records.h": HEADERS["records.h"] + SCREEN + block}.__getitem__)
+    monkeypatch.setattr(kinds, "shapes", lambda: s)
+    assert s.sizes["Screen"] == 256
+    body = "s32 i;\ns32 j;\ns32 v;\nScreen *screen;\nBlock1 *block;\n" + before.replace("(screen", "((s32)screen").replace("(block", "((s32)block")
+    assert printed(body).splitlines()[-1] == now
+
+
 def test_a_variable_that_is_counted_with_keeps_its_type():
     editor_says = fields.Editor(VA, "void use_club(s32 club)\n{\n    s32 v;\n    v *= 3;\n    v++;\n}\n", facts._PARSER, solved({"v": "Club"}), frozenset())
     with pytest.raises(fields.Refused):
@@ -109,6 +151,21 @@ def test_a_site_that_is_switched_off_stays_as_it_was():
     editor = fields.Editor(VA, source, facts._PARSER, solved({"club": "Club"}), frozenset())
     editor.run()
     assert fields.Editor(VA, source, facts._PARSER, solved({"club": "Club"}), frozenset(editor.sites)).run() == source
+
+
+@pytest.mark.parametrize("head", ["ClubObject::ClubObject(s32 club)\n    : Base(2)", "ClubObject::~ClubObject()"])
+def test_a_constructor_and_a_destructor_are_read(head):
+    source = f"struct ClubObject {{\n    ClubObject(s32);\n}};\n\n{head}\n{{\n    print(*(s32 *)(*(s32 *)&clubs + 64));\n}}\n"
+    assert "print(clubs->cash);" in fields.Editor(0x405000, source, facts._PARSER, solved(), frozenset()).run()
+
+
+def test_the_condition_at_the_end_of_a_loop_keeps_its_brackets():
+    assert printed("do {\nprint(1);\n} while (0);").splitlines()[-1] == "} while (0);"
+    assert "} __except (1) {" in printed("__try {\nprint(1);\n} __except (1) {\n}")
+
+
+def test_the_size_of_a_record_keeps_its_brackets():
+    assert printed("print(sizeof(Club), sizeof(s32));") == "print(sizeof(Club), sizeof(s32));"
 
 
 def test_an_assignment_that_stands_alone_gets_no_cast():
@@ -234,3 +291,9 @@ def test_a_new_record_never_takes_the_name_of_one_that_is_there(monkeypatch):
     g = growth(monkeypatch)
     g.s.fields["Block1"] = {}
     assert grow.unused(1, g.s.fields, {}, {"Block2"}) == "Block3"
+
+
+def test_what_the_parser_did_not_understand_is_not_dropped():
+    """The parser has no comma in the brackets of `__except`, so it put half of them aside, and fn_00947a13 lost the code of the exception"""
+    body = "__try {\nprint(1);\n} __except (club = fetch(), print(club, (u32)fetch())) {\n}"
+    assert "__except (club = fetch(), print(club, (u32)fetch())) {" in printed(body)

@@ -4,7 +4,7 @@
     rewritten.py read fn_... BRANCH[,..] WHY    somebody has read these branches beside the listing, and says what was checked
 
 `proven`: only the registers are others; or both texts give the same code without the optimizer, which writes down each statement as it stands,
-with the headers of today or each with those of its time;
+with the headers of today or each with those of its time, where the older ones may have the parameters of today that only got as narrow as `declared` allows;
 or tidy/moved.py finds the same words on every path. (tidy/paths.py, which knows that two spellings are the same, finds differences but proves
 nothing any more: each of three reviews got something past it.)
 `declared`: nothing but declarations of called functions is different, and in them nothing but a parameter that got narrower, down to the width
@@ -21,6 +21,7 @@ import contextlib
 import difflib
 import functools
 import re
+import shutil
 import sys
 import tempfile
 from collections import Counter
@@ -272,20 +273,28 @@ def arguments(text: str, begin: int) -> list[str]:
 
 
 def taken(text: str, wide=frozenset()) -> list[str] | None:
-    """The types of the parameters that a stored source defines its function with. `s8 and more`: it takes the address of the parameter, or hands it
-    on where a declaration is narrower than the function (`wide`, by `loose`): the compiler then pushes all four bytes as they came."""
+    """The types of the parameters that a stored source defines its function with. `s8 and more`: it takes the address of the parameter or
+    of its neighbour, or hands it on where a declaration is narrower than the function (`wide`, by `loose`): the compiler then pushes all four bytes as they came."""
     if not (title := title_of(text)):
         return None
     params, body = title
+    names = [m[1] for param in params.split(",") if (m := re.search(r"(\w+)\s*$", param))]
+    body = re.sub(rf"(\b\w+ )&(?=\w+ = \(*(?:{'|'.join(names) or '-'})\b)", r"\1at_&", body)                        # a reference is an address too
+    body = re.sub(r"\bat_&(\w+) = \(*(\w+)", r"\1 = &\2", body)
+    plain = re.sub(rf"\*\((?:{'|'.join(WIDTH)}|float|\w+ \*+) ?\*\)&(?:{'|'.join(names) or '-'})\b", "", body)
+    led_on = {name for name in names if re.search(rf"(?<!&)&\(*{name}\b", plain)}            # from there it gets to the other parameters
     out = []
     for param, kind in zip(params.split(","), kinds_of(params)):
         name = re.search(r"(\w*)\s*$", param)[1]
         if WIDTH.get(kind, 4) < 4 and name:
             own = "|".join(k for k in WIDTH if WIDTH[k] <= WIDTH[kind])
-            looked_at = re.search(rf"(?<!&)&{name}\b", re.sub(rf"\*\((?:{own}) \*\)&{name}\b", "", body))
-            handed_on = any(len(given := arguments(body, m.end())) > i and re.fullmatch(rf"(?:\(\w+\))*\(?{name}\)?", given[i])
+            looked_at = re.search(rf"(?<!&)&\(*{name}\b", re.sub(rf"\*\((?:{own}) \*\)&{name}\b", "", body))
+            held = {name}                                                       # the variables that get something of it
+            while more := {m[1] for m in re.finditer(r"\b(\w+) [-+*/%&|^]?=(?!=) ([^;]*);", body) if held & set(WORDS.findall(m[2]))} - held:
+                held |= more
+            handed_on = any(len(given := arguments(body, m.end())) > i and held & set(WORDS.findall(given[i]))
                             for callee, i in wide if callee + "(" in body for m in re.finditer(rf"\b{callee}\(", body))
-            kind += " and more" * bool(looked_at or handed_on)
+            kind += " and more" * bool(looked_at or handed_on or led_on - {name})
         out.append(kind)
     return out
 
@@ -396,22 +405,69 @@ def changed(before: Path) -> tuple[dict[int, tuple[str, str]], dict[int, str], d
     return pairs, kept, lost
 
 
+def twice(text: str) -> list[tuple]:
+    """The data of the game that a source uses under more than one name, and the names. One that only the source gives is the address itself
+    to the compiler (`match.spelled`)."""
+    known, lines = match.all_addresses(*match.headers()), text.split("\n")
+    told = {m[1]: m[2] for line in lines if (m := re.search(r"(\w+)(?:\[\w*\])*;\s*(?://|/\*) *(g_[0-9a-f]{8})\b", line))}
+    there = set(WORDS.findall("\n".join(line for line in code_of(text) if not line.startswith("extern"))))
+    names: dict[str, set[str]] = {}
+    for name in there:
+        for address in {told[name]} if name in told else known.get(name, {name} if re.fullmatch(r"g_[0-9a-f]{8}", name) else ()):
+            if address.startswith("g_"):
+                names.setdefault(address, set()).add(address if name in told and name not in known else name)
+    return [(address, *sorted(found)) for address, found in sorted(names.items()) if len(found) > 1]
+
+
+def symbols(texts: dict[int, str]) -> dict[int, tuple]:
+    """Where the code without the optimizer uses an address of the game, and the name that it counts from: `pair[1]` and `second` may be one place,
+    but the optimizer takes two names for two places"""
+    out = {}
+    for name, (data, _) in match.compile_all({f"fn_{va:08x}": text for va, text in texts.items()}, LITERAL).items():
+        va = int(name[3:], 16)
+        if data and (entry := (obj := match.Coff(data)).function(va)) is not None:
+            code = [entry.section - 1, *(i for i, one in enumerate(obj.sections) if one.name.startswith(".text") and i != entry.section - 1)]  # helpers too
+            found = ((i, at, match.ADDRESS.search(obj.symbols[n].name)) for i, one in enumerate(code) for at, n, _ in obj.sections[one].relocs)
+            out[va] = (*((i, at, f"{m[1]}_{m[2]}") for i, at, m in found if m), *twice(texts[va]))
+    return out
+
+
 def literal_too(kept: dict[int, str], pairs: dict[int, tuple[str, str]]) -> set[int]:
     """Those whose two texts give the same code without the optimizer, with the headers of today"""
-    old, new = play.machine_code(kept, LITERAL), play.machine_code({va: pairs[va][1] for va in kept}, LITERAL)
-    return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(kept[va], pairs[va][1])}
+    texts = {va: pairs[va][1] for va in kept}
+    old, new, a, b = play.machine_code(kept, LITERAL), play.machine_code(texts, LITERAL), symbols(kept), symbols(texts)
+    return {va for va in old.keys() & new.keys() if old[va] == new[va] and a.get(va) == b.get(va) and same_layout(kept[va], pairs[va][1])}
 
 
+PARAMETER = r"(?:const )?(\w+)[* ]*\w*"
+METHOD = re.compile(rf"(?!return\b|else\b|delete\b|new\b|throw\b|goto\b|case\b)\w[\w *]*?[ *]\w+\((?:{PARAMETER}(?:, *{PARAMETER})*)?\);")
 HIDDEN = re.compile(r"\b(?:volatile|const|throw|noreturn|noalias|inline|static|explicit|virtual)\b|[{}]")
+
+
+def declares_method(line: str, records: set[str]) -> bool:
+    """`Date *add(s32 days);` and not `Small held(i * v);`, which makes an object: each parameter begins with a type"""
+    line = re.sub(r"/\*.*?\*/", "", line).rstrip("\\ ")
+    if not METHOD.fullmatch(line) or HIDDEN.search(line):
+        return False
+    given = line[line.index("(") + 1:-2].strip()
+    return not given or all((m := re.fullmatch(PARAMETER, one.strip())) and m[1] in records | {"void", "float", "double", "char", "int", *WIDTH} for one in given.split(","))
 
 
 def hidden(headers: list[str]) -> list[list[str]]:
     """What the code of a function without the optimizer does not show of the headers: the insides of inline functions, macros, packing, and what a
     declaration promises. Left out are records and plain declarations, whose types and places do show."""
-    out = []
+    out, records = [], set(re.findall(r"\b(?:struct|union|class) (\w+)", "\n".join(headers)))
     for text in headers:
-        lines, depth, macro = [], 0, False
-        for line in code_of(text):
+        lines, depth, macro, said = [], 0, False, code_of(text)
+        for at, line in enumerate(said):
+            if not macro and re.fullmatch(r"#define \w+_METHODS *\\", line):                # one that only declares methods says no more than the declarations
+                end = next((i for i in range(at + 1, len(said)) if not said[i].endswith("\\")), len(said) - 1)
+                if all(declares_method(one, records) for one in said[at + 1:end + 1]):
+                    said[at:end + 1] = [""] * (end + 1 - at)
+                    lines.append(line.rstrip("\\ "))
+                    continue
+            if depth == 0 and line == 'extern "C" {':                                 # a block of declarations, no function
+                continue
             if macro or line.startswith("#"):
                 lines.append(line)
                 macro = line.endswith("\\")
@@ -439,16 +495,48 @@ def same_records(text: str, old: list[str], new: list[str]) -> bool:
     return a == b
 
 
-def literal_across(before: Path, pairs: dict[int, tuple[str, str]], kept: dict[int, str]) -> set[int]:
-    """Those whose two texts give the same code without the optimizer, each with the headers of its time"""
+def narrowed(old: list[str], new: list[str], takes) -> list[str]:
+    """Older headers with the parameters of today where these only got as narrow as the function takes them (see `declared`)"""
+    today: dict[str, set[str]] = {}
+    for m in (m for text in new for m in map(PROTOTYPE.match, text.split("\n")) if m and m[5]):
+        today.setdefault(m[5], set()).add(", ".join(kinds_of(m[3])))
+
+    def line(text: str) -> str:
+        if not (m := PROTOTYPE.match(text)) or not m[5] or len(there := today.get(m[5], set())) != 1:
+            return text
+        had, has = m[3].split(","), next(iter(there)).split(", ")
+        if len(had) != len(has):
+            return text
+        params = ",".join(re.sub(r"\b[su](?:8|16|32)\b", k, h, count=1) if k in WIDTH and kinds_of(h)[:1] != [k] and kinds_of(h)[0] in WIDTH else h for h, k in zip(had, has))
+        other = text[:m.start(3)] + params + text[m.end(3):]
+        return other if only_narrower(text, other, takes) else text
+    return ["\n".join(map(line, text.split("\n"))) for text in old]
+
+
+def literal_across(before: Path, pairs: dict[int, tuple[str, str]], kept: dict[int, str], takes=None) -> set[int]:
+    """Those whose two texts give the same code without the optimizer, each with the headers of its time; the older ones may take over the narrower
+    parameters of today (`narrowed`), which `declared` proves by itself"""
     asked = {va: old for va, (old, _) in pairs.items() if old and va not in kept}
+    names = [name for name in match.HEADERS if (before / name).exists()]
+    if takes:
+        texts = [(before / name).read_text(encoding="utf-8") for name in names]
+        other = narrowed(texts, [match.header(name) for name in match.HEADERS if (match.HERE / name).exists()], takes)
+        if other != texts:
+            first = literal_across(before, pairs, kept)
+            copy = before.parent / "narrowed"
+            shutil.copytree(before, copy, ignore=shutil.ignore_patterns("game", "src", "plays"))
+            for name, text in zip(names, other):
+                (copy / name).write_text(text, encoding="utf-8", newline="\n")
+            return first | literal_across(copy, pairs, kept | dict.fromkeys(first, ""))
     with play.headers_of(before):
-        then, old = [match.header(name) for name in match.HEADERS if (before / name).exists()], play.machine_code(asked, LITERAL)
+        then, old = [match.header(name) for name in names], play.machine_code(asked, LITERAL)
+        first = symbols(asked)
     now = [match.header(name) for name in match.HEADERS if (match.HERE / name).exists()]
     if hidden(then) != hidden(now) or any(re.search(r"\b(?:typedef|define)\b[^;\n]*\bvolatile\b", text) for text in then + now):
         return set()
-    new = play.machine_code({va: pairs[va][1] for va in asked}, LITERAL)
-    return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(*pairs[va]) and same_records(pairs[va][0], then, now) and same_records(pairs[va][1], then, now)}
+    texts = {va: pairs[va][1] for va in asked}
+    new, second = play.machine_code(texts, LITERAL), symbols(texts)
+    return {va for va in old.keys() & new.keys() if old[va] == new[va] and first.get(va) == second.get(va) and same_layout(*pairs[va]) and same_records(pairs[va][0], then, now) and same_records(pairs[va][1], then, now)}
 
 
 def main() -> None:
@@ -462,13 +550,14 @@ def main() -> None:
         rows |= table                           # a text that is gone has its row in the commit before
         with play.headers_of(before):
             keys = {va: play.Verdicts.key(va, old) for va, (old, _) in pairs.items()}
-        today, literal, across = play.answers(), literal_too(kept, pairs), literal_across(before, pairs, kept)
+        today, literal = play.answers(), literal_too(kept, pairs)
         stored = match.load(play.PLAYS) | match.load(match.SRC)
 
         names = [p.name for p in match.HERE.glob("*.h")]
         plain = functools.cache(lambda address: taken(stored.get(int(address, 16), "")))
         wide = loose([*stored.values(), *map(match.header, names)], plain)
         takes = functools.cache(lambda address: taken(stored.get(int(address, 16), ""), wide))
+        across = literal_across(before, pairs, kept, takes)
         says = [other_prototypes((before / n).read_text(encoding="utf-8"), match.header(n), takes) if (before / n).exists() else None for n in names]
         headers = None if None in says or {p.name for p in before.glob('*.h')} - set(names) else {name: all(s.get(name, True) for s in says) for s in says for name in s}
         narrower = {va for va, (old, new) in pairs.items() if old and declared(old, new, headers, takes)}

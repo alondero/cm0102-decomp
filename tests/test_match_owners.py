@@ -31,7 +31,7 @@ def test_the_object_has_its_class_and_the_stand_in_goes():
 
 def test_an_object_of_another_type_gets_a_cast():
     text, _ = emitted(LINE, "    return ((T *)page_displays[n].display)->create_area(0, 0, 1, 9, 1, n + 4, 1, 0, 1, 0, -1) + ((T *)(n + 4))->create_area(0, 0, 1, 9, 1, n, 1, 0, 1, 0, -1);\n")
-    assert "return ((Display *)page_displays[n].display)->create_area(0, 0, 1, 9, 1, (char *)(n + 4), 1," in text
+    assert "return page_displays[n].display->create_area(0, 0, 1, 9, 1, (char *)(n + 4), 1," in text
     assert " + ((Display *)(n + 4))->create_area(0, 0, 1, 9, 1, (char *)n, 1," in text
 
 

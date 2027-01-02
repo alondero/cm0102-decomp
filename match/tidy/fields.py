@@ -1,6 +1,7 @@
 """Raw accesses become fields: `*(s32 *)(club + 101)` is `club->cash`, and `s32 club` is `Club *club`.
 
     py -3.13 match/tidy/fields.py OUT [--only LIST]       write the sources that became better to OUT/src and OUT/plays
+    py -3.13 match/tidy/fields.py OUT --headers FOLDER    the same with other types in the headers, as `s32 display` that is a `Display *`
     py -3.13 match/tidy/fields.py OUT --take              put what stands in OUT in place of the stored sources
 
 The source is printed as it is, but for its sites: each access and each variable that gets its type. `tidy.run` leaves off those with which
@@ -133,6 +134,9 @@ class Editor(kinds.Reader):
     def e(self, n) -> Text:
         if cast := cast_of(self.u, n):
             return self.cast(n, *cast)
+        if any(c.type == "ERROR" or c.is_missing for c in n.children):                                        # only its text says what it is
+            kind = self.static(n)
+            return Text(self.text(n), kind, kind, PREC.get(n.type, POST))
         x = getattr(self, "e_" + n.type, self.plain)(n)
         return x if x is not None else self.plain(n)
 
@@ -147,7 +151,8 @@ class Editor(kinds.Reader):
             if c.is_named:
                 x = self.e(c)
                 x = x if any(c.start_byte == r.start_byte and c.end_byte == r.end_byte for r in raw if r is not None) else self.was(x)
-                out.append(x.at(POST) if n.type == "subscript_expression" and c.start_byte == n.start_byte else x.text)
+                brackets = n.type in ("do_statement", "seh_except_clause") and c.type == "parenthesized_expression" and x.text[0] != "("
+                out.append(x.at(POST) if n.type == "subscript_expression" and c.start_byte == n.start_byte else f"({x.text})" if brackets else x.text)
             else:
                 out.append(self.text(c))
             at = c.end_byte
@@ -168,6 +173,9 @@ class Editor(kinds.Reader):
             return None
         x = self.e(n.named_children[0])
         return x if x.prec == POST else replace(x, text=f"({x.text})", prec=POST)
+
+    def e_sizeof_expression(self, n) -> Text:
+        return Text(self.text(n), "u32", "u32", UNARY)
 
     def cast(self, n, to: str, value) -> Text:
         kind, x = kind_of(to), self.e(self.bare(value))
@@ -204,33 +212,63 @@ class Editor(kinds.Reader):
             rows = [(i, k // size) for i, k in index if size and k % size == 0]
             rest = [(i, k) for i, k in index if not size or k % size]
             row, at = divmod(constant, size) if size else (0, constant)
-            if not rows and row:
-                continue
-            field = self.n.at(record, at)
-            if field is None or field[2].startswith("unknown_"):
-                continue
-            begin, kind, name, many = field
-            if self.n.is_record(kind) and not many:
-                inside = self.n.at(kind, at - begin)
-                if inside is None:
+            if not rows and row and (rest or not self.rows_of(base, record)):
+                if not rest:
                     continue
-                begin, name, kind, many = begin + inside[0], f"{name}.{inside[2]}", inside[1], inside[3]
-            each = self.s.size(kind)
-            if each != width or (at - begin) % each or (old in ("float", "double")) != (kind in ("float", "double")) or len(rest) > 1 or rest and (not many or rest[0][1] % each):
+                row, at = 0, constant
+            found = self.path(record, at, rest, width, old in ("float", "double"))
+            if found is None and rows and rest:             # `rows[i].table[j - 1]`
+                row, at = row + 1, at - size
+                found = self.path(record, at, rest, width, old in ("float", "double"))
+            if found is None:
                 continue
             if not self.on(f"at {n.start_byte}"):
                 return None
+            path, kind = found
             x = self.fit(self.e(base), record + "*")
-            text = x.at(POST)
-            if rows or row:
-                text += "[" + self.sum(rows, row) + "]."
-            else:
-                text += "->"
-            text += name
-            if many:
-                text += "[" + self.sum([(i, k // each) for i, k in rest], (at - begin) // each) + "]"
-            return Text(text, kind, old)
+            return Text(x.at(POST) + (f"[{self.sum(rows, row)}]." if rows or row else "->") + path, kind, old)
         return None
+
+    def rows_of(self, base, record: str) -> bool:
+        """Whether this is a table of such records, so that an offset behind the first one is in a later row: a variable or a global that somebody
+        gave this type. The records called after their size are what an early tool made of any offsets, and say nothing."""
+        x = self.bare(base)
+        return x.type == "identifier" and not re.match(r"(?:Row|Block)\d", record) and self.static(x) == record + "*"
+
+    def path(self, record: str, at: int, rest: list, width: int, real: bool) -> tuple[str, str] | None:
+        """(`widgets[i].action`, its kind) for an offset in a record: also in the records that it holds, and in tables of them. `i * 396 - 388` is
+        in the row before i, where no table stands at the offset itself."""
+        for shift in (0, 1, -1) if rest else (0,):
+            i, k = rest[0] if rest else (None, 0)
+            if (found := self.within(record, at + shift * k, rest, shift, width, real)) is not None:
+                return found
+        return None
+
+    def within(self, record: str, at: int, rest: list, shift: int, width: int | None, real: bool = False) -> tuple[str, str] | None:
+        field = self.n.at(record, at)
+        if field is None or field[2].startswith("unknown_"):
+            return None
+        begin, kind, name, many = field
+        at, each = at - begin, self.n.size(kind)
+        if not each:
+            return None
+        if self.n.is_record(kind):
+            if width is None and at % each == 0 and all(k % each == 0 for _, k in rest) and (many or not at and not rest):
+                return (f"{name}[{self.sum([(i, k // each) for i, k in rest], at // each - shift * (rest[0][1] // each if rest else 0))}]" if rest or at else name), kind
+            mine = [(i, k // each) for i, k in rest if many and k % each == 0]
+            if many:
+                name += f"[{self.sum(mine, at // each - (shift * (rest[0][1] // each) if mine and rest[0][1] % each == 0 else 0))}]"
+                at %= each
+            inner = [(i, k) for i, k in rest if not many or k % each]
+            if shift and inner == rest:
+                return None
+            deeper = self.within(kind, at, inner, 0, width, real)
+            return (f"{name}.{deeper[0]}", deeper[1]) if deeper else None
+        if width is None:
+            return (name, kind) if not rest and at == 0 and not shift else None
+        if shift or each != width or at % each or real != (kind in ("float", "double")) or len(rest) > 1 or rest and (not many or rest[0][1] % each):
+            return None
+        return name + (f"[{self.sum([(i, k // each) for i, k in rest], at // each)}]" if many else ""), kind
 
     def itself(self, n) -> Text | None:
         """`*(s32 *)&clubs` is `clubs`"""
@@ -259,6 +297,8 @@ class Editor(kinds.Reader):
         row, at = divmod(constant, size)
         if not steps and row and not at and self.on(f"in {n.start_byte}"):
             return Text(f"{self.fit(self.e(bases[0]), record + '*').at(BINARY)} {'-' if row < 0 else '+'} {abs(row)}", record + "*", old, BINARY)
+        if any(k % size for _, k in steps) and (x := self.inner(n, bases[0], record, constant, steps, old)) is not None:
+            return x
         if len(steps) > 1 or any(k % size for _, k in steps) or not steps and row:
             return None
         kind, name, many = record, "", 0
@@ -276,6 +316,22 @@ class Editor(kinds.Reader):
         if not name:
             return Text(f"&{text}{rows}", record + "*", old, UNARY)
         return Text(f"{'' if many else '&'}{text}{rows}{'.' if rows else '->'}{name}", kind + "*", old, POST if many else UNARY)
+
+    def inner(self, n, base, record: str, constant: int, steps: list, old: str) -> Text | None:
+        """`display + i * 396 + 0xba95e` as `&display->widgets[i]`: a row of a table that the record holds"""
+        size = self.n.size(record)
+        rows, rest = [(i, k // size) for i, k in steps if k % size == 0], [(i, k) for i, k in steps if k % size]
+        row, at = divmod(constant, size)
+        if row and not rows:
+            row, at = 0, constant
+        for shift in (0, 1, -1):
+            found = self.within(record, at + shift * rest[0][1], rest, shift, None)
+            if found is not None and self.n.is_record(found[1]):
+                if not self.on(f"in {n.start_byte}"):
+                    return None
+                text = self.fit(self.e(base), record + "*").at(POST)
+                return Text(f"&{text}{f'[{self.sum(rows, row)}].' if rows else '->'}{found[0]}", found[1] + "*", old, UNARY)
+        return None
 
     def sum(self, parts, constant: int) -> str:
         out = ""
@@ -554,6 +610,7 @@ def main() -> None:
     parser.add_argument("--rounds", type=int, default=60)
     parser.add_argument("--take", action="store_true")
     parser.add_argument("--grow", action="store_true", help="also new records, and types for fields, globals and functions, in OUT/headers")
+    parser.add_argument("--headers", type=Path, help="a folder with headers of other types, which every source gets")
     parser.add_argument("--refuse", type=Path, help="lines `fn_...`, `Record.field` or a global whose type stays as it is")
     a = parser.parse_args()
     if a.take:
@@ -565,10 +622,13 @@ def main() -> None:
         print(len(taken), "sources taken over")
         return
     sources = kinds.sources()
+    for p in a.headers.glob("*.h") if a.headers else ():
+        (a.out / "headers").mkdir(parents=True, exist_ok=True)
+        (a.out / "headers" / p.name).write_text(p.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     solve(sources, a.out, a.grow, frozenset(a.refuse.read_text(encoding="utf-8").split()) if a.refuse else frozenset())
     wanted = {int(w.removeprefix("fn_"), 16) for w in a.only.read_text().split()} if a.only else None
     todo = {va: s for va, s in sources.items() if '"game.h"' in s[0] and (wanted is None or va in wanted)}
-    report = tidy.run(todo, a.out, a.rounds, emitting_with=(emit, begin, (str(a.out),)), **({"compiling_with": (compiling, (str(a.out),))} if a.grow else {}))
+    report = tidy.run(todo, a.out, a.rounds, emitting_with=(emit, begin, (str(a.out),)), **({"compiling_with": (compiling, (str(a.out),))} if a.grow or a.headers else {}))
     before = after = kept = 0
     for p in a.out.glob("*/fn_*.cpp"):
         old, new = sources[int(p.stem[3:], 16)][0], p.read_text(encoding="utf-8")

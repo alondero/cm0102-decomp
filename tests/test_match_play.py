@@ -1,4 +1,5 @@
 """C++ that is not byte-exact runs inside the game: placed in a section of its own, reached by a jump, and judged by playing."""
+import contextlib
 import json
 import sys
 from pathlib import Path
@@ -1447,3 +1448,17 @@ def test_the_rules_of_the_emulator_are_named_once_for_all_functions(monkeypatch,
     monkeypatch.setattr(play, "write_seen", lambda new: None)
     play.ask(tmp_path, 60, 1)
     assert len(named) <= 2
+
+
+@pytest.mark.parametrize("given, wanted", [([], 0), (["--seconds", "900"], 900)])
+def test_a_run_gets_the_limit_of_its_scenario_unless_told_another(monkeypatch, tmp_path, given, wanted):
+    """`check` cut the manager's season off at 600 seconds, which takes 1,050, and called that a failed run"""
+    asked = []
+    monkeypatch.setattr(play, "check", lambda out, names, seconds: asked.append(seconds) or True)
+    monkeypatch.setattr(play, "play", lambda out, scenario, seconds=0: asked.append(seconds) or {"verdict": "match", "where": "", "error": "", "suspect": [], "reached": []})
+    monkeypatch.setattr(play, "learn", lambda *_: None)
+    for command in ("check", "run"):
+        monkeypatch.setattr(sys, "argv", ["play.py", command, str(tmp_path), "manager-season", *given])
+        with contextlib.suppress(SystemExit, KeyError):
+            play.main()
+    assert asked == [wanted, wanted]

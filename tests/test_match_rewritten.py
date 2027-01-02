@@ -7,6 +7,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "match"))
 pytest.importorskip("pycparser")
 pytest.importorskip("unicorn")
+import match  # noqa: E402
 import rewritten  # noqa: E402
 
 OLD = """void fn_00401000(s32 a)
@@ -292,7 +293,7 @@ def definition(body, title="s32 T::f(s8 team, s16 day)"):
 def test_a_definition_that_looks_past_its_parameter_takes_all_of_it():
     assert rewritten.taken(definition("return team + day;")) == ["s8", "s16"]
     assert rewritten.taken(definition("double weight = *(float *)&team;")) == ["s8 and more", "s16"]
-    assert rewritten.taken(definition("pass(1, &day);")) == ["s8", "s16 and more"]
+    assert rewritten.taken(definition("pass(1, &day);")) == ["s8 and more", "s16 and more"]          # a step back is the other one
     assert rewritten.taken(definition("return a &&team;")) == ["s8", "s16"]
     assert rewritten.taken(definition("*(s8 *)&team = 2; return *(u8 *)&day;")) == ["s8", "s16"]
     assert rewritten.taken(definition("return *(s16 *)&team;")) == ["s8 and more", "s16"]
@@ -302,7 +303,7 @@ def test_a_parameter_handed_on_to_a_wider_definition_is_taken_whole():
     wide = {("g", 1)}
     assert rewritten.taken(definition("g(day, team);"), wide) == ["s8 and more", "s16"]
     assert rewritten.taken(definition("x->g(h(1, 2), (s8)team);"), wide) == ["s8 and more", "s16"]
-    assert rewritten.taken(definition("g(team, day + 1); k(1, team);"), wide) == ["s8", "s16"]
+    assert rewritten.taken(definition("g(team, 1); k(1, team, day);"), wide) == ["s8", "s16"]
 
 
 def test_declarations_narrower_than_the_definition_are_known():
@@ -375,3 +376,87 @@ def test_another_address_beside_a_name_is_another_function():
     old = "void sort(s32);  // fn_00945333\n\nvoid fn_00401000(s32 a)\n{\n    if (a) {\n        sort(a);\n    }\n}\n"
     assert rewritten.answer((old, old.replace("00945333", "00401010"), set(), set(), True))[0] == "open"
     assert rewritten.answer((old, old, set(), set(), True))[0] == "proven"
+
+
+def test_plain_declarations_count_as_such_inside_extern_c_and_in_a_macro_of_methods():
+    """A record renamed in globals.h kept every proof across headers from being tried: the whole file stands in one `extern "C" {`"""
+    old = 'extern "C" {\nextern Row36 table[];\nextern s32 day;\n}\n#define DATE_METHODS \\\ns32 set(s16 day); /* fn_00401000 */ \\\nDate *first();\nstruct A {\n    DATE_METHODS\n};\n'
+    for a, b in (("Row36 table", "Distance table"), ("extern s32 day;", "extern s32 day;\nextern s32 month;"), ("s32 set(s16 day);", "s32 set(s16 day); \\\ns32 add(s32 days);")):
+        assert rewritten.hidden([old]) == rewritten.hidden([old.replace(a, b)]), b
+    for a, b in (("extern s32 day;", "extern volatile s32 day;"), ("extern s32 day;", "inline s32 f() {\n    return 1;\n}"), ("Date *first();", "Date *first() throw();"),
+                 ("Date *first();", "Date *first() { return 0; }"), ("Date *first();", "s32 x; \\\nDate *first();"), ("DATE_METHODS \\", "DATE_METHODS volatile \\"),
+                 ("Date *first();", "virtual Date *first();"), ("extern s32 day;", "}\n#pragma pack(1)\nextern \"C\" {")):
+        assert rewritten.hidden([old]) != rewritten.hidden([old.replace(a, b)]), b
+
+
+def test_an_older_header_may_take_over_narrower_parameters_and_nothing_else():
+    """`draw(s32 area)` became `draw(s16 area)`, which the function takes anyway. With that alone the older text has to give the same code as the new one."""
+    old = "struct A {\n    s32 draw(s32 left, s32 area); // fn_00401000\n    s32 x;\n};\nvoid wide(s32 a); // fn_00401010\nvoid looks(s32 a); // fn_00401020\n"
+    new = "struct B {\n    s32 x;\n    s32 draw(s32 left, s16 area); // fn_00401000\n};\nvoid wide(s16 a); // fn_00401010\nvoid looks(s16 a); // fn_00401020\n"
+    takes = {"00401000": ["s32", "s16"], "00401010": ["s32"], "00401020": ["s16 and more"]}.get
+    assert rewritten.narrowed([old], [new], takes) == [old.replace("s32 area", "s16 area")]
+    assert rewritten.narrowed([new], [old], takes) == [new]                                                 # wider is another thing
+    assert rewritten.narrowed([old], [new.replace("s32 left, s16", "s16")], takes) == [old]
+    assert rewritten.narrowed([old], [new + "s32 draw(s32, s32); // fn_00401000\n"], takes) == [old]        # two declarations that do not agree
+
+
+@pytest.mark.parametrize("macro, same", [("s32 add(s32 days)", True), ("Small held(i, i)", False), ("Small held(s32)", True)])
+def test_a_macro_that_makes_an_object_is_no_declaration(macro, same):
+    old = "#define DATE_METHODS \\\nDate *first();\nstruct A {\n    DATE_METHODS\n};\n"
+    assert (rewritten.hidden([old]) == rewritten.hidden([old.replace("Date *first();", f"Date *first(); \\\n{macro};")])) is same
+    other = old.replace("DATE_METHODS", "MAKE")                                 # only what is named as a list of methods is taken for one
+    assert rewritten.hidden([other]) != rewritten.hidden([other.replace("Date *first();", f"Date *first(); \\\n{macro};")])
+
+
+@pytest.mark.parametrize("body, whole", [("show((&left)[1]);", True), ("show(*(s32 *)(&left + 1));", True), ("s32 *at = &left;", True),
+                                         ("show(left);", False), ("show(*(s32 *)&left);", False), ("show(here & left);", False)])
+def test_a_parameter_read_through_its_neighbour_is_taken_whole(body, whole):
+    """The address of one parameter leads to the next, so the function may look at all four bytes of it"""
+    said = rewritten.taken("s32 f(s32 left, s16 area)\n{\n    %s\n}\n" % body)
+    assert said == ["s32", "s16 and more" if whole else "s16"]
+
+
+def test_the_same_address_under_another_name_is_no_proof(monkeypatch):
+    """The optimizer takes two names for two places: `first[i] = v` cannot change `second`, and `pair[i] = v` can change `pair[1]`"""
+    monkeypatch.setattr(rewritten, "symbols", lambda texts: {1: ((4, "g_0098783c"), (9, "g_0098783c")), 2: ((4, "g_0098783c"),)} if "old" in texts.values()
+                        else {1: ((4, "g_0098783c"), (9, "g_00987840")), 2: ((4, "g_0098783c"),)})
+    monkeypatch.setattr(rewritten.play, "machine_code", lambda texts, flags: dict.fromkeys(texts, b"the same"))
+    monkeypatch.setattr(rewritten, "same_layout", lambda *_: True)
+    assert rewritten.literal_too({1: "old", 2: "old"}, {1: ("old", "new"), 2: ("old", "new")}) == {2}
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_the_compiler_says_which_name_an_address_counts_from():
+    text = '#include "match.h"\nextern "C" s32 g_0098783c[];\nextern "C" s32 g_00987840;\ns32 fn_00401220(s32 i)\n{\n    return %s;\n}\n'
+    one, other = (rewritten.symbols({0x401220: text % value})[0x401220] for value in ("g_0098783c[1]", "g_00987840"))
+    assert [name for *_, name in one] == ["g_0098783c"] and [name for *_, name in other] == ["g_00987840"]
+
+
+def test_a_product_is_no_parameter_of_a_declaration():
+    old = "#define MAKE_METHODS \\\nDate *first(); \\\nSmall held(i * v);\nstruct Date;\n"
+    assert rewritten.hidden([old]) != rewritten.hidden([old.replace("Small", "Large")])
+    fine = old.replace("i * v", "Date *v")
+    assert rewritten.hidden([fine]) == rewritten.hidden([fine.replace("Small", "Large")])
+
+
+@pytest.mark.parametrize("line", ["s32 &r = left; full((&r)[1]);", "full((&(left))[1]);", "full(((s32 *)&(area))[0]);", "s16 &r = area; full(r);",
+                                  "s16 t = area; show(t);", "show(area + 0);", "show(area & 0xff);", "s32 t = area; s32 u = t; show(1, u);"])
+def test_a_parameter_that_gets_out_by_a_detour_is_taken_whole(line):
+    text = "s32 f(s32 left, s16 area)\n{\n    %s\n}\n" % line.replace("; ", ";\n    ")
+    assert rewritten.taken(text, {("show", 0), ("show", 1)})[1] == "s16 and more"
+    assert rewritten.taken(text.replace(line.replace("; ", ";\n    "), "s16 t = area;\n    other(t);"), {("show", 0)})[1] == "s16"
+
+
+@pytest.mark.skipif(not (match.COMPILER / "Bin/CL.EXE").exists(), reason="Visual C++ 6 is not here")
+def test_the_names_in_a_helper_count_too():
+    text = '#include "match.h"\nextern "C" s32 g_0098783c[];\nextern "C" s32 g_00987840;\ninline s32 last() { return %s; }\n\ns32 fn_00401220(s32 v)\n{\n    g_0098783c[0] = v;\n    return last();\n}\n'
+    one, other = (rewritten.symbols({0x401220: text % words})[0x401220] for words in ("g_0098783c[1]", "g_00987840"))
+    assert one != other
+
+
+def test_one_address_under_two_names_is_told(monkeypatch):
+    monkeypatch.setattr(match, "headers", lambda: ("extern s32 day; // g_0098783c\nextern s32 date; // g_0098783c\nextern s32 year; // g_00987840\n",))
+    body = 'extern "C" s32 mine;  // g_0098783c\nvoid f()\n{\n    %s\n}\n'
+    assert rewritten.twice(body % "day = year;") == rewritten.twice(body % "mine = year;") == []
+    assert rewritten.twice(body % "day = date;") == [("g_0098783c", "date", "day")]
+    assert rewritten.twice(body % "day = mine;") == rewritten.twice(body % "day = g_0098783c;") == [("g_0098783c", "day", "g_0098783c")]

@@ -145,3 +145,22 @@ The bytes that changed then reach nobody. The last condition came from the indep
 reads four bytes there as a float, and the original hands over three unset ones. The review also got statements (`return f(a * b);`), titles of
 helpers and virtual methods past the first version; each has a test. What is not `declared` was read: 18 callers, and 10 functions whose own
 parameter got narrower (`match/plays/read.tsv`).
+
+## The same code across two sets of headers (2 January 2027)
+
+New records change every header, and then no old text can be compiled with the headers of today. The proof "same code without the optimizer, each
+with the headers of its time" was refused for all functions together as soon as a line in `extern "C" {` or in the macro of the methods of `Date`
+was another. Plain declarations in these two places no longer count: their types and places show in that code.
+
+The older headers may also take over the parameters of today that only got as narrow as `declared` allows. Both steps are proofs, one after the other.
+
+An independent reviewer broke the first version in two rounds, each case compiled and some run in an emulator. So now
+
+- every address has to count from the same name, in helpers too: the optimizer takes `pair[1]` and `second` for two places even where they are
+  one. Data used under two names of the headers is refused;
+- a narrow parameter counts as taken whole if the function takes the address of any parameter, by a reference or brackets too, or hands on
+  anything made of it to a function that is declared narrower than it is defined;
+- a macro is a list of declarations only if it is named `.._METHODS` and each parameter begins with a type.
+
+A narrower *result* has no proof of its own. Ten results got narrower on that day. For each, the calls in the game's own code were looked at:
+what reads them takes the low byte or word. The functions concerned are in `match/plays/read.tsv`.
