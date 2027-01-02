@@ -176,8 +176,8 @@ u32 T::set_up_match(MatchFixture *fixture, s8 mode, s32 flag_a, s8 flag_b)
     self->temperament_incident_count = 0;
     self->field_1cc = 0;
     self->field_1cb = 0;
-    self->field_1d6 = *(s16 *)((s32)self->fixture->home_club + 128);
-    self->field_1d8 = *(s16 *)((s32)self->fixture->away_club + 128);
+    self->field_1d6 = ((Club *)(self->fixture->home_club))->reputation;
+    self->field_1d8 = ((Club *)(self->fixture->away_club))->reputation;
     self->field_af = 0;
     self->field_b0 = 0;
     self->field_f596 = 0;
@@ -506,7 +506,7 @@ u32 T::set_up_match(MatchFixture *fixture, s8 mode, s32 flag_a, s8 flag_b)
         }
         self->field_1ae = (s32)number_3;
     }
-    arguments_2 = ((MatchMan *)((s32)self + 0x9032))->set_up_match_manager(self, (Person *)*(s32 *)((s32)self->fixture->home_club + 207), (s32)self->fixture->home_club + 215, (MatchPlayer *)((s32)self + 0x4796), 0, self->fixture->home_club, self->fixture->away_club, (Preferences *)self->fixture, (u32)&frame.home_squad_size);
+    arguments_2 = ((MatchMan *)((s32)self + 0x9032))->set_up_match_manager(self, (Person *)(s32)((Club *)(self->fixture->home_club))->manager, (s32)self->fixture->home_club + 215, (MatchPlayer *)((s32)self + 0x4796), 0, self->fixture->home_club, self->fixture->away_club, (Preferences *)self->fixture, (u32)&frame.home_squad_size);
     if (arguments_2 < 11) {
         Date date(self->fixture->match_day, self->fixture->match_year);
         date.format_short_weekday_date(frame.text, 200, 255);
@@ -523,7 +523,7 @@ u32 T::set_up_match(MatchFixture *fixture, s8 mode, s32 flag_a, s8 flag_b)
         }
         REPORT_ERROR(match_eng_source, 612);
     }
-    arguments = ((MatchMan *)((s32)self + 0x9102))->set_up_match_manager(self, (Person *)*(s32 *)((s32)self->fixture->away_club + 207), (s32)self->fixture->away_club + 215, (MatchPlayer *)((s32)self + 0x6a6e), 1, self->fixture->away_club, self->fixture->home_club, (Preferences *)self->fixture, (u32)&frame.away_squad_size);
+    arguments = ((MatchMan *)((s32)self + 0x9102))->set_up_match_manager(self, (Person *)(s32)((Club *)(self->fixture->away_club))->manager, (s32)self->fixture->away_club + 215, (MatchPlayer *)((s32)self + 0x6a6e), 1, self->fixture->away_club, self->fixture->home_club, (Preferences *)self->fixture, (u32)&frame.away_squad_size);
     if (arguments < 11) {
         Date o_frame_28_2(self->fixture->match_day, self->fixture->match_year);
         o_frame_28_2.format_short_weekday_date(frame.text, 200, 255);
@@ -1673,10 +1673,10 @@ u8 T::play_match_step(s8 steps)
                                                     pass_receiver = ((T *)(s32)self)->find_pass_receiver(passer);
                                                     if (pass_receiver != 0) {
                                                         *(s32 *)(passer + 426) = pass_receiver;
-                                                        receiver_marker_count = *(s8 *)(pass_receiver + 257);
+                                                        receiver_marker_count = ((MatchPlayer *)pass_receiver)->marker_count;
                                                         if (receiver_marker_count < 3) {
                                                             *(s32 *)(pass_receiver + receiver_marker_count * 4 + 430) = passer;
-                                                            *(s8 *)(pass_receiver + 257) += 1;
+                                                            ((MatchPlayer *)pass_receiver)->marker_count += 1;
                                                         }
                                                     }
                                                     goto next_round;
@@ -1686,10 +1686,10 @@ u8 T::play_match_step(s8 steps)
                                             }
                                         }
                                         *(s32 *)(passer + 426) = pass_receiver;
-                                        found_receiver_marker_count = *(s8 *)(pass_receiver + 257);
+                                        found_receiver_marker_count = ((MatchPlayer *)pass_receiver)->marker_count;
                                         if (found_receiver_marker_count < 3) {
                                             *(s32 *)(pass_receiver + found_receiver_marker_count * 4 + 430) = passer;
-                                            *(s8 *)(pass_receiver + 257) += 1;
+                                            ((MatchPlayer *)pass_receiver)->marker_count += 1;
                                         }
                                     }
                                     next_round:;
@@ -15319,9 +15319,9 @@ void T::check_for_injuries(MatchPlayer *player, u32 player_action, u32 other_pla
         }
         double other_risk = 10000.0 / other_condition_factor * *(float *)&frame.risk_factors[4];
         if (player->player->injury_proneness > 10) {
-            other_scaled_risk = (double)((Player *)(*(s32 *)((s32)opponent + 109)))->injury_proneness * other_risk * 0.10000000149011612;
+            other_scaled_risk = (double)opponent->player->injury_proneness * other_risk * 0.10000000149011612;
         } else {
-            other_scaled_risk = ((double)(((Player *)(*(s32 *)((s32)opponent + 109)))->injury_proneness - 10) * 0.10000000149011612 + 1.0) * other_risk;
+            other_scaled_risk = ((double)(opponent->player->injury_proneness - 10) * 0.10000000149011612 + 1.0) * other_risk;
         }
         *(float *)&frame.risk_factors[4] = other_scaled_risk;
         if (injury_manager->get_recurring_level(opponent->person) != 0) {

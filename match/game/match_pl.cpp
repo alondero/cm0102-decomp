@@ -4523,7 +4523,7 @@ u8 MatchPlayer::attempt_first_touch_action(s16 difficulty, s8 ball_height, float
     s8 shown_offence_code;
     s32 offence_event_id;
     MatchEng *engine_for_crowd;
-    s32 opposing_club_for_crowd;
+    Club *opposing_club_for_crowd;
     s8 team_side_14;
     s32 opposing_club_address;
     s32 fixture_field_address;
@@ -4814,11 +4814,11 @@ u8 MatchPlayer::attempt_first_touch_action(s16 difficulty, s8 ball_height, float
                                     }
                                     if (*(s32 *)(opposing_club_address + 83) != 0) {
                                         if (team_side_14 == 0) {
-                                            opposing_club_for_crowd = (s32)engine_for_crowd->fixture->away_club;
+                                            opposing_club_for_crowd = (Club *)((s32)engine_for_crowd->fixture->away_club);
                                         } else {
-                                            opposing_club_for_crowd = (s32)engine_for_crowd->fixture->home_club;
+                                            opposing_club_for_crowd = (Club *)((s32)engine_for_crowd->fixture->home_club);
                                         }
-                                        if (((Nation *)(*(s32 *)(opposing_club_for_crowd + 83)))->first_language == 8) {
+                                        if (opposing_club_for_crowd->nation->first_language == 8) {
                                             engine_for_crowd->commentary->add_match_event(0x20f5, engine_for_crowd, 0, 0, -1, -1, 0);
                                         }
                                     }
@@ -18872,7 +18872,7 @@ u8 MatchPlayer::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assi
     s8 dismissal_decision_code;
     s32 foul_event_id;
     MatchEng *crowd_engine;
-    s32 opposing_club_again;
+    Club *opposing_club_again;
     s8 crowd_offender_side;
     s32 opposing_club_address;
     s32 fixture_pointer_address;
@@ -19087,11 +19087,11 @@ u8 MatchPlayer::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assi
                                     }
                                     if (*(s32 *)(opposing_club_address + 83) != 0) {
                                         if (crowd_offender_side == 0) {
-                                            opposing_club_again = (s32)crowd_engine->fixture->away_club;
+                                            opposing_club_again = (Club *)((s32)crowd_engine->fixture->away_club);
                                         } else {
-                                            opposing_club_again = (s32)crowd_engine->fixture->home_club;
+                                            opposing_club_again = (Club *)((s32)crowd_engine->fixture->home_club);
                                         }
-                                        if (((Nation *)(*(s32 *)(opposing_club_again + 83)))->first_language == 8) {
+                                        if (opposing_club_again->nation->first_language == 8) {
                                             crowd_engine->commentary->add_match_event(0x20f5, crowd_engine, 0, 0, -1, -1, 0);
                                         }
                                     }
@@ -19336,7 +19336,7 @@ void MatchPlayer::dribble_ball(s8 is_burst)
     s8 dismissal_outcome;
     s32 event_id_2;
     MatchEng *match_eng_4;
-    s32 favourite_staff;
+    Club *favourite_staff;
     s8 team_side_4;
     s32 offended_club;
     s32 fixture_address;
@@ -19559,11 +19559,11 @@ void MatchPlayer::dribble_ball(s8 is_burst)
                                 }
                                 if (*(s32 *)(offended_club + 83) != 0) {
                                     if (team_side_4 != 0) {
-                                        favourite_staff = (s32)match_eng_4->fixture->away_club;
+                                        favourite_staff = (Club *)((s32)match_eng_4->fixture->away_club);
                                     } else {
-                                        favourite_staff = (s32)match_eng_4->fixture->home_club;
+                                        favourite_staff = (Club *)((s32)match_eng_4->fixture->home_club);
                                     }
-                                    if (((Nation *)(*(s32 *)(favourite_staff + 83)))->first_language == 8) {
+                                    if (favourite_staff->nation->first_language == 8) {
                                         match_eng_4->commentary->add_match_event(0x20f5, match_eng_4, 0, 0, -1, -1, 0);
                                     }
                                 }

@@ -891,7 +891,7 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
     competition = (Club *)fixture->competition;
     if (competition != 0) {
         if (friendly_manager->is_any_friendly_competition((Competition *)competition) != 0) {
-            nation_id = ((Nation *)*(s32 *)((s32)fixture->home_club + 83))->id;
+            nation_id = ((Nation *)(s32)((Club *)(fixture->home_club))->nation)->id;
             pointer = (s32 *)&this->nation_officials[nation_id];
         } else {
             disliked_club = (Block150 *)fixture->competition;
@@ -904,11 +904,11 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
                     if (nation_5 != 0) {
                         home_nation = nation_5->id;
                     } else {
-                        nation_4 = (Nation *)*(s32 *)((s32)fixture->home_club + 83);
+                        nation_4 = (Nation *)(s32)((Club *)(fixture->home_club))->nation;
                         if (nation_4 != 0) {
                             home_nation = nation_4->id;
                         } else {
-                            nation_3 = (Nation *)*(s32 *)((s32)fixture->away_club + 83);
+                            nation_3 = (Nation *)(s32)((Club *)(fixture->away_club))->nation;
                             if (nation_3 != 0) {
                                 home_nation = nation_3->id;
                             } else {
@@ -943,9 +943,9 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
                     continent_3 = disliked_club->field_59;
                     if (continent_3 != 0) {
                         continent_id = continent_3->id;
-                    } else if ((nation_12 = (Nation *)*(s32 *)((s32)fixture->home_club + 83)) != 0 && (continent_2 = nation_12->continent) != 0) {
+                    } else if ((nation_12 = (Nation *)(s32)((Club *)(fixture->home_club))->nation) != 0 && (continent_2 = nation_12->continent) != 0) {
                         continent_id = continent_2->id;
-                    } else if ((nation_11 = (Nation *)*(s32 *)((s32)fixture->away_club + 83)) != 0 && (continent = nation_11->continent) != 0) {
+                    } else if ((nation_11 = (Nation *)(s32)((Club *)(fixture->away_club))->nation) != 0 && (continent = nation_11->continent) != 0) {
                         continent_id = continent->id;
                     } else {
                         continent_id = random_below(continent_count);
@@ -958,9 +958,9 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
                         continent_4 = nation_8->continent;
                         nation_7 = nation_8;
                         if (continent_4 != 0 && continent_4->id == continent_id) {
-                            nation_10 = (Nation *)*(s32 *)((s32)fixture->home_club + 83);
+                            nation_10 = (Nation *)(s32)((Club *)(fixture->home_club))->nation;
                             if (nation_10 == 0 || nation_7->id != nation_10->id) {
-                                nation_6 = (Nation *)*(s32 *)((s32)fixture->away_club + 83);
+                                nation_6 = (Nation *)(s32)((Club *)(fixture->away_club))->nation;
                                 if (nation_6 == 0 || nation_7->id != nation_6->id) {
                                     nation_officials = (char *)this->nation_officials;
                                     nation_block = (s32 *)(nation_count_2 * 258 + (s32)nation_officials);
@@ -986,7 +986,7 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
                 }
                 pointer = (s32 *)&this->nation_officials[nation_id];
             } else {
-                nation_2 = (Nation *)*(s32 *)((s32)fixture->home_club + 83);
+                nation_2 = (Nation *)(s32)((Club *)(fixture->home_club))->nation;
                 if (nation_2 != 0) {
                     pointer = (s32 *)&this->nation_officials[nation_2->id];
                 } else {
@@ -996,7 +996,7 @@ u8 OfficialsManager::pick_match_official(MatchFixture *fixture, s32 out_index)
             }
         }
     } else {
-        nation = (Nation *)*(s32 *)((s32)fixture->home_club + 83);
+        nation = (Nation *)(s32)((Club *)(fixture->home_club))->nation;
         if (nation != 0) {
             nation_id = nation->id;
             pointer = (s32 *)&this->nation_officials[nation_id];

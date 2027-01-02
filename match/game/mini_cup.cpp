@@ -141,7 +141,7 @@ u32 follow_screen_link(s32 widget)  // fn_007643d0
                                 if (stage_record->competition_name_id == (s16)(packed_stage_link >> 11 & 2047)) {
                                     if (stage_record->stage_kind == 1) {
                                         for (group = 0; group < stage_record->current_round; group++) {
-                                            if (((StageRound *)(*(s32 *)((s32)stage_record + 163) + group * 104))->round_name_id == strip_stage_code_digit((s16)(packed_group_link & 2047))) {
+                                            if (((StageRound *)((s32)stage_record->rounds + group * 104))->round_name_id == strip_stage_code_digit((s16)(packed_group_link & 2047))) {
                                                 open_competition_screen(competition_offset + competitions, stage, group, 0);
                                                 return -4;
                                             }

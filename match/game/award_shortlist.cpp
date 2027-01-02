@@ -264,8 +264,8 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
     s8 manager_8;
     Club *club;
     s8 scope;
-    s32 job_continent;
-    s32 job_club_nation;
+    Continent *job_continent;
+    Nation *job_club_nation;
     s32 national_job_nation;
     Continent *continent;
     Nation *nation;
@@ -365,17 +365,17 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
                             if (national_job_nation == 0) {
                                 continue;
                             }
-                            job_club_nation = *(s32 *)(national_job_nation + 83);
+                            job_club_nation = (Nation *)(*(s32 *)(national_job_nation + 83));
                             result = manager_12;
                             if (job_club_nation == 0) {
                                 continue;
                             }
-                            job_continent = *(s32 *)(job_club_nation + 113);
+                            job_continent = (Continent *)((s32)job_club_nation->continent);
                             result = manager_11;
                             if (job_continent == 0) {
                                 continue;
                             }
-                            if (*(s32 *)job_continent != this->continent_id) {
+                            if (job_continent->id != this->continent_id) {
                                 result = manager_10;
                                 continue;
                             }

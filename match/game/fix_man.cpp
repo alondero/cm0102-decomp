@@ -898,7 +898,7 @@ void T::reschedule_fixture(MatchFixture *fixture)
         u32 fixture_kind_index = ((Fixture *)(s32)fixture)->field_3a - 2;
         switch ((s32)fixture_kind_index) {
         case 0:
-            preset_year = *(s16 *)((s32)fixture + 36);
+            preset_year = fixture->field_24;
             if (preset_year == 0) {
                 {
                     u8 file_name_1[256];
@@ -910,7 +910,7 @@ void T::reschedule_fixture(MatchFixture *fixture)
                 }
                 ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(((Plain *)(u32)(u8 *)&fixture_date)->add_weeks_to_date(2)));
             } else {
-                ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(Date(*(s16 *)((s32)fixture + 38), preset_year)));
+                ((T *)(u32)(u8 *)&window_end_date)->copy_date((u32)&(Date(fixture->field_26, preset_year)));
             }
             window_end_first_word = *(s32 *)&window_end_date;
             *(s32 *)&(*(u8 (*)[48])(text + 8)) = window_end_first_word;
@@ -965,7 +965,7 @@ void T::reschedule_fixture(MatchFixture *fixture)
                                 if (date_later((u32)((u8 *)&frame__160 + 8), (u32)(u8 *)&candidate_date) == 0 && date_earlier((u32)(u8 *)&window_end_date, (u32)(u8 *)&candidate_date) == 0) {
                                     ((Fixture *)(s32)fixture)->match_year = candidate_year;
                                     ((Fixture *)(s32)fixture)->match_day = candidate_day;
-                                    *(s8 *)((s32)fixture + 63) = ((T *)self)->fixture_slot_kind((s32)((Fixture *)(s32)fixture)->competition, weekday_wanted);
+                                    fixture->slot_kind = ((T *)self)->fixture_slot_kind((s32)((Fixture *)(s32)fixture)->competition, weekday_wanted);
                                     s32 conflict_list = ((T *)self)->check_fixture_conflicts((s32)fixture, (u32)&frame.part_4, pass_count == 1);
                                     if (conflict_list == 0) {
                                         conflict_level = *&frame.part_4;

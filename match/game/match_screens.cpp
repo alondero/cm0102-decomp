@@ -226,7 +226,7 @@ void MatchPlayer::discipline_after_incident()
     s8 outcome;
     s32 event_id;
     MatchEng *match;
-    s32 favourite_staff;
+    Club *favourite_staff;
     s8 team_side;
     s32 opposing_club;
     s32 fixture_ref;
@@ -270,11 +270,11 @@ void MatchPlayer::discipline_after_incident()
             }
             if (*(s32 *)(opposing_club + 83) != 0) {
                 if (team_side == 0) {
-                    favourite_staff = (s32)match->fixture->away_club;
+                    favourite_staff = (Club *)((s32)match->fixture->away_club);
                 } else {
-                    favourite_staff = (s32)match->fixture->home_club;
+                    favourite_staff = (Club *)((s32)match->fixture->home_club);
                 }
-                if (((Nation *)(*(s32 *)(favourite_staff + 83)))->first_language == 8) {
+                if (favourite_staff->nation->first_language == 8) {
                     match->commentary->add_match_event(0x20f5, match, 0, 0, -1, -1, 0);
                 }
             }
@@ -316,7 +316,7 @@ s8 MatchPlayer::discipline_for_offence(s32 severity)
     s8 decision_code;
     s32 card_event_id;
     MatchEng *match;
-    s32 opposing_club;
+    Club *opposing_club;
     s8 offender_side;
     s32 opposing_club_address;
     s32 fixture_slot_address;
@@ -394,11 +394,11 @@ s8 MatchPlayer::discipline_for_offence(s32 severity)
             }
             if (*(s32 *)(opposing_club_address + 83) != 0) {
                 if (offender_side == 0) {
-                    opposing_club = (s32)match->fixture->away_club;
+                    opposing_club = (Club *)((s32)match->fixture->away_club);
                 } else {
-                    opposing_club = (s32)match->fixture->home_club;
+                    opposing_club = (Club *)((s32)match->fixture->home_club);
                 }
-                if (((Nation *)(*(s32 *)(opposing_club + 83)))->first_language == 8) {
+                if (opposing_club->nation->first_language == 8) {
                     match->commentary->add_match_event(0x20f5, match, 0, 0, -1, -1, 0);
                 }
             }
@@ -8647,7 +8647,7 @@ void draw_live_league_table(s32 competition, s32 top, s32 left, u32 value)  // f
         day = *(s32 *)(fixture_range + 4);
         if (day <= *(s32 *)(fixture_range + 8)) {
             do {
-                fixture_row_address = *(s32 *)(match_day + 25) + day * 105;
+                fixture_row_address = ((MatchDay *)match_day)->matches + day * 105;
                 fixture_address = fixture_row_address + 4;
                 if (*(s32 *)fixture_range == *(s32 *)(fixture_row_address + 4)) {
                     fixture_status = *(s8 *)(fixture_address + 67);

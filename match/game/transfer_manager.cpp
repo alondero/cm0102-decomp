@@ -2843,7 +2843,7 @@ void T::cancel_offer(Person *offer_ref, s32 shortlist_entry, s16 reason)
     person = (s32)&((P110 *)*(s32 *)persons)[*(s32 *)(offer + 12)];
     contract = ((T *)*(s32 *)&contract_manager_2)->find_contract(person);
     *(s32 *)&found_contract = contract;
-    person_club = contract != 0 ? *(s32 *)(contract + 4) * 581 + *(s32 *)&clubs : 0;
+    person_club = contract != 0 ? (s32)((StaffContracts *)contract)->club_index * 581 + *(s32 *)&clubs : 0;
     ((T *)(s32)self->player_search)->reset_target_slots(*(s32 *)&clubs + *(s32 *)(offer + 8) * 581, person);
     if (*(s32 *)(offer + 4) != 0) {
         *(s32 *)(*(s32 *)(offer + 4) + 10) = *(s32 *)(*(s32 *)(offer + 4) + 2);
@@ -14740,7 +14740,7 @@ void TransferManager::get_offer_rule_area(MatchFixture *offer, s32 area_kind, s3
     Nation *nation;
     competition = (Club *)offer->competition;
     if (competition->id == RESERVE) {
-        nation = (Nation *)*(s32 *)((s32)offer->home_club + 83);
+        nation = (Nation *)(s32)((Club *)(offer->home_club))->nation;
         *(s32 *)out_nation = (s32)nation;
         *(s32 *)out_continent = (s32)(nation != 0 ? nation->continent : 0);
         *(s8 *)area_kind = 1;
@@ -14754,7 +14754,7 @@ void TransferManager::get_offer_rule_area(MatchFixture *offer, s32 area_kind, s3
     }
     s8 competition_type = get_competition_nation_slot(offer->competition);
     *(s32 *)out_nation = (s32)nation_season_table[competition_type].nation;
-    *(s32 *)out_continent = *(s32 *)((s32)offer->competition + 89);
+    *(s32 *)out_continent = (s32)((Competition *)(offer->competition))->continent;
     if (competition_type != 1 && competition_type != 0) {
         if (competition_type != 3 && competition_type != 4 && competition_type != 5 && competition_type != 6 && competition_type != 7) {
             *(s8 *)area_kind = 1;

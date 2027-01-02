@@ -5075,45 +5075,49 @@ s32 move_point_to_intersection(BytecodeInterpreter *context)
 
 // fn_00938790 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_minimum_distance(s32 context)  // fn_00938790
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s32 *)(*(s32 *)(context + 40) + 108) = *(s32 *)stack_top;
+    *(s32 *)((s32)((BytecodeInterpreter *)context)->graphics_state + 108) = *(s32 *)stack_top;
 }
 
 // fn_009387b0 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_control_cut_in(s32 context)  // fn_009387b0
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s32 *)(*(s32 *)(context + 40) + 88) = *(s32 *)stack_top;
+    *(s32 *)((s32)((BytecodeInterpreter *)context)->graphics_state + 88) = *(s32 *)stack_top;
 }
 
 // fn_009387d0 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_single_width_cut_in(s32 context)  // fn_009387d0
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s32 *)(*(s32 *)(context + 40) + 92) = *(s32 *)stack_top;
+    *(s32 *)((s32)((BytecodeInterpreter *)context)->graphics_state + 92) = *(s32 *)stack_top;
 }
 
 // fn_009387f0 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_single_width(s32 context)  // fn_009387f0
 {
-    s32 graphics = *(s32 *)(context + 40);
+    GraphicsState *graphics = (GraphicsState *)((s32)((BytecodeInterpreter *)context)->graphics_state);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     s16 width = *(s16 *)stack_top;
-    *(s16 *)(graphics + 136) = width;
-    *(s32 *)(graphics + 96) = ((s32 (*)(s32, s32))*(s32 *)(graphics + 152))(graphics, width);
+    graphics->field_88 = width;
+    graphics->field_60 = ((s32 (*)(s32, s32))graphics->field_98)((s32)graphics, width);
 }
 
 // fn_00938820 exact
@@ -5146,30 +5150,31 @@ void set_reference_point_or_loop(Ctx *c)  // fn_00938820
 
 // fn_00938880 exact alone
 #include "match.h"
+#include "records.h"
 
 
-void set_zone_pointers(s32 context)  // fn_00938880
+void set_zone_pointers(BytecodeInterpreter *context)  // fn_00938880
 {
-    s32 stack_top = *(s32 *)(context + 32) -= 4;
-    s32 zone = *(s32 *)(context + 36) + *(s32 *)stack_top * 44;
-    u32 variant = *(s32 *)(context + 4) - 19;
+    s32 stack_top = *(s32 *)((s32)context + 32) -= 4;
+    s32 zone = context->twilight_zone + *(s32 *)stack_top * 44;
+    u32 variant = *(s32 *)((s32)context + 4) - 19;
     switch ((s32)variant) {
     case 3:
-        *(s32 *)(context + 16) = zone;
-        *(s32 *)(context + 12) = zone;
+        *(s32 *)((s32)context + 16) = zone;
+        *(s32 *)((s32)context + 12) = zone;
         break;
     case 0:
         break;
     case 1:
-        *(s32 *)(context + 12) = zone;
+        *(s32 *)((s32)context + 12) = zone;
         return;
     case 2:
-        *(s32 *)(context + 16) = zone;
+        *(s32 *)((s32)context + 16) = zone;
         return;
     default:
         return;
     }
-    *(s32 *)(context + 8) = zone;
+    context->zone_pointer_zero = zone;
 }
 
 // fn_009388d0 exact
@@ -5370,12 +5375,13 @@ void swap_top_two_values(Ctx *c)  // fn_00938bf0
 
 // fn_00938c10 exact alone
 #include "match.h"
+#include "records.h"
 
 
-void push_stack_depth(s32 context)  // fn_00938c10
+void push_stack_depth(BytecodeInterpreter *context)  // fn_00938c10
 {
-    *(s32 *)*(s32 *)(context + 32) = *(s32 *)(context + 32) - *(s32 *)*(s32 *)(context + 40) >> 2;
-    *(s32 *)(context + 32) += 4;
+    *(s32 *)*(s32 *)((s32)context + 32) = (s32)context->stack_pointer - *(s32 *)(s32)context->graphics_state >> 2;
+    *(s32 *)((s32)context + 32) += 4;
 }
 
 // fn_00938c40 exact
@@ -6082,12 +6088,13 @@ extern "C" void align_two_points(s32 self)  // fn_009397d0
 
 // fn_00939840 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_angle_weight(s32 context)  // fn_00939840
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s16 *)(*(s32 *)(context + 40) + 134) = *(s16 *)stack_top;
+    ((GraphicsState *)(*(s32 *)(context + 40)))->field_86 = *(s16 *)stack_top;
 }
 
 // fn_00939860 exact
@@ -6156,13 +6163,14 @@ BytecodeInterpreter *set_points_off_curve(BytecodeInterpreter *context)
 
 // fn_00939920 exact alone
 #include "match.h"
+#include "records.h"
 
 
-s32 set_scan_control(s32 context)  // fn_00939920
+s32 set_scan_control(BytecodeInterpreter *context)  // fn_00939920
 {
-    s32 obj = *(s32 *)(context + 40) + 88;
-    *(s32 *)(context + 32) -= 4;
-    *(s32 *)(obj + 12) = *(s32 *)(obj + 12) & 0xffff0000u | *(s32 *)*(s32 *)(context + 32);
+    s32 obj = (s32)context->graphics_state + 88;
+    *(s32 *)((s32)context + 32) -= 4;
+    *(s32 *)(obj + 12) = *(s32 *)(obj + 12) & 0xffff0000u | *(s32 *)(s32)context->stack_pointer;
     return obj;
 }
 
@@ -6192,26 +6200,27 @@ void set_scan_type(Ctx *c)  // fn_00939950
 
 // fn_009399a0 plays alone
 #include "match.h"
+#include "records.h"
 
 
 s8 set_instruction_control(s32 context)  // fn_009399a0
 {
-    s32 graphics = *(s32 *)(context + 40);
+    GraphicsState *graphics = (GraphicsState *)((s32)((BytecodeInterpreter *)context)->graphics_state);
     s32 stack_pointer = *(s32 *)(context + 32) -= 4;
     s32 selector = *(s32 *)stack_pointer;
     s32 lower_stack_pointer = stack_pointer - 4;
     *(s32 *)(context + 32) = lower_stack_pointer;
-    s8 allowed = *(s8 *)(graphics + 200);
+    s8 allowed = graphics->field_c8;
     s32 new_flag_bits = *(s32 *)lower_stack_pointer;
     if (allowed != 0) {
         if (selector == 1) {
-            s32 change_one = (*(s32 *)(graphics + 104) ^ new_flag_bits) & selector;
-            *(s32 *)(graphics + 104) = *(s32 *)(graphics + 104) ^ change_one;
+            s32 change_one = (graphics->field_68 ^ new_flag_bits) & selector;
+            graphics->field_68 = graphics->field_68 ^ change_one;
             return change_one;
         }
         if (selector == 2) {
-            s32 change_two = (*(s32 *)(graphics + 104) ^ new_flag_bits) & selector;
-            *(s32 *)(graphics + 104) = *(s32 *)(graphics + 104) ^ change_two;
+            s32 change_two = (graphics->field_68 ^ new_flag_bits) & selector;
+            graphics->field_68 = graphics->field_68 ^ change_two;
             return change_two;
         }
     }
@@ -6468,6 +6477,7 @@ u32 push_counted_words(BytecodeInterpreter *context)
 
 // fn_00939e30 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void write_storage(s32 context)  // fn_00939e30
@@ -6476,17 +6486,18 @@ void write_storage(s32 context)  // fn_00939e30
     s32 popped_value = *(s32 *)stack_top;
     s32 next_top = stack_top - 4;
     *(s32 *)(context + 32) = next_top;
-    *(s32 *)(*(s32 *)(*(s32 *)(context + 40) + 4) + *(s32 *)next_top * 4) = popped_value;
+    *(s32 *)(((GraphicsState *)(*(s32 *)(context + 40)))->field_4 + *(s32 *)next_top * 4) = popped_value;
 }
 
 // fn_00939e60 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void read_storage(s32 context)  // fn_00939e60
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s32 *)stack_top = *(s32 *)(*(s32 *)(*(s32 *)(context + 40) + 4) + *(s32 *)stack_top * 4);
+    *(s32 *)stack_top = *(s32 *)(((GraphicsState *)(*(s32 *)(context + 40)))->field_4 + *(s32 *)stack_top * 4);
     *(s32 *)(context + 32) += 4;
 }
 
@@ -6509,17 +6520,18 @@ void write_control_value(BytecodeInterpreter *context)
 
 // fn_00939ef0 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void write_control_value_units(s32 context)  // fn_00939ef0
 {
-    s32 graphics = *(s32 *)(context + 40);
+    GraphicsState *graphics = (GraphicsState *)((s32)((BytecodeInterpreter *)context)->graphics_state);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     s32 popped_value = *(s32 *)stack_top;
     s32 next_top = stack_top - 4;
     *(s32 *)(context + 32) = next_top;
     s32 entry_index = *(s32 *)next_top;
-    *(s32 *)(*(s32 *)(graphics + 8) + entry_index * 4) = ((s32 (*)(s32, s32))*(s32 *)(graphics + 152))(graphics, popped_value);
+    *(s32 *)(graphics->control_values + entry_index * 4) = ((s32 (*)(s32, s32))graphics->field_98)((s32)graphics, popped_value);
 }
 
 // fn_00939f20 exact
@@ -6633,16 +6645,18 @@ void push_pixels_per_em(BytecodeInterpreter *context)
 
 // fn_0093a190 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void push_point_size(s32 context)  // fn_0093a190
 {
-    *(s32 *)*(s32 *)(context + 32) = *(u16 *)(*(s32 *)(context + 40) + 14);
+    *(s32 *)*(s32 *)(context + 32) = *(u16 *)((s32)((BytecodeInterpreter *)context)->graphics_state + 14);
     *(s32 *)(context + 32) += 4;
 }
 
 // fn_0093a1b0 exact alone
 #include "match.h"
+#include "records.h"
 
 struct Bits0_1 {
     u8 field : 1;
@@ -6650,17 +6664,17 @@ struct Bits0_1 {
 
 void push_scaler_info(s32 context)  // fn_0093a1b0
 {
-    s32 graphics = *(s32 *)(context + 40);
+    GraphicsState *graphics = (GraphicsState *)((s32)((BytecodeInterpreter *)context)->graphics_state);
     s32 stack_top = *(s32 *)(context + 32) -= 4;
     s32 info_flags = 0;
     s32 selector = *(s32 *)stack_top;
     if ((s8)(selector & 1) != 0) {
         info_flags = 1;
     }
-    if ((s8)(selector & 2) != 0 && ((Bits0_1 *)(graphics + 183))->field != 0) {
+    if ((s8)(selector & 2) != 0 && ((Bits0_1 *)((s32)graphics + 183))->field != 0) {
         info_flags = info_flags | 256;
     }
-    if ((s8)(selector & 4) != 0 && (s8)(*(s8 *)(graphics + 183) & 2) != 0) {
+    if ((s8)(selector & 4) != 0 && (s8)(graphics->field_b7 & 2) != 0) {
         info_flags = info_flags | 512;
     }
     *(s32 *)stack_top = info_flags;
@@ -7475,22 +7489,24 @@ void untouch_point(BytecodeInterpreter *context)
 
 // fn_0093b030 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_delta_base(s32 context)  // fn_0093b030
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s16 *)(*(s32 *)(context + 40) + 130) = *(s16 *)stack_top;
+    *(s16 *)((s32)((BytecodeInterpreter *)context)->graphics_state + 130) = *(s16 *)stack_top;
 }
 
 // fn_0093b050 exact alone
 #include "match.h"
+#include "records.h"
 
 
 void set_delta_shift(s32 context)  // fn_0093b050
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s16 *)(*(s32 *)(context + 40) + 132) = *(s16 *)stack_top;
+    *(s16 *)((s32)((BytecodeInterpreter *)context)->graphics_state + 132) = *(s16 *)stack_top;
 }
 
 // fn_0093b070 exact
@@ -12274,22 +12290,22 @@ extern "C" s32 _setjmp(s32 *);
 void free_pool_memory(s32);  // fn_00944350
 void check_guarded_memory(s32, s32);  // fn_009445d0
 
-extern "C" void close_stream(s32 stream, s32 *out_error)  // fn_00941760
+extern "C" void close_stream(FontStream *stream, s32 *out_error)  // fn_00941760
 {
     if (stream == 0) {
         return;
     }
-    if (out_error != 0 && (*out_error = _setjmp((s32 *)(*(s32 *)(stream + 0x11) + 0x10))) != 0) {
-        free_pool_memory(*(s32 *)(stream + 0x11));
+    if (out_error != 0 && (*out_error = _setjmp((s32 *)((s32)stream->field_11 + 0x10))) != 0) {
+        free_pool_memory((s32)stream->field_11);
         return;
     }
-    if (*(u8 *)(stream + 0x10) == 1) {
-        check_guarded_memory(*(s32 *)(stream + 0x11), ((FontStream *)stream)->base_address);
-        check_guarded_memory(*(s32 *)(stream + 0x11), stream);
-    } else if (stream == *(s32 *)(*(s32 *)(stream + 0x11) + 0x58)) {
-        *(s32 *)(*(s32 *)(stream + 0x11) + 0x88) = 1;
+    if (stream->field_10 == 1) {
+        check_guarded_memory((s32)stream->field_11, stream->base_address);
+        check_guarded_memory((s32)stream->field_11, (s32)stream);
+    } else if ((s32)stream == (s32)((GlyphHinter *)(*(s32 *)((s32)stream + 0x11)))->field_58) {
+        ((GlyphHinter *)(*(s32 *)((s32)stream + 0x11)))->field_88 = 1;
     } else {
-        check_guarded_memory(*(s32 *)(stream + 0x11), stream);
+        check_guarded_memory((s32)stream->field_11, (s32)stream);
     }
 }
 

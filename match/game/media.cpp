@@ -11385,7 +11385,7 @@ void draw_media_response_screen()
             format_text(text_buffer, media_response_screen_text_18, ((Club *)(club_offset + (s32)clubs))->short_name_gender, ((Club *)(club_offset + (s32)clubs))->short_name_gender, name, &clubs->short_name[club_offset]);
             break;
         }
-        format_text(text_buffer, media_response_screen_text_19, ((Nation *)(*(s32 *)(club_offset + (s32)clubs + 83)))->continent->name_gender, ((Nation *)(*(s32 *)(club_offset + (s32)clubs + 83)))->continent->name_gender, (s32)((Club *)(club_offset + (s32)clubs))->nation->continent + 4);
+        format_text(text_buffer, media_response_screen_text_19, ((Club *)(club_offset + (s32)clubs))->nation->continent->name_gender, ((Club *)(club_offset + (s32)clubs))->nation->continent->name_gender, (s32)((Club *)(club_offset + (s32)clubs))->nation->continent + 4);
         break;
     case 60:
         format_text(text_buffer, media_response_screen_text_20);
@@ -16917,7 +16917,7 @@ go_on_3:;
                             format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[1608], press_question_news_text_348, club_gender_4, club_gender_4, club_short_name_4);
                             goto go_on_15;
                         }
-                        format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[1608], press_question_news_text_349, ((Club *)(club_offset + (s32)clubs_9))->short_name_gender, ((Club *)(club_offset + (s32)clubs_9))->short_name_gender, ((Nation *)(*(s32 *)(club_offset + (s32)clubs_9 + 83)))->continent->name_gender, ((Nation *)(*(s32 *)(club_offset + (s32)clubs_9 + 83)))->continent->name_gender, &clubs_9->short_name[club_offset], (s32)((Club *)(club_offset + (s32)clubs_9))->nation->continent + 4);
+                        format_text((char *)(u32)*(u8 (*)[5000])(s32)&whole_frame[1608], press_question_news_text_349, ((Club *)(club_offset + (s32)clubs_9))->short_name_gender, ((Club *)(club_offset + (s32)clubs_9))->short_name_gender, ((Club *)(club_offset + (s32)clubs_9))->nation->continent->name_gender, ((Club *)(club_offset + (s32)clubs_9))->nation->continent->name_gender, &clubs_9->short_name[club_offset], (s32)((Club *)(club_offset + (s32)clubs_9))->nation->continent + 4);
                         goto go_on_16;
                     }
                     if (question_kind == 82) {
