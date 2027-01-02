@@ -177,3 +177,66 @@ def test_a_variable_lives_to_the_end_of_its_block():
     assert proven(function(old, HELD), function(new, HELD)) and proven(function(new, HELD), function(old, HELD))
     back = "{\n    Held held(1);\n    {\n        s32 x[4];\n        f(x);\n        return 0;\n    }\n}"
     assert proven(function(back, HELD), function(back.replace("        return 0;\n    }\n", "    }\n    return 0;\n"), HELD)) is False
+
+
+HEAD = "void f(s32 *);\ns32 *at(s32 &);\n"
+
+
+@pytest.mark.parametrize("keeps", ["p = &(x);", "{\n        s32 &r = x;\n        p = &r;\n    }", "p = at(x);"])
+def test_an_address_taken_in_another_form_is_seen(keeps):
+    old = f"s32 *p;\n{{\n    s32 x = a;\n    {keeps}\n    {{\n        s32 y = b;\n        f(&y);\n    }}\n    f(p);\n}}\nreturn 0;"
+    new = f"s32 *p;\n{{\n    s32 x = a;\n    {keeps}\n}}\n{{\n    s32 y = b;\n    f(&y);\n}}\nf(p);\nreturn 0;"
+    assert not proven(function(old, HEAD), function(new, HEAD))
+    assert layouts(function(old, HEAD), function(new, HEAD)) is False
+
+
+def layouts(old: str, new: str) -> bool:
+    try:
+        return moved.layout(old) == moved.layout(new)
+    except moved.Unread:
+        return False
+
+
+def test_two_variables_that_shared_a_place_may_not_part():
+    """The second one finds what the first one left, and the game does read values that nobody has set"""
+    old = "{\n    s32 x[4];\n    f(x);\n}\n{\n    s32 y[4];\n    g(y, b);\n}\nreturn 0;"
+    new = "{\n    s32 x[4];\n    f(x);\n    {\n        s32 y[4];\n        g(y, b);\n    }\n}\nreturn 0;"
+    assert not proven(function(old), function(new))
+
+
+def test_the_layout_refuses_one_name_for_two_places():
+    body = "s32 *p;\ns32 x[4];\nf(x);\n{\n    s32 x[4];\n    f(x);\n    p = x;\n}\nf(p);\nreturn 0;"
+    assert not layouts(function(body), function(body))
+    hides = "b = a;\n{\n    s32 a[4];\n    f(a);\n}\nreturn 0;"
+    assert not layouts(function(hides), function(hides))
+    plain = "{\n    s32 i = 1;\n    f(i);\n}\n{\n    s32 i = 2;\n    f(i);\n}\nreturn 0;"
+    assert layouts(function(plain), function(plain))
+
+
+PACKED = "struct Wide1 {\n    u8 a;\n    s32 b;\n};\n"
+OTHER = "struct Wide2 {\n    u8 a;\n    s32 b;\n};\n"
+
+
+@pytest.mark.parametrize("old, new", [
+    ("enum { N = 4, M = 4 };\nstruct Wide1 {\n    s32 v[N];\n};\nstruct Wide2 {\n    s32 v[M];\n};\n", "enum { N = 7, M = 1 };\nstruct Wide1 {\n    s32 v[N];\n};\nstruct Wide2 {\n    s32 v[M];\n};\n"),
+    ("#define N 4\n#define M 4\n", "#define N 7\n#define M 1\n"),
+    ("const s32 N = 4;\nconst s32 M = 4;\n", "const s32 N = 7;\nconst s32 M = 1;\n"),
+    ("typedef struct { s32 v[4]; } Wide1;\ntypedef struct { s32 v[4]; } Wide2;\n", "typedef struct { s32 v[7]; } Wide1;\ntypedef struct { s32 v[1]; } Wide2;\n"),
+    ("namespace here {\nstruct Wide1 { s32 v[4]; };\nstruct Wide2 { s32 v[4]; };\n}\nstruct Wide1 { s32 v[2]; };\nstruct Wide2 { s32 v[2]; };\n",
+     "namespace here {\nstruct Wide1 { s32 v[7]; };\nstruct Wide2 { s32 v[1]; };\n}\nstruct Wide1 { s32 v[2]; };\nstruct Wide2 { s32 v[2]; };\n"),
+    (f"#pragma pack(push, 1)\n{PACKED}#pragma pack(pop)\n{OTHER}", f"#pragma pack(push, 1)\n{OTHER}#pragma pack(pop)\n{PACKED}"),
+])
+def test_what_gives_a_record_its_size_counts(old, new):
+    body = "Wide1 x;\nWide2 y;\nf(&y, 16);"
+    assert layouts(function(body, old), function(body, old)) and not layouts(function(body, old), function(body, new))
+
+
+@pytest.mark.parametrize("head", ["#define VOL volatile\n", "struct VS {\n    volatile s32 x;\n};\n"])
+def test_volatile_in_the_head_is_refused(head):
+    assert not layouts(function("f(a);", head), function("f(a);", head))
+
+
+def test_a_class_with_its_own_star_has_no_places():
+    head = "struct Row {\n    Base operator[](s32);\n};\nstruct Base {\n    s32 n;\n};\n"
+    text = function("const Base &k = row[1];\nf(k.n);", head)
+    assert not proven(text, text)

@@ -7,7 +7,9 @@ of its scope, records with values, macros and other lines for the preprocessor, 
 1 and 2 January 2027 attacked it; their cases are in tests/test_match_moved.py."""
 from __future__ import annotations
 
+import bisect
 import functools
+import itertools
 import re
 from collections import Counter
 from pathlib import Path
@@ -89,6 +91,14 @@ def headers() -> str:
     return "\n".join(path.read_text(encoding="utf-8") for path in sorted(Path(__file__).resolve().parents[1].glob("*.h")))
 
 
+@functools.cache
+def volatile_today() -> bool:
+    return "volatile" in re.sub(r"//[^\n]*|/\*.*?\*/", "", headers(), flags=re.S)
+
+
+OPERATORS = re.compile(r"\boperator\s*(?:\[\]|\*|->)")
+
+
 def types_in(text: str) -> set[str]:
     text = re.sub(r"//[^\n]*|/\*.*?\*/|#define(?:\\\n|[^\n])*", "", text, flags=re.S)
     return set(re.findall(r"\b(?:struct|class|union|enum) (\w+)", text)) | set(re.findall(r"\btypedef [^;]*?(\w+);", text))
@@ -123,16 +133,31 @@ def macros_today() -> dict[str, frozenset]:
 
 
 def definitions(text: str) -> dict[str, str]:
-    """record -> its definition, without notes"""
+    """record -> its definition, without notes, and how it is packed; all of them where one name has several"""
     text, out = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S), {}
-    for m in re.finditer(r"\b(?:struct|class|union) (\w+)[^;{}()=]*\{", text):
+    packed, now, at_pragma = [], "", [0]
+    states = [now]
+    for m in re.finditer(r"#\s*pragma\s+pack\(([^)]*)\)", text):
+        said = [word.strip() for word in m[1].split(",")]
+        if said[0] == "push":
+            packed.append(now)
+        now = (packed.pop() if packed else "") if said[0] == "pop" else said[-1] if said[-1] != "push" else now
+        at_pragma.append(m.start())
+        states.append(now)
+
+    def found(name: str, begin: int, end: int) -> None:
+        kind = f"{states[bisect.bisect_right(at_pragma, begin) - 1]}: {' '.join(text[begin:end].split())}"
+        out[name] = f"{out[name]} | {kind}" if name in out else kind
+
+    for m in re.finditer(r"\b(typedef )?(?:struct|class|union)\b(?: (\w+))?[^;{}()=]*\{", text):
         depth, at = 1, m.end()
         while depth and at < len(text):
             depth += (text[at] == "{") - (text[at] == "}")
             at += 1
-        out[m[1]] = " ".join(text[m.start():at].split())
+        for name in {m[2], *(re.findall(r"\w+", text[at:text.find(";", at)]) if m[1] else ())} - {None}:
+            found(name, m.start(), at)
     for m in re.finditer(r"\btypedef ([^;{}]*?)(\w+)(?:\[\w*\])*;", text):
-        out.setdefault(m[2], " ".join(m[0].split()))
+        found(m[2], m.start(), m.end())
     return out
 
 
@@ -177,10 +202,21 @@ def is_place(words: list[str]) -> bool:
     return True
 
 
-def lasting(types: dict[str, str], words: list[str]) -> frozenset[str]:
+def lasting(types: dict[str, str], words: list[str], head: str) -> frozenset[str]:
     """The variables that a pointer may still know when their block has ended: arrays, records, and those whose address is taken"""
+    if re.search(rf"\b(?:{'|'.join(sorted(BASE))})\s*\*?\s*&", head):
+        return frozenset(types)                                 # a call may take the address of any of them
+    taken, refers = set(), {name for name, kind in types.items() if "&" in kind}
+    for i, word in enumerate(words):
+        if word == "&":
+            at = i + 1
+            while words[at:at + 1] == ["("]:
+                at += 1
+            taken |= set(words[at:at + 1])
+        elif word in refers and words[i + 1:i + 2] == ["="]:
+            taken |= set(itertools.takewhile(lambda w: w != ";", words[i + 2:]))
     return frozenset({name for name, kind in types.items() if "[" in kind or "{" in kind or "*" not in kind and not set(NAME_IN.findall(kind)) - {name} <= BASE | BEFORE} \
-        | {b for a, b in zip(words, words[1:]) if a == "&" and b in types} | {name for name, kind in types.items() if "&" in kind})
+        | taken & types.keys() | refers)
 
 
 def bare(words: list[str]) -> list[str]:
@@ -420,13 +456,15 @@ class Ways:
         self.one_meaning(rows, words)
         if hidden := sorted({name for w in words if MACRO.match(w) for name in macros_today().get(w, ())} & reader.types.keys()):
             raise Unread(f"{hidden[0]} stands in a macro too")
-        self.lasting = lasting(reader.types, words)
+        self.lasting = lasting(reader.types, words, self.before)
         self.short = re.compile(rf"(?<![\w~])(?:{'|'.join(sorted(kinds.ends | kinds.gives | takes_today() | takes(self.before, kinds.ends))) or '(?!)'}) (?:\w|\()")
         self.nodes: list[list] = [["end", "return", []]]
         self.now: frozenset = frozenset()
         self.alive: list[frozenset] = [self.now]            # for each node the `lasting` variables whose block is not over
         self.labels: dict[str, tuple[int, tuple]] = {}
         self.jumps: list[tuple[int, str, tuple]] = []
+        if any("&" in kind for kind in reader.types.values()) and OPERATORS.search(self.before + headers()):
+            raise Unread("a class with its own `[]` or `*`")
         self.start = self.rows(rows, 0, (), None, None, None)
         for node, name, alive in self.jumps:
             if name not in self.labels:
@@ -435,8 +473,8 @@ class Ways:
             self.nodes[node][2] = [self.left(alive, there, to)]
 
     @staticmethod
-    def one_meaning(rows: list[Statement], words: list[str]) -> None:
-        """Refuses a name that is declared twice, or is also used where its declaration does not reach"""
+    def one_meaning(rows: list[Statement], words: list[str], only: frozenset | None = None) -> None:
+        """Refuses a name that is declared twice, or is also used where its declaration does not reach; `only` these"""
         def used(words) -> Counter:
             return Counter(w for i, w in enumerate(words) if NAME.match(w) and (not i or words[i - 1] not in (".", "->", "::")))
 
@@ -453,6 +491,8 @@ class Ways:
         reach, declared = {}, Counter()
         everywhere = walk(rows)
         for name, n in declared.items():
+            if only is not None and name not in only:
+                continue
             if n > 1:
                 raise Unread(f"two variables called {name}")
             if reach[name] < everywhere[name]:
@@ -579,6 +619,9 @@ def alike(old: str, new: str) -> str:
                              ("the notes", a.notes, b.notes)):
         if one != other:
             return what
+    together = {pair for alive in set(a.alive) for pair in itertools.combinations(sorted(alive), 2)}
+    if parted := {pair for alive in set(b.alive) for pair in itertools.combinations(sorted(alive), 2)} - together:
+        return f"{' and '.join(min(parted))} could share a place, and the second find what the first one left"
     todo, seen = [(a.start, b.start)], set()
     while todo:
         x, y = todo.pop()
@@ -601,15 +644,18 @@ def layout(text: str) -> tuple:
     begin = text.rindex("\n{\n")
     words, _ = tokens("\n".join(line for line in text[begin:].split("\n") if not line.lstrip().startswith("#")))
     reader = Reader(words, mortal(text, mortal_today()), types_today() | types_in(text))
-    reader.block()
-    head = re.sub(r"//[^\n]*", "", text[:begin])
+    rows = reader.block()
+    head = re.sub(r"//[^\n]*|/\*.*?\*/", "", text[:begin], flags=re.S)
     signature = " ".join(head[head.rfind("\n\n") + 1:].split())
     records = types_today() | types_in(text)
     signature = re.sub(r"(?<=[(,])( ?)(?:const )?(\w+) ?(\*?)(?=\w+[,)])", lambda m: m[1] + "4 " if m[2] in ("s32", "u32") and not m[3] or m[3] and m[2] in records else m[0], signature)
     own = set(reader.types) | set(re.findall(r"(\w+)(?=\s*[,)])", signature))
-    if re.search(r"\b(?:typedef|#\s*define)\b[^;\n]*\bvolatile\b", text + headers()):
-        raise Unread("volatile behind another name")
-    opened, lives, row = [], lasting(reader.types, words), []
+    if "volatile" in head or volatile_today():
+        raise Unread("volatile in the head")
+    opened, lives, row = [], lasting(reader.types, words, head), []
+    Ways.one_meaning(rows, words, lives)
+    if hidden := lives & set(re.findall(r"(\w+)(?=\s*[,)])", signature)):
+        raise Unread(f"{min(hidden)} hides a parameter")
     for i, w in enumerate(words):                               # the names as they come, and where the block of one ends
         if w == "{":
             opened.append([])
@@ -625,4 +671,4 @@ def layout(text: str) -> tuple:
         return "4" if re.match(r"(?:s32|u32) \w+$", kind) or " * " in kind and "[" not in kind and "(" not in kind else re.sub(r"\bu(8|16)\b", r"s\1", kind)
     lines = [" ".join(line.split()) for line in text.split("\n") if "volatile" in line or "#pragma" in line]
     of = sizes([*reader.types.values(), *re.findall(r"[\w ]+(?=[,)])", signature)], definitions(text[:begin]))
-    return signature, {name: size(kind) for name, kind in reader.types.items()}, row, sorted(reader.records), lines, of
+    return signature, {name: size(kind) for name, kind in reader.types.items()}, row, sorted(reader.records), lines, of, re.findall(r"#[^\n]*define(?:\\\n|[^\n])*|\benum\b[^;]*;|\bconst \w+ \w+(?:\[\w*\])* = [^;]*;", head)
