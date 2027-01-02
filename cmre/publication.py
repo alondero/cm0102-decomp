@@ -617,7 +617,7 @@ def content_findings(path: str, data: bytes, index: OriginalIndex, source_review
             line = line_of(start if where is None else where)
             source = _label(index.files[owner][0])
             if PRINTABLE.fullmatch(run):
-                if length >= TEXT_MINIMUM and not IDENTIFIER.fullmatch(run.strip()):
+                if length >= TEXT_MINIMUM and not IDENTIFIER.fullmatch(run.strip().removesuffix(b"(")):
                     text.append((number, start, start + length, line, source))
             elif (line, source) not in seen:
                 seen.add((line, source))

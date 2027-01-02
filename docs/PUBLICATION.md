@@ -38,7 +38,7 @@ evidence stay in the authoritative checkout. Issue #22 tracks the migration.
 | Finding | Blocks when |
 |---|---|
 | `original-bytes` | 16 or more consecutive non-text bytes match a supplied PE image (exact), or 71 or more match another supplied file (sampled), written raw or as hex text (contiguous, spaced, `\x..`, `0x..` lists, little-endian `0x` words). Runs with fewer than four distinct byte values are ignored. |
-| `original-text` | One matched game-text quote of 64 or more characters, or 256 or more matched characters in one file. Matches under 24 characters (coincidental English) and single identifiers (API, DLL and symbol names), with or without the blank beside them, do not count. Short identification quotes such as window titles and cited error messages pass. |
+| `original-text` | One matched game-text quote of 64 or more characters, or 256 or more matched characters in one file. Matches under 24 characters (coincidental English) and single identifiers (API, DLL and symbol names), with or without the blank beside them or the opening bracket of a call, do not count. Short identification quotes such as window titles and cited error messages pass. |
 | `instruction-listing` | 8 or more lines pairing an original address with an x86 instruction, including lifted-assembly labels on their own line. |
 | `asset-copy` | A file identical to any file under `CM0102/Game`, `Original-3.9.60`, `InstallMedia` or `Inspection`. |
 | `asset-path` | Paths under `CM0102/`, `tools/` or `recovery/{ledger,lifted,blocked}/`, game/build file types (`.exe`, `.dll`, `.lng`, `.dat`, ...), `NUL`, stack dumps. |
