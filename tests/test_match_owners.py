@@ -55,3 +55,22 @@ def test_a_result_keeps_the_type_the_source_counts_on():
     found = next((a, o, n, g, w) for a, (o, n, g, w) in owners.owners().items() if g == "Person*" and not w)
     text, _ = emitted(f"    s32 {found[2]}();  // fn_{found[0]}\n", f"    Person *p = (Person *)((T *)n)->{found[2]}();\n    return ((T *)n)->{found[2]}();\n")
     assert f"Person *p = (({found[1]} *)n)->{found[2]}();" in text and f"return (s32)(({found[1]} *)n)->{found[2]}();" in text
+
+
+def test_a_value_that_the_stand_in_cut_is_cut_at_the_call():
+    line = "    s16 create_area(s32, s32, s32, s32, s32, s32, s32, s32, s32, u16, s32);  // fn_0055fba0\n"
+    text, _ = emitted(line, "    u16 c = n;\n    ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, n + 1, -1);\n    ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, c, -1);\n"
+                            "    ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, 7, -1);\n")
+    assert "1, (u16)(n + 1), -1);" in text and "1, c, -1);" in text and "1, 7, -1);" in text
+
+
+def test_a_result_that_the_stand_in_cut_is_cut():
+    found = next((a, o, n) for a, (o, n, g, w) in owners.owners().items() if g == "s32" and not w and o != "Date")
+    text, _ = emitted(f"    s16 {found[2]}();  // fn_{found[0]}\n", f"    ((T *)n)->{found[2]}();\n    return ((T *)n)->{found[2]}();\n")
+    assert f"\n    (({found[1]} *)n)->{found[2]}();" in text and f"return (s16)(({found[1]} *)n)->{found[2]}();" in text
+
+
+def test_a_method_that_an_inline_function_before_it_calls_stays_declared():
+    head = (HEAD % (LINE + OTHER)).replace("#pragma pack(1)\n", "inline void scroll(s32 n) { ((T *)n)->fn_00401000(1); }\n")
+    text, _, why = owners.emit((1, head + "    ((T *)display)->create_area(0, 0, 1, 9, 1, 0, 1, 0, 1, 0, -1);\n}\n", frozenset()))
+    assert "struct T {\n" + OTHER + "};" in text and "display->create_area(" in text

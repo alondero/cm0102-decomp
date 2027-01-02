@@ -73,8 +73,11 @@ class Owned(recast.Recast):
         return "" if not kind or many and m[1] else f"{kind}*" if many or m[1] else kind
 
     def argument(self, text: str, had: str, wants: str) -> str:
-        if had == wants or had in NUMBER and wants in NUMBER:
+        if had == wants:
             return text
+        if had in NUMBER and wants in NUMBER:                           # the stand-in cut the value to this width
+            plain = re.fullmatch(r"-?\w+|\(.*\)", text) and (text[0] != "(" or paths.closing(text, 0) == len(text) - 1)
+            return text if had[1:] == "32" or re.fullmatch(r"-?\d+|0x[0-9a-f]+", text) or self.static(text) == had or text.startswith(f"({had})") else f"({had}){text}" if plain else f"({had})({text})"
         if not wants.endswith("*"):
             return f"({wants}){text}" if had.endswith("*") and re.fullmatch(r"[\w.>\-\[\]]+", text) else f"({wants})({text})" if had.endswith("*") else text
         bare = re.sub(r"^\([su]32\)(?=&?[\w(])", "", text)
@@ -115,6 +118,8 @@ class Owned(recast.Recast):
                     before = before[:cast.start()]
                 elif not (cast and gives.endswith("*") or re.search(r"\([su]32\)$", before)):
                     new = f"({spelled(result)}){new}"
+            elif used and gives != result and gives in NUMBER and result in NUMBER and result[1:] != "32":
+                new = f"({result}){new}"
             text = before + new + text[stop + 1:]
         return text
 
@@ -130,7 +135,7 @@ class Owned(recast.Recast):
                 has[m[2]] = m[1].replace(" ", ""), address, [k.replace(" ", "") for k in split(m[3]) if k != "void"]
         self.body = self.calls(self.body, has)
         rest = self.head[:block.start()] + self.head[block.end():]
-        still = {m[1] for c in CALL.finditer(self.body) if (m := re.compile(r"->(\w+)").match(self.body, paths.closing(self.body, c.start()) + 1))}
+        still = {m[1] for text in (rest, self.body) for c in CALL.finditer(text) if (m := re.compile(r"->(\w+)").match(text, paths.closing(text, c.start()) + 1))}
         other = re.search(r"\bT\b(?! \*\))", rest + self.body)                            # a variable of this type, `T::name`, `sizeof(T)`
         left = [line for line in block[1].splitlines(True) if other or not (m := MEMBER.match(line.rstrip("\n"))) or m[2] in still]
         if left or re.search(r"\bT\b", rest + self.body):

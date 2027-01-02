@@ -25,6 +25,9 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/tidy/retype.py OUT TYPES                          another record for a parameter, a result or a field, with everybody who uses it
     py -3.13 match/tidy/frames.py OUT                                one block for all locals, `whole_frame`, as a struct with a field for each piece
     py -3.13 match/tidy/unjump.py OUT                                structure in place of jumps; each result is proven by tidy/moved.py
+    py -3.13 match/tidy/merge.py OUT PAIRS                           records that are the same under two names become one
+    py -3.13 match/tidy/common.py OUT                                `game.h` for sources that declare everything themselves; the other tools need it
+    py -3.13 match/tidy/left.py [FILE | fn_...]                      what cannot be read as it should yet, by function, each with its reason
     py -3.13 match/tidy/paths.py OLD NEW                              where two texts part (no proof: ADR 0042): the first step that differs, and rows of calls only one can make
     py -3.13 match/tidy/fields.py OUT --take                          take over what one of these wrote to OUT; then play.py carry
 
