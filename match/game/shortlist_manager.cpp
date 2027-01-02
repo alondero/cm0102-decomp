@@ -1141,7 +1141,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                     }
                                     ShortlistSlot *raise_rows = (ShortlistSlot *)record->shortlist_slots;
                                     ShortlistSlot *raised_slot_address = (ShortlistSlot *)(slot_offset + (s32)raise_rows);
-                                    u8 priority_bits = *(s8 *)(slot_offset + (s32)raise_rows + 36) & 30;
+                                    u8 priority_bits = ((ShortlistSlot *)(slot_offset + (s32)raise_rows))->squad_status_flags & 30;
                                     if (priority_bits <= 6) {
                                         if (small_bid_count < 3) {
                                             s32 weight_divisor = 1;
@@ -1172,7 +1172,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                     *(s8 *)(slot_offset + record->shortlist_slots + 36) = *(s8 *)(slot_offset + record->shortlist_slots + 36) & 254;
                                     bid_for_slot_target((ShortlistSlot *)(slot_offset + record->shortlist_slots), club, 0);
                                     ShortlistSlot *rows_after_bid = (ShortlistSlot *)record->shortlist_slots;
-                                    s32 bid_target_index = *(s32 *)(slot_offset + (s32)rows_after_bid + 15);
+                                    s32 bid_target_index = ((ShortlistSlot *)(slot_offset + (s32)rows_after_bid))->target_person_id;
                                     ShortlistSlot *bid_slot_address = (ShortlistSlot *)(slot_offset + (s32)rows_after_bid);
                                     if (bid_target_index > -1 && ((Bits0_1 *)&bid_slot_address->squad_status_flags)->field == 0) {
                                         left = remaining + (s32)((double)persons[bid_target_index].value * -1.3);
@@ -1193,7 +1193,7 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                             s32 candidate_row_offset = slot_index * 37;
                             ShortlistSlot *candidate_rows = (ShortlistSlot *)record->shortlist_slots;
                             ShortlistSlot *candidate_slot_address = (ShortlistSlot *)((s32)candidate_rows + candidate_row_offset);
-                            if (*(s8 *)((s32)candidate_rows + candidate_row_offset) == 11) {
+                            if (((ShortlistSlot *)((s32)candidate_rows + candidate_row_offset))->job_kind == 11) {
                                 s32 candidate_index = candidate_slot_address->target_person_id;
                                 if (candidate_index > -1 && candidate_slot_address->offer_id == -1) {
                                     person_base = persons;

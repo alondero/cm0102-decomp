@@ -12176,7 +12176,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         if (days_as_manager > 3650 && ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->confidence_rating < 3500) {
             chairman = (Person *)((s32)current_club->chairman);
             if (chairman != 0 && (s32)chairman->non_player != 0) {
-                if (random_below(30) > ((Person *)(*(s32 *)((s32)current_club + 191)))->non_player->patience) {
+                if (random_below(30) > current_club->chairman->non_player->patience) {
                     *(s32 *)(frame.text_8 + 2) = current_club->id;
                     *(s8 *)frame.text_8 = 1;
                     *(s8 *)(frame.text_8 + 1) = 6;
@@ -12190,7 +12190,7 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
         } else if (days_as_manager > 1825 && ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->confidence_rating < 3000) {
             chairman_after_five_years = (Person *)((s32)current_club->chairman);
             if (chairman_after_five_years != 0 && (s32)chairman_after_five_years->non_player != 0) {
-                if (random_below(20) <= ((Person *)(*(s32 *)((s32)current_club + 191)))->non_player->patience) {
+                if (random_below(20) <= current_club->chairman->non_player->patience) {
                     goto go_on;
                 }
             } else {
@@ -12485,21 +12485,21 @@ s32 T::reset_club_board_state(s32 club, s32 unused_flag)
                                     board_chairman = (Person *)((s32)current_club->chairman);
                                     if (board_chairman != 0 && (s32)board_chairman->non_player != 0) {
                                         first_review_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
-                                        if (random_below(50) > ((Person *)(*(s32 *)((s32)current_club + 191)))->non_player->patience + first_review_standing->expected_position * 5) {
+                                        if (random_below(50) > current_club->chairman->non_player->patience + first_review_standing->expected_position * 5) {
                                             first_review_standing->expectation_flags = first_review_standing->expectation_flags | 128;
                                         } else {
                                             second_review_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
-                                            if (random_below(75) > ((Person *)(*(s32 *)((s32)current_club + 191)))->non_player->patience + second_review_standing->expected_position * 5) {
+                                            if (random_below(75) > current_club->chairman->non_player->patience + second_review_standing->expected_position * 5) {
                                                 second_review_standing->extra_expectation_flags = second_review_standing->extra_expectation_flags | 1;
                                             } else {
                                                 third_review_standing = (ClubBoardStanding *)(current_club->id * 73 + (s32)self->club_records);
-                                                if (random_below(100) > ((Person *)(*(s32 *)((s32)current_club + 191)))->non_player->patience + third_review_standing->expected_position * 5) {
+                                                if (random_below(100) > current_club->chairman->non_player->patience + third_review_standing->expected_position * 5) {
                                                     third_review_standing->extra_expectation_flags = third_review_standing->extra_expectation_flags | 2;
                                                 }
                                             }
                                         }
                                         if (club_record != 0 && *(u8 *)(club_record + 116) <= 1) {
-                                            patience_position = (-((Person *)(*(s32 *)((s32)current_club + 191)))->non_player->patience + 29) / 5;
+                                            patience_position = (-current_club->chairman->non_player->patience + 29) / 5;
                                             entry_position = *(u8 *)(club_record + 114);
                                             if (entry_position <= patience_position) {
                                                 ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->extra_expectation_flags = ((ClubBoardStanding *)(current_club->id * 73 + *(s32 *)(s32)self))->extra_expectation_flags | 4;

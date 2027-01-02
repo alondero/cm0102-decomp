@@ -6094,7 +6094,7 @@ extern "C" void align_two_points(s32 self)  // fn_009397d0
 void set_angle_weight(s32 context)  // fn_00939840
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    ((GraphicsState *)(*(s32 *)(context + 40)))->field_86 = *(s16 *)stack_top;
+    ((BytecodeInterpreter *)context)->graphics_state->field_86 = *(s16 *)stack_top;
 }
 
 // fn_00939860 exact
@@ -6486,7 +6486,7 @@ void write_storage(s32 context)  // fn_00939e30
     s32 popped_value = *(s32 *)stack_top;
     s32 next_top = stack_top - 4;
     *(s32 *)(context + 32) = next_top;
-    *(s32 *)(((GraphicsState *)(*(s32 *)(context + 40)))->field_4 + *(s32 *)next_top * 4) = popped_value;
+    *(s32 *)(((BytecodeInterpreter *)context)->graphics_state->field_4 + *(s32 *)next_top * 4) = popped_value;
 }
 
 // fn_00939e60 exact alone
@@ -6497,7 +6497,7 @@ void write_storage(s32 context)  // fn_00939e30
 void read_storage(s32 context)  // fn_00939e60
 {
     s32 stack_top = *(s32 *)(context + 32) -= 4;
-    *(s32 *)stack_top = *(s32 *)(((GraphicsState *)(*(s32 *)(context + 40)))->field_4 + *(s32 *)stack_top * 4);
+    *(s32 *)stack_top = *(s32 *)(((BytecodeInterpreter *)context)->graphics_state->field_4 + *(s32 *)stack_top * 4);
     *(s32 *)(context + 32) += 4;
 }
 
@@ -12302,8 +12302,8 @@ extern "C" void close_stream(FontStream *stream, s32 *out_error)  // fn_00941760
     if (stream->field_10 == 1) {
         check_guarded_memory((s32)stream->field_11, stream->base_address);
         check_guarded_memory((s32)stream->field_11, (s32)stream);
-    } else if ((s32)stream == (s32)((GlyphHinter *)(*(s32 *)((s32)stream + 0x11)))->field_58) {
-        ((GlyphHinter *)(*(s32 *)((s32)stream + 0x11)))->field_88 = 1;
+    } else if ((s32)stream == (s32)stream->field_11->field_58) {
+        stream->field_11->field_88 = 1;
     } else {
         check_guarded_memory((s32)stream->field_11, (s32)stream);
     }

@@ -1502,7 +1502,7 @@ void T::record_cup_win(Club *club, MatchFixture *match, s32 stats)
             s32 record = ((T *)(s32)self)->get_staff_record((s32)club->manager, 1);
             if (record != 0) {
                 *(s16 *)(record + 138) += 1;
-                double number = ((Competition *)(*(s32 *)((s32)match + 20)))->reputation;
+                double number = match->competition->reputation;
                 s32 points = (s32)(pow(number, 4.0) * 0.5);
                 *(s32 *)(record + 182) += points;
                 *(s32 *)(record + 202) += points;
