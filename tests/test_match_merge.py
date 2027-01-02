@@ -49,6 +49,7 @@ def test_the_header_has_the_record_once_with_every_method():
 
 
 def test_the_source_uses_the_names_of_the_other_record():
+    pytest.importorskip("tree_sitter", reason="needs tree-sitter and tree-sitter-cpp")
     va, name = next((int(a, 16), name) for a, (owner, name, *_) in merge.kinds.shapes().owner.items() if not owner and name.isidentifier())
     text = f"#include \"game.h\"\n\ns32 {name}(Row9 *row)\n{{\n    return row->field_0 + ((Row9 *)(row->field_8 + 4))->field_8 + other->field_0;\n}}\n"
     new = merge.source(va, text, {"Row9": "Club"}, {"Row9": {"field_0": "id", "field_8": "points"}}, merge.shapes_of(RECORDS))
