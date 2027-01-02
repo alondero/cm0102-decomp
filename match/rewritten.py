@@ -415,7 +415,7 @@ def hidden(headers: list[str]) -> list[list[str]]:
                 continue
             record = depth == 0 and "(" not in line and RECORD.match(line)
             opened = line.count("{") - line.count("}")
-            if depth > 0 or not record and not line.startswith("}") and HIDDEN.search(line):
+            if depth > 0 or not record and line not in ("}", "};") and HIDDEN.search(line.lstrip("}")):
                 lines.append(line)                      # inside a function, or something that says more than a type
             if not record:
                 depth = max(0, depth + opened)
@@ -423,15 +423,29 @@ def hidden(headers: list[str]) -> list[list[str]]:
     return [lines for lines in out if lines]
 
 
+def same_records(text: str, old: list[str], new: list[str]) -> bool:
+    """Whether the records of the variables and parameters are the same in both sets of headers: without the optimizer another size may not show"""
+    begin = text.rindex("\n{\n")
+    words, _ = moved.tokens("\n".join(line for line in text[begin:].split("\n") if not line.lstrip().startswith("#")))
+    reader = moved.Reader(words, moved.mortal(text, moved.mortal_today()), moved.types_today() | moved.types_in(text + "\n".join(old + new)))
+    reader.block()
+    title = text[:begin]
+    title = title[title.rfind("\n\n") + 1:]
+    declared = [*reader.types.values(), *re.findall(r"[\w ]+(?=[,)])", title)]
+    a, b = (moved.sizes(declared, moved.definitions("\n".join([*texts, text[:begin]]))) for texts in (old, new))
+    return a == b
+
+
 def literal_across(before: Path, pairs: dict[int, tuple[str, str]], kept: dict[int, str]) -> set[int]:
     """Those whose two texts give the same code without the optimizer, each with the headers of its time"""
     asked = {va: old for va, (old, _) in pairs.items() if old and va not in kept}
     with play.headers_of(before):
-        then, old = hidden([match.header(name) for name in match.HEADERS if (before / name).exists()]), play.machine_code(asked, LITERAL)
-    if then != hidden([match.header(name) for name in match.HEADERS if (match.HERE / name).exists()]):
+        then, old = [match.header(name) for name in match.HEADERS if (before / name).exists()], play.machine_code(asked, LITERAL)
+    now = [match.header(name) for name in match.HEADERS if (match.HERE / name).exists()]
+    if hidden(then) != hidden(now) or any(re.search(r"\b(?:typedef|define)\b[^;\n]*\bvolatile\b", text) for text in then + now):
         return set()
     new = play.machine_code({va: pairs[va][1] for va in asked}, LITERAL)
-    return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(*pairs[va])}
+    return {va for va in old.keys() & new.keys() if old[va] == new[va] and same_layout(*pairs[va]) and same_records(pairs[va][0], then, now) and same_records(pairs[va][1], then, now)}
 
 
 def main() -> None:

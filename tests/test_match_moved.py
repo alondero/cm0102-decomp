@@ -106,3 +106,51 @@ def test_the_tool_writes_none_of_the_wrong_ones(text):
 def test_a_text_with_macros_of_its_own_is_not_read(macro, use):
     with pytest.raises(moved.Unread):
         moved.alike(macro + "\n" + function(use), macro + "\n" + function(use))
+
+
+REVIEWED = [        # the independent review of 2 January 2027
+    ("s32 *p;\n{\n    s32 x[4];\n    f(x);\n    p = x;\n    {\n        s32 y[4];\n        f(y);\n    }\n    f(p);\n}\nreturn 0;",
+     "s32 *p;\n{\n    s32 x[4];\n    f(x);\n    p = x;\n}\n{\n    s32 y[4];\n    f(y);\n}\nf(p);\nreturn 0;"),
+    ("s32 *p;\n{\n    s32 x = 1;\n    p = &x;\n    f(p);\n}\nreturn 0;", "s32 *p;\n{\n    s32 x = 1;\n    p = &x;\n}\nf(p);\nreturn 0;"),
+    ("if (a == 1) REPORT_ERROR(error_title, 3) f(b);", "if (a == 1) {\n    REPORT_ERROR(error_title, 3) f(b);\n}"),
+    ("if (a == 1) {\n    s32 left_button_down = 5;\n    f(left_button_down);\n    REPORT_ERROR(error_title, 3);\n} else {\n    REPORT_ERROR(error_title, 3);\n}",
+     "if (a == 1) {\n    s32 left_button_down = 5;\n    f(left_button_down);\n}\nREPORT_ERROR(error_title, 3);"),
+]
+KID = "struct Base {\n    s32 n;\n};\nstruct Kid : Base {\n    Kid(s32);\n    ~Kid();\n};\nBase make(s32);\n"
+
+
+@pytest.mark.parametrize("old, new", REVIEWED)
+def test_the_second_review_is_refused(old, new):
+    assert not proven(function(old), function(new))
+
+
+@pytest.mark.parametrize("value", ["(Kid)a", "*(Base *)b ? make(1) : make(2)", "*(Base *)a + *(Base *)b"])
+def test_a_name_for_a_record_needs_a_place(value):
+    old, new = (f"{{\n    const Base &k = {value};\n    f(k.n);\n{one}}}\n{two}" for one, two in (("", "g(6);"), ("    g(6);\n", "")))
+    assert not proven(function(old, KID), function(new, KID))
+
+
+def test_a_name_for_a_place_is_read():
+    for value in ("*(Base *)b", "*(Base *)(a + 4)", "list[a].first", "((Two *)a)->first"):
+        text = function(f"Base &k = {value};\nf(k.n);", "struct Base {\n    s32 n;\n};\n")
+        assert moved.alike(text, text) == ""
+
+
+def test_a_plain_variable_may_be_jumped_past():
+    old = "if (a) {\n    goto on;\n}\n{\n    s32 x[4];\n    f(x);\non:;\n    g(1);\n}"
+    assert moved.alike(function(old), function(old)) == ""
+
+
+def test_the_layout_says_where_a_variable_ends_and_how_large_its_record_is():
+    """Without the optimizer each variable has its own place, and two records of 7 and 1 numbers take as much as two of 4"""
+    old, new = (function(text) for text in REVIEWED[0])
+    assert moved.layout(old) != moved.layout(new)
+    body = "Wide1 x;\nWide2 y;\nf(y.v, 16);"
+    heads = [f"struct Wide1 {{\n    s32 v[{a}];\n}};\nstruct Wide2 {{\n    s32 v[{b}];\n}};\n" for a, b in ((4, 4), (7, 1))]
+    assert moved.layout(function(body, heads[0])) != moved.layout(function(body, heads[1]))
+    assert moved.layout(function(body, heads[0])) == moved.layout(function(body, heads[0]))
+
+
+def test_volatile_behind_another_name_is_refused():
+    with pytest.raises(moved.Unread):
+        moved.layout(function("f(*(vs32 *)a);", "typedef volatile s32 vs32;\n"))

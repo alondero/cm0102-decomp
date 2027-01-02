@@ -354,3 +354,17 @@ def test_every_line_of_a_macro_and_of_a_function_that_gives_a_record_counts():
     assert rewritten.hidden([macro]) != rewritten.hidden([macro.replace("b = 0", "b = 1")])
     gives = "struct A *first() {\n    return list;\n}\n"
     assert rewritten.hidden([gives]) != rewritten.hidden([gives.replace("list", "other")])
+
+
+def test_the_last_line_of_a_nested_record_counts():
+    old = "struct Flag {\n    struct {\n        s32 x;\n    } volatile s;\n};\n"
+    assert rewritten.hidden([old]) != rewritten.hidden([old.replace("volatile ", "")])
+
+
+def test_a_variable_of_a_record_that_changed_is_not_proven_across_headers():
+    """Two records of 7 and 1 numbers take as much room as two of 4, and the optimizer leaves the unused one out"""
+    old, new = ("struct Wide1 {\n    s32 v[%d];\n};\nstruct Wide2 {\n    s32 v[%d];\n};\nstruct Both {\n    Wide1 a;\n};\n" % sizes for sizes in ((4, 4), (7, 1)))
+    text = "\ns32 f(s32 a)\n{\n    %s\n    return a;\n}\n"
+    for line, same in (("Wide1 x;", False), ("Both x[3];", False), ("struct Wide2 x;", False), ("Wide1 *x;", True), ("s32 x;", True)):
+        assert rewritten.same_records(text % line, [old], [new]) is same, line
+    assert rewritten.same_records("\ns32 f(Wide1 a)\n{\n    return 0;\n}\n", [old], [new]) is False

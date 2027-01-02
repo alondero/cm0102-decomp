@@ -3,8 +3,8 @@
 It is a reader of its own, apart from paths.py, which knows that two spellings mean the same. Here nothing is the same but the same words: a
 statement is a row of tokens that is never looked into. Only the structure is read: blocks, loops, jumps, and in a condition `&&`, `||`, `!` and
 one `==` or `!=`. What could mean something else at another place is refused with `Unread`: a name that is declared twice or also used outside
-of its scope, records with values, macros and other lines for the preprocessor, a jump into the life of an object. Two independent reviews of
-1 January 2027 attacked it; their cases are in tests/test_match_moved.py."""
+of its scope, records with values, macros and other lines for the preprocessor, a jump into the life of an object. Three independent reviews of
+1 and 2 January 2027 attacked it; their cases are in tests/test_match_moved.py."""
 from __future__ import annotations
 
 import functools
@@ -24,6 +24,7 @@ BINARY = {"*", "/", "%", "+", "-", "<<", ">>", "<", ">", "<=", ">=", "==", "!=",
 LOWER = {"&", "^", "|", "&&", "||", "?", ":", ",", *SETS}                     # bind less than `==`
 BASE = {"s8", "u8", "s16", "u16", "s32", "u32", "s64", "u64", "float", "double", "char", "int", "void", "bool", "long", "short", "signed", "unsigned", "__int64"}
 BEFORE = {"auto", "const", "static", "volatile", "struct", "class", "union", "unsigned", "signed", "register", "extern", "long", "short"}
+MACRO = re.compile(r"[A-Z][A-Z_0-9]+$")
 REFUSED = {"try", "catch", "__try", "__except", "__finally", "__asm", "_asm", "typedef", "using", "namespace", "template", "enum", "asm", "#", "__leave"}
 NO_TYPE = {"return", "goto", "delete", "throw", "new", "sizeof", "else", "this", "operator"}
 
@@ -108,6 +109,74 @@ def takes_today() -> frozenset:
     return frozenset(takes(headers(), mortal_today().ends))
 
 
+@functools.cache
+def macros_today() -> dict[str, frozenset]:
+    """macro of a header -> the names in it, with those of the macros that it uses"""
+    found = {m[1]: set(NAME_IN.findall(m[2])) for m in re.finditer(r"(?m)^[ \t]*#define (\w+)((?:\\\n|[^\n])*)", headers())}
+    for _ in range(4):
+        for names in found.values():
+            names |= set().union(*(found[name] for name in names & found.keys()))
+    return {name: frozenset(names) for name, names in found.items()}
+
+
+def definitions(text: str) -> dict[str, str]:
+    """record -> its definition, without notes"""
+    text, out = re.sub(r"//[^\n]*|/\*.*?\*/", "", text, flags=re.S), {}
+    for m in re.finditer(r"\b(?:struct|class|union) (\w+)[^;{}()=]*\{", text):
+        depth, at = 1, m.end()
+        while depth and at < len(text):
+            depth += (text[at] == "{") - (text[at] == "}")
+            at += 1
+        out[m[1]] = " ".join(text[m.start():at].split())
+    for m in re.finditer(r"\btypedef ([^;{}]*?)(\w+)(?:\[\w*\])*;", text):
+        out.setdefault(m[2], " ".join(m[0].split()))
+    return out
+
+
+def sizes(kinds, known: dict[str, str]) -> dict[str, str]:
+    """The definitions that these declarations rest on, except where they only point to something"""
+    todo, out = [name for kind in kinds if "*" not in kind or "[" in kind or "{" in kind for name in NAME_IN.findall(kind)], {}
+    while todo:
+        if (name := todo.pop()) in known and name not in out:
+            out[name] = known[name]
+            todo += NAME_IN.findall(known[name])
+    return out
+
+
+def is_place(words: list[str]) -> bool:
+    """`a.b->c[1]`, `*p`, `*(T *)(...)`: something that exists already, so that a reference to it makes no object"""
+    words = bare(words)
+    if words[:1] == ["*"]:
+        words, cast = words[1:], False
+        while words[:1] == ["("] and (end := end_of(words, 0)) < len(words) - 1 and words[end - 1] == "*":
+            words, cast = words[end + 1:], True
+        if cast and bare(words) != words:
+            return True
+        words = bare(words)
+    if words[:1] == ["("]:
+        inside, rest = words[1:end_of(words, 0)], words[end_of(words, 0) + 1:]
+        if not (inside[:1] == ["("] and inside[end_of(inside, 0) - 1] == "*" and len(inside) == end_of(inside, 0) + 2 and NAME.match(inside[-1])):
+            return False
+        words = ["it", *rest]
+    if not words or not NAME.match(words[0]):
+        return False
+    at = 1
+    while at < len(words):
+        if words[at] in (".", "->") and at + 1 < len(words) and NAME.match(words[at + 1]):
+            at += 2
+        elif words[at] == "[":
+            at = end_of(words, at) + 1
+        else:
+            return False
+    return True
+
+
+def lasting(types: dict[str, str], words: list[str]) -> set[str]:
+    """The variables that a pointer may still know when their block has ended: arrays, records, and those whose address is taken"""
+    return {name for name, kind in types.items() if "[" in kind or "{" in kind or "*" not in kind and not set(NAME_IN.findall(kind)) - {name} <= BASE | BEFORE} \
+        | {b for a, b in zip(words, words[1:]) if a == "&" and b in types} | {name for name, kind in types.items() if "&" in kind}
+
+
 def bare(words: list[str]) -> list[str]:
     while words and words[0] == "(" and end_of(words, 0) == len(words) - 1:
         words = words[1:-1]
@@ -169,7 +238,7 @@ class Reader:
         """The statement of an `if` or a loop as a scope"""
         if self.ahead() == "{":
             return self.block()
-        if re.fullmatch(r"[A-Z][A-Z_0-9]+", self.ahead()) and self.ahead(1) == "(" and self.ahead() != "REPORT_ERROR":
+        if MACRO.match(self.ahead()) and self.ahead(1) == "(" and self.ahead() != "REPORT_ERROR":
             raise Unread(f"{self.ahead()} without braces may be more than one statement")
         return self.statement()
 
@@ -230,6 +299,8 @@ class Reader:
             return [Statement("label", [w])]
         if w in ("struct", "class", "union") and (self.ahead(1) == "{" or self.ahead(2) in ("{", ":")):
             return self.record()
+        if MACRO.match(w) and self.ahead(1) == "(" and self.words[end_of(self.words, self.at + 1) + 1:][:1] != [";"]:
+            raise Unread(f"{w} without a `;` behind it")
         return self.simple(self.row())
 
     def record(self) -> list[Statement]:
@@ -305,6 +376,8 @@ class Reader:
         ends = bool(set(kind) & self.kinds.ends)
         if "&" in rest[:rest.index(names[0])] and (ends or kind[-1] not in BASE and rest[rest.index(names[0]) + 1:][1:2] != ["*"] and any(w == "(" and NAME.match(rest[i - 1]) for i, w in enumerate(rest) if i)):
             raise Unread("perhaps a name for an object without one")
+        if "&" in rest[:rest.index(names[0])] and kind[-1] not in BASE and not is_place(rest[rest.index("=") + 1:] if "=" in rest else []):
+            raise Unread("perhaps a name for an object without one")
         objects = ends or bool(set(kind) & self.kinds.makes)
         plain = not objects and "=" not in rest and not ("(" in rest and rest[0] != "(")
         made = Statement("nothing" if plain else "step", words)
@@ -339,11 +412,15 @@ class Ways:
             raise Unread("a line for the preprocessor")
         self.types, self.records = reader.types, reader.records
         self.one_meaning(rows, words)
+        if hidden := sorted({name for w in words if MACRO.match(w) for name in macros_today().get(w, ())} & reader.types.keys()):
+            raise Unread(f"{hidden[0]} stands in a macro too")
+        self.lasting = lasting(reader.types, words)
         self.short = re.compile(rf"(?<![\w~])(?:{'|'.join(sorted(kinds.ends | kinds.gives | takes_today() | takes(self.before, kinds.ends))) or '(?!)'}) (?:\w|\()")
         self.nodes: list[list] = [["end", "return", []]]
         self.labels: dict[str, tuple[int, tuple]] = {}
         self.jumps: list[tuple[int, str, tuple]] = []
-        self.start = self.rows(rows, 0, (), None, None, None)
+        self.objects: set[str] = set()
+        self.start = self.rows(rows, 0, (), None, None, None, False)
         for node, name, alive in self.jumps:
             if name not in self.labels:
                 raise Unread(f"no label {name}")
@@ -380,16 +457,17 @@ class Ways:
 
     def left(self, here: tuple, there: tuple, to: int) -> int:
         """`to`, behind the ends of the objects that live `here` and not `there`"""
-        if here[:len(there)] != there:
+        if any(name not in here and name not in self.lasting or name in self.objects and name not in here for name in there):
             raise Unread("a jump into the life of an object")
-        for name in here[len(there):]:              # made from the end: the last one made goes first
+        for name in (name for name in here if name not in there):              # made from the end: the last one made goes first
             to = self.node("step", f"ended {name}", [to])
         return to
 
-    def rows(self, rows: list[Statement], after: int, alive: tuple, leave, again, cases) -> int:
+    def rows(self, rows: list[Statement], after: int, alive: tuple, leave, again, cases, inner: bool = True) -> int:
         lives = [alive]
         for s in rows:
-            lives.append((*lives[-1], *s.ends))
+            lives.append((*lives[-1], *s.ends, *(name for name in s.declares if name in self.lasting and name not in s.ends and inner)))
+            self.objects |= set(s.ends)
         at = self.left(lives[-1], alive, after)
         for s, live in zip(reversed(rows), reversed(lives[:-1])):
             at = self.statement(s, at, live, leave, again, cases)
@@ -414,7 +492,7 @@ class Ways:
         if s.kind == "switch":
             found: list = []
             self.rows(s.parts[0], after, alive, (after, alive), again, found)
-            if any(live != alive for _, _, live in found):
+            if any((set(live) - set(alive)) & self.objects for _, _, live in found):
                 raise Unread("a case in the life of an object")
             table = {name: to for name, to, _ in found}
             names = sorted(name for name in table if name != "default")
@@ -438,7 +516,7 @@ class Ways:
             self.jumps.append((at := self.node("jump", "", []), said, alive))
             return at
         if s.kind == "return":
-            end = self.left(alive, (), 0)                     # the value first, then the ends
+            end = self.left(tuple(name for name in alive if name in self.objects), (), 0)          # the value first, then the ends
             return self.node("step", f"return {said}", [end]) if said else end
         raise Unread(s.kind)
 
@@ -517,10 +595,22 @@ def layout(text: str) -> tuple:
     records = types_today() | types_in(text)
     signature = re.sub(r"(?<=[(,])( ?)(?:const )?(\w+) ?(\*?)(?=\w+[,)])", lambda m: m[1] + "4 " if m[2] in ("s32", "u32") and not m[3] or m[3] and m[2] in records else m[0], signature)
     own = set(reader.types) | set(re.findall(r"(\w+)(?=\s*[,)])", signature))
-    row = [w for i, w in enumerate(words) if w in own and (not i or words[i - 1] not in (".", "->", "::"))]
+    if re.search(r"\b(?:typedef|#\s*define)\b[^;\n]*\bvolatile\b", text + headers()):
+        raise Unread("volatile behind another name")
+    opened, lives, row = [], lasting(reader.types, words), []
+    for i, w in enumerate(words):                               # the names as they come, and where the block of one ends
+        if w == "{":
+            opened.append([])
+        elif w == "}":
+            row += [f"ended {name}" for name in opened.pop() if opened]
+        elif w in own and (not i or words[i - 1] not in (".", "->", "::")):
+            if w in lives and not any(w in block for block in opened):
+                opened[-1].append(w)
+            row.append(w)
 
     def size(kind: str) -> str:
         kind = kind.removeprefix("const ").removeprefix("struct ")
         return "4" if re.match(r"(?:s32|u32) \w+$", kind) or " * " in kind and "[" not in kind and "(" not in kind else re.sub(r"\bu(8|16)\b", r"s\1", kind)
     lines = [" ".join(line.split()) for line in text.split("\n") if "volatile" in line or "#pragma" in line]
-    return signature, {name: size(kind) for name, kind in reader.types.items()}, row, sorted(reader.records), lines
+    of = sizes([*reader.types.values(), *re.findall(r"[\w ]+(?=[,)])", signature)], definitions(text[:begin]))
+    return signature, {name: size(kind) for name, kind in reader.types.items()}, row, sorted(reader.records), lines, of
