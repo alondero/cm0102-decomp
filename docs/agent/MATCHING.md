@@ -13,6 +13,7 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/tidy/tidy.py OUT                                   print sources again in their most readable form with the same code
     py -3.13 match/tidy/naming.py SOURCES OUT NAMES...                give functions, fields, globals and variables their names
     py -3.13 match/tidy/calls.py [ADDRESSES]                          the same names for what a source declares itself
+    py -3.13 match/tidy/objects.py OUT NAMES                          names for the classes of constructors, their virtual functions and what no header knows
     py -3.13 match/tidy/fields.py OUT [--grow]                        `*(s32 *)(v1 + 97)` as a field of its record; --grow finds new records and fields
     py -3.13 match/tidy/rename.py OUT LISTS...                        new names for records, fields, globals and variables
     py -3.13 match/tidy/flow.py OUT                                   fewer jumps, equal cases as one, names for labels
@@ -21,6 +22,7 @@ tools the address back ([ADR 0040](../adr/0040-names-and-readable-sources.md)). 
     py -3.13 match/tidy/recast.py OUT                                the record a value really is, where a source casts it to another
     py -3.13 match/tidy/widths.py OUT                                parameter widths in the headers, by the calls of sources with the game's bytes
     py -3.13 match/tidy/owners.py OUT                                `((T *)x)->draw_text(..)` with the class that has the method
+    py -3.13 match/tidy/retype.py OUT TYPES                          another record for a parameter, a result or a field, with everybody who uses it
     py -3.13 match/tidy/frames.py OUT                                one block for all locals, `whole_frame`, as a struct with a field for each piece
     py -3.13 match/tidy/unjump.py OUT                                structure in place of jumps; each result is proven by tidy/moved.py
     py -3.13 match/tidy/paths.py OLD NEW                              where two texts part (no proof: ADR 0042): the first step that differs, and rows of calls only one can make
@@ -199,6 +201,10 @@ run goes on where it was. `MATCH_WORKERS` sets the number of compilers (4 withou
 The bytes are equal after every address in them is resolved by the name of its symbol: `fn_00401100` is the function at
 that address, `g_00987000` the data there. Constants, jump tables and exception data are compared too. Inline assembly
 is refused, so is data that the source defines itself, and so is a bare number in the address range unless the source says `// number 0x...`.
+
+A source can name what no header names: the address stands behind the declaration, `struct LeagueObject { ... };  // fn_00682200_00682300` or
+`virtual void advance_stage();  // fn_00401e10`. `match.spelled` puts the address in place of the name before the compiler reads it, so such a name
+changes no machine code. More names in a header do: Visual C++ 6 then picks other registers in functions that have nothing to do with them.
 
 ## Files in `match/`
 

@@ -58,6 +58,8 @@ def unfit(text: str, address: int = 0) -> str:
     # a declaration has the address of that function or variable behind it, or its name behind an address
     text = re.sub(r"(?m)^([^/\n]*;)  // (\w+)$", lambda m: m[1] if DECLARED.search(m[1]) and
                   bool(re.fullmatch(ADDRESS, m[2])) != bool(re.fullmatch(ADDRESS, DECLARED.search(m[1])[1])) and m[2] == m[2].lower() else m[0], text)
+    # so has the title of a function, a class and a member: match.spelled reads these
+    text = re.sub(r"(?m)^.*  // .*$", lambda m: m[0].split("  // ")[0] if match.TOLD.match(m[0]) and (" = " not in m[0] or m[0].startswith("    static ")) else m[0], text)
     if "#" in PLAIN.sub("", text) or "\\\n" in text:
         return "directive"
     if "//" in text or "/*" in text:
@@ -81,6 +83,8 @@ def unfit(text: str, address: int = 0) -> str:
     ('extern "C" u8 teams[];  // g_00401000\nextern "C" __declspec(noreturn) void stop(s32);  // fn_00401000\n', ""),
     ('extern "C" void fn_00401000(s32 a);  // push ebp\n', "comment"),
     ("int a = 5;  // fn_00401000\n", "comment"),
+    ("struct List {  // fn_00401000_00401020\n    virtual void add(s32);  // fn_00401030\n};\nvoid fill(s32 a)  // fn_00401040\n{\n    static s16 green = a;  // g_00987000\n}\n", ""),
+    ("struct List {  // push ebp\n};\n", "comment"),
     ("teams;  // g_00401000\n", "comment"),
     ('extern "C" u8 a[];  // teams\n', "comment"),
     ("// number 0x00401000\nint a;", ""),
@@ -125,7 +129,7 @@ def test_every_stored_source_is_plain():
 @functools.cache
 def told(path: Source) -> str:
     """A stored source for the rules below"""
-    return in_one_way(match.addressed(path.text))
+    return in_one_way(match.addressed(re.sub(r"(?m)  // (?:fn|g)_\w+$", "", match.spelled(path.text))))
 
 
 SIZE = {"char": 1, "s8": 1, "u8": 1, "s16": 2, "u16": 2, "s32": 4, "u32": 4, "float": 4, "double": 8}
@@ -575,12 +579,8 @@ def test_a_number_that_stays_in_a_register_is_not_rounded_to_a_float():
 
 
 def test_the_address_behind_a_name_is_that_of_the_headers():
-    """The compiler's name is looked up in the headers; the address in the source is for the reader and must not say something else."""
-    known, wrong = match.addresses(*match.headers()), {}
-    for path in stored():
-        for line in re.findall(r"^.*;  // (?:fn|g)_[0-9a-f]{8}$", path.text.replace("__declspec(noreturn) ", ""), re.M):
-            if known.get(match.OWN.search(line)[1]) != line[-len(line.split()[-1]):]:
-                wrong[path.name] = line
+    """The address in the source is for the reader and the compiler, so it must not say something else than a header"""
+    _, wrong = match.all_spelled({path.name: path.text for path in stored()})
     assert wrong == {}
 
 

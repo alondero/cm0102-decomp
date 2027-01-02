@@ -230,7 +230,10 @@ def judge(old: str, new: str, ran: set[int], read: set[int], kept: bool, literal
 
 
 def answer(work: tuple) -> tuple[str, set[int]]:
-    return judge(*work)
+    """`judge` with the addresses in place of the names that only a comment explains, since it leaves out comments"""
+    old, new, *rest = work
+    texts, wrong = match.all_spelled({"old": old, "new": new})
+    return judge("" if "old" in wrong else texts["old"], texts.get("new", new), *rest)
 
 
 PROTOTYPE = re.compile(r'^( *(?!return\b|else\b|delete\b|new\b|throw\b|goto\b|case\b|virtual\b)(?:extern "C" )?\w[\w *]*?[ *])(\w+)\(([\w *,]*)\);( *// (?:number |guard )?fn_([0-9a-f]{8}))?$')

@@ -368,3 +368,10 @@ def test_a_variable_of_a_record_that_changed_is_not_proven_across_headers():
     for line, same in (("Wide1 x;", False), ("Both x[3];", False), ("struct Wide2 x;", False), ("Wide1 *x;", True), ("s32 x;", True)):
         assert rewritten.same_records(text % line, [old], [new]) is same, line
     assert rewritten.same_records("\ns32 f(Wide1 a)\n{\n    return 0;\n}\n", [old], [new]) is False
+
+
+def test_another_address_beside_a_name_is_another_function():
+    """Comments are left out when two texts are compared, and since 2 January 2027 they say which function a name stands for"""
+    old = "void sort(s32);  // fn_00945333\n\nvoid fn_00401000(s32 a)\n{\n    if (a) {\n        sort(a);\n    }\n}\n"
+    assert rewritten.answer((old, old.replace("00945333", "00401010"), set(), set(), True))[0] == "open"
+    assert rewritten.answer((old, old, set(), set(), True))[0] == "proven"
