@@ -507,7 +507,7 @@ u8 MatchStats::get_record_keep_group(Block229 *fixture, char *record)
         }
         if (is_national_team(home_club) != 0) {
             if (fixture->field_40 != 0) {
-                s16 staff_rating = ((Club *)(fixture->field_1c))->reputation;
+                s16 staff_rating = fixture->field_1c->reputation;
                 if (staff_rating * 2 >= 0x2710 || staff_rating >= 0x157c) {
                     return 0;
                 }

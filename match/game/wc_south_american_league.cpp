@@ -840,7 +840,7 @@ void League::add_preset_match(s8 group, s16 day, s8 month, u16 year, s32 home_na
     if (((T *)&date)->weekday() == 5) {
         frame.fixture[63] = 1;
     } else {
-        day_of_week = ((Date *)&date)->weekday();
+        day_of_week = (&date)->weekday();
         frame.fixture[63] = 2;
         if (day_of_week == 6) {
             frame.fixture[63] = 1;

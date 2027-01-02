@@ -290,16 +290,16 @@ u32 add_back_next_buttons(s32 has_back, s32 has_next)
     u32 h = ((T *)page_displays[(u32)(s32)current_page].display)->create_area(0x64u, 0x22bu, 0x316u, 0x24eu, 2u, (u32)&frame[2], 1u, 0u, 1u, 0u, 0xffffffffu);
     format_text(&frame[4], back_label);
     if (has_back != 0) {
-        ((SearchEditSession *)&screens)->add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (char *)&frame[4], 0xfffffffeu, 0u);
+        ((SearchEditSession *)&screens)->add_button(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, &frame[4], 0xfffffffeu, 0u);
     } else {
-        ((SearchEditSession *)&screens)->add_label(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, (char *)&frame[4]);
+        ((SearchEditSession *)&screens)->add_label(h, 0u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, &frame[4]);
     }
     format_text(&frame[4], next_label);
     if (has_next != 0) {
-        ((SearchEditSession *)&screens)->add_button(h, 1u, 0u, 0x30u, (u32)has_next & 0xffff0000u | (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, (char *)&frame[4], 0xfffffffdu, 0u);
+        ((SearchEditSession *)&screens)->add_button(h, 1u, 0u, 0x30u, (u32)has_next & 0xffff0000u | (u32)grey_colour, 0x0cu, 3u, (u32)light_grey_colour, &frame[4], 0xfffffffdu, 0u);
         return 1;
     }
-    ((SearchEditSession *)&screens)->add_label(h, 1u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, (char *)&frame[4]);
+    ((SearchEditSession *)&screens)->add_label(h, 1u, 0u, 0x30u, (u32)grey_colour, 0x2cu, 3u, (u32)light_grey_colour, &frame[4]);
     return 1;
 }
 

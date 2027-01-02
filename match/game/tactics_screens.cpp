@@ -3111,7 +3111,7 @@ u32 on_tactics_click(s32 click)
                                 if (*(s8 *)&whole_frame[4] != shirt_2) {
                                     *(s8 *)&whole_frame[4] = *(s8 *)(page_displays[current_page].display + row_offset + 0xba9a6);
                                     whole_frame_21 = whole_frame[4];
-                                    if ((s32)state->get_shirt_person(whole_frame_21, 0) != 0) {
+                                    if (state->get_shirt_person(whole_frame_21, 0) != 0) {
                                         shirt_person = state->get_shirt_person(whole_frame_21, 0);
                                         if (shirt_person == 0) {
                                             REPORT_ERROR(tactics_screens_source, 0x14b5);
@@ -4072,7 +4072,7 @@ s8 draw_team_instructions()
                         if (shirt_person != 0) {
                             {
                                 char out_3[200];
-                                tactics_screen->format_shirt_number(shirt_slot, (char *)out_3, 200, 0, 0);
+                                tactics_screen->format_shirt_number(shirt_slot, out_3, 200, 0, 0);
                                 if (taker_index < 0 || taker_index > 1) {
                                     REPORT_ERROR(tactics_screens_source, 0x165f);
                                     this_taker = 0;
@@ -4532,14 +4532,14 @@ inline s8 allowed(s32 v3, s8 i)
                 {
                     u8 file_name[256];
                     u8 file_type[256];
-                    here::split_path((u32)((((((u8 *)&tactics_screens_source))))), 0, 0, (s32)file_name, (s32)file_type);
-                    here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 0x1b8e);
-                    here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+                    here::split_path((u32)(((((((u8 *)&tactics_screens_source)))))), 0, 0, (s32)file_name, (s32)file_type);
+                    here::print_to_text((u32)(((((((u8 *)&message_text)))))), (u32)(((((((u8 *)&error_format)))))), here::version_text(), file_name, file_type, 0x1b8e);
+                    here::show_message((u32)(((((((u8 *)&error_title)))))), (u32)(((((((u8 *)&message_text)))))), 0);
                     *(s32 *)&left_button_down = 0;
                 }
         return 0;
     }
-    if (*(s32 *)(v3 + 3553) == 0 || i < (s8)((((((((Bits0_4 *)(v3 + 3551))->field + 11))))))) return 1;
+    if (*(s32 *)(v3 + 3553) == 0 || i < (s8)(((((((((Bits0_4 *)(v3 + 3551))->field + 11)))))))) return 1;
     return 0;
 }
 
@@ -5105,10 +5105,10 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
     s32 side_address;
     MatchEng *match_eng;
     s8 kit_choice;
-    s32 match_home_club;
+    Club *match_home_club;
     MatchFixture *fixture;
     Club *own_club;
-    s32 side_home_club;
+    Club *side_home_club;
     MatchFixture *fixture_2;
     Club *club_4;
     s32 fixture_address;
@@ -5199,22 +5199,22 @@ TacticsScreens *TacticsScreens::construct_tactics_screen(Club *club, MatchEng *m
             self->opponent_club = club_4;
             fixture_2 = match_eng->fixture;
             if (fixture_2 != 0) {
-                side_home_club = (s32)fixture_2->home_club;
+                side_home_club = fixture_2->home_club;
             } else {
                 side_home_club = 0;
             }
-            if ((s32)own_club == side_home_club) {
+            if (own_club == side_home_club) {
                 self->team_side = 0;
             } else {
                 self->team_side = 1;
             }
             fixture = match_eng->fixture;
             if (fixture != 0) {
-                match_home_club = (s32)fixture->home_club;
+                match_home_club = fixture->home_club;
             } else {
                 match_home_club = 0;
             }
-            if ((s32)own_club == match_home_club) {
+            if (own_club == match_home_club) {
                 self->match_team_index = 1;
             } else {
                 self->match_team_index = 0;
@@ -7216,7 +7216,7 @@ Person *TacticsScreens::get_marking_target(s32 shirt, s32 opponent)
     if ((s8)shirt < 0 || (s8)shirt > 19) {
         REPORT_ERROR(tactics_screens_source, 0x1f11);
     } else {
-        if (this->opponent_club != 0 && get_shirt_position(shirt, (u32)out_position, opponent) != 0 && (s32)this->get_shirt_person(shirt, opponent) != 0) {
+        if (this->opponent_club != 0 && get_shirt_position(shirt, (u32)out_position, opponent) != 0 && this->get_shirt_person(shirt, opponent) != 0) {
             if (opponent == 0) {
                 instructions = ((Formation *)((s32)this + 3652))->get_man_status(*(s32 *)out_position);
             } else {
@@ -7547,19 +7547,19 @@ u32 draw_pitch(s32 left, s32 top, s32 right, s32 bottom, s32 out_left, s32 out_t
     }
     if (draw_background != 0) {
         if (surface == -1) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, top, right, bottom, 0, 0, 48, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+            ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, right, bottom, 0, 0, 48, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, top, right, bottom, 0, 0, 112, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+            ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, right, bottom, 0, 0, 112, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         }
         s32 height = bottom - top;
         s32 bottom_2 = right - 1;
         s32 top_2 = left + 1;
         s32 band_height = height * 2 / 7;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_2, height / 7 + top, bottom_2, band_height + top, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, top_2, height / 7 + top, bottom_2, band_height + top, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         s32 style = height * 4 / 7 + top;
         s32 right_2 = height * 3 / 7 + top;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_2, right_2, bottom_2, style, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_2, height * 5 / 7 + top, bottom_2, height * 6 / 7 + top, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, top_2, right_2, bottom_2, style, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, top_2, height * 5 / 7 + top, bottom_2, height * 6 / 7 + top, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         double margin = (double)scale + scale;
         *(s32 *)out_left = (s32)((double)left + margin);
         *(s32 *)out_top = (s32)((double)top + margin);
@@ -7569,46 +7569,46 @@ u32 draw_pitch(s32 left, s32 top, s32 right, s32 bottom, s32 out_left, s32 out_t
         s32 centre_x = (*(s32 *)out_right - *(s32 *)out_left + 1) / 2 + *(s32 *)out_left;
         s32 right_3 = *(s32 *)out_top;
         s32 centre_y = (style_2 - right_3 + 1) / 2 + right_3;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, *(s32 *)out_left, right_3, *(s32 *)out_right, style_2, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, centre_x, *(s32 *)out_top, centre_x, *(s32 *)out_bottom, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, *(s32 *)out_left, right_3, *(s32 *)out_right, style_2, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, centre_x, *(s32 *)out_top, centre_x, *(s32 *)out_bottom, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         double number = scale * 10.0;
         double centre_y_exact = (double)centre_y;
         s32 style_3 = (s32)(centre_y_exact + number);
         s32 right_4 = (s32)(centre_y_exact - number);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)centre_x - number), right_4, (s32)((double)centre_x + number), style_3, 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)centre_x - number), right_4, (s32)((double)centre_x + number), style_3, 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
         double wide_inset = scale * 22.0;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_left + margin), right_4, (s32)((double)*(s32 *)out_left + wide_inset), style_3, 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_left + margin), right_4, (s32)((double)*(s32 *)out_left + wide_inset), style_3, 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
         double mid_inset = scale * 18.0;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_left + margin), right_4, (s32)((mid_inset + (double)*(s32 *)out_left) - 1.0), style_3, 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_left + margin), right_2, (s32)((mid_inset + (double)*(s32 *)out_left) - 1.0), style, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_left + margin), right_4, (s32)((mid_inset + (double)*(s32 *)out_left) - 1.0), style_3, 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_left + margin), right_2, (s32)((mid_inset + (double)*(s32 *)out_left) - 1.0), style, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         double narrow_inset = scale * 12.0;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_left + narrow_inset), centre_y, (s32)((double)*(s32 *)out_left + narrow_inset), centre_y, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_left + narrow_inset), centre_y, (s32)((double)*(s32 *)out_left + narrow_inset), centre_y, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         double thin_inset = scale * 6.0;
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, *(s32 *)out_left, right_4, (s32)((double)*(s32 *)out_left + thin_inset), style_3, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, *(s32 *)out_left, right_4, (s32)((double)*(s32 *)out_left + thin_inset), style_3, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         s32 style_4 = (s32)(wide_inset + centre_y_exact);
         s32 right_5 = (s32)(centre_y_exact - wide_inset);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, *(s32 *)out_left, right_5, (s32)((double)*(s32 *)out_left + mid_inset), style_4, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_right - wide_inset), right_4, (s32)((double)*(s32 *)out_right - margin), style_3, 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)(((double)*(s32 *)out_right - mid_inset) + 1.0), right_4, (s32)((double)*(s32 *)out_right - margin), style_3, 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)(((double)*(s32 *)out_right - mid_inset) + 1.0), right_2, (s32)((double)*(s32 *)out_right - margin), style, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_right - narrow_inset), centre_y, (s32)((double)*(s32 *)out_right - narrow_inset), centre_y, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_right - thin_inset), right_4, *(s32 *)out_right, style_3, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, (s32)((double)*(s32 *)out_right - mid_inset), right_5, *(s32 *)out_right, style_4, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, *(s32 *)out_left, right_5, (s32)((double)*(s32 *)out_left + mid_inset), style_4, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_right - wide_inset), right_4, (s32)((double)*(s32 *)out_right - margin), style_3, 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)(((double)*(s32 *)out_right - mid_inset) + 1.0), right_4, (s32)((double)*(s32 *)out_right - margin), style_3, 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)(((double)*(s32 *)out_right - mid_inset) + 1.0), right_2, (s32)((double)*(s32 *)out_right - margin), style, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_right - narrow_inset), centre_y, (s32)((double)*(s32 *)out_right - narrow_inset), centre_y, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_right - thin_inset), right_4, *(s32 *)out_right, style_3, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, (s32)((double)*(s32 *)out_right - mid_inset), right_5, *(s32 *)out_right, style_4, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
         return 1;
     }
     if (surface == -1) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, top, right, bottom, 0, 0, 48, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, right, bottom, 0, 0, 48, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, -1);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, left, top, right, bottom, 0, 0, 112, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, left, top, right, bottom, 0, 0, 112, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     }
     s32 style_5 = bottom - 1;
     s32 pitch_width = right - left;
     s32 right_6 = top + 1;
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, pitch_width / 7 + left, right_6, pitch_width * 2 / 7 + left, style_5, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, pitch_width / 7 + left, right_6, pitch_width * 2 / 7 + left, style_5, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     s32 bottom_3 = pitch_width * 4 / 7 + left;
     s32 top_3 = pitch_width * 3 / 7 + left;
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_3, right_6, bottom_3, style_5, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, pitch_width * 5 / 7 + left, right_6, pitch_width * 6 / 7 + left, style_5, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_3, right_6, bottom_3, style_5, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, pitch_width * 5 / 7 + left, right_6, pitch_width * 6 / 7 + left, style_5, 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     double double_scale = (double)scale + scale;
     *(s32 *)out_left = (s32)((double)left + double_scale);
     *(s32 *)out_top = (s32)((double)top + double_scale);
@@ -7620,31 +7620,31 @@ u32 draw_pitch(s32 left, s32 top, s32 right, s32 bottom, s32 out_left, s32 out_t
     s32 top_5 = (bottom_4 - top_4 + 1) / 2 + top_4;
     s32 right_7 = *(s32 *)out_top;
     s32 right_8 = (style_6 - *(s32 *)out_top + 1) / 2 + right_7;
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_4, right_7, bottom_4, style_6, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, *(s32 *)out_left, right_8, *(s32 *)out_right, right_8, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_4, right_7, bottom_4, style_6, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, *(s32 *)out_left, right_8, *(s32 *)out_right, right_8, 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     double number_8 = scale * 10.0;
     double top_exact = (double)top_5;
     s32 bottom_5 = (s32)(top_exact + number_8);
     s32 top_6 = (s32)(top_exact - number_8);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_6, (s32)((double)right_8 - number_8), bottom_5, (s32)((double)right_8 + number_8), 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, (s32)((double)right_8 - number_8), bottom_5, (s32)((double)right_8 + number_8), 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
     double number_10 = scale * 22.0;
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_top + double_scale), bottom_5, (s32)((double)*(s32 *)out_top + number_10), 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_top + double_scale), bottom_5, (s32)((double)*(s32 *)out_top + number_10), 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
     double number_11 = scale * 18.0;
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_top + double_scale), bottom_5, (s32)(((double)*(s32 *)out_top + number_11) - 1.0), 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_3, (s32)((double)*(s32 *)out_top + double_scale), bottom_3, (s32)(((double)*(s32 *)out_top + number_11) - 1.0), 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_top + double_scale), bottom_5, (s32)(((double)*(s32 *)out_top + number_11) - 1.0), 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_3, (s32)((double)*(s32 *)out_top + double_scale), bottom_3, (s32)(((double)*(s32 *)out_top + number_11) - 1.0), 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     double number_12 = scale * 12.0;
     ((Display *)page_displays[current_page].display)->draw_text_box(1, top_5, (s32)((double)*(s32 *)out_top + number_12), top_5, (s32)((double)*(s32 *)out_top + number_12), 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     double number_13 = scale * 6.0;
     ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, *(s32 *)out_top, bottom_5, (s32)((double)*(s32 *)out_top + number_13), 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     s32 bottom_6 = (s32)(number_10 + top_exact);
     s32 top_7 = (s32)(top_exact - number_10);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_7, *(s32 *)out_top, bottom_6, (s32)((double)*(s32 *)out_top + number_11), 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_bottom - number_10), bottom_5, (s32)((double)*(s32 *)out_bottom - double_scale), 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_6, (s32)(((double)*(s32 *)out_bottom - number_11) + 1.0), bottom_5, (s32)((double)*(s32 *)out_bottom - double_scale), 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_3, (s32)(((double)*(s32 *)out_bottom - number_11) + 1.0), bottom_3, (s32)((double)*(s32 *)out_bottom - double_scale), 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_5, (s32)((double)*(s32 *)out_bottom - number_12), top_5, (s32)((double)*(s32 *)out_bottom - number_12), 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_bottom - number_13), bottom_5, *(s32 *)out_bottom, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, top_7, (s32)((double)*(s32 *)out_bottom - number_11), bottom_6, *(s32 *)out_bottom, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_7, *(s32 *)out_top, bottom_6, (s32)((double)*(s32 *)out_top + number_11), 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_bottom - number_10), bottom_5, (s32)((double)*(s32 *)out_bottom - double_scale), 0, 0, 0x10020, line_colour, 0, 0, 0, line_colour, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, (s32)(((double)*(s32 *)out_bottom - number_11) + 1.0), bottom_5, (s32)((double)*(s32 *)out_bottom - double_scale), 0, 0, 16, pitch_fill_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_3, (s32)(((double)*(s32 *)out_bottom - number_11) + 1.0), bottom_3, (s32)((double)*(s32 *)out_bottom - double_scale), 0, 0, 16, pitch_stripe_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_5, (s32)((double)*(s32 *)out_bottom - number_12), top_5, (s32)((double)*(s32 *)out_bottom - number_12), 0, 0, 1024, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_6, (s32)((double)*(s32 *)out_bottom - number_13), bottom_5, *(s32 *)out_bottom, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, top_7, (s32)((double)*(s32 *)out_bottom - number_11), bottom_6, *(s32 *)out_bottom, 0, 0, 544, line_colour, 0, 0, 0, 0, 0, 0, 0, 0, surface);
     return 1;
 }
 

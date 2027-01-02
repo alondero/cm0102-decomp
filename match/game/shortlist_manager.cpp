@@ -1005,13 +1005,13 @@ void ShortlistManager::allot_transfer_budget(Club *club)
             Row9_157 *record = (Row9_157 *)(record_offset + (s32)club_budgets);
             if (*(s8 *)(record_offset + (s32)club_budgets + 4) == 1) {
                 here::sort_array(record->shortlist_slots, 40, 37, (u32)compare_shortlist_slots);
-                ShortlistSlot *shortlist_rows = (ShortlistSlot *)(record->shortlist_slots);
+                ShortlistSlot *shortlist_rows = (ShortlistSlot *)record->shortlist_slots;
                 s8 i = 0;
                 s8 kind_eleven_count = 0;
                 s32 total_fee = 0;
                 s32 budget_2 = budget;
                 do {
-                    ShortlistSlot *scanned_slot_address = (ShortlistSlot *)(i * 37 + (s32)shortlist_rows);
+                    ShortlistSlot *scanned_slot_address = &shortlist_rows[i];
                     if (scanned_slot_address->target_person_id == -1) {
                         if (scanned_slot_address->job_kind == 11) {
                             kind_eleven_count++;
@@ -1104,9 +1104,9 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                     frame.slot_index_2[0] = slot_index;
                     remaining = left;
                     do {
-                        s32 slot_base = record->shortlist_slots;
-                        s8 kind = ((ShortlistSlot *)(slot_offset + slot_base))->job_kind;
-                        ShortlistSlot *slot_address = (ShortlistSlot *)(slot_offset + slot_base);
+                        ShortlistSlot *slot_base = (ShortlistSlot *)record->shortlist_slots;
+                        s8 kind = ((ShortlistSlot *)(slot_offset + (s32)slot_base))->job_kind;
+                        ShortlistSlot *slot_address = (ShortlistSlot *)(slot_offset + (s32)slot_base);
                         if (kind == 11 || slot_address->holder_person_id <= -1) {
                             s32 person_index = slot_address->target_person_id;
                             if (person_index <= -1 && kind != 7) {
@@ -1139,9 +1139,9 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                         clamped_row_weight = 1;
                                         remaining = left;
                                     }
-                                    s32 raise_rows = record->shortlist_slots;
-                                    ShortlistSlot *raised_slot_address = (ShortlistSlot *)(slot_offset + raise_rows);
-                                    u8 priority_bits = *(s8 *)(slot_offset + raise_rows + 36) & 30;
+                                    ShortlistSlot *raise_rows = (ShortlistSlot *)record->shortlist_slots;
+                                    ShortlistSlot *raised_slot_address = (ShortlistSlot *)(slot_offset + (s32)raise_rows);
+                                    u8 priority_bits = *(s8 *)(slot_offset + (s32)raise_rows + 36) & 30;
                                     if (priority_bits <= 6) {
                                         if (small_bid_count < 3) {
                                             s32 weight_divisor = 1;
@@ -1171,10 +1171,10 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                                     }
                                     *(s8 *)(slot_offset + record->shortlist_slots + 36) = *(s8 *)(slot_offset + record->shortlist_slots + 36) & 254;
                                     bid_for_slot_target((ShortlistSlot *)(slot_offset + record->shortlist_slots), club, 0);
-                                    s32 rows_after_bid = record->shortlist_slots;
-                                    s32 bid_target_index = *(s32 *)(slot_offset + rows_after_bid + 15);
-                                    ShortlistSlot *bid_slot_address = (ShortlistSlot *)(slot_offset + rows_after_bid);
-                                    if (bid_target_index > -1 && ((Bits0_1 *)((s32)bid_slot_address + 36))->field == 0) {
+                                    ShortlistSlot *rows_after_bid = (ShortlistSlot *)record->shortlist_slots;
+                                    s32 bid_target_index = *(s32 *)(slot_offset + (s32)rows_after_bid + 15);
+                                    ShortlistSlot *bid_slot_address = (ShortlistSlot *)(slot_offset + (s32)rows_after_bid);
+                                    if (bid_target_index > -1 && ((Bits0_1 *)&bid_slot_address->squad_status_flags)->field == 0) {
                                         left = remaining + (s32)((double)persons[bid_target_index].value * -1.3);
                                         remaining = left;
                                     }
@@ -1191,9 +1191,9 @@ void ShortlistManager::allot_transfer_budget(Club *club)
                     while (1) {
                         if (remaining > 0) {
                             s32 candidate_row_offset = slot_index * 37;
-                            s32 candidate_rows = record->shortlist_slots;
-                            ShortlistSlot *candidate_slot_address = (ShortlistSlot *)(candidate_rows + candidate_row_offset);
-                            if (*(s8 *)(candidate_rows + candidate_row_offset) == 11) {
+                            ShortlistSlot *candidate_rows = (ShortlistSlot *)record->shortlist_slots;
+                            ShortlistSlot *candidate_slot_address = (ShortlistSlot *)((s32)candidate_rows + candidate_row_offset);
+                            if (*(s8 *)((s32)candidate_rows + candidate_row_offset) == 11) {
                                 s32 candidate_index = candidate_slot_address->target_person_id;
                                 if (candidate_index > -1 && candidate_slot_address->offer_id == -1) {
                                     person_base = persons;
@@ -5216,7 +5216,7 @@ void T::collect_person_interest(Person *person, LinkedList *out, s32 include_ful
     Club *club;
     s32 offer;
     s32 j;
-    s32 slots;
+    ShortlistSlot *slots;
     s32 record;
     s16 i;
     Person *person_2;
@@ -5261,17 +5261,17 @@ void T::collect_person_interest(Person *person, LinkedList *out, s32 include_ful
             if (*match == person->id) {
                 while (1) {
                     club_id = match[1];
-                    slots = ((ShortlistManager *)this)->club_budgets[club_id].shortlist_slots;
+                    slots = (ShortlistSlot *)((ShortlistManager *)this)->club_budgets[club_id].shortlist_slots;
                     record = (s32)&((ShortlistManager *)this)->club_budgets[club_id];
                     j = 0;
                     while (j < 40) {
-                        if (*(s32 *)(slots + 15 + j * 37) == person->id) {
-                            offer = *(s32 *)(slots + j * 37 + 7);
+                        if (slots[j].target_person_id == person->id) {
+                            offer = slots[j].budget;
                             goto go_on;
                         }
                         j++;
                     }
-                    offer = *(s32 *)(slots + 7);
+                    offer = slots->budget;
                 go_on:;
                     if ((include_full != 0 || *(u8 *)(record + 8) < 100) && offer > person->value) {
                         club = person->club;
@@ -5545,7 +5545,7 @@ u32 ShortlistManager::offer_loan_for_player(Person *person, Club *club)
                                         } else {
                                             wage_share = reputation_gap > -1500 ? 50 : 0;
                                         }
-                                        offer = all_transfers->make_offer_for_player(person, target_club, (Date *)&date, wage_share, 1, 1);
+                                        offer = all_transfers->make_offer_for_player(person, target_club, &date, wage_share, 1, 1);
                                         return offer;
                                     }
                                 }
@@ -5793,7 +5793,7 @@ u32 ShortlistManager::try_club_interest(Person *person, Club *club, s16 position
             }
         }
         club_shortlist = (s32)&this->club_budgets[club->id];
-        contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        contract = contract_manager_2->find_contract(person);
         if (contract != 0) {
             contract_club = &clubs[(s32)contract->club_index];
         } else {
@@ -6103,7 +6103,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
     Club *person_current_club;
     char *interest_list;
     current_club = club_of(person);
-    shortlist_address = (ClubShortlist *)((s32)&this->club_budgets[club->id]);
+    shortlist_address = (ClubShortlist *)&this->club_budgets[club->id];
     positions = get_player_position_mask(person->player);
     if ((s8)(positions & 2) != 0) {
         positions = positions | 4;
@@ -6120,7 +6120,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
     if ((s16)(positions & 2048) != 0) {
         positions = positions | 1024;
     }
-    if (shortlist_address->is_filled == 1 && *(u8 *)((s32)shortlist_address + 8) < 100) {
+    if (shortlist_address->is_filled == 1 && (u8)shortlist_address->field_8 < 100) {
         interest_list = this->interest_entries;
         if (interest_list != 0) {
             frame.values[0] = person->id;
@@ -6135,7 +6135,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
         }
         person_current_club = club_of(person);
         if (can_join_nation_club(person, person_current_club, club) != 0 && all_transfers->can_person_be_approached(person, club, 0, 1) != 0) {
-            slot = (ShortlistSlot *)(s32)shortlist_address->slots;
+            slot = (ShortlistSlot *)shortlist_address->slots;
             i = 0;
             while (i < 40) {
                 if (((Bits0_1 *)&slot->squad_status_flags)->field == 0 && slot->job_kind == 11 && slot->offer_id == -1 && (s16)(slot->position_mask & positions) == slot->position_mask) {
@@ -6185,7 +6185,7 @@ u32 ShortlistManager::try_match_open_slot(Person *person, Club *club, s32 asking
                             held_offer = (Club *)calculate_transfer_offer(club, held_person, slot, (u32)&frame.held_bid_amount, budget, 1);
                             contracts = contract_manager_2;
                             frame.values[0] = (s32)held_offer;
-                            contract = (StaffContracts *)contracts->find_contract(held_person);
+                            contract = contracts->find_contract(held_person);
                             found_contract = (PersonContract *)contract;
                             if (contract != 0) {
                                 held_club = &clubs[(s32)contract->club_index];
@@ -8492,7 +8492,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
         number_20 = (1.4 - ambition_12 * 0.025) - (double)mood * 0.025;
         number_22 = ambition_12 * 0.02 + 0.8;
         number_23 = ambition_12 * 0.05 + 0.5;
-        contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
             current_club = &clubs[(s32)contract->club_index];
@@ -8514,7 +8514,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             flags = 0;
         }
         if (club != 0) {
-            if ((s32)club == (s32)current_club) {
+            if (club == current_club) {
                 if (club_contract != 0) {
                     days_since = ((DbFiles *)&club_contract->expiry_date)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word);
                     player_reputation = person->player->current_reputation;
@@ -8543,7 +8543,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
                 goto go_on_2;
             }
         }
-        if ((s32)club == (s32)current_club) {
+        if (club == current_club) {
             if (club_contract != 0 && flags != 0 && flags != 2) {
                 return 0.0;
             }
@@ -8586,7 +8586,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
         }
         if (check_status != 0) {
             player_4 = person->player;
-            if (player_4 != 0 && player_4->world_reputation < 0x128e && club != 0 && current_club != 0 && (s32)club != (s32)current_club && (s8)(flags & 16) != 0) {
+            if (player_4 != 0 && player_4->world_reputation < 0x128e && club != 0 && current_club != 0 && club != current_club && (s8)(flags & 16) != 0) {
                 reputation_9 = club->reputation;
                 if (!(reputation_9 > current_club->reputation) || !(club->nation == current_club->nation || reputation_9 > 0x1676)) {
                     if (reputation_9 > 2750) {
@@ -8657,10 +8657,10 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             }
             rating = rating * 3.0;
         }
-        if (age > 34 && (s32)current_club != (s32)club && club->nation != person->nation) {
+        if (age > 34 && current_club != club && club->nation != person->nation) {
             rating = rating * 0.75;
         }
-        if (current_club != 0 && (s32)current_club != (s32)club) {
+        if (current_club != 0 && current_club != club) {
             glasgow_celtic = GLASGOW_CELTIC;
             glasgow_rangers = GLASGOW_RANGERS;
             club_id = club->id;
@@ -8690,7 +8690,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
                         reasons->id = reasons->id | 2;
                     }
                 } else {
-                    if ((s32)club == (s32)current_club->rivals[0] || (s32)club == (s32)current_club->rivals[1] || (s32)club == (s32)current_club->rivals[2]) {
+                    if (club == current_club->rivals[0] || club == current_club->rivals[1] || club == current_club->rivals[2]) {
                         if (club_nation_id == ITALY) {
                             mood = person->loyalty;
                             number_6 = 1.0 - (double)mood * 0.02;
@@ -8766,7 +8766,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             }
         }
         if (club_contract == 0) {
-            if ((s32)club == (s32)current_club) {
+            if (club == current_club) {
                 player_happiness_level = squad_status;
                 happiness = 0;
                 player_happiness_level_4 = (u8)player_happiness_level;
@@ -8777,7 +8777,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             }
         } else {
             mood = club_contract->mood;
-            if ((s32)club == (s32)current_club) {
+            if (club == current_club) {
                 rating = ((double)mood * 0.0025 + 1.0) * rating;
                 if (club->manager != 0 && date_later((u32)&((T *)&game_date)->subtract_days_from_date(150), (s32)&club->manager->joined_club) != 0) {
                     player_happiness_level = contract_manager_2->get_player_happiness_level(person, club_contract);
@@ -8836,7 +8836,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
         player_happiness_level_8 = player_happiness_level_4;
         player_happiness_level_3 = player_happiness_level_4;
         player_happiness_level_2 = player_happiness_level_4;
-        if ((s32)club != (s32)current_club) {
+        if (club != current_club) {
             if (is_managed_by_human(club, 0, 1, 0, 0) != 0) {
                 number_11 = (double)club->manager->loyalty * 0.025 + 0.5;
                 rating = number_11 * rating;
@@ -9861,7 +9861,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             nation_4 = current_club->nation;
             player_happiness_level_2 = player_happiness_level_3;
             if (nation_4 != 0) {
-                if ((s32)club != (s32)current_club) {
+                if (club != current_club) {
                     number_52 = (double)(current_club_pull + 0x1388) * ((double)(current_club_pull + 0x1388) * 6.666666666666667e-05);
                     language_level_2 = (double)((T *)player_stats)->get_language_level((s32)person, (s32)current_club, nation_4->first_language, 1);
                     number_50 = language_level_2 * 0.1;
@@ -9885,10 +9885,10 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             current_club_pull = (s32)((double)(s16)((person->player->world_reputation + person->player->current_reputation + person->player->home_reputation) / 3) * 1.5 - 5000.0);
             competition_3 = 0;
         }
-        if ((s32)club != (s32)current_club) {
+        if (club != current_club) {
             competition_5 = club->division;
             if (competition_5 != 0 && competition_5->id != A_LOWER_DIVISION) {
-                if ((s32)person->club == (s32)club) {
+                if (person->club == club) {
                     player = person->player;
                     if (player != 0) {
                         morale = player->morale;
@@ -10109,7 +10109,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
             }
         }
         go_on_43:;
-        if (current_club != 0 && (s32)current_club != (s32)club) {
+        if (current_club != 0 && current_club != club) {
             potential_ability_2 = person->player->potential_ability;
             if (potential_ability_2 > 130 && potential_ability_2 > current_club->reputation / 60 && age < 26 && get_club_season_dates(current_club, (ClubRecords2 *)&date, (ClubRecords2 *)&o_frame_4c) != 0 && (s8)happiness > 0 && club_contract != 0 && date_earlier((u32)&o_frame_4c, (s32)&club_contract->expiry_date) != 0 && club_contract->complaint_flags == 0 && club_contract->wants_to_leave_confirmed == 0 && (is_managed_by_human(club, 1, 1, 0, 0) == 0 || person->pressure > 15) && ((DbFiles *)&o_frame_4c)->get_days_since((Club *)*(s32 *)&game_date, game_date_second_word) < 150) {
                 if (reasons != 0) {
@@ -10180,7 +10180,7 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
                         if (current_wage < 10.0) {
                             current_wage = 10.0;
                         }
-                        if ((s32)current_club == (s32)club) {
+                        if (current_club == club) {
                             wage_ratio = current_wage / demand;
                         } else {
                             wage_ratio = demand / current_wage;
@@ -10211,17 +10211,17 @@ double T::rate_player_interest(Person *person, Club *club, s32 is_signing, s8 ch
 Person *ShortlistManager::find_shortlist_slot(Club *club, Person *person, s32 staff_slot, s32 check_reserve)
 {
     s8 i;
-    s32 slots;
+    ShortlistSlot *slots;
     s32 slot;
     s32 person_id;
-    slots = this->club_budgets[club->id].shortlist_slots;
+    slots = (ShortlistSlot *)this->club_budgets[club->id].shortlist_slots;
     i = 0;
     person_id = person->id;
     while (i < 40) {
-        slot = i * 37 + slots;
+        slot = (s32)&slots[i];
         if (*(s32 *)(slot + 15) == person_id || check_reserve != 0 && *(s32 *)(slot + 19) == person_id) {
             if (staff_slot != 0 && *(s8 *)slot != 11 || staff_slot == 0 && *(s8 *)slot == 11) {
-                return (Person *)(slots + i * 37);
+                return (Person *)&slots[i];
             }
         }
         i++;

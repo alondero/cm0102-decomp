@@ -365,12 +365,12 @@ s8 AwardShortlist2::announce_shortlist(Date *date, s32 nation_slot, s32 award_sl
                             if (national_job_nation == 0) {
                                 continue;
                             }
-                            job_club_nation = (Nation *)(*(s32 *)(national_job_nation + 83));
+                            job_club_nation = (Nation *)*(s32 *)(national_job_nation + 83);
                             result = manager_12;
                             if (job_club_nation == 0) {
                                 continue;
                             }
-                            job_continent = (Continent *)((s32)job_club_nation->continent);
+                            job_continent = job_club_nation->continent;
                             result = manager_11;
                             if (job_continent == 0) {
                                 continue;

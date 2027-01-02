@@ -679,7 +679,7 @@ void draw_team_of_the_year(s32 top, s32 bottom)
     s16 table;
     s16 name_colour;
     Person *pick_person;
-    s32 pick_person_index;
+    FileLlist *pick_person_index;
     s16 number_colour;
     s8 pick_number;
     s32 row_count;
@@ -795,10 +795,10 @@ void draw_team_of_the_year(s32 top, s32 bottom)
                     number_colour = *(s32 *)&team_of_year_substitute_colour;
                 }
                 ((SearchEditSession *)&screens)->add_label(table, 0, row, 48, number_colour, 12, 1, light_grey_colour, text_buffer);
-                pick_person_index = (s32)pick_entry->person_history_file;
-                if (pick_person_index > -1) {
+                pick_person_index = pick_entry->person_history_file;
+                if ((s32)pick_person_index > -1) {
                     pick_club_index = (s32)pick_entry->club_history_offsets;
-                    *(s32 *)frame.text = (s32)&persons[pick_person_index];
+                    *(s32 *)frame.text = (s32)&persons[(s32)pick_person_index];
                     if (pick_club_index > -1) {
                         pick_club = &clubs[pick_club_index];
                         if (pick_club != 0 && is_managed_by_human(pick_club, 0, 1, 0, 0) != 0) {

@@ -252,10 +252,10 @@ s32 run_squad_change_click(s32 widget)
             }
         }
         if (is_adding != 0) {
-            competition_manager->add_to_squad((Nation *)(*(s32 *)(team + 83)), squad_type, person);
+            competition_manager->add_to_squad((Nation *)*(s32 *)(team + 83), squad_type, person);
         }
         if ((s8)needs_replacement != 0) {
-            competition_manager->call_up_replacement((Nation *)(*(s32 *)(team + 83)), old_type, position_group, person);
+            competition_manager->call_up_replacement((Nation *)*(s32 *)(team + 83), old_type, position_group, person);
         }
         return -9;
     }

@@ -1222,7 +1222,7 @@ void place_point_between(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, u3
     units_ptr = (s32)&hinter->units_per_em;
     if (is_x != 0) {
         coords = hinter->font_unit_x;
-        hinted = (Person *)(Club *)outline->hinted_x_coords;
+        hinted = (Person *)outline->hinted_x_coords;
         scale = hinter->x_pixels_per_em * 64;
     } else {
         coords = hinter->font_unit_y;
@@ -1258,7 +1258,7 @@ void place_point_between(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, u3
 void balance_stem_spacing(AutoHinter *hinter, GlyphOutline *outline, s32 first, s32 second, s32 third, s32 fourth)
 {
     s32 end;
-    s32 hinted;
+    Person *hinted;
     s32 first_width;
     YearRatings *scaled;
     s32 first_hinted_width;
@@ -1267,7 +1267,7 @@ void balance_stem_spacing(AutoHinter *hinter, GlyphOutline *outline, s32 first, 
     s32 second_width;
     s32 hinted_total;
     scaled = hinter->scaled_x;
-    hinted = outline->hinted_x_coords;
+    hinted = (Person *)outline->hinted_x_coords;
     start = ((s32 *)hinted)[first];
     first_width = ((s32 *)scaled)[second] - ((s32 *)scaled)[first];
     end = ((s32 *)hinted)[fourth] + 32 & 0xffffffc0u;
@@ -1318,7 +1318,7 @@ void snap_point(AutoHinter *hinter, GlyphOutline *outline, s16 is_x, s16 width_i
     s32 bound;
     s32 error;
     if (is_x != 0) {
-        hinted = (Person *)(Club *)outline->hinted_x_coords;
+        hinted = (Person *)outline->hinted_x_coords;
         scaled = hinter->scaled_x;
     } else {
         hinted = (Person *)outline->hinted_y_coords;
@@ -1376,7 +1376,7 @@ u32 keep_point_above(AutoHinter *value, GlyphOutline *outline, s16 is_x, s16 flo
 {
     Person *coords;
     if (is_x != 0) {
-        coords = (Person *)(Club *)outline->hinted_x_coords;
+        coords = (Person *)outline->hinted_x_coords;
     } else {
         coords = (Person *)outline->hinted_y_coords;
     }
@@ -1393,7 +1393,7 @@ u32 keep_point_below(AutoHinter *value, GlyphOutline *outline, s16 is_x, s16 cei
 {
     Person *coords;
     if (is_x != 0) {
-        coords = (Person *)(Club *)outline->hinted_x_coords;
+        coords = (Person *)outline->hinted_x_coords;
     } else {
         coords = (Person *)outline->hinted_y_coords;
     }
@@ -1410,7 +1410,7 @@ u32 shift_points_down(AutoHinter *value, GlyphOutline *outline, s16 is_x, s16 li
 {
     Person *coords;
     if (is_x != 0) {
-        coords = (Person *)(Club *)outline->hinted_x_coords;
+        coords = (Person *)outline->hinted_x_coords;
     } else {
         coords = (Person *)outline->hinted_y_coords;
     }
@@ -1428,7 +1428,7 @@ u32 shift_points_down(AutoHinter *value, GlyphOutline *outline, s16 is_x, s16 li
 u32 set_stem_width_x(AutoHinter *hinter, GlyphOutline *outline, s16 width_index, u32 value, s16 force_visible, u32 value_2, u32 value_3, u32 value_4, s32 first_point, s32 second_point)
 {
     s32 start;
-    s32 coords;
+    Person *coords;
     s32 width;
     s32 standard;
     s32 sign;
@@ -1465,7 +1465,7 @@ u32 set_stem_width_x(AutoHinter *hinter, GlyphOutline *outline, s16 width_index,
             width = 64;
         }
     }
-    coords = outline->hinted_x_coords;
+    coords = (Person *)outline->hinted_x_coords;
     start = ((s32 *)coords)[first_point];
     ((s32 *)coords)[second_point] = (s16)sign * width + start;
     return start;
@@ -1591,10 +1591,10 @@ u32 interpolate_point_alt(u32 unused, GlyphOutline *object, u32 first, u32 dest,
     s32 to_original = ((s16 *)xs)[last];
     s32 xd = ((s16 *)xs)[dest];
     s32 dx = to_original - from_original;
-    u32 dy = ((u32 *)(Person *)object->hinted_y_coords)[last] - ((u32 *)(Person *)object->hinted_y_coords)[first];
+    u32 dy = ((u32 *)object->hinted_y_coords)[last] - ((u32 *)object->hinted_y_coords)[first];
     u32 numerator = (u32)(xd - from_original) * dy + (u32)(dx >> 1);
-    u32 result = (u32)((s32)numerator / dx) + ((u32 *)(Person *)object->hinted_y_coords)[first];
-    ((u32 *)(Person *)object->hinted_y_coords)[dest] = result;
+    u32 result = (u32)((s32)numerator / dx) + ((u32 *)object->hinted_y_coords)[first];
+    ((u32 *)object->hinted_y_coords)[dest] = result;
     return result;
 }
 
@@ -1610,7 +1610,7 @@ void interpolate_untouched_points(AutoHinter *hinter, GlyphOutline *outline)
     s32 point;
     s32 k;
     s32 start_hinted;
-    s32 hinted;
+    Person *hinted;
     s32 ratio;
     s32 start_scaled;
     YearRatings *scaled;
@@ -1651,7 +1651,7 @@ void interpolate_untouched_points(AutoHinter *hinter, GlyphOutline *outline)
                         } while ((s8)(*(s8 *)(flag_offset + flags) & 16) == 0);
                     }
                     scaled = hinter->scaled_x;
-                    hinted = outline->hinted_x_coords;
+                    hinted = (Person *)outline->hinted_x_coords;
                     start_scaled = ((s32 *)scaled)[point];
                     start_hinted = ((s32 *)hinted)[point];
                     scaled_span = start_scaled - ((s32 *)scaled)[next];
@@ -1705,7 +1705,7 @@ void interpolate_untouched_points_zipdir(AutoHinter *hinter, GlyphOutline *outli
     s32 point;
     s32 k;
     s32 start_hinted;
-    s32 hinted;
+    Person *hinted;
     s32 ratio;
     s32 start_scaled;
     YearRatings *scaled;
@@ -1746,7 +1746,7 @@ void interpolate_untouched_points_zipdir(AutoHinter *hinter, GlyphOutline *outli
                         } while ((s8)(*(s8 *)(flag_offset + flags) & 32) == 0);
                     }
                     scaled = hinter->scaled_y;
-                    hinted = outline->hinted_y_coords;
+                    hinted = (Person *)outline->hinted_y_coords;
                     start_scaled = ((s32 *)scaled)[point];
                     start_hinted = ((s32 *)hinted)[point];
                     scaled_span = start_scaled - ((s32 *)scaled)[next];
@@ -3448,7 +3448,7 @@ u32 delete_hinter(AutoHinter *hinter)
             return -1;
         }
         owner = hinter->memory_pool;
-        check_guarded_memory(owner, (char *)(((GlyphHinter *)hinter)->field_3d0));
+        check_guarded_memory(owner, (char *)((GlyphHinter *)hinter)->field_3d0);
         check_guarded_memory(owner, (char *)hinter->scaled_x);
         check_guarded_memory(owner, (char *)hinter->next_points);
         check_guarded_memory(owner, (char *)hinter->point_flags);
@@ -4791,7 +4791,7 @@ u32 set_projection_to_line(BytecodeInterpreter *context)
 // fn_009380c0 exact
 s32 project_vector(BytecodeInterpreter *context, TeamAward *dx, TeamAward *dy)
 {
-    s32 x_part = multiply_by_fraction(dx, *(s16 *)&((StaffRecords *)context)->current_month);
+    s32 x_part = multiply_by_fraction(dx, context->projection_vector_x);
     return multiply_by_fraction(dy, context->projection_vector_y) + x_part;
 }
 
@@ -5000,7 +5000,7 @@ s32 move_point_to_intersection(BytecodeInterpreter *context)
     s32 other_dy = ((s32 *)b_y)[b_end] - other_y;
     s32 point = new_stack->id;
     context->stack_pointer = (HintStackSlot *)new_stack;
-    *(s8 *)(*(s32 *)&((Club *)context->zone_pointer_two)->name[36] + point) = *(s8 *)(*(s32 *)&((Club *)context->zone_pointer_two)->name[36] + point) | 3;
+    *(s8 *)(context->zone_pointer_two->touch_flags + point) = *(s8 *)(context->zone_pointer_two->touch_flags + point) | 3;
     target_zone = (s32 *)context->zone_pointer_two;
     s32 target_x = *target_zone;
     s32 target_y = target_zone[1];
@@ -7478,7 +7478,7 @@ void untouch_point(BytecodeInterpreter *context)
     s32 stack_top = (s32)context->stack_pointer;
     context->stack_pointer = (HintStackSlot *)(stack_top - 4);
     s32 point = *(s32 *)(stack_top - 4);
-    s32 flags = *(s32 *)(context->zone_pointer_zero + 40);
+    s32 flags = ((GlyphZone *)context->zone_pointer_zero)->touch_flags;
     if (context->freedom_vector_x != 0) {
         *(s8 *)(point + flags) = *(s8 *)(point + flags) & 254;
     }
@@ -8834,7 +8834,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
             stem_slot = sorted_links;
             do {
                 hint_table = hinter->stem_links;
-                stem_link = (StemLink *)((s32)&hint_table[stem_index]);
+                stem_link = &hint_table[stem_index];
                 if (hint_table[stem_index].link_kind == 3 && stem_link->field_1 == (s8)direction) {
                     stem_slot->id = (s32)stem_record;
                     stem_start_point = hinter->stem_links[stem_index].first_point;
@@ -9013,7 +9013,7 @@ s32 apply_glyph_hints(GlyphOutline *outline, AutoHinter *hinter)
                     linked_rank = -1;
                 }
                 ranked_link[4] = linked_rank;
-                zone_link = (GlyphStemLink *)(zone_slot->id);
+                zone_link = (GlyphStemLink *)zone_slot->id;
                 if ((s8)(zone_link->flags & 4) != 0) {
                     if (skip_blue_zones != 0) {
                         *(s16 *)(zone_slot->id + 4) = 0x270f;
@@ -9696,10 +9696,10 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
 {
     if ((*out_error = _setjmp((s32 *)&((GlyphScaler *)scaler)->memory_pool->field_10)) == 0) {
         if (matrix == 0) {
-            raise_font_error((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), 0x2711);
+            raise_font_error((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, 0x2711);
         }
         if (x_resolution <= 0 || y_resolution <= 0) {
-            raise_font_error((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), 0x2712);
+            raise_font_error((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, 0x2712);
         }
         s32 units = here::get_units_per_em((s32)((GlyphScaler *)scaler)->font);
         ((GlyphScaler *)scaler)->units_per_em = units;
@@ -9738,7 +9738,7 @@ extern "C" void set_scaler_size(s32 scaler, s32 prepare_now, s32 x_resolution, s
         prepare_scale_ratio(across, units, scaler + 0xfe);
         prepare_scale_ratio(down, units, scaler + 0x110);
         if (((GlyphScaler *)scaler)->blank_glyph_cache == 0) {
-            s32 glyphs = get_last_glyph_index((FontFace *)(((GlyphScaler *)scaler)->font));
+            s32 glyphs = get_last_glyph_index(((GlyphScaler *)scaler)->font);
             GlyphHinter *memory = ((GlyphScaler *)scaler)->memory_pool;
             s32 *hints = (s32 *)allocate_guarded_memory((MemoryPool *)memory, 0x18);
             hints[0] = (s32)memory;
@@ -10012,7 +10012,7 @@ extern "C" void render_glyph(s32 scaler, s32 code, s32 origin_x, s32 origin_y, s
 {
     if ((*out_error = _setjmp((s32 *)&((GlyphHinter *)*(s32 *)(scaler + 4))->field_10)) == 0) {
         if (((GlyphHinter *)*(s32 *)(scaler + 4))->field_9c != 0xaa005501) {
-            raise_font_error((MemoryPool *)(*(s32 *)(scaler + 4)), 0x2723);
+            raise_font_error((MemoryPool *)*(s32 *)(scaler + 4), 0x2723);
         }
         *(s32 *)(scaler + 0xe2) = 0;
         build_glyph_bitmap((GlyphScaler *)scaler, code, 0, origin_x, origin_y, sharpness, grey_mode);
@@ -10164,7 +10164,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
     glyph_flags = flags;
     wants_strike = flags & 128;
     if (wants_strike != 0) {
-        strikes = (s16 *)(Club *)scaler->font->head_table;
+        strikes = (s16 *)scaler->font->head_table;
         if (strikes != 0) {
             strike_kind = strikes[28];
             if (strike_kind != 2000 && strike_kind != 2001) {
@@ -10348,7 +10348,7 @@ void build_glyph_bitmap(GlyphScaler *scaler, s32 code, s32 depth, s32 origin_x, 
         point_count = glyph->point_count;
         if ((all_flags & 512) == 0) {
             ((s16 *)glyph->x_units)[point_count] = 0;
-            ((s16 *)glyph->x_units)[glyph->point_count + 1] = ((s16 *)glyph->x_units)[*(s16 *)(scaler->glyph + 54)] + *(s16 *)&frame.advance_width;
+            ((s16 *)glyph->x_units)[glyph->point_count + 1] = ((s16 *)glyph->x_units)[((Glyph *)scaler->glyph)->point_count] + *(s16 *)&frame.advance_width;
             ((s32 *)glyph->x_points)[glyph->point_count + 1] = (((s16 *)glyph->x_units)[glyph->point_count + 1] * scaler->x_pixels_per_em * 64 + (scaler->units_per_em >> 1)) / scaler->units_per_em;
             if ((s8)(glyph_flags & 129) != 0) {
                 ((s32 *)glyph->x_points)[glyph->point_count + 1] += 32;
@@ -10779,20 +10779,20 @@ extern "C" void destroy_scaler(s32 scaler, s32 *out_error)
 {
     if ((*out_error = _setjmp((s32 *)&((GlyphScaler *)scaler)->memory_pool->field_10)) == 0) {
         if (*(u32 *)scaler != 0x5a1234a5 || *(u32 *)(scaler + 0x5e9) != 0xa5fedc5a) {
-            raise_font_error((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), 0x2717);
+            raise_font_error((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, 0x2717);
         }
         release_resources((GlyphScaler *)scaler, 2);
-        check_guarded_memory((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), (char *)(((GlyphScaler *)scaler)->font->blue_zone_cache));
+        check_guarded_memory((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, (char *)((GlyphScaler *)scaler)->font->blue_zone_cache);
         ((GlyphScaler *)scaler)->font->blue_zone_cache = 0;
-        check_guarded_memory((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), (char *)(*(s32 *)(scaler + 0x20)));
-        check_guarded_memory((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), (char *)(*(s32 *)(scaler + 0x24)));
+        check_guarded_memory((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, (char *)*(s32 *)(scaler + 0x20));
+        check_guarded_memory((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, (char *)*(s32 *)(scaler + 0x24));
         s32 *hints = (s32 *)((GlyphScaler *)scaler)->blank_glyph_cache;
         if (hints != 0) {
             check_guarded_memory((MemoryPool *)hints[0], (char *)hints[4]);
             check_guarded_memory((MemoryPool *)hints[0], (char *)hints);
         }
-        release_cached_blocks((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool));
-        check_guarded_memory((MemoryPool *)(((GlyphScaler *)scaler)->memory_pool), (char *)scaler);
+        release_cached_blocks((MemoryPool *)((GlyphScaler *)scaler)->memory_pool);
+        check_guarded_memory((MemoryPool *)((GlyphScaler *)scaler)->memory_pool, (char *)scaler);
     } else {
         here::free_pool_memory((s32)((GlyphScaler *)scaler)->memory_pool);
     }
@@ -12141,7 +12141,7 @@ void destroy_rasterizer(GlyphRasterizer *raster, u32 value)
         s32 i = 1;
         if (raster->edge_pool_index >= 1) {
             do {
-                check_guarded_memory(raster->memory_context, (char *)(((s32 *)raster->edge_pools)[i]));
+                check_guarded_memory(raster->memory_context, (char *)((s32 *)raster->edge_pools)[i]);
                 i++;
             } while (i <= raster->edge_pool_index);
         }
@@ -12181,10 +12181,10 @@ u32 read_dword(FontStream *stream)
 s16 read_word(FontStream *self)
 {
     u8 *address;
-    u32 offset = *(u32 *)((Club *)self)->name;
+    u32 offset = self->position;
     u32 base = self->base_address;
     address = (u8 *)(base + offset);
-    *(u32 *)((Club *)self)->name = offset + 2u;
+    self->position = offset + 2u;
     u32 high = *address;
     u32 low = address[1];
     return high << 8 | low;
@@ -12205,8 +12205,8 @@ void copy_stream_bytes(FontStream *stream, s32 out, s32 count)
 // fn_00941620 exact
 u32 get_stream_length(FontStream *address)
 {
-    u32 first = *(u32 *)&((Club *)address)->name[4];
-    u32 second = *(u32 *)&((Club *)address)->name[8];
+    u32 first = address->field_8;
+    u32 second = address->field_c;
     return first - second;
 }
 
@@ -12270,16 +12270,16 @@ extern "C" s32 create_file_stream(s32 memory, s32 file, s32 length, s32 *out_err
 // fn_00941730 exact
 u32 rewind_stream(FontStream *address)
 {
-    u32 saved_position = *(u32 *)&((Club *)address)->name[8];
-    *(u32 *)((Club *)address)->name = saved_position;
+    u32 saved_position = address->field_c;
+    address->position = saved_position;
     return (u32)address;
 }
 
 // fn_00941740 exact
 u32 seek_stream(FontStream *address, s32 offset)
 {
-    u32 base = *(u32 *)&((Club *)address)->name[8];
-    *(u32 *)((Club *)address)->name = base + offset;
+    u32 base = address->field_c;
+    address->position = base + offset;
     return (u32)address;
 }
 
@@ -13711,13 +13711,13 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
     Finance **collection;
     collection = (Finance **)font->field_8;
     if (collection != 0) {
-        check_guarded_memory((MemoryPool *)(*collection), (char *)collection[3]);
-        check_guarded_memory((MemoryPool *)(*collection), (char *)collection);
+        check_guarded_memory((MemoryPool *)*collection, (char *)collection[3]);
+        check_guarded_memory((MemoryPool *)*collection, (char *)collection);
     }
     directory = (FontTableDirectory *)font->table_directory;
     if (directory != 0) {
         for (i_2 = 0; i_2 < directory->table_count; i_2++) {
-            check_guarded_memory((MemoryPool *)(((GlyphHinter *)((s32 *)directory->table_entries)[i_2])->memory_pool), (char *)(((s32 *)directory->table_entries)[i_2]));
+            check_guarded_memory((MemoryPool *)((GlyphHinter *)((s32 *)directory->table_entries)[i_2])->memory_pool, (char *)((s32 *)directory->table_entries)[i_2]);
         }
         check_guarded_memory(directory->memory_pool, (char *)directory->table_entries);
         check_guarded_memory(directory->memory_pool, (char *)directory);
@@ -13739,16 +13739,16 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
     horizontal_metrics = (Finance **)font->horizontal_metrics;
     font->vertical_header = 0;
     if (horizontal_metrics != 0) {
-        check_guarded_memory((MemoryPool *)(*horizontal_metrics), (char *)horizontal_metrics[3]);
-        check_guarded_memory((MemoryPool *)(*horizontal_metrics), (char *)horizontal_metrics[4]);
-        check_guarded_memory((MemoryPool *)(*horizontal_metrics), (char *)horizontal_metrics);
+        check_guarded_memory((MemoryPool *)*horizontal_metrics, (char *)horizontal_metrics[3]);
+        check_guarded_memory((MemoryPool *)*horizontal_metrics, (char *)horizontal_metrics[4]);
+        check_guarded_memory((MemoryPool *)*horizontal_metrics, (char *)horizontal_metrics);
     }
     vertical_metrics = (Finance **)font->vertical_metrics;
     font->horizontal_metrics = 0;
     if (vertical_metrics != 0) {
-        check_guarded_memory((MemoryPool *)(*vertical_metrics), (char *)vertical_metrics[3]);
-        check_guarded_memory((MemoryPool *)(*vertical_metrics), (char *)vertical_metrics[4]);
-        check_guarded_memory((MemoryPool *)(*vertical_metrics), (char *)vertical_metrics);
+        check_guarded_memory((MemoryPool *)*vertical_metrics, (char *)vertical_metrics[3]);
+        check_guarded_memory((MemoryPool *)*vertical_metrics, (char *)vertical_metrics[4]);
+        check_guarded_memory((MemoryPool *)*vertical_metrics, (char *)vertical_metrics);
     }
     horizontal_header = (Club *)font->max_profile_table;
     font->vertical_metrics = 0;
@@ -13757,8 +13757,8 @@ void load_font_tables(FontFace *font, FontStream *stream, s32 font_number)
     }
     locations = (Finance **)font->glyph_locations;
     if (locations != 0) {
-        check_guarded_memory((MemoryPool *)(*locations), (char *)locations[1]);
-        check_guarded_memory((MemoryPool *)(*locations), (char *)locations);
+        check_guarded_memory((MemoryPool *)*locations, (char *)locations[1]);
+        check_guarded_memory((MemoryPool *)*locations, (char *)locations);
     }
     kerning = (ListNode *)font->kerning_table;
     font->glyph_locations = 0;
@@ -14235,7 +14235,7 @@ void destroy_character_map(FontFace *font, u32 value)
         s32 i = 0;
         if (char_map->encoding_count > 0) {
             do {
-                check_guarded_memory((MemoryPool *)char_map->memory_pool, (char *)(((s32 *)char_map->encoding_records)[i]));
+                check_guarded_memory((MemoryPool *)char_map->memory_pool, (char *)((s32 *)char_map->encoding_records)[i]);
                 i++;
             } while (i < char_map->encoding_count);
         }
@@ -14311,7 +14311,7 @@ extern "C" void close_font(s32 font, s32 *out_error)
     table = (s32 *)((FontFace *)font)->character_map;
     if (table != 0) {
         for (i = 0; i < *(s16 *)((s32)table + 6); i++) {
-            check_guarded_memory((MemoryPool *)table[0], (char *)(((s32 *)table[2])[i]));
+            check_guarded_memory((MemoryPool *)table[0], (char *)((s32 *)table[2])[i]);
         }
         check_guarded_memory((MemoryPool *)table[0], (char *)table[2]);
         check_guarded_memory((MemoryPool *)table[0], (char *)table[3]);
@@ -14334,7 +14334,7 @@ extern "C" void close_font(s32 font, s32 *out_error)
         check_guarded_memory((MemoryPool *)kerning->item, (char *)kerning);
     }
     destroy_hinting_context((HintingContext *)((FontFace *)font)->hinting_context);
-    check_guarded_memory((MemoryPool *)(((FontFace *)font)->memory_pool), (char *)font);
+    check_guarded_memory(((FontFace *)font)->memory_pool, (char *)font);
 }
 
 // fn_00944180 exact alone
@@ -14373,7 +14373,7 @@ MemoryPool *create_memory_pool(s32 out_error)
             if (pool->capacity > 0) {
                 do {
                     i++;
-                    ((s32 *)pool->blocks)[i - 1] = 0;
+                    pool->blocks[i - 1] = 0;
                 } while (i < pool->capacity);
             }
         } else {
@@ -14384,7 +14384,7 @@ MemoryPool *create_memory_pool(s32 out_error)
     } else {
         *(s32 *)out_error = 0x2718;
     }
-    cache_slot = (s32 *)&pool->cached_sizes[0];
+    cache_slot = &pool->cached_sizes[0];
     for (remaining = 6; remaining != 0; remaining--) {
         cache_slot[-6] = 0;
         *cache_slot = 0;
@@ -14397,14 +14397,14 @@ MemoryPool *create_memory_pool(s32 out_error)
 // fn_00944250 exact
 u32 allocate_cached_block(MemoryPool *pool, s32 size, s32 slot)
 {
-    if (((s32 *)pool)[slot + 32] != 0) {
-        ((s32 *)pool)[slot + 32] = 0;
-        if (size > ((u32 *)pool)[slot + 26]) {
-            check_guarded_memory(pool, (char *)(((s32 *)pool)[slot + 20]));
-            ((s32 *)pool)[slot + 20] = allocate_guarded_memory(pool, size);
-            ((s32 *)pool)[slot + 26] = size;
+    if (pool->is_cache_free[slot] != 0) {
+        pool->is_cache_free[slot] = 0;
+        if (size > (u32)pool->cached_sizes[slot]) {
+            check_guarded_memory(pool, (char *)pool->cached_blocks[slot]);
+            pool->cached_blocks[slot] = allocate_guarded_memory(pool, size);
+            pool->cached_sizes[slot] = size;
         }
-        return ((s32 *)pool)[slot + 20];
+        return pool->cached_blocks[slot];
     }
     return allocate_guarded_memory(pool, size);
 }
@@ -14417,7 +14417,7 @@ namespace here {
 u32 release_cached_blocks(MemoryPool *self)
 {
     Club *entry;
-    s32 *cursor = (s32 *)&self->cached_blocks[0];
+    s32 *cursor = &self->cached_blocks[0];
     u32 result = 0;
     for (u32 i = 0; i != 6; ++i) {
         entry = (Club *)cursor[0];

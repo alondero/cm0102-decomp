@@ -153,9 +153,9 @@ void open_club_screen(Club *club, s32 reserves, s32 keep_state, s32 alternate_vi
     char saved_page_values[240];
     u8 default_settings[16];
     Person *third_person;
-    s32 squad_person;
+    Person *squad_person;
     s32 *squad_slot;
-    s32 second_person;
+    Person *second_person;
     Person *best_person;
     s8 top_count;
     s32 slots_left;
@@ -263,10 +263,10 @@ void open_club_screen(Club *club, s32 reserves, s32 keep_state, s32 alternate_vi
             third_person = 0;
             best_person = 0;
             for (slots_left = 50; slots_left != 0; slots_left--) {
-                squad_person = *squad_slot;
-                if (squad_person != 0 && (s32)((Person *)squad_person)->player != 0) {
+                squad_person = (Person *)*squad_slot;
+                if (squad_person != 0 && squad_person->player != 0) {
                     national_team = is_national_team(club);
-                    player_field_address = squad_person + 97;
+                    player_field_address = (s32)&squad_person->player;
                     if (national_team != 0) {
                         reputation = *(s16 *)(*(s32 *)player_field_address + 13);
                     } else {
@@ -279,19 +279,19 @@ void open_club_screen(Club *club, s32 reserves, s32 keep_state, s32 alternate_vi
                     previous_best_score = best_score;
                     if (player_score > previous_best_score) {
                         best_score = (u16)player_score;
-                        third_person = (Person *)second_person;
-                        second_person = (s32)best_person;
+                        third_person = second_person;
+                        second_person = best_person;
                         third_score = second_score;
                         second_score = previous_best_score;
-                        best_person = (Person *)squad_person;
+                        best_person = squad_person;
                     } else if (player_score > second_score) {
                         third_score = second_score;
-                        third_person = (Person *)second_person;
+                        third_person = second_person;
                         second_score = player_score;
                         second_person = squad_person;
                     } else if (player_score > third_score) {
                         third_score = player_score;
-                        third_person = (Person *)squad_person;
+                        third_person = squad_person;
                     }
                 }
                 squad_slot++;
@@ -305,7 +305,7 @@ void open_club_screen(Club *club, s32 reserves, s32 keep_state, s32 alternate_vi
             (&screens)->set_page_value(32, -1, 0);
         }
         if (top_count > 1) {
-            (&screens)->set_page_value(33, ((Person *)second_person)->id, 0);
+            (&screens)->set_page_value(33, second_person->id, 0);
         } else {
             (&screens)->set_page_value(33, -1, 0);
         }
@@ -465,11 +465,11 @@ void open_club_screen_for_person(Person *person, s32 reserves, Club *keep_state,
                 best_person = zero_then_second_person;
                 for (slots_left = 50; slots_left != 0; slots_left--) {
                     squad_person = *squad_cursor;
-                    if (squad_person != 0 && (s32)((Person *)squad_person)->player != 0) {
+                    if (squad_person != 0 && ((Person *)squad_person)->player != 0) {
                         if (is_national_team(shown_club) != 0) {
-                            squad_ability = ((Player *)(*(s32 *)(squad_person + 97)))->world_reputation;
+                            squad_ability = ((Player *)*(s32 *)(squad_person + 97))->world_reputation;
                         } else {
-                            squad_ability = ((Player *)(*(s32 *)(squad_person + 97)))->current_reputation;
+                            squad_ability = ((Player *)*(s32 *)(squad_person + 97))->current_reputation;
                         }
                         if (ranked_count < 3) {
                             ranked_count++;
@@ -3487,9 +3487,9 @@ void draw_forthcoming_matches(s32 top, s32 bottom)
                     area = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
                     format_text(text_buffer, against_club_format, club_4->short_name_gender, club_4->short_name_gender, club_4->short_name);
                     ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 30, 0, area);
-                    national_job_nation = (Nation *)((s32)person_4->national_job_nation);
+                    national_job_nation = person_4->national_job_nation;
                     if ((s32)national_job_nation != (s32)club_4) {
-                        format_text(text_buffer, against_club_format, national_job_nation->short_name_gender, national_job_nation->short_name_gender, (s32)national_job_nation + 56);
+                        format_text(text_buffer, against_club_format, national_job_nation->short_name_gender, national_job_nation->short_name_gender, (s32)national_job_nation->short_name);
                         ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 30, (s32)person_4->national_job_nation, area);
                     }
                     goto go_on_2;
@@ -7109,12 +7109,12 @@ s32 on_club_screen_input(s32 row)
                                     slot_2 = ((ClubScreens *)&screens)->get_row_data(row);
                                     row_data_9 = ((ClubScreens *)&screens)->get_row_data(row_short_value_2);
                                     if (slot_2 == row_data_9) {
-                                        if ((s32)human_managers->get_squad_order_entry(slot_2, 0) != 0) {
+                                        if (human_managers->get_squad_order_entry(slot_2, 0) != 0) {
                                             human_managers->clear_squad_order_slot(slot_2, 0);
                                             result = -11;
                                             return result;
                                         }
-                                    } else if ((s32)human_managers->get_squad_order_entry(slot_2, 0) != 0 || (s32)human_managers->get_squad_order_entry(row_data_9, 0) != 0) {
+                                    } else if (human_managers->get_squad_order_entry(slot_2, 0) != 0 || human_managers->get_squad_order_entry(row_data_9, 0) != 0) {
                                         human_managers->swap_squad_order_entries(slot_2, row_data_9, 0);
                                         result = -11;
                                         return result;
@@ -7139,7 +7139,7 @@ s32 on_club_screen_input(s32 row)
                                 if ((s16)row_short_value != -1 && (((ClubScreens *)&screens)->get_row_action(row_short_value) == 2007 || ((ClubScreens *)&screens)->get_row_action(row_short_value) == 36)) {
                                     row_data_6 = ((ClubScreens *)&screens)->get_row_data(row);
                                     row_data_5 = (Person *)((ClubScreens *)&screens)->get_row_data(row_short_value);
-                                    if ((s32)row_data_5 != (s32)human_managers->get_squad_order_entry(row_data_6, 0)) {
+                                    if (row_data_5 != human_managers->get_squad_order_entry(row_data_6, 0)) {
                                         human_managers->remove_from_squad_order(row_data_5, 0);
                                         human_managers->set_squad_order_entry(row_data_6, row_data_5, 0);
                                         result = -11;
@@ -7174,7 +7174,7 @@ s32 on_club_screen_input(s32 row)
                                 row_data_3 = (Person *)((ClubScreens *)&screens)->get_row_data(row);
                                 slot = 0;
                                 while (slot < 50) {
-                                    if ((s32)human_managers->get_squad_order_entry(slot, 0) == 0) {
+                                    if (human_managers->get_squad_order_entry(slot, 0) == 0) {
                                         human_managers->set_squad_order_entry(slot, row_data_3, 0);
                                         result = -11;
                                         return result;
@@ -7326,7 +7326,7 @@ struct T {
 
 u32 T::get_row_value(s16 index_arg)
 {
-    ClubScreens *self = (ClubScreens *)((u32)this);
+    ClubScreens *self = (ClubScreens *)this;
     if ((u16)index_arg != 0xffffu) {
         u32 index = (u32)(s32)index_arg;
         return *(u32 *)((s32)self + index * 396u + 0xba966u);
@@ -8101,7 +8101,7 @@ void draw_club_history()
             s32 history_page = screens.get_page_value(32);
             staff_store = staff_records;
             *(s32 *)&frame.row[4] = history_page;
-            LinkedList *history_list = (LinkedList *)((s32)staff_store->get_club_history(history_club, 0));
+            LinkedList *history_list = staff_store->get_club_history(history_club, 0);
             s32 line_height = here::get_font_height(2);
             s32 available_height = history_bottom - history_top - 25;
             if (history_list != 0) {
@@ -8125,7 +8125,7 @@ void draw_club_history()
                 }
                 s32 first_index = (*(s16 *)&frame.row[4] - 1) * rows_per_page;
                 s32 text_offset = (text_right * 3 - 330) / 23;
-                *(s32 *)((s32)history_list + 10) = (s32)history_list->tail_node;
+                history_list->current_node = history_list->tail_node;
                 if (first_index > 0) {
                     *(s32 *)&frame.row[4] = first_index;
                     do {
@@ -8149,7 +8149,7 @@ void draw_club_history()
                         break;
                     }
                 }
-                ((CompScreens *)(s32)history_list)->delete_all_items();
+                ((CompScreens *)history_list)->delete_all_items();
                 delete_object((s32)history_list);
             }
             if (*(s32 *)frame.row < rows_per_page) {
@@ -8496,13 +8496,13 @@ void draw_competition_history(s32 a1, s32 a2)
             }
             history_count = collect_history_without_clubs(club, national_team, (u32)&frame.part_14);
             table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, a2, 3, (char *)frame.part_4, visible_rows, 0, 1, 0, -1);
-            history_entry = (WinnerHistoryEntry *)(frame.part_14);
+            history_entry = (WinnerHistoryEntry *)frame.part_14;
             history_index = 0;
             if (history_count > 0) {
                 winner_row = 0;
                 do {
                     ((CompUtil *)(u8 *)&o_frame)->clear_comp_text();
-                    competition_slot = (s32)history_entry + 4;
+                    competition_slot = (s32)&history_entry->competition;
                     row_competition = (Club *)*(s32 *)competition_slot;
                     if (v26 != (s32)row_competition) {
                         print_to_text((char *)&text_buffer, (char *)&text_format, row_competition->short_name);
@@ -9702,7 +9702,7 @@ u32 draw_past_meetings()
     *(s8 *)&frame.match_column_widths[5] = 10;
     *(s8 *)&frame.match_column_widths[6] = 3;
     club = (Club *)screens.get_page_value(0);
-    opponent_club = (Club *)(screens.get_page_value(1));
+    opponent_club = (Club *)screens.get_page_value(1);
     period_flags = screens.get_page_value(2);
     head_to_head_cache = (ClubRecords2 *)screens.get_page_value(3);
     reserve_team_flag = (Club *)screens.get_page_value(6);
@@ -9710,7 +9710,7 @@ u32 draw_past_meetings()
     format_team_name(club, (s32)reserve_team_flag, text_buffer, 2000, 3, 1);
     get_club_colours(club, 1, (u32)&frame.title_foreground_colour, (u32)&frame.title_background_colour);
     screens.draw_title_bar(frame.title_background_colour, frame.title_foreground_colour, text_buffer);
-    opponent_name = (s32)opponent_club + 56;
+    opponent_name = (s32)opponent_club->short_name;
     format_text(text_buffer, past_meetings_text_1, opponent_club->short_name_gender, opponent_club->short_name_gender, opponent_name);
     screens.draw_heading(text_buffer, 1);
     draw_menubar(4, 0);
@@ -9802,7 +9802,7 @@ u32 draw_past_meetings()
     date_first_word = (Club *)*(s32 *)&game_date;
     date_second_word = game_date_second_word;
     Date current_date_2 = *&game_date;
-    if (!(current_date_2.year == *(s16 *)((s32)head_to_head_cache + 2) && (s16)(s32)date_first_word == *(s16 *)head_to_head_cache && head_to_head_cache->person_id == club && (s32)head_to_head_cache->record_club == (s32)opponent_club && head_to_head_cache->home_club == reserve_team_flag && (s32)head_to_head_cache->away_club == period_flags)) {
+    if (!(current_date_2.year == *(s16 *)((s32)head_to_head_cache + 2) && (s16)(s32)date_first_word == *(s16 *)head_to_head_cache && head_to_head_cache->person_id == club && head_to_head_cache->record_club == opponent_club && head_to_head_cache->home_club == reserve_team_flag && (s32)head_to_head_cache->away_club == period_flags)) {
         {
             {
                 List list;
@@ -11386,7 +11386,7 @@ struct T {
 
 u32 T::get_row_item_data(s16 index_arg)
 {
-    ClubScreens *self = (ClubScreens *)((u32)this);
+    ClubScreens *self = (ClubScreens *)this;
     if ((u16)index_arg != 0xffffu) {
         u32 index = (u32)(s32)index_arg;
         return *(u32 *)((s32)self + index * 396u + 0xba9a6u);
@@ -12597,7 +12597,7 @@ void draw_squad_registration()
             }
             screens.set_page_value(16, *(s16 *)&o_frame_80, 0);
             if (*(s32 *)(*(u8 (*)[28])(s32)&whole_frame[26] + 16) != 0) {
-                screen_table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 8, (char *)((u32)*(u8 (*)[28])(s32)&whole_frame[26]), (s8)((bottom - top - 16) / here::get_font_height(3)), 0, 2, 0, -1);
+                screen_table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 8, (char *)(u32)*(u8 (*)[28])(s32)&whole_frame[26], (s8)((bottom - top - 16) / here::get_font_height(3)), 0, 2, 0, -1);
             } else {
                 ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 1, 0, 1, 0, 2, 0, -1);
                 area_height = bottom - top - 16;
@@ -12612,9 +12612,9 @@ void draw_squad_registration()
                         *(s8 *)(*(u8 (*)[13])(s32)&whole_frame[1] + 6) = 0;
                     }
                     if (*(s16 *)&o_frame_80 > *(s32 *)&shared_slots[12] - 1) {
-                        table_8 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[1]), 1, 0, 1, 0, -1);
+                        table_8 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[1], 1, 0, 1, 0, -1);
                     } else {
-                        table_8 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[1]), 1, 0, 1, 0, -1);
+                        table_8 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[1], 1, 0, 1, 0, -1);
                     }
                     if (page_value_7 == 1) {
                         format_text(text_buffer, squad_number_format);
@@ -12643,12 +12643,12 @@ void draw_squad_registration()
                     }
                     format_text(text_buffer, value_label);
                     ((SearchEditSession *)&screens)->add_button(table_8, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[1]), (s8)(visible_rows - 1), 0, 1, 0, -1);
+                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[1], (s8)(visible_rows - 1), 0, 1, 0, -1);
                 } else if (selection_tab_bit != 0) {
                     if (*(s16 *)&o_frame_80 > *(s32 *)&shared_slots[12] - 1) {
-                        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[10]), 1, 0, 1, 0, -1);
+                        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[10], 1, 0, 1, 0, -1);
                     } else {
-                        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[10]), 1, 0, 1, 0, -1);
+                        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[10], 1, 0, 1, 0, -1);
                     }
                     if (page_value_7 == 1) {
                         format_text(text_buffer, squad_number_format);
@@ -12675,12 +12675,12 @@ void draw_squad_registration()
                     ((SearchEditSession *)&screens)->add_button(table_7, 8, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x800000);
                     format_text(text_buffer, value_label);
                     ((SearchEditSession *)&screens)->add_button(table_7, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[10]), (s8)(visible_rows - 1), 0, 1, 0, -1);
+                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[10], (s8)(visible_rows - 1), 0, 1, 0, -1);
                 } else if (*(s32 *)(*(u8 (*)[28])(s32)&whole_frame[26] + 12) != 0) {
                     if (*(s16 *)&o_frame_80 > *(s32 *)&shared_slots[12] - 1) {
-                        table_6 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[6]), 1, 0, 1, 0, -1);
+                        table_6 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[6], 1, 0, 1, 0, -1);
                     } else {
-                        table_6 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[6]), 1, 0, 1, 0, -1);
+                        table_6 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[6], 1, 0, 1, 0, -1);
                     }
                     if (page_value_7 == 1) {
                         format_text(text_buffer, squad_number_format);
@@ -12711,12 +12711,12 @@ void draw_squad_registration()
                     }
                     format_text(text_buffer, value_label);
                     ((SearchEditSession *)&screens)->add_button(table_6, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[6]), (s8)(visible_rows - 1), 0, 1, 0, -1);
+                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[6], (s8)(visible_rows - 1), 0, 1, 0, -1);
                 } else if (*(s32 *)(*(u8 (*)[28])(s32)&whole_frame[26] + 20) != 0) {
                     if (*(s16 *)&o_frame_80 > *(s32 *)&shared_slots[12] - 1) {
-                        table_5 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[6]), 1, 0, 1, 0, -1);
+                        table_5 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[6], 1, 0, 1, 0, -1);
                     } else {
-                        table_5 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[6]), 1, 0, 1, 0, -1);
+                        table_5 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[6], 1, 0, 1, 0, -1);
                     }
                     if (page_value_7 == 1) {
                         format_text(text_buffer, squad_number_format);
@@ -12747,7 +12747,7 @@ void draw_squad_registration()
                     }
                     format_text(text_buffer, value_label);
                     ((SearchEditSession *)&screens)->add_button(table_5, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[6]), (s8)(visible_rows - 1), 0, 1, 0, -1);
+                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[6], (s8)(visible_rows - 1), 0, 1, 0, -1);
                 } else if (*(s32 *)(*(u8 (*)[28])(s32)&whole_frame[26] + 8) != 0) {
                     if (*(s16 *)&o_frame_80 > *(s32 *)&shared_slots[12] - 1) {
                         table_4 = ((T *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (u32)*(u8 (*)[13])(s32)&whole_frame[18], 1, 0, 1, 0, -1);
@@ -12804,12 +12804,12 @@ void draw_squad_registration()
                     }
                     format_text(text_buffer, value_label);
                     ((SearchEditSession *)&screens)->add_button(table_3, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[18]), (s8)(visible_rows - 1), 0, 1, 0, -1);
+                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[18], (s8)(visible_rows - 1), 0, 1, 0, -1);
                 } else if (other_tab_bit != 0) {
                     if (*(s16 *)&o_frame_80 > *(s32 *)&shared_slots[12] - 1) {
-                        table_2 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[14]), 1, 0, 1, 0, -1);
+                        table_2 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 758, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[14], 1, 0, 1, 0, -1);
                     } else {
-                        table_2 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[14]), 1, 0, 1, 0, -1);
+                        table_2 = ((Display *)page_displays[current_page].display)->create_area(110, top + 8, 780, row_height + top + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[14], 1, 0, 1, 0, -1);
                     }
                     if (page_value_7 == 1) {
                         format_text(text_buffer, squad_number_format);
@@ -12838,7 +12838,7 @@ void draw_squad_registration()
                     ((SearchEditSession *)&screens)->add_button(table_2, 9, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 512);
                     format_text(text_buffer, value_label);
                     ((SearchEditSession *)&screens)->add_button(table_2, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[14]), (s8)(visible_rows - 1), 0, 1, 0, -1);
+                    screen_table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + top + 8, 780, bottom - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[14], (s8)(visible_rows - 1), 0, 1, 0, -1);
                 }
             }
             row = 0;
@@ -13448,7 +13448,7 @@ void draw_squad_registration()
             ((Area *)(screen_table * 3057 + *(s32 *)page_display + 4))->set_scroll_line(page_value);
         }
         screens.set_page_value(8, screen_table, 0);
-        table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)((u32)*(u8 (*)[6])((s32)whole_frame + 18)), 1, 0, 1, 0, -1);
+        table = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)(u32)*(u8 (*)[6])((s32)whole_frame + 18), 1, 0, 1, 0, -1);
         format_text(text_buffer, back_label);
         ((SearchEditSession *)&screens)->add_button(table, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 11, 0);
         format_text(text_buffer, squad_registration_text_11);
@@ -14621,14 +14621,14 @@ void draw_player_signup()
     club = &clubs_2[offer[2]];
     person_5 = &persons[offer[3]];
     *(s32 *)((u8 *)&record_314.at_4f + 17) = (s32)person_5;
-    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_5);
+    contract_2 = contract_manager_2->find_contract(person_5);
     found_contract = (PersonContract *)contract_2;
     if (contract_2 != 0) {
         *(s32 *)&frame.out_foreground[4] = (s32)&clubs[(s32)contract_2->club_index];
     } else {
         *(s32 *)&frame.out_foreground[4] = 0;
     }
-    *(s32 *)&frame__28 = *(s32 *)((u32)page_managers + current_page * 768);
+    *(s32 *)&frame__28 = page_managers[current_page].manager;
     set_person_background((Person *)*(s32 *)((u8 *)&record_314.at_4f + 17), 0, 0);
     get_club_colours(club, 1, (u32)frame.out_foreground, (u32)&frame.text_colour);
     short_name = club->short_name;
@@ -14638,23 +14638,23 @@ void draw_player_signup()
     format_text(text_buffer, player_signup_text_1, 100, frame.arguments);
     ((CompText *)&o_frame_e8)->set_text(text_buffer);
     ((CompText *)&o_frame_e8)->add_replacement(frame.arguments, 2007, *(s32 *)((u8 *)&record_314.at_4f + 17));
-    display_2 = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+    display_2 = (Display *)page_displays[current_page].display;
     *(s32 *)frame.row = 0;
     list_2 = ((T *)display_2)->create_area(100, 80, 790, 125, 1, 0, 1, 0, 2, 0, -1);
     ((CompText *)&o_frame_e8)->draw_wrapped_text(list_2, 100, 790, (u32)frame.row, 6, yellow_colour, 1, 0);
     draw_menubar(4, 0);
     current_page_2 = current_page;
     *(s8 *)((u8 *)&frame__10e + 18) = 0;
-    table_2 = ((Display *)*(s32 *)((u32)page_displays + current_page_2 * 768))->create_area(110, 145, 360, 165, 2, 0, 1, 0, 1, 0, -1);
+    table_2 = ((Display *)page_displays[current_page_2].display)->create_area(110, 145, 360, 165, 2, 0, 1, 0, 1, 0, -1);
     format_text(text_buffer, view_label_2);
-    area_6 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    area_6 = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, traditional_label);
     positions_tab_bit = *(s32 *)&frame.row[12] & 1;
     if (positions_tab_bit != 0) {
         format_text((char *)((u8 *)&frame__10e + 18), positions_title);
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1, area_6);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1, area_6);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1, area_6);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1, area_6);
     }
     format_text(text_buffer, contract_label);
     contract_tab_bit = *(s32 *)&frame.row[12] & 2;
@@ -14719,175 +14719,175 @@ void draw_player_signup()
             ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 8, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 8, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 8, area_5);
         }
         format_text(text_buffer, squad_number_label);
         if ((s8)(frame.row[16] & 32) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 32, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 32, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 32, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 32, area_5);
         }
         format_text(text_buffer, form_label);
         if ((s8)(frame.row[16] & 128) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 128, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 128, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 128, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 128, area_5);
         }
         format_text(text_buffer, morale_label);
         if ((*(s32 *)&frame.row[16] & 256) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 256, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 256, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 256, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 256, area_5);
         }
         format_text(text_buffer, condition_label);
         if ((*(s32 *)&frame.row[16] & 512) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 512, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 512, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 512, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 512, area_5);
         }
         format_text(text_buffer, nationality_label);
         if ((*(s32 *)&frame.row[16] & 0x2000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x2000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x2000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x2000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x2000, area_5);
         }
         format_text(text_buffer, age_label);
         if ((*(s32 *)&frame.row[16] & 0x4000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x4000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x4000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x4000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x4000, area_5);
         }
         format_text(text_buffer, international_caps_label);
         if ((*(s32 *)&frame.row[16] & 0x8000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x8000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x8000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x8000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x8000, area_5);
         }
         format_text(text_buffer, international_goals_label);
         if ((*(s32 *)&frame.row[16] & 0x10000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x10000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x10000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x10000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x10000, area_5);
         }
         format_text(text_buffer, basic_wage_label);
         if ((*(s32 *)&frame.row[16] & 0x20000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000, area_5);
         }
         format_text(text_buffer, contract_expiry_label);
         if ((*(s32 *)&frame.row[16] & 0x40000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x40000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x40000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x40000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x40000, area_5);
         }
         format_text(text_buffer, contract_protected_column_label);
         if ((*(s32 *)&frame.row[16] & 0x20000000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x20000000, area_5);
         }
         format_text(text_buffer, value_column_label);
         if ((*(s32 *)&frame.row[16] & 0x80000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x80000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x80000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x80000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x80000, area_5);
         }
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area_5);
+        ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area_5);
         format_text(text_buffer, goals_column_label);
         if ((*(s32 *)&frame.row[16] & 0x100000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x100000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x100000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x100000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x100000, area_5);
         }
         format_text(text_buffer, conceded_column_label);
         if ((*(s32 *)&frame.row[16] & 0x200000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x200000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x200000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x200000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x200000, area_5);
         }
         format_text(text_buffer, assists_column_label);
         if ((*(s32 *)&frame.row[16] & 0x400000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x400000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x400000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x400000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x400000, area_5);
         }
         format_text(text_buffer, average_rating_column_label);
         if ((*(s32 *)&frame.row[16] & 0x800000) != 0) {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x800000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x800000, area_5);
             strcpy((char *)((u8 *)&frame__10e + 18), scratch_text_buffer);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x800000, area_5);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 6, 0x800000, area_5);
         }
         no_bits_set = 0;
     }
     if (stats_tab_bit != no_bits_set || more_stats_tab_bit != no_bits_set) {
         format_text(text_buffer, competitions_label);
-        area_7 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+        area_7 = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
         out_foreground_2 = frame.out_foreground[8];
         for (i = 1; i <= 6; i++) {
             ((PlayerStats *)player_stats)->get_stats_area_name(i, frame.arguments, 200);
             print_to_text(text_buffer, leading_space_format, frame.arguments);
             if (i == out_foreground_2) {
                 format_text((char *)((u8 *)&frame__10e + 18), stats_title_format, frame.arguments);
-                ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 5, i, area_7);
+                ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 5, i, area_7);
             } else {
-                ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 5, i, area_7);
+                ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 5, i, area_7);
             }
         }
     }
     if (attributes_tab_bit != 0) {
         format_text(text_buffer, attributes_label_2);
-        area_4 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+        area_4 = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, ((SearchEditSession *)&screens)->add_button(table_2, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
         format_text(text_buffer, physical_label);
         if ((s8)(frame.row[12] & 64) != 0) {
             format_text((char *)((u8 *)&frame__10e + 18), physical_attributes_title);
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 64, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 64, area_4);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 64, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 64, area_4);
         }
         format_text(text_buffer, mental_label);
         if ((s8)(frame.row[12] & 128) != 0) {
             format_text((char *)((u8 *)&frame__10e + 18), mental_attributes_title);
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 128, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 128, area_4);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 128, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 128, area_4);
         }
         format_text(text_buffer, goalkeeping_label);
         if ((*(s32 *)&frame.row[12] & 256) != 0) {
             format_text((char *)((u8 *)&frame__10e + 18), goalkeeping_attributes_title);
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 256, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 256, area_4);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 256, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 256, area_4);
         }
         format_text(text_buffer, defensive_label);
         if ((*(s32 *)&frame.row[12] & 512) != 0) {
             format_text((char *)((u8 *)&frame__10e + 18), defensive_attributes_title);
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 512, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 512, area_4);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 512, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 512, area_4);
         }
         format_text(text_buffer, attacking_label);
         if ((*(s32 *)&frame.row[12] & 1024) != 0) {
             format_text((char *)((u8 *)&frame__10e + 18), attacking_attributes_title);
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1024, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1024, area_4);
         } else {
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1024, area_4);
+            ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 4, 1024, area_4);
         }
     }
     format_text(text_buffer, player_signup_text_2);
@@ -14897,49 +14897,49 @@ void draw_player_signup()
         screens.draw_button(660, 4, 785, 24, 48, *(s32 *)frame.out_foreground, 12, 1, frame.text_colour, text_buffer, 1, 1);
     }
     format_text(text_buffer, filter_label);
-    area_3 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
+    area_3 = ((Display *)page_displays[current_page].display)->create_area(0, 0, 0, 0, 0, 0, 0, 0, 304, dark_green_colour, screens.draw_button(655, 145, 780, 165, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 0, 0));
     format_text(text_buffer, all_positions_label);
     if (((Bits0_1 *)(s32)&frame.row[8])->field != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 1, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 1, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 1, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 1, area_3);
     }
     format_text(text_buffer, goalkeepers_label);
     if ((s8)(frame.row[8] & 2) != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 2, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 2, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 2, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 2, area_3);
     }
     format_text(text_buffer, defenders_label);
     if ((s8)(frame.row[8] & 4) != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 4, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 4, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 4, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 4, area_3);
     }
     format_text(text_buffer, midfielders_label);
     if ((s8)(frame.row[8] & 8) != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 8, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 8, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 8, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 8, area_3);
     }
     format_text(text_buffer, attackers_label);
     if ((s8)(frame.row[8] & 16) != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 16, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 16, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 16, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 16, area_3);
     }
-    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area_3);
+    ((Display *)page_displays[current_page].display)->draw_text_box(1, 0, 0, 0, 0, 0, 0, 0x1000010, dark_green_colour, yellow_colour, 1, 1, black_colour, 0, 0, 0, 0, area_3);
     format_text(text_buffer, all_sides_label);
     if ((s8)(frame.row[8] & 32) != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 32, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 32, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 32, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 32, area_3);
     }
     format_text(text_buffer, left_sided_label);
     if ((s8)(frame.row[8] & 64) != 0) {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 64, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 64, area_3);
     } else {
-        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 64, area_3);
+        ((Display *)page_displays[current_page].display)->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour, yellow_colour, 1, 1, black_colour, text_buffer, 0, 9, 64, area_3);
     }
     format_text(text_buffer, central_label);
     if ((s8)(frame.row[8] & 128) != 0) {
@@ -15129,13 +15129,13 @@ void draw_player_signup()
             }
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(table_7, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-            table_2 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
+            table_2 = ((Display *)page_displays[current_page].display)->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
         } else if (more_stats_tab_bit != 0) {
             bottom_3 = row_height + 217;
             if (*(s16 *)&o_frame_a8 > frame__28_2 - 1) {
-                table_6 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, 218, 758, bottom_3, 13, (char *)frame.row_data, 1, 0, 1, 0, -1);
+                table_6 = ((Display *)page_displays[current_page].display)->create_area(110, 218, 758, bottom_3, 13, (char *)frame.row_data, 1, 0, 1, 0, -1);
             } else {
-                table_6 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, 218, 780, bottom_3, 13, (char *)frame.row_data, 1, 0, 1, 0, -1);
+                table_6 = ((Display *)page_displays[current_page].display)->create_area(110, 218, 780, bottom_3, 13, (char *)frame.row_data, 1, 0, 1, 0, -1);
             }
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(table_6, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 2);
@@ -15153,13 +15153,13 @@ void draw_player_signup()
             }
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(table_6, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-            table_2 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
+            table_2 = ((Display *)page_displays[current_page].display)->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
         } else if (attributes_tab_bit != 0) {
             bottom_2 = row_height + 217;
             if (*(s16 *)&o_frame_a8 > frame__28_2 - 1) {
-                result = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, 218, 758, bottom_2, 13, (char *)frame.row_data_4, 1, 0, 1, 0, -1);
+                result = ((Display *)page_displays[current_page].display)->create_area(110, 218, 758, bottom_2, 13, (char *)frame.row_data_4, 1, 0, 1, 0, -1);
             } else {
-                result = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, 218, 780, bottom_2, 13, (char *)frame.row_data_4, 1, 0, 1, 0, -1);
+                result = ((Display *)page_displays[current_page].display)->create_area(110, 218, 780, bottom_2, 13, (char *)frame.row_data_4, 1, 0, 1, 0, -1);
             }
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(result, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 2);
@@ -15195,13 +15195,13 @@ void draw_player_signup()
             }
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(result, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-            table_2 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data_4, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
+            table_2 = ((Display *)page_displays[current_page].display)->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data_4, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
         } else if (*(s32 *)((u8 *)&frame__ce + 2) != 0) {
             bottom = row_height + 217;
             if (*(s16 *)&o_frame_a8 > frame__28_2 - 1) {
-                table_3 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, 218, 758, bottom, 13, (char *)frame.row_data_2, 1, 0, 1, 0, -1);
+                table_3 = ((Display *)page_displays[current_page].display)->create_area(110, 218, 758, bottom, 13, (char *)frame.row_data_2, 1, 0, 1, 0, -1);
             } else {
-                table_3 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, 218, 780, bottom, 13, (char *)frame.row_data_2, 1, 0, 1, 0, -1);
+                table_3 = ((Display *)page_displays[current_page].display)->create_area(110, 218, 780, bottom, 13, (char *)frame.row_data_2, 1, 0, 1, 0, -1);
             }
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 2);
@@ -15223,7 +15223,7 @@ void draw_player_signup()
             ((SearchEditSession *)&screens)->add_button(table_3, 9, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 512);
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 6, 0x80000);
-            table_2 = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data_2, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
+            table_2 = ((Display *)page_displays[current_page].display)->create_area(110, row_height + 218, 780, 527, 13, (char *)frame.row_data_2, (s8)(frame.row[8] - 1), 0, 1, 0, -1);
         }
     }
     column = 0;
@@ -15251,20 +15251,20 @@ void draw_player_signup()
                 if (player_status == 4) {
                     international_duty_team = competition_manager->get_international_duty_team((Person *)*(s32 *)&frame__0, &game_date, club, 0, 0);
                     if (international_duty_team != 0) {
-                        ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, navy_colour, navy_colour, 12, 1, light_grey_colour, text_buffer, 0, 2005, (s32)international_duty_team, table_2);
+                        ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, navy_colour, navy_colour, 12, 1, light_grey_colour, text_buffer, 0, 2005, (s32)international_duty_team, table_2);
                         goto go_on_4;
                     }
-                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(513, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, navy_colour, navy_colour, 12, 1, light_grey_colour, text_buffer, 0, 0, 0, table_2);
+                    ((Display *)page_displays[current_page].display)->draw_text_box(513, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, navy_colour, navy_colour, 12, 1, light_grey_colour, text_buffer, 0, 0, 0, table_2);
                     goto go_on_4;
                 }
                 if (player_status == 5) {
                     format_text(text_buffer, suspended_tag);
-                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_red_colour, dark_red_colour, 12, 1, light_grey_colour, text_buffer, 0, 2009, *(s32 *)&frame__0, table_2);
+                    ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_red_colour, dark_red_colour, 12, 1, light_grey_colour, text_buffer, 0, 2009, *(s32 *)&frame__0, table_2);
                     goto go_on_4;
                 }
                 if (player_status == 6) {
                     format_text(text_buffer, injured_tag);
-                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_red_colour, dark_red_colour, 12, 1, light_grey_colour, text_buffer, 0, 2008, *(s32 *)&frame__0, table_2);
+                    ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_red_colour, dark_red_colour, 12, 1, light_grey_colour, text_buffer, 0, 2008, *(s32 *)&frame__0, table_2);
                     goto go_on_4;
                 }
                 if (player_status != 7) {
@@ -15284,7 +15284,7 @@ void draw_player_signup()
                                 *(s16 *)&frame__28 = black_colour;
                                 pixel_colour = make_pixel_colour(-76, -76, 0, 0);
                                 pixel_colour_2 = make_pixel_colour(-76, -76, 0, 0);
-                                ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, pixel_colour_2, pixel_colour, 12, 1, *(s32 *)&frame__28, text_buffer, 0, 2009, frame__0_10, table_2);
+                                ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, pixel_colour_2, pixel_colour, 12, 1, *(s32 *)&frame__28, text_buffer, 0, 2009, frame__0_10, table_2);
                                 goto go_on_4;
                             }
                             if (player_status == 24) {
@@ -15302,7 +15302,7 @@ void draw_player_signup()
                             } else {
                                 if (player_status == 16) {
                                     format_text(text_buffer, contract_tag);
-                                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_grey_colour, dark_grey_colour, 12, 1, yellow_colour, text_buffer, 0, 2010, *(s32 *)&frame__0, table_2);
+                                    ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_grey_colour, dark_grey_colour, 12, 1, yellow_colour, text_buffer, 0, 2010, *(s32 *)&frame__0, table_2);
                                     goto go_on_4;
                                 }
                                 if (player_status == 17) {
@@ -15317,19 +15317,19 @@ void draw_player_signup()
                                     goto go_on_4;
                                 }
                             }
-                            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_grey_colour, dark_grey_colour, 12, 1, yellow_colour, text_buffer, 0, 2011, *(s32 *)&frame__0, table_2);
+                            ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, dark_grey_colour, dark_grey_colour, 12, 1, yellow_colour, text_buffer, 0, 2011, *(s32 *)&frame__0, table_2);
                             goto go_on_4;
                         }
                         format_text(text_buffer, foreign_tag);
                         goto go_on_3;
                     }
-                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, brown_colour, brown_colour, 12, 1, light_grey_colour, text_buffer, 0, 2008, *(s32 *)&frame__0, table_2);
+                    ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, brown_colour, brown_colour, 12, 1, light_grey_colour, text_buffer, 0, 2008, *(s32 *)&frame__0, table_2);
                     goto go_on_4;
                 }
                 format_text(text_buffer, foreign_tag);
             }
             go_on_3:;
-            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, navy_colour, navy_colour, 12, 1, light_grey_colour, text_buffer, 0, 2011, *(s32 *)&frame__0, table_2);
+            ((Display *)page_displays[current_page].display)->draw_text_box(514, 0, 0, 0, 0, column + 1, *(s32 *)frame.row, 48, navy_colour, navy_colour, 12, 1, light_grey_colour, text_buffer, 0, 2011, *(s32 *)&frame__0, table_2);
             go_on_4:;
             frame__0_9 = (Person *)*(s32 *)&frame__0;
             if (frame__0_9 != 0 && frame__0_9->id >= person_count) {
@@ -15701,7 +15701,7 @@ void draw_player_signup()
         ((Area *)(table_2 * 3057 + *(s32 *)page_display + 4))->set_scroll_line(page_value);
     }
     screens.set_page_value(2, table_2, 0);
-    display = (Display *)*(s32 *)((u32)page_displays + current_page * 768);
+    display = (Display *)page_displays[current_page].display;
     *(s8 *)&frame.footer_column_widths = 3;
     *(s8 *)((u8 *)&frame.footer_column_widths + 1) = 1;
     table = display->create_area(100, 555, 790, 590, 2, (char *)&frame.footer_column_widths, 1, 0, 1, 0, -1);
@@ -15897,7 +15897,7 @@ s32 click_player_signup(s32 item)
     }
     if (widget_id == 2) {
         s32 signup_page = screens.get_page_value(0);
-        Person *chosen_person = (Person *)(row_second((u32)&screens, (s16)item));
+        Person *chosen_person = (Person *)row_second((u32)&screens, (s16)item);
         s32 person_id = chosen_person->id;
         *(s8 *)&new_signup[4] = 0;
         *(s32 *)new_signup = person_id;
@@ -18345,13 +18345,13 @@ s32 compare_by_wage(s32 first, s32 second)
     if (person_3 == 0) {
         return -1;
     }
-    contract = (StaffContracts *)contract_manager_2->find_contract(person_4);
+    contract = contract_manager_2->find_contract(person_4);
     if (contract != 0 && (s32)contract->club_index != sort_contract_club->id && is_national_team(sort_club) == 0) {
-        contract = (StaffContracts *)contract_manager_2->find_second_contract(person_4);
+        contract = contract_manager_2->find_second_contract(person_4);
     }
-    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person_3);
+    contract_2 = contract_manager_2->find_contract(person_3);
     if (contract_2 != 0 && (s32)contract_2->club_index != sort_contract_club->id && is_national_team(sort_club) == 0) {
-        contract_2 = (StaffContracts *)contract_manager_2->find_second_contract(person_3);
+        contract_2 = contract_manager_2->find_second_contract(person_3);
     }
     if (contract == 0) {
         return 1;

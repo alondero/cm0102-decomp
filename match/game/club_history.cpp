@@ -276,7 +276,7 @@ u32 ClubHistory::record_season(League *competition)
                     s32 row_offset = 0;
                     do {
                         text = (char *)stage_2->table_entries;
-                        s32 first_offset = *(s32 *)(s32)((LeagueTableEntry4 *)(row_offset + (s32)text))->club * 16 + (s32)this->club_index_table;
+                        s32 first_offset = ((LeagueTableEntry4 *)(row_offset + (s32)text))->club->id * 16 + (s32)this->club_index_table;
                         frame.record_2[6] = ((LeagueTableEntry4 *)(row_offset + (s32)text))->table_position;
                         table_entries_2 = (char *)stage_2->table_entries;
                         s32 ratings_address = row_offset + (s32)table_entries_2 + 13;

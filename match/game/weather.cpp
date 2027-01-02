@@ -602,8 +602,8 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                 } else {
                     result = 255;
                 }
-                home_club = (Club *)((s32)game->home_club);
-                if ((s32)game->competition == (s32)home_club->division && ((Club *)game->stadium)->short_name[20] == 0) {
+                home_club = game->home_club;
+                if (game->competition == home_club->division && ((Club *)game->stadium)->short_name[20] == 0) {
                     if ((s8)result >= 0 && (s8)result < 35) {
                         result = (s8)result * 72;
                         days_left = *(s16 *)((u32)&nation_season_end_dates + result);
@@ -649,12 +649,12 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                     if (result > 0x30d4) {
                                         result = random_below(250);
                                     } else if (result > 0x1388) {
-                                        if (((Club *)(game->home_club))->professional_status == 1) {
+                                        if (game->home_club->professional_status == 1) {
                                             result = random_below(150);
                                         } else {
                                             result = random_below(30);
                                         }
-                                    } else if (((Club *)(game->home_club))->professional_status == 1) {
+                                    } else if (game->home_club->professional_status == 1) {
                                         result = random_below(50);
                                     } else {
                                         result = random_below(10);
@@ -672,7 +672,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                 result = *(s32 *)(result + 60);
                                 if (result <= 0x3a98) {
                                     if (result > 0x1d4c) {
-                                        if (((Club *)(game->home_club))->professional_status == 1) {
+                                        if (game->home_club->professional_status == 1) {
                                             if (random_below(4) != 0) {
                                                 return 5;
                                             }
@@ -682,7 +682,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                             }
                                             return 6;
                                         }
-                                    } else if (((Club *)(game->home_club))->professional_status != 1) {
+                                    } else if (game->home_club->professional_status != 1) {
                                         result = random_below(25);
                                         if (result == 0) {
                                             result = random_below(3);
@@ -713,7 +713,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                     return 0;
                                 }
                             }
-                            if (*(s32 *)&((Club *)game->stadium)->short_name[4] > 0x2710) {
+                            if (game->stadium->capacity > 0x2710) {
                                 result = random_below(20);
                                 if (result == 0) {
                                     result = random_below(10);
@@ -736,7 +736,7 @@ u32 Weather::get_postponement_reason(MatchFixture *match)
                                 return 0;
                             }
                         }
-                        if (*(s32 *)&((Club *)game->stadium)->short_name[4] > 0x2710) {
+                        if (game->stadium->capacity > 0x2710) {
                             if (random_below(10) != 0) {
                                 return 5;
                             }

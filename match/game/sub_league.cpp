@@ -210,7 +210,7 @@ struct T {
 };
 inline s32 name_of(s32 name)
 {
-    return name != 0 ? name : (s32)((((((u8 *)&asterisk_text)))));
+    return name != 0 ? name : (s32)(((((((u8 *)&asterisk_text))))));
 }
 
 void draw_person_team_tabs(Person *person, s8 team_mode, s16 colour, s16 text_colour, s32 teammate_action, s32 history_action)

@@ -39,7 +39,7 @@ s32 fill_match_record(MatchFixture *fixture, Club *club, MatchRecordSummary *rec
     record->venue = get_home_side_choice(club, (Preferences *)fixture);
     record->club_id = club->id;
     record->match_report_index = fixture->match_record_index;
-    if ((s32)club == (s32)fixture->home_club) {
+    if (club == fixture->home_club) {
         record->opponent_club = fixture->record_away_club;
         s8 home_goals = fixture->home_extra_time_goals;
         if (home_goals > -1) {
@@ -1008,7 +1008,7 @@ void RecordUtils::schedule_reserve_fixtures(Date *date)
                             if (stadium != 0) {
                                 *(s32 *)&fixture[24] = (s32)stadium;
                                 *(s32 *)&fixture[4] = stadium->id;
-                                division = (Nation *)((s32)fixture_2->competition->nation);
+                                division = fixture_2->competition->nation;
                                 if (division != 0 && division->id == BELGIUM) {
                                     *(s16 *)&fixture[77] = *(s32 *)&fixture[77] & 0xff44 | 68;
                                 }

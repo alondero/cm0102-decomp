@@ -653,7 +653,7 @@ void Awol::end_awol_record(s32 record)
 {
     StaffContracts *contract;
     if (record != 0 && *(s8 *)((s32)this->person_flags + *(s32 *)record) != 0) {
-        contract = (StaffContracts *)contract_manager_2->find_contract(&persons[*(s32 *)record]);
+        contract = contract_manager_2->find_contract(&persons[*(s32 *)record]);
         found_contract = (PersonContract *)contract;
         if (contract != 0 && &clubs[(s32)contract->club_index] != 0) {
             post_awol_news(&persons[*(s32 *)record], persons[*(s32 *)record].club, 0, -1);
@@ -723,7 +723,7 @@ void T::send_person_awol(Person *person, s32 club, s8 reason)
             }
             for (s32 i = 0; i < 200; i += 4) {
                 person_2 = (Person *)*(s32 *)((s32)person->club + i + 215);
-                if (person_2 != 0 && (s32)person_2 != (s32)person && random_below(person_2->loyalty) != 0 && random_below(person_2->professionalism) == 0) {
+                if (person_2 != 0 && person_2 != person && random_below(person_2->loyalty) != 0 && random_below(person_2->professionalism) == 0) {
                     add_disliked_person(person_2, person, 1);
                 }
             }

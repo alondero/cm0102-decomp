@@ -87,7 +87,7 @@ s32 T::add_match_event(s16 event_id, s32 engine, s8 player, s8 team, s8 other_pl
                                     event_id = -combined_event;
                                 }
                             }
-                            preferences_2 = (MatchFixture *)((MatchEng *)engine)->fixture;
+                            preferences_2 = ((MatchEng *)engine)->fixture;
                             if (preferences_2 != 0) {
                                 stadium_2 = (Club *)preferences_2->stadium;
                                 if (stadium_2 == 0 || stadium_2->short_name[20] == 0) {

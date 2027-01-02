@@ -743,7 +743,7 @@ void PolFirst::rank_entrants()
     }
     here::sort_array(self->field_ee, 16, 4, (u32)compare_club_reputation_nulls_last);
     for (s16 i = 0; i < 16; i++) {
-        self->statistics->add_club_result((Club *)(((s32 *)self->field_ee)[i]), i);
+        self->statistics->add_club_result((Club *)((s32 *)self->field_ee)[i], i);
     }
 }
 

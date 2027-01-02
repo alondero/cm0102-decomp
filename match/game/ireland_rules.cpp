@@ -16,9 +16,9 @@ void NationAwards::give_awards_on_date_ireland_rules(Date *date)
     *(Words2 *)text = *(Words2 *)&Date(1, 4, year_of(date), -1);
     if (*(Date *)text == *date) {
         YearRatings2 *winner_id = (YearRatings2 *)award_manager->recent_ratings;
-        this->award_top_three_scorers(date, (Club *)(*(s32 *)this->awards), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
-        this->award_top_three_scorers(date, (Club *)(*(s32 *)(this->awards + 4)), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
-        this->award_top_three_scorers(date, (Club *)(*(s32 *)(this->awards + 8)), winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
+        this->award_top_three_scorers(date, (Club *)*(s32 *)this->awards, winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, -1);
+        this->award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 4), winner_id, REPUBLIC_OF_IRELAND, -1, -1, -1, -1, 0, 23);
+        this->award_top_three_scorers(date, (Club *)*(s32 *)(this->awards + 8), winner_id, -1, -1, -1, REPUBLIC_OF_IRELAND, -1, 5, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 20), -1, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 24), 23, 0, 17, -1, -1, -1, -1);
         award_best_competition_players(IRISH_PREMIER_DIVISION, date, (Club *)*(s32 *)(this->awards + 28), -1, 0, 2, -1, -1, -1, -1);
@@ -178,10 +178,10 @@ u32 IrelandRules::can_loan_player(Club *club, Person *person, char *reason_text,
         }
         return 0;
     }
-    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
+    contract_2 = contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract_2;
     if (contract_2 != 0 && &clubs[(s32)contract_2->club_index] != 0) {
-        contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
             owner_club = &clubs[(s32)contract->club_index];

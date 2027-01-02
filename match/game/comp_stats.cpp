@@ -839,7 +839,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, MatchAttendance *match_in
                 }
             }
             division_2 = club_5->division;
-            if (division_2 != 0 && (s32)match->competition == (s32)division_2) {
+            if (division_2 != 0 && match->competition == division_2) {
                 nation_2 = club_5->nation;
                 if (nation_2 != 0 && nation_2->league_selected != 0 && club_5->manager != 0) {
                     ended_winless_run = record->winless_run;
@@ -898,7 +898,7 @@ u32 CompStats::add_match_to_stats(MatchSummary *match, MatchAttendance *match_in
                 }
             }
             division = club_5->division;
-            if (division != 0 && (s32)match->competition == (s32)division) {
+            if (division != 0 && match->competition == division) {
                 nation = club_5->nation;
                 if (nation != 0 && nation->league_selected != 0 && club_5->manager != 0) {
                     ended_unbeaten_run = record->unbeaten_run;

@@ -693,8 +693,8 @@ u32 League::create_usa_fixtures()
     s16 round_index;
     s32 pairs_left;
     s32 round_offset;
-    s32 away_club;
-    s32 home_club;
+    Club *away_club;
+    Club *home_club;
     s32 club_offset;
     s32 western_stage;
     s32 *child_stage_list;
@@ -732,7 +732,7 @@ u32 League::create_usa_fixtures()
     s32 competition_id;
     Competition *competition;
     Club *swap_club;
-    s32 swap_home_club;
+    Club *swap_home_club;
     name_id_address = (s32)&self->competition_name_id;
     rounds_total_address = (s32)&self->round_count;
     frame.values_4[4] = (u32)usa_round_pattern_first_marked;
@@ -937,41 +937,41 @@ u32 League::create_usa_fixtures()
                     *(s32 *)&frame.fixture[32] = 0;
                     *(s32 *)&frame.fixture[28] = 0;
                     if (*pairing_code == 48) {
-                        home_club = (s32)((LeagueTableEntry4 *)((s32)self->table_entries + club_offset))->club;
-                        *(s32 *)&frame.fixture[28] = home_club;
+                        home_club = ((LeagueTableEntry4 *)((s32)self->table_entries + club_offset))->club;
+                        *(s32 *)&frame.fixture[28] = (s32)home_club;
                     }
                     if (pairing_code[1] == 48) {
                         if (home_club != 0) {
-                            away_club = *(s32 *)(*(s32 *)(eastern_stage + 177) + club_offset);
-                            *(s32 *)&frame.fixture[32] = away_club;
+                            away_club = (Club *)*(s32 *)(*(s32 *)(eastern_stage + 177) + club_offset);
+                            *(s32 *)&frame.fixture[32] = (s32)away_club;
                         } else {
-                            home_club = *(s32 *)(*(s32 *)(eastern_stage + 177) + club_offset);
-                            *(s32 *)&frame.fixture[28] = home_club;
+                            home_club = (Club *)*(s32 *)(*(s32 *)(eastern_stage + 177) + club_offset);
+                            *(s32 *)&frame.fixture[28] = (s32)home_club;
                         }
                     }
                     if (pairing_code[2] == 48) {
                         if (home_club != 0) {
-                            away_club = *(s32 *)(*(s32 *)(western_stage + 177) + club_offset);
-                            *(s32 *)&frame.fixture[32] = away_club;
+                            away_club = (Club *)*(s32 *)(*(s32 *)(western_stage + 177) + club_offset);
+                            *(s32 *)&frame.fixture[32] = (s32)away_club;
                         } else {
-                            home_club = *(s32 *)(*(s32 *)(western_stage + 177) + club_offset);
-                            *(s32 *)&frame.fixture[28] = home_club;
+                            home_club = (Club *)*(s32 *)(*(s32 *)(western_stage + 177) + club_offset);
+                            *(s32 *)&frame.fixture[28] = (s32)home_club;
                         }
                     }
                     if (pattern_round_number % 2 != 0) {
-                        *(s32 *)&frame.fixture[28] = away_club;
-                        *(s32 *)&frame.fixture[32] = home_club;
+                        *(s32 *)&frame.fixture[28] = (s32)away_club;
+                        *(s32 *)&frame.fixture[32] = (s32)home_club;
                         swap_home_club = home_club;
                         home_club = away_club;
                         away_club = swap_home_club;
                     }
                     if (home_club != 0) {
-                        *(s32 *)&frame.fixture[12] = *(s32 *)home_club;
+                        *(s32 *)&frame.fixture[12] = home_club->id;
                     } else {
                         *(s32 *)&frame.fixture[12] = -1;
                     }
                     if (away_club != 0) {
-                        *(s32 *)&frame.fixture[16] = *(s32 *)away_club;
+                        *(s32 *)&frame.fixture[16] = away_club->id;
                     } else {
                         *(s32 *)&frame.fixture[16] = -1;
                     }

@@ -2603,7 +2603,7 @@ u32 is_managed_by_current_human(Club *club, s32 ignore_absence, s8 forced)
         if (is_youth_national_team(club) == 0) {
             return 0;
         }
-        club = (Club *)((s32)get_national_team(club->nation));
+        club = get_national_team(club->nation);
     }
     REPORT_ERROR(human_manager_source, 2879);
     return 0;

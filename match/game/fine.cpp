@@ -835,7 +835,7 @@ void FinlandAwards::process_contract_change(Person *person, s32 day, s32 kind)
     Held6 incident_entry;
     squad_news_pending = 1;
     if (person != 0 && person->player != 0 && person->id < person_count) {
-        person_contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        person_contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)person_contract;
         if (person_contract != 0) {
             club = &clubs[(s32)person_contract->club_index];
@@ -1472,7 +1472,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                             fixture_manager->collect_club_fixtures(((T *)&game_date)->subtract_weeks_from_date(8).day, week_ago_year, game_date.day, today_year, person->club->id, (LinkedList *)&list, -1, -1, -1);
                             if (*(s16 *)&list != 0) {
                                 *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
-                                s32 recent_fixture = (s32)((LinkedList *)&list)->previous_item();
+                                Date *recent_fixture = ((LinkedList *)&list)->previous_item();
                                 if (recent_fixture != 0) {
                                     do {
                                         if (((MatchFixture *)recent_fixture)->home_goals > -1) {
@@ -1526,7 +1526,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                             }
                                             break;
                                         }
-                                        recent_fixture = (s32)((LinkedList *)&list)->previous_item();
+                                        recent_fixture = ((LinkedList *)&list)->previous_item();
                                     } while (recent_fixture != 0);
                                 }
                             }
@@ -1549,7 +1549,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                         fixture_manager->collect_club_fixtures(((T *)&game_date)->subtract_weeks_from_date(8).day, second_week_ago_year, game_date.day, current_year, person->club->id, (LinkedList *)&list, -1, -1, -1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
-                            s32 result_3 = (s32)((LinkedList *)&list)->previous_item();
+                            Date *result_3 = ((LinkedList *)&list)->previous_item();
                             if (result_3 != 0) {
                                 do {
                                     if (((MatchFixture *)result_3)->home_goals > -1) {
@@ -1597,7 +1597,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                         result = 0;
                                         return result;
                                     }
-                                    result_3 = (s32)((LinkedList *)&list)->previous_item();
+                                    result_3 = ((LinkedList *)&list)->previous_item();
                                 } while (result_3 != 0);
                             }
                         }
@@ -1609,7 +1609,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                         fixture_manager->collect_club_fixtures(((T *)&game_date)->subtract_weeks_from_date(8).day, third_week_ago_year, game_date.day, current_year, person->club->id, (LinkedList *)&list, -1, -1, -1);
                         if (*(s16 *)&list != 0) {
                             *(s32 *)((u8 *)&list + 10) = *(s32 *)((u8 *)&list + 6);
-                            s32 third_case_fixture = (s32)((LinkedList *)&list)->previous_item();
+                            Date *third_case_fixture = ((LinkedList *)&list)->previous_item();
                             if (third_case_fixture != 0) {
                                 do {
                                     if (((MatchFixture *)third_case_fixture)->home_goals > -1) {
@@ -1647,7 +1647,7 @@ u8 FinlandAwards::is_sanction_due(Person *person, s8 severity, s8 kind)
                                         result = 0;
                                         return result;
                                     }
-                                    third_case_fixture = (s32)((LinkedList *)&list)->previous_item();
+                                    third_case_fixture = ((LinkedList *)&list)->previous_item();
                                 } while (third_case_fixture != 0);
                             }
                         }

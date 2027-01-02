@@ -70,9 +70,9 @@ void FogOfWar::free_font_tables()
     if (club != 0) {
         close_stream((FontStream *)club, &out_error);
     }
-    Finance *memory_pool = (Finance *)*(s32 *)(font_table_2 + 8);
+    MemoryPool *memory_pool = (MemoryPool *)*(s32 *)(font_table_2 + 8);
     if (memory_pool != 0) {
-        destroy_memory_pool((MemoryPool *)memory_pool);
+        destroy_memory_pool(memory_pool);
     }
     text = (char *)*(s32 *)(font_table_2 + 4);
     if (text != 0) {
@@ -330,10 +330,10 @@ namespace here {
     void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::build_file_path((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
-    if (v == 0) v = here::build_file_path((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    s32 v = here::build_file_path((u32)(((((((u8 *)&video_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
+    if (v == 0) v = here::build_file_path((u32)(((((((u8 *)&extra_data_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
     if (v != 0) {
-        here::copy_text_padded((u32)((((((u8 *)&font_folder))))), v, 260);
+        here::copy_text_padded((u32)(((((((u8 *)&font_folder)))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }
@@ -360,10 +360,10 @@ namespace here {
     void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::build_file_path((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
-    if (v == 0) v = here::build_file_path((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    s32 v = here::build_file_path((u32)(((((((u8 *)&video_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
+    if (v == 0) v = here::build_file_path((u32)(((((((u8 *)&extra_data_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
     if (v != 0) {
-        here::copy_text_padded((u32)((((((u8 *)&font_folder))))), v, 260);
+        here::copy_text_padded((u32)(((((((u8 *)&font_folder)))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }

@@ -32,7 +32,7 @@ void GameConfig::check_players_going_awol()
     if (left > 0) {
         for (; left != 0; person++, left--) {
             if (person->player != 0 && person->club_job == 11) {
-                contract = (StaffContracts *)contract_manager_2->find_contract(person);
+                contract = contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract;
                 if (contract != 0) {
                     club = &clubs[(s32)contract->club_index];

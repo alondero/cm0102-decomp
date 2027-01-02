@@ -462,7 +462,7 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
         slot++;
     } while ((s16)slot_index < 17);
     if (home_done == 0) {
-        home_entry = (Person **)((s32)match->home_club + 215);
+        home_entry = match->home_club->squad;
         for (s32 home_left = 50; home_left != 0; home_left--) {
             home_player = *home_entry;
             if (home_player != 0 && home_player->id >= person_count) {
@@ -474,7 +474,7 @@ u32 VirtualStaff::remove_fixture_squads(MatchFixture *fixture)
         }
     }
     if (away_done == 0) {
-        away_entry = (Person **)((s32)match->away_club + 215);
+        away_entry = match->away_club->squad;
         for (s32 away_left = 50; away_left != 0; away_left--) {
             away_player = *away_entry;
             if (away_player != 0 && away_player->id >= person_count) {

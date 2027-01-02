@@ -525,7 +525,7 @@ char *Notes::set_draft_text(Person *manager, char *text)
 // fn_00795a60 exact
 u32 Notes::clear_draft_text(Person *entry)
 {
-    Notes *self = (Notes *)((u32)this);
+    Notes *self = this;
     u32 count = person_count;
     u32 index = entry->id;
     u32 result = count - index - 1u;

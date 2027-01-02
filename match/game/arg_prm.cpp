@@ -1001,7 +1001,7 @@ void ArgPrm::update_average_table(s32 keep_year)
                 *(s16 *)(aged_offset + (s32)self->average_table + 8) += 1;
                 entry_year = *(s16 *)(aged_offset + (s32)self->average_table + 8);
             }
-            scored_entry = (AverageTableEntry *)((s32)&self->average_table[index]);
+            scored_entry = &self->average_table[index];
             games_total = *(s8 *)((s32)scored_entry + 18) + scored_entry->second_season_games + scored_entry->first_season_games;
             if (games_total > zero_constant) {
                 *(float *)((s32)scored_entry + 4) = (double)(*(s16 *)((s32)scored_entry + 16) + scored_entry->second_season_points + scored_entry->first_season_points) / (double)games_total;
@@ -1019,9 +1019,9 @@ void ArgPrm::update_average_table(s32 keep_year)
         if (self->team_count > (s16)zero_constant) {
             do {
                 table_row_address = (LeagueTableEntry2 *)(team_index * 59 + self->field_b1);
-                if (table_row_address->outcome == 3 || (s32)((Club *)(*(s32 *)(s32)table_row_address))->division != self->field_4) {
+                if (table_row_address->outcome == 3 || (s32)table_row_address->club->division != self->field_4) {
                     entry_total = self->average_entry_count;
-                    departed_club_id = *(s32 *)(s32)table_row_address->club;
+                    departed_club_id = table_row_address->club->id;
                     for (i = 0; i < entry_total; i++) {
                         if (self->average_table[i].club_id == departed_club_id) {
                             cleared_offset = i * 19;

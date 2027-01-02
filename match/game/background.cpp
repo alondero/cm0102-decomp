@@ -998,7 +998,7 @@ namespace here {
 static __forceinline u32 report(u32 obj, u32 r)
 {
     u32 p;
-    p = here::build_file_path((u32)(((((&*(u8 *)&pictures_folder))))), r);
+    p = here::build_file_path((u32)((((((&*(u8 *)&pictures_folder)))))), r);
     ((T *)obj)->fn_007feeb0(p);
     return 1u;
 }

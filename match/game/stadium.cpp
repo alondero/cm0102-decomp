@@ -785,9 +785,9 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
     if (fixture == 0) {
         return default_attendance_estimate;
     }
-    home_reputation_level = ((Club *)(fixture->home_club))->reputation / 500;
+    home_reputation_level = fixture->home_club->reputation / 500;
     home_level = (u8)home_reputation_level;
-    away_reputation_level = ((Club *)(fixture->away_club))->reputation / 500;
+    away_reputation_level = fixture->away_club->reputation / 500;
     away_level = (u8)away_reputation_level;
     if (home_reputation_level < 1) {
         home_level = 1;
@@ -908,7 +908,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         if (side_fixture_kind == 8) {
             disliked_staff_2 = fixture->field_30;
             if (disliked_staff_2 == 150) {
-                if (side == 0 && ((Club *)(fixture->home_club))->reputation < 0x1676 || side == 1 && ((Club *)(fixture->away_club))->reputation < 0x1676) {
+                if (side == 0 && fixture->home_club->reputation < 0x1676 || side == 1 && fixture->away_club->reputation < 0x1676) {
                     if (*(double *)side_factor_address < 3.5) {
                         *(s32 *)side_factor_address = 0;
                         *(s32 *)(side_factor_address + 4) = 0x400c0000;
@@ -918,7 +918,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                     *(s32 *)(side_factor_address + 4) = 0x40060000;
                 }
             } else if (disliked_staff_2 == 130 && *(double *)side_factor_address < 2.5) {
-                if (side == 0 && ((Club *)(fixture->home_club))->reputation < 0x1676 || side == 1 && ((Club *)(fixture->away_club))->reputation < 0x1676) {
+                if (side == 0 && fixture->home_club->reputation < 0x1676 || side == 1 && fixture->away_club->reputation < 0x1676) {
                     if (*(double *)side_factor_address < 3.0) {
                         *(s32 *)side_factor_address = 0;
                         *(s32 *)(side_factor_address + 4) = 0x40080000;
@@ -929,7 +929,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                 }
             } else {
                 if (side == 0) {
-                    home_club_reputation = ((Club *)(fixture->home_club))->reputation;
+                    home_club_reputation = fixture->home_club->reputation;
                     if (home_club_reputation >= 0x109a) {
                         if (home_club_reputation >= 0x1676) {
                             if (*(double *)side_factor_address < 1.05) {
@@ -945,7 +945,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                         goto go_on_5;
                     }
                 } else if (side == 1) {
-                    away_club_reputation = ((Club *)(fixture->away_club))->reputation;
+                    away_club_reputation = fixture->away_club->reputation;
                     if (away_club_reputation >= 0x109a) {
                         if (away_club_reputation < 0x1676) {
                             if (*(double *)side_factor_address < 1.25) {
@@ -978,14 +978,14 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             disliked_staff = fixture->field_30;
             if (disliked_staff == 150) {
                 if (side != 0) {
-                    if (side == 1 && ((Club *)(fixture->away_club))->reputation < 0x109a) {
+                    if (side == 1 && fixture->away_club->reputation < 0x109a) {
                         if (*(double *)side_factor_address < 3.5) {
                             *(s32 *)side_factor_address = 0;
                             *(s32 *)(side_factor_address + 4) = 0x400c0000;
                         }
                         continue;
                     }
-                } else if (!(((Club *)(fixture->home_club))->reputation >= 0x109a)) {
+                } else if (!(fixture->home_club->reputation >= 0x109a)) {
                     if (*(double *)side_factor_address < 3.5) {
                         *(s32 *)side_factor_address = 0;
                         *(s32 *)(side_factor_address + 4) = 0x400c0000;
@@ -1006,14 +1006,14 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             }
         } else if (fixture->field_30 == 150 && side_fixture_kind == 5) {
             if (side != 0) {
-                if (side == 1 && ((Club *)(fixture->away_club))->reputation < 0x109a) {
+                if (side == 1 && fixture->away_club->reputation < 0x109a) {
                     if (*(double *)side_factor_address < 3.5) {
                         *(s32 *)side_factor_address = 0;
                         *(s32 *)(side_factor_address + 4) = 0x400c0000;
                     }
                     continue;
                 }
-            } else if (!(((Club *)(fixture->home_club))->reputation >= 0x109a)) {
+            } else if (!(fixture->home_club->reputation >= 0x109a)) {
                 if (*(double *)side_factor_address < 3.5) {
                     *(s32 *)side_factor_address = 0;
                     *(s32 *)(side_factor_address + 4) = 0x400c0000;
@@ -1023,7 +1023,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         } else {
             if (fixture->field_32 == 160 && side_fixture_kind == 5) {
                 if (side == 0) {
-                    if (((Club *)(fixture->home_club))->reputation < 0x109a && *(double *)side_factors < 3.25) {
+                    if (fixture->home_club->reputation < 0x109a && *(double *)side_factors < 3.25) {
                         *(s32 *)side_factors = 0;
                         *(s32 *)&side_factors[4] = 0x400a0000;
                         continue;
@@ -1091,12 +1091,12 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
         if (home_side_travel_factor < 0.15) {
             home_side_travel_factor = 0.15;
         }
-        home_crowd = (s32)(((double)((Club *)(fixture->home_club))->attendance * *(double *)side_factors) * home_side_travel_factor);
+        home_crowd = (s32)(((double)fixture->home_club->attendance * *(double *)side_factors) * home_side_travel_factor);
         away_side_travel_factor = get_away_travel_factor(fixture, venue_city, away_club_city, *(double *)&side_factors[8]);
         if (away_side_travel_factor < 0.15) {
             away_side_travel_factor = 0.15;
         }
-        away_crowd = (s32)((((double)(((Club *)(fixture->away_club))->min_attendance + ((Club *)(fixture->away_club))->attendance) * *(double *)&side_factors[8]) * away_side_travel_factor) * 0.5);
+        away_crowd = (s32)((((double)(fixture->away_club->min_attendance + fixture->away_club->attendance) * *(double *)&side_factors[8]) * away_side_travel_factor) * 0.5);
         crowd_competition = fixture->competition;
         if (crowd_competition != 0) {
             home_club_in_competition = fixture->home_club;
@@ -1112,7 +1112,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                                 value_16 = club_record->field_19;
                                 if (value_16 > 1) {
                                     if (value_16 >= 4) {
-                                        competition_reputation = *(s16 *)&((Club *)fixture->competition)->stadium;
+                                        competition_reputation = fixture->competition->reputation;
                                         if (competition_reputation >= 12) {
                                             if (value_16 < 7) {
                                                 home_crowd += competition_reputation * 100;
@@ -1120,28 +1120,28 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                                                 home_crowd += competition_reputation * 150;
                                             }
                                         } else {
-                                            home_crowd += *(s16 *)&((Club *)fixture->competition)->stadium * 50;
+                                            home_crowd += fixture->competition->reputation * 50;
                                         }
                                     } else {
-                                        home_crowd += *(s16 *)&((Club *)fixture->competition)->stadium * 50;
+                                        home_crowd += fixture->competition->reputation * 50;
                                     }
                                 } else {
                                     value_15 = club_record->unbeaten_run;
                                     if (value_15 > 2) {
                                         if (value_15 >= 4) {
-                                            competition_reputation_again = *(s16 *)&((Club *)fixture->competition)->stadium;
+                                            competition_reputation_again = fixture->competition->reputation;
                                             if (competition_reputation_again >= 12) {
                                                 home_crowd += competition_reputation_again * 50;
                                             } else {
-                                                home_crowd = *(s16 *)&((Club *)fixture->competition)->stadium * 25 + home_crowd;
+                                                home_crowd = fixture->competition->reputation * 25 + home_crowd;
                                             }
                                         } else {
-                                            home_crowd = *(s16 *)&((Club *)fixture->competition)->stadium * 25 + home_crowd;
+                                            home_crowd = fixture->competition->reputation * 25 + home_crowd;
                                         }
                                     } else if (club_record->field_2d > 2) {
-                                        home_crowd -= *(s16 *)&((Club *)fixture->competition)->stadium * 25;
+                                        home_crowd -= fixture->competition->reputation * 25;
                                     } else if (club_record->winless_run > 3) {
-                                        home_crowd -= *(s16 *)&((Club *)fixture->competition)->stadium * 10;
+                                        home_crowd -= fixture->competition->reputation * 10;
                                     }
                                 }
                                 if (club_record->league_position != club_record->field_75 && club_record->matches_played > 4) {
@@ -1164,15 +1164,15 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
                                         if (value_10 < 4) {
                                             bonus_multiplier_word = bonus_multiplier_copy;
                                             if (club_record->league_position == 1) {
-                                                crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * (s16)bonus_multiplier * 5;
+                                                crowd_bonus_fifth = fixture->competition->reputation * (s16)bonus_multiplier * 5;
                                             } else {
-                                                crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * bonus_multiplier_word * 3;
+                                                crowd_bonus_fifth = fixture->competition->reputation * bonus_multiplier_word * 3;
                                             }
                                         } else {
-                                            crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * bonus_multiplier_word * 3;
+                                            crowd_bonus_fifth = fixture->competition->reputation * bonus_multiplier_word * 3;
                                         }
                                     } else {
-                                        crowd_bonus_fifth = *(s16 *)&((Club *)fixture->competition)->stadium * bonus_multiplier_word * 3;
+                                        crowd_bonus_fifth = fixture->competition->reputation * bonus_multiplier_word * 3;
                                     }
                                     home_crowd = crowd_bonus_fifth * 5 + home_crowd;
                                 }
@@ -1207,8 +1207,8 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             }
         }
     } else {
-        home_crowd = (s32)((double)((Club *)(fixture->home_club))->attendance * *(double *)side_factors);
-        min_attendance = (s32)((double)((Club *)(fixture->away_club))->attendance * *(double *)&side_factors[8]);
+        home_crowd = (s32)((double)fixture->home_club->attendance * *(double *)side_factors);
+        min_attendance = (s32)((double)fixture->away_club->attendance * *(double *)&side_factors[8]);
         away_crowd = min_attendance;
     }
     home_club_2 = fixture->home_club;
@@ -1280,7 +1280,7 @@ u32 StadiumObject::estimate_attendance(ScheduledMatch *fixture, s32 breakdown)
             stadium_capacity = capped_stadium->capacity;
             if (fixture->field_3c == 0) {
                 capacity_real = (double)stadium_capacity;
-                places_beyond_away_demand = capacity_real - (double)((Club *)(fixture->away_club))->attendance * *(double *)side_factors;
+                places_beyond_away_demand = capacity_real - (double)fixture->away_club->attendance * *(double *)side_factors;
                 most_away_places = capacity_real * 0.15;
                 if (places_beyond_away_demand < most_away_places) {
                     capped_away_places = places_beyond_away_demand;
@@ -1471,8 +1471,8 @@ u32 StadiumObject::score_stadium(Stadium *stadium, s8 choice, Club *home_club, C
             if (is_national_team(fixture->home_club) != 0) {
                 expected_crowd = 0xea60;
             } else {
-                away_attendance = ((Club *)(fixture->away_club))->attendance;
-                min_crowd = ((Club *)(fixture->home_club))->attendance;
+                away_attendance = fixture->away_club->attendance;
+                min_crowd = fixture->home_club->attendance;
                 expected_crowd = min_crowd + away_attendance;
                 if (expected_crowd < 0x1388) {
                     expected_crowd = 0x1388;

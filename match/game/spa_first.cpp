@@ -1104,7 +1104,7 @@ void League::apply_promotion_and_relegation_spa_first()
         table_row = (LeagueTableEntry3 *)group_four;
         do {
             top_row_offset = top_index * 59;
-            top_linked_club = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)this->table_entries + top_row_offset))->club, (Person *)frame.out_info, 1);
+            top_linked_club = get_linked_club(((LeagueTableEntry4 *)((s32)this->table_entries + top_row_offset))->club, (Person *)frame.out_info, 1);
             if (top_linked_club != 0 && *(s32 *)frame.out_info != 0) {
                 top_linked_division = top_linked_club->division;
                 if (top_linked_division != 0) {

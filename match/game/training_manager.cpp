@@ -428,7 +428,7 @@ s32 T::update_player_training(Person *person, s16 force)
     s32 has_removed_records;
     PersonContract *contract;
     TrainingManager *schedule;
-    s32 person_limit;
+    PersonContract *person_limit;
     PersonContract *old_record_count;
     s32 i;
     s32 current_record_count;
@@ -507,8 +507,8 @@ s32 T::update_player_training(Person *person, s16 force)
         }
         return (s32)message_result;
     }
-    person_limit = person_count;
-    if (person->id < person_limit) {
+    person_limit = (PersonContract *)person_count;
+    if (person->id < (s32)person_limit) {
         player = person->player;
         if (player == 0) {
             {
@@ -809,7 +809,7 @@ s32 T::update_player_training(Person *person, s16 force)
         }
         return has_removed_records;
     }
-    return person_limit;
+    return (s32)person_limit;
 }
 
 // fn_008b2230 exact
@@ -1802,10 +1802,10 @@ TrainingManager *TrainingManager::get_player_schedule(Person *person)
     StaffContracts *contract;
     StaffContracts *contract_2;
     if (person != 0 && person->player != 0) {
-        contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
+        contract_2 = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)contract_2;
         if (contract_2 != 0 && &clubs[(s32)contract_2->club_index] != 0) {
-            contract = (StaffContracts *)contract_manager_2->find_contract(person);
+            contract = contract_manager_2->find_contract(person);
             found_contract = (PersonContract *)contract;
             if (contract != 0) {
                 club = &clubs[(s32)contract->club_index];
@@ -1920,9 +1920,9 @@ __forceinline T *at(T *self, s32 record, s32 column)
     if (row < 0 || row >= 16) {
         u8 file_name[256];
         u8 file_type[256];
-        here::split_path((u32)((((((u8 *)&training_manager_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 1679);
-        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)(((((((u8 *)&training_manager_source)))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)(((((((u8 *)&message_text)))))), (u32)(((((((u8 *)&error_format)))))), here::version_text(), file_name, file_type, 1679);
+        here::show_message((u32)(((((((u8 *)&error_title)))))), (u32)(((((((u8 *)&message_text)))))), 0);
         *(s32 *)&left_button_down = 0;
         return 0;
     }

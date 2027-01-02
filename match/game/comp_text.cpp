@@ -535,17 +535,17 @@ go_on:;
                     highlight_right = frame.line_lefts[end_line] + here::get_text_width(font, (u32)&frame.prefix_buffer);
                     if (start_line == end_line) {
                         if (start_line == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, highlight_left, 0, highlight_right, 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                            ((Display *)page_displays[current_page].display)->draw_text_box(2, highlight_left, 0, highlight_right, 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                     } else {
                         if (start_line == 0 || (s8)(flags & 2) == 0) {
-                            ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, highlight_left, 0, frame.line_rights[start_line], 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                            ((Display *)page_displays[current_page].display)->draw_text_box(2, highlight_left, 0, frame.line_rights[start_line], 0, 0, *(s32 *)row + start_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                         }
                         middle_line = start_line + 1;
                         while (1) {
                             if (middle_line <= end_line - 1) {
                                 if (middle_line == 0 || (s8)(flags & 2) == 0) {
-                                    ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->draw_text_box(2, frame.line_lefts[middle_line], 0, frame.line_rights[middle_line], 0, 0, *(s32 *)row + middle_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
+                                    ((Display *)page_displays[current_page].display)->draw_text_box(2, frame.line_lefts[middle_line], 0, frame.line_rights[middle_line], 0, 0, *(s32 *)row + middle_line, 1, 0, 0, 1, font, 0, 0, 0, highlight[50], highlight[51], list);
                                 }
                                 middle_line++;
                             } else {

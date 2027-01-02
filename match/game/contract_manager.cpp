@@ -2885,12 +2885,12 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                         if (kind_one_second_contract >= 0) {
                             s32 kind_one_club_contract = (s32)&contract_manager_2->contracts[kind_one_second_contract];
                             if (kind_one_club_contract != 0 && *(s32 *)(kind_one_club_contract + 4) != club->id) {
-                                s32 kind_one_first_contract = (s32)kind_one_index_entry->first_contract;
-                                if (kind_one_first_contract < 0) {
+                                Row79_444 *kind_one_first_contract = kind_one_index_entry->first_contract;
+                                if ((s32)kind_one_first_contract < 0) {
                                     *(s8 *)53 = *(s8 *)53 & 191;
                                     return 1;
                                 }
-                                this->contracts[kind_one_first_contract].squad_flags = this->contracts[kind_one_first_contract].squad_flags & 191;
+                                this->contracts[(s32)kind_one_first_contract].squad_flags = this->contracts[(s32)kind_one_first_contract].squad_flags & 191;
                                 return 1;
                             }
                         }
@@ -2911,12 +2911,12 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                         if (kind_two_second_contract >= 0) {
                             s32 kind_two_club_contract = (s32)&contract_manager_2->contracts[kind_two_second_contract];
                             if (kind_two_club_contract != 0 && *(s32 *)(kind_two_club_contract + 4) != club->id) {
-                                s32 kind_two_first_contract = (s32)kind_two_index_entry->first_contract;
-                                if (kind_two_first_contract < 0) {
+                                Row79_444 *kind_two_first_contract = kind_two_index_entry->first_contract;
+                                if ((s32)kind_two_first_contract < 0) {
                                     *(s8 *)53 = *(s8 *)53 | 64;
                                     return 1;
                                 }
-                                this->contracts[kind_two_first_contract].squad_flags = this->contracts[kind_two_first_contract].squad_flags | 64;
+                                this->contracts[(s32)kind_two_first_contract].squad_flags = this->contracts[(s32)kind_two_first_contract].squad_flags | 64;
                                 return 1;
                             }
                         }
@@ -2961,11 +2961,11 @@ u32 ContractManager::recall_or_move_staff(Person *person, Club *club, u32 out_cl
                         s32 swap_second_contract = *(s32 *)(swap_index_offset + (s32)swap_index_table + 4);
                         PersonContractIndex *swap_index_entry = (PersonContractIndex *)(swap_index_offset + (s32)swap_index_table);
                         if (swap_second_contract >= 0 && &contract_manager_2->contracts[swap_second_contract] != 0) {
-                            s32 swap_first_contract = (s32)swap_index_entry->first_contract;
-                            if (swap_first_contract < 0) {
+                            Row79_444 *swap_first_contract = swap_index_entry->first_contract;
+                            if ((s32)swap_first_contract < 0) {
                                 staff_contract = 0;
                             } else {
-                                staff_contract = (s32)&this->contracts[swap_first_contract];
+                                staff_contract = (s32)&this->contracts[(s32)swap_first_contract];
                             }
                             s8 old_squad_flags = *(s8 *)(staff_contract + 53);
                             if ((s8)(old_squad_flags & 64) == 0) {
@@ -4994,7 +4994,7 @@ void ContractManager::decide_contract_offers(Person *person)
                             club_record = (s32)clubs + chosen_club_index;
                             chosen_club = (Club *)(chosen_club_index * 580 + club_record);
                             chosen_club_copy = chosen_club;
-                            if ((s32)chosen_club->manager != 0 && (chosen_club_copy->reputation > 0x1194 || random_below(4) == 0)) {
+                            if (chosen_club->manager != 0 && (chosen_club_copy->reputation > 0x1194 || random_below(4) == 0)) {
                                 if (random_below(2) != 0) {
                                     add_favourite_person(person, clubs[*(s32 *)((u8 *)&accepted_offer_copy + 4)].manager, 1);
                                 } else {
@@ -6361,7 +6361,7 @@ u32 T::calculate_player_value(Person *person, Club *buying_club, s8 ignore_contr
                     s32 days_to_expiry = contract->expiry_year * 365 + contract->expiry_date - (u16)game_year * 365 - *(s16 *)&game_date;
                     if (days_to_expiry >= 1) {
                         s32 days_for_threshold = days_to_expiry;
-                        if ((s32)buying_club == (s32)club) {
+                        if (buying_club == club) {
                             s8 happiness = contract->happiness;
                             days_for_threshold = days_to_expiry;
                             if (happiness > 0) {
@@ -6972,7 +6972,7 @@ s32 T::calculate_asking_price(s32 club, Club *buying_club, Person *person, s32 o
                         if (other_club != 0 && number_77 >= 1.3) {
                             ((Block102 *)other_club)->field_1 = ((Block102 *)other_club)->field_1 | 8;
                         }
-                    } else if ((s32)buying_club != (s32)((Club *)club)->rivals[0] && (s32)buying_club != (s32)((Club *)club)->rivals[1] && (s32)buying_club != (s32)((Club *)club)->rivals[2]) {
+                    } else if (buying_club != ((Club *)club)->rivals[0] && buying_club != ((Club *)club)->rivals[1] && buying_club != ((Club *)club)->rivals[2]) {
                         competition_3 = buying_club->division;
                         if (competition_3 != 0 && competition_3->id != A_LOWER_DIVISION && competition_3 == ((Club *)club)->division) {
                             number_77 = (double)premium_happiness * 0.005 + 1.0;
@@ -9794,7 +9794,7 @@ char *ContractManager::fill_move_request_text(NewsObject *message, s32 with_reas
         }
         if (reason_count < 5) {
             if ((s8)(reason_bits & 32) != 0) {
-                nation = (Nation *)(s32)((Club *)(club_offset + (s32)clubs))->nation;
+                nation = ((Club *)(club_offset + (s32)clubs))->nation;
                 if (nation != 0) {
                     format_text((char *)((u32)*(u8 (*)[250])(s32)&whole_frame[304] + reason_count * 250), move_request_text_text_5, nation->name_gender, nation->name_gender, (s32)nation->name);
                     reason_count++;

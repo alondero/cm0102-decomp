@@ -188,7 +188,7 @@ void draw_message_page()
     recipient = (Person *)screens.get_page_value(0);
     message_text_2 = (char *)screens.get_page_value(1);
     set_person_background(recipient, 0, 0);
-    screens.draw_title_bar(pick_title_colour(0), pick_title_colour(1), (char *)((s32)get_game_title()));
+    screens.draw_title_bar(pick_title_colour(0), pick_title_colour(1), get_game_title());
     draw_menubar(4, 0);
     if (recipient != 0) {
         format_person_name(recipient, name, 200, 1);

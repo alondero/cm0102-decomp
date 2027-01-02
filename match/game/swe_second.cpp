@@ -1107,7 +1107,7 @@ s32 SweSecond::rank_entrants()
         s16 j = 0;
         if (league->team_count > 0) {
             do {
-                this->statistics->add_club_result((Club *)(((s32 *)clubs_buffer)[j]), (s8)(j * 6 + 1));
+                this->statistics->add_club_result((Club *)((s32 *)clubs_buffer)[j], (s8)(j * 6 + 1));
                 j++;
             } while (j < league->team_count);
         }

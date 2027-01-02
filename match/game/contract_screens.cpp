@@ -1150,7 +1150,7 @@ void build_offer_page()
             strcpy(text_buffer, (char *)(u32)*(u8 (*)[2000])(s32)&whole_frame[1820]);
             ((CompText *)&title_text_2)->set_text(text_buffer);
         }
-        title_table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(100, 10, 790, 70, 1, 0, 1, 0, 48, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
+        title_table = ((T *)page_displays[current_page].display)->create_area(100, 10, 790, 70, 1, 0, 1, 0, 48, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
         *(s32 *)&whole_frame[120] = 0;
         ((CompText *)&title_text_2)->draw_wrapped_text(title_table, 100, 790, (u32)&whole_frame[120], 7, *(s32 *)&whole_frame[56], 1, 0);
         format_text(text_buffer, offer_contract_label);
@@ -1217,9 +1217,9 @@ void build_offer_page()
                     clause_area_height = bottom - clause_area_top;
                     *(s16 *)&offered_job = light_grey_colour;
                     *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[76] + 12) = clause_area_height / font_height;
-                    clause_table = ((T *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, clause_area_top, 780, bottom, 3, (u32)*(u8 (*)[3])(s32)&whole_frame[48], *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[76] + 12), 0, 2, *(s16 *)&offered_job, -1);
+                    clause_table = ((T *)page_displays[current_page].display)->create_area(110, clause_area_top, 780, bottom, 3, (u32)*(u8 (*)[3])(s32)&whole_frame[48], *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[76] + 12), 0, 2, *(s16 *)&offered_job, -1);
                     *(s16 *)&offered_job = light_grey_colour;
-                    amount_table = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(110, clause_area_top, 780, bottom, 9, (char *)((u32)*(u8 (*)[20])(s32)&whole_frame[76]), *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[76] + 12), 0, 1, *(s16 *)&offered_job, -1);
+                    amount_table = ((Display *)page_displays[current_page].display)->create_area(110, clause_area_top, 780, bottom, 9, (char *)(u32)*(u8 (*)[20])(s32)&whole_frame[76], *(s8 *)(*(u8 (*)[20])(s32)&whole_frame[76] + 12), 0, 1, *(s16 *)&offered_job, -1);
                     format_text(text_buffer, offer_page_text_5);
                     ((CompText *)&text)->set_text(text_buffer);
                     clause = 0;
@@ -1354,7 +1354,7 @@ void build_offer_page()
         }
         draw_menubar(4, 0);
         if (offer_slot_page != 0) {
-            slot_page_buttons = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(100, 555, 790, 590, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[40]), 1, 0, 1, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
+            slot_page_buttons = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)(u32)*(u8 (*)[3])(s32)&whole_frame[40], 1, 0, 1, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
             format_text(text_buffer, back_label);
             ((SearchEditSession *)&screens)->add_button(slot_page_buttons, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
             format_text(text_buffer, cancel_label);
@@ -1366,7 +1366,7 @@ void build_offer_page()
             if (pending_offer != 0) {
                 pending_offer_type = pending_offer->short_name[24];
                 if (pending_offer_type != 4 && pending_offer_type != 1) {
-                    pending_offer_buttons = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(100, 555, 790, 590, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[40]), 1, 0, 1, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
+                    pending_offer_buttons = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)(u32)*(u8 (*)[3])(s32)&whole_frame[40], 1, 0, 1, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
                     format_text(text_buffer, back_label);
                     ((SearchEditSession *)&screens)->add_button(pending_offer_buttons, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
                     format_text(text_buffer, cancel_label);
@@ -1376,7 +1376,7 @@ void build_offer_page()
                     return;
                 }
             }
-            new_offer_buttons = ((Display *)*(s32 *)((u32)page_displays + current_page * 768))->create_area(100, 555, 790, 590, 2, (char *)&whole_frame[46], 1, 0, 1, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
+            new_offer_buttons = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 2, (char *)&whole_frame[46], 1, 0, 1, *(s32 *)*(u8 (*)[7])(s32)&whole_frame[16], -1);
             format_text(text_buffer, cancel_label);
             ((SearchEditSession *)&screens)->add_button(new_offer_buttons, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 27, 0);
             format_text(text_buffer, offer_label);

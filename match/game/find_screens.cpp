@@ -492,7 +492,7 @@ void draw_nation_league_list(s32 top, s32 bottom)
     }
     here::sort_array(club_list, found, 4, (u32)compare_records_by_name);
     s8 columns = (bottom - top - 16) / here::get_font_height(3);
-    s16 list = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 6, (char *)row_data, columns, column_data, 2, (s32)column_data, -1);
+    s16 list = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 6, row_data, columns, column_data, 2, (s32)column_data, -1);
     s32 column = 0;
     s32 row = 0;
     for (s32 j = 0; j < found; j++) {
@@ -580,7 +580,7 @@ void draw_nation_non_league_list(s32 top, s32 bottom)
     }
     here::sort_array(club_list, found, 4, (u32)compare_records_by_name);
     s8 columns = (bottom - top - 16) / here::get_font_height(3);
-    s16 list = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 6, (char *)row_data, columns, 0, 2, 0, -1);
+    s16 list = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 6, row_data, columns, 0, 2, 0, -1);
     s32 column = 0;
     s32 row = 0;
     for (s32 j = 0; j < found; j++) {

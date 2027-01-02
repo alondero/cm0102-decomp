@@ -264,7 +264,7 @@ void open_offer_review_screen(Person *offer, s32 only_if_open)
         screens.set_page_value(5, 0, 0);
         screens.set_page_value(6, 0, 0);
         record = offer->id;
-        contract = (StaffContracts *)contract_manager_2->find_contract(&persons[*(s32 *)(record + 12)]);
+        contract = contract_manager_2->find_contract(&persons[*(s32 *)(record + 12)]);
         found_contract = (PersonContract *)contract;
         if (contract != 0) {
             club = &clubs[(s32)contract->club_index];
@@ -1092,7 +1092,7 @@ void draw_transfer_offer_screen()
             }
         }
         *(s8 *)&o_frame_c = 135 / here::get_font_height(3);
-        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, 410, 780, 545, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[60]), *(s32 *)&o_frame_c, 0, 2, 0, -1);
+        table_7 = ((Display *)page_displays[current_page].display)->create_area(110, 410, 780, 545, 3, (char *)(u32)*(u8 (*)[3])(s32)&whole_frame[60], *(s32 *)&o_frame_c, 0, 2, 0, -1);
         *(s32 *)&whole_frame[4] = 0;
         Money o_frame_7a(negotiation_offer->fee);
         money_amount_4 = ((Cash *)&o_frame_7a)->get_converted_amount(4);
@@ -1183,7 +1183,7 @@ void draw_transfer_offer_screen()
             ((SearchEditSession *)&screens)->add_button(table_3, 1, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 2, 0);
         } else {
             if (negotiation_offer->field_2e >= 3) {
-                table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[64]), 1, 0, 1, *(s32 *)&whole_frame[40], -1);
+                table_2 = ((Display *)page_displays[current_page].display)->create_area(100, 555, 790, 590, 3, (char *)(u32)*(u8 (*)[3])(s32)&whole_frame[64], 1, 0, 1, *(s32 *)&whole_frame[40], -1);
                 format_text(text_buffer, back_label);
                 ((SearchEditSession *)&screens)->add_button(table_2, 0, 0, 48, grey_colour, 12, 3, light_grey_colour, text_buffer, 33, 0);
                 format_text(text_buffer, reject_button_label);
@@ -2802,7 +2802,7 @@ void draw_offer_confirm_screen()
                 if (timing_state == 2) {
                     s32 person_club_4 = (s32)club_of(person);
                     s32 person_club_5 = (s32)club_of(person);
-                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+                    contract = contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
                         owner_club = &clubs[(s32)contract->club_index];
@@ -3787,7 +3787,7 @@ u32 open_news_loan_wage_offer(Person *news_owner, u32 news_id)
             return r;
         }
         r = screens.set_page_value(0, (s32)rec, 0);
-        first = (StaffContracts *)contract_manager_2->find_contract(rec);
+        first = contract_manager_2->find_contract(rec);
         u32 other = (u32)contract_manager_2->find_offer((Club *)rec->id, obj->buying_club_id);
         if (!other) {
             {
@@ -4327,7 +4327,7 @@ void draw_offer_submit_screen()
         fee_amount = offer->fee;
         s32 appearance_fee = offer->appearance_fee;
         s32 extra_clause_total = offer->sell_on_percentage * offered_person->value / 100 + offer->clause_goal_fee;
-        Club *fee_amount_copy = (Club *)((s32)fee_amount);
+        Club *fee_amount_copy = fee_amount;
         double total_value = (double)(extra_clause_total + appearance_fee + (s32)fee_amount);
         if (total_value > (double)(s32)fee_amount_copy) {
             *(s32 *)&money_value = (s32)total_value;
@@ -4896,7 +4896,7 @@ s32 click_shortlist_confirm_screen(s32 click)
                 }
                 if (all_transfers->player_search->rate_player_interest(person, club, 0, 0, 1, 0) >= 2.75) {
                     own_club = club_unless_5(person);
-                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+                    contract = contract_manager_2->find_contract(person);
                     *(s32 *)((u8 *)&shortlist_slot + 11) = (s16)random_below(0x4e20);
                     *(s32 *)((u8 *)&shortlist_slot + 3) = (s16)random_below(0x9c40);
                     if (balance->get_transfer_funds(person, 1, 0, 1, 0) <= 0 || balance->balance <= 0) {
@@ -5250,9 +5250,9 @@ u32 draw_transfers_screen()
                 format_text(text_buffer, free_transfer_label);
                 ((SearchEditSession *)&screens)->add_label(rows_area, 2, row, 1, 0, 1, 2, yellow_colour, text_buffer);
             }
-            Club *to_club = (Club *)(*(s32 *)&frame.text_4[4]);
+            Club *to_club = (Club *)*(s32 *)&frame.text_4[4];
             if (to_club != 0) {
-                format_text(text_buffer, transfers_screen_text_6, to_club->short_name_gender, to_club->short_name_gender, (s32)to_club + 56);
+                format_text(text_buffer, transfers_screen_text_6, to_club->short_name_gender, to_club->short_name_gender, (s32)to_club->short_name);
                 ((SearchEditSession *)&screens)->add_button(rows_area, 3, row, 1, 0, 1, 2, orange_colour, text_buffer, 2005, (s32)to_club);
             } else {
                 format_text(text_buffer, transfers_screen_text_7);
@@ -6661,7 +6661,7 @@ u32 open_loan_bid_screen(Person *person)
         return result;
     }
     screens.set_page_value(0, (s32)person, 0);
-    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+    contract = contract_manager_2->find_contract(person);
     screens.set_page_value(1, (s32)contract->wage, 0);
     screens.set_page_value(2, ((Finance *)finance_manager->get_club_finances(manager->club))->get_wage_limit_for_person(person, -1), 0);
     owner_club = club_of(person);
@@ -7408,7 +7408,7 @@ s32 click_loan_confirm_screen(s32 click)
                 day_of_month_2 = ((DbFiles *)&game_date)->day_of_month();
             }
             Date o_frame_0(day_of_month_2, end_month, end_year, -1);
-            all_transfers->record_loan_back_offer(offer_2, (Date *)&o_frame_0, percentage, first_clause, second_clause);
+            all_transfers->record_loan_back_offer(offer_2, &o_frame_0, percentage, first_clause, second_clause);
             return -10;
         }
         if (((DbFiles *)&game_date)->day_of_month() > 28) {
@@ -7417,7 +7417,7 @@ s32 click_loan_confirm_screen(s32 click)
             result = ((DbFiles *)&game_date)->day_of_month();
         }
         Date start_end_date(result, end_month, end_year, -1);
-        all_transfers->make_offer_for_player(person, manager->club, (Date *)&start_end_date, percentage, first_clause, second_clause);
+        all_transfers->make_offer_for_player(person, manager->club, &start_end_date, percentage, first_clause, second_clause);
         return -10;
     }
     s32 result_3 = run_menubar_action(click);

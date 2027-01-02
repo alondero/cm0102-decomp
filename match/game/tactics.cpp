@@ -1346,11 +1346,11 @@ Person *Tactics::get_set_piece_taker(Club *club, s8 set_piece, s8 choice, s32 re
         if (person_id > -1) {
             person_2 = persons;
             s32 person_offset = person_id * 110;
-            if ((s32)((Person *)((s32)person_2 + person_offset))->player == 0) {
+            if (((Person *)((s32)person_2 + person_offset))->player == 0) {
                 *(s32 *)entry = -1;
                 return 0;
             }
-            if ((s32)((Person *)((s32)person_2 + person_offset))->club != (s32)club) {
+            if (((Person *)((s32)person_2 + person_offset))->club != club) {
                 if (is_national_team(club) == 0) {
                     person = (Person *)((T *)competition_manager)->is_human_or_all_star_club((s32)club);
                     if (person == 0) {

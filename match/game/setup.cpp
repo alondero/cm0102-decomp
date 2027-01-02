@@ -1256,8 +1256,8 @@ s32 compare_by_contract_field(s32 left, s32 right)
     StaffContracts *left_contract;
     Person *p = (Person *)rec(left);
     Person *q = (Person *)rec(right);
-    left_contract = (StaffContracts *)contract_manager_2->find_contract(p);
-    right_contract = (StaffContracts *)contract_manager_2->find_contract(q);
+    left_contract = contract_manager_2->find_contract(p);
+    right_contract = contract_manager_2->find_contract(q);
     if (left_contract == 0) {
         return right_contract != 0 ? -1 : 0;
     }
@@ -6255,7 +6255,7 @@ void draw_hall_of_fame()
         if (*(s32 *)((u8 *)&hall_entry + 104) == 0 && row >= 20) {
             break;
         }
-        ((SearchEditSession *)&screens)->add_label(list_box, 0, row, 48, navy_colour, 12, 1, light_grey_colour, (char *)((s32)format_ordinal(rank + 1, -1)));
+        ((SearchEditSession *)&screens)->add_label(list_box, 0, row, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(rank + 1, -1));
         if (*(u32 *)((u8 *)&hall_entry + 104) > 0) {
             print_to_text(text_buffer, text_format, &hall_entry);
             ((SearchEditSession *)&screens)->add_label(list_box, 1, row, 1, 0, 1, 2, light_grey_colour, text_buffer);
@@ -6266,7 +6266,7 @@ void draw_hall_of_fame()
                 s32 date_record = convert_to_local_time((u32)&date_value);
                 date_2.set_day_month_year(*(s16 *)(date_record + 12), *(s8 *)(date_record + 16), (s16)(*(s16 *)(date_record + 20) + 1900), -1);
                 date_2.format_short_weekday_date(out, 200, 255);
-                ((SearchEditSession *)&screens)->add_label(list_box, 3, row, 1, 0, 1, 1, orange_colour, (char *)out);
+                ((SearchEditSession *)&screens)->add_label(list_box, 3, row, 1, 0, 1, 1, orange_colour, out);
             }
             print_to_text(text_buffer, long_number_format, *(s32 *)((u8 *)&hall_entry + 104));
             s16 light_grey_colour_2 = light_grey_colour;

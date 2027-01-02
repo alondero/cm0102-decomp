@@ -1020,7 +1020,7 @@ void draw_official_stats_page(Competition *competition, s32 top, s32 bottom)
             do
             {
                 official = (s32 *)((s32)officials + *(s32 *)(officials_list - 15) * 43);
-                ((SearchEditSession *)&screens)->add_label(list_area, 0, row, 48, navy_colour, 12, 1, light_grey_colour, (char *)((s32)format_ordinal(row, -1)));
+                ((SearchEditSession *)&screens)->add_label(list_area, 0, row, 48, navy_colour, 12, 1, light_grey_colour, format_ordinal(row, -1));
                 first_name = (s8 *)official[1];
                 s8 arguments = *first_name;
                 if (arguments == 0) {

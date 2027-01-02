@@ -1071,9 +1071,9 @@ __forceinline void add(T *self, s32 record, s32 message)
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::split_path((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 4112);
-        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)(((((((u8 *)&staff_records_source)))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)(((((((u8 *)&message_text)))))), (u32)(((((((u8 *)&error_format)))))), here::version_text(), file_name, file_type, 4112);
+        here::show_message((u32)(((((((u8 *)&error_title)))))), (u32)(((((((u8 *)&message_text)))))), 0);
         *(s32 *)&left_button_down = 0;
         return;
     }
@@ -2739,9 +2739,9 @@ __forceinline void add(T *self, s32 record, s32 message)
     if (record == 0 || message == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::split_path((u32)((((((u8 *)&staff_records_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 4112);
-        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)(((((((u8 *)&staff_records_source)))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)(((((((u8 *)&message_text)))))), (u32)(((((((u8 *)&error_format)))))), here::version_text(), file_name, file_type, 4112);
+        here::show_message((u32)(((((((u8 *)&error_title)))))), (u32)(((((((u8 *)&message_text)))))), 0);
         *(s32 *)&left_button_down = 0;
         return;
     }
@@ -2754,7 +2754,7 @@ void StaffRecords::record_contract_expiry(Person *person)
     StaffContracts *contract;
     Person *manager;
     Held0t38 history_record;
-    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+    contract = contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     club = contract != 0 ? &clubs[(s32)contract->club_index] : 0;
     {

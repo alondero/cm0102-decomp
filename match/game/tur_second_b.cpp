@@ -779,8 +779,8 @@ void TurSecondB::create_relegation_leagues()
             }
         }
         s32 rounds = ((V3c_0 *)this)->call(current_stage, (u32)*(u8 (*)[8])(s32)&whole_frame[5], (u32)&whole_frame[8], 0);
-        s32 new_league = (u32)new LeagueStageObject((s32)this, 8, (u32)*(u8 (*)[32])(s32)&whole_frame[9], 2, (s32)this->competition, rounds, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[5], this->points_for_win, this->points_for_draw, this->field_c4, (s32)(this + 1), (u32)whole_frame, this->year, current_stage, whole_frame[8], 20, 1, 0, 2, -1, 0, 2);
-        this->stages[current_stage] = new_league;
+        TurSecondB *new_league = (TurSecondB *)new LeagueStageObject((s32)this, 8, (u32)*(u8 (*)[32])(s32)&whole_frame[9], 2, (s32)this->competition, rounds, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[5], this->points_for_win, this->points_for_draw, this->field_c4, (s32)(this + 1), (u32)whole_frame, this->year, current_stage, whole_frame[8], 20, 1, 0, 2, -1, 0, 2);
+        this->stages[current_stage] = (s32)new_league;
         if (this->stages[current_stage] == 0) {
             REPORT_ERROR(tur_second_b_source, 832);
             break;
@@ -1107,7 +1107,7 @@ s32 TurSecondB::rank_entrants()
         s16 place = 0;
         if (group->team_count > 0) {
             do {
-                this->statistics->add_club_result((Club *)(((s32 *)list)[place]), (s8)(place * 5 + 1));
+                this->statistics->add_club_result((Club *)((s32 *)list)[place], (s8)(place * 5 + 1));
                 place++;
             } while (place < group->team_count);
         }

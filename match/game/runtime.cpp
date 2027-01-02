@@ -160,7 +160,7 @@ extern "C" void *allocate_with_retry(s32 n, s32 mode)  // fn_00944e58
         if (n > 0xffffffe0) {
             return 0;
         }
-        p = allocate_heap_block(n);
+        p = (void *)allocate_heap_block(n);
         if (p != 0 || mode == 0) {
             break;
         }

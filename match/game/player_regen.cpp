@@ -2490,7 +2490,7 @@ void PlayerRegen::send_retirement_news(Person *person, s8 reason, s8 is_expected
             if (reason == 8) {
                 player = person->player;
                 if (player != 0 && player->current_reputation > 0x109a) {
-                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+                    contract = contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
                         club = &clubs[(s32)contract->club_index];
@@ -2934,15 +2934,15 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
                     s32 person_offset_2 = person_index * 110;
                     s8 current_club_job = ((Person *)(person_offset_2 + (s32)person_8))->club_job;
                     s32 club_job_address = person_offset_2 + (s32)person_8 + 61;
-                    if (current_club_job != 0 && current_club_job != 16 && (s32)((Person *)(person_offset_2 + (s32)person_8))->club != 0) {
+                    if (current_club_job != 0 && current_club_job != 16 && ((Person *)(person_offset_2 + (s32)person_8))->club != 0) {
                         job_title = format_job_title(*(s8 *)club_job_address, 0, 0, (u32)&frame.arguments);
                         format_text(text_buffer, retirement_announcement_text_16, frame.arguments, frame.arguments, arguments_3, job_title);
                     } else {
                         s8 current_national_job = ((Person *)(person_offset_2 + (s32)person_8))->national_job;
                         s32 national_job_address = person_offset_2 + (s32)person_8 + 40;
-                        if (current_national_job != 0 && current_national_job != 16 && (s32)((Person *)(person_offset_2 + (s32)person_8))->national_job_nation != 0) {
+                        if (current_national_job != 0 && current_national_job != 16 && ((Person *)(person_offset_2 + (s32)person_8))->national_job_nation != 0) {
                             job_title = format_job_title(*(s8 *)national_job_address, 0, 0, (u32)&frame.arguments);
-                            format_text(text_buffer, retirement_announcement_text_17, ((Person *)(person_offset_2 + (s32)persons))->national_job_nation->name_gender, ((Person *)(person_offset_2 + (s32)persons))->national_job_nation->name_gender, frame.arguments, frame.arguments, arguments_3, (s32)((Person *)(person_offset_2 + (s32)persons))->national_job_nation + 4, job_title);
+                            format_text(text_buffer, retirement_announcement_text_17, ((Person *)(person_offset_2 + (s32)persons))->national_job_nation->name_gender, ((Person *)(person_offset_2 + (s32)persons))->national_job_nation->name_gender, frame.arguments, frame.arguments, arguments_3, (s32)((Person *)(person_offset_2 + (s32)persons))->national_job_nation->name, job_title);
                         } else {
                             format_text(text_buffer, retirement_announcement_text_18, arguments_3);
                         }
@@ -3026,9 +3026,9 @@ char *PlayerRegen::write_retirement_announcement(NewsObject *news_item, s32 part
                 s32 person_offset = person_index * 110;
                 s8 former_national_job = ((Person *)(person_offset + (s32)persons_base))->national_job;
                 s32 former_job_address = person_offset + (s32)persons_base + 40;
-                if (former_national_job != 0 && former_national_job != 16 && (s32)((Person *)(person_offset + (s32)persons_base))->national_job_nation != 0) {
+                if (former_national_job != 0 && former_national_job != 16 && ((Person *)(person_offset + (s32)persons_base))->national_job_nation != 0) {
                     job_title = format_job_title(*(s8 *)former_job_address, 0, 0, (u32)&frame.arguments);
-                    format_text(text_buffer, retirement_announcement_text_17, ((Person *)(person_offset + (s32)persons))->national_job_nation->name_gender, ((Person *)(person_offset + (s32)persons))->national_job_nation->name_gender, frame.arguments, frame.arguments, arguments_3, (s32)((Person *)(person_offset + (s32)persons))->national_job_nation + 4, job_title);
+                    format_text(text_buffer, retirement_announcement_text_17, ((Person *)(person_offset + (s32)persons))->national_job_nation->name_gender, ((Person *)(person_offset + (s32)persons))->national_job_nation->name_gender, frame.arguments, frame.arguments, arguments_3, (s32)((Person *)(person_offset + (s32)persons))->national_job_nation->name, job_title);
                 } else {
                     format_text(text_buffer, retirement_announcement_text_33, arguments_3);
                 }
@@ -3410,7 +3410,7 @@ void PlayerRegen::remove_from_jobs(Person *person)
                 nation_scout_offset += 4;
             }
             if (is_managed_by_human((Club *)person->national_job_nation, 1, 1, 0, 0) != 0) {
-                Nation *former_team = (Nation *)((s32)person->national_job_nation);
+                Nation *former_team = person->national_job_nation;
                 person->national_job_nation = 0;
                 ((ScoutManager *)*(s32 *)&scout_manager)->refresh_job_searches((Person *)*(s32 *)((s32)former_team + 207));
                 person->national_job_nation = 0;

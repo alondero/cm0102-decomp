@@ -4814,9 +4814,9 @@ u8 MatchPlayer::attempt_first_touch_action(s16 difficulty, s8 ball_height, float
                                     }
                                     if (*(s32 *)(opposing_club_address + 83) != 0) {
                                         if (team_side_14 == 0) {
-                                            opposing_club_for_crowd = (Club *)((s32)engine_for_crowd->fixture->away_club);
+                                            opposing_club_for_crowd = engine_for_crowd->fixture->away_club;
                                         } else {
-                                            opposing_club_for_crowd = (Club *)((s32)engine_for_crowd->fixture->home_club);
+                                            opposing_club_for_crowd = engine_for_crowd->fixture->home_club;
                                         }
                                         if (opposing_club_for_crowd->nation->first_language == 8) {
                                             engine_for_crowd->commentary->add_match_event(0x20f5, engine_for_crowd, 0, 0, -1, -1, 0);
@@ -4840,9 +4840,9 @@ u8 MatchPlayer::attempt_first_touch_action(s16 difficulty, s8 ball_height, float
                                 team_side_13 = this->team_side;
                                 engine_field_address = (s32)&this->match_engine;
                                 if (*(s8 *)&frame.offence_code == (s8)seven_constant) {
-                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_field_address + 0x8f7a))->add_match_event(0x21e2, (MatchEng *)(*(s32 *)engine_field_address), set_piece_taker->squad_index, (s8)(team_side_13 == 0), -1, -1, 0);
+                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_field_address + 0x8f7a))->add_match_event(0x21e2, (MatchEng *)*(s32 *)engine_field_address, set_piece_taker->squad_index, (s8)(team_side_13 == 0), -1, -1, 0);
                                 } else {
-                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_field_address + 0x8f7a))->add_match_event(restart_event_id, (MatchEng *)(*(s32 *)engine_field_address), -1, (s8)(team_side_13 == 0), -1, -1, 0);
+                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_field_address + 0x8f7a))->add_match_event(restart_event_id, (MatchEng *)*(s32 *)engine_field_address, -1, (s8)(team_side_13 == 0), -1, -1, 0);
                                 }
                                 if ((s16)restart_event_id == 0x1f79) {
                                     if (*(s8 *)&frame.offence_code == (s8)seven_constant) {
@@ -5050,9 +5050,9 @@ u8 MatchPlayer::attempt_first_touch_action(s16 difficulty, s8 ball_height, float
                         squad_index = this->squad_index;
                         engine_slot_address = (s32)&this->match_engine;
                         if (final_ball_height > 2) {
-                            ((MatchEng2 *)*(s32 *)(*(s32 *)engine_slot_address + 0x8f7a))->add_match_event(0x1f71, (MatchEng *)(*(s32 *)engine_slot_address), squad_index, team_side_4, -1, -1, 0);
+                            ((MatchEng2 *)*(s32 *)(*(s32 *)engine_slot_address + 0x8f7a))->add_match_event(0x1f71, (MatchEng *)*(s32 *)engine_slot_address, squad_index, team_side_4, -1, -1, 0);
                         } else {
-                            ((MatchEng2 *)*(s32 *)(*(s32 *)engine_slot_address + 0x8f7a))->add_match_event(0x213e, (MatchEng *)(*(s32 *)engine_slot_address), squad_index, team_side_4, -1, -1, 0);
+                            ((MatchEng2 *)*(s32 *)(*(s32 *)engine_slot_address + 0x8f7a))->add_match_event(0x213e, (MatchEng *)*(s32 *)engine_slot_address, squad_index, team_side_4, -1, -1, 0);
                         }
                         *(s32 *)&this->match_engine->buildup_quality -= 300;
                         knock_power = this->match_engine->loose_ball_power;
@@ -17485,9 +17485,9 @@ void MatchPlayer::kick_toward_bottom_goal(float accuracy)
                     held_keeper_index = keeper->squad_index;
                     held_engine_address = (s32)&self->match_engine;
                     if ((s8)is_good_save != 0) {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)(*(s32 *)held_engine_address), held_keeper_index, team_3, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)*(s32 *)held_engine_address, held_keeper_index, team_3, -1, -1, 0);
                     } else {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x1fe6, (MatchEng *)(*(s32 *)held_engine_address), held_keeper_index, team_3, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x1fe6, (MatchEng *)*(s32 *)held_engine_address, held_keeper_index, team_3, -1, -1, 0);
                     }
                 }
                 self->match_engine->commentary->add_match_event(0x211c, self->match_engine, self->squad_index, self->team_side, -1, -1, 0);
@@ -17518,9 +17518,9 @@ void MatchPlayer::kick_toward_bottom_goal(float accuracy)
                     corner_keeper_index = keeper->squad_index;
                     corner_engine_address = (s32)&self->match_engine;
                     if ((s8)is_good_save != 0) {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)corner_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)(*(s32 *)corner_engine_address), corner_keeper_index, corner_keeper_team, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)corner_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)*(s32 *)corner_engine_address, corner_keeper_index, corner_keeper_team, -1, -1, 0);
                     } else {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)corner_engine_address + 0x8f7a))->add_match_event(0x1fe4, (MatchEng *)(*(s32 *)corner_engine_address), corner_keeper_index, corner_keeper_team, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)corner_engine_address + 0x8f7a))->add_match_event(0x1fe4, (MatchEng *)*(s32 *)corner_engine_address, corner_keeper_index, corner_keeper_team, -1, -1, 0);
                     }
                 }
                 corner_side = self->team_side;
@@ -17559,9 +17559,9 @@ void MatchPlayer::kick_toward_bottom_goal(float accuracy)
                 player = keeper->squad_index;
                 parry_engine_address = (s32)&self->match_engine;
                 if ((s8)is_good_save != 0) {
-                    ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x2110, (MatchEng *)(*(s32 *)parry_engine_address), player, team, -1, -1, 0);
+                    ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x2110, (MatchEng *)*(s32 *)parry_engine_address, player, team, -1, -1, 0);
                 } else {
-                    ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x1fe5, (MatchEng *)(*(s32 *)parry_engine_address), player, team, -1, -1, 0);
+                    ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x1fe5, (MatchEng *)*(s32 *)parry_engine_address, player, team, -1, -1, 0);
                 }
             }
             self->match_engine->commentary->add_match_event(0x211c, self->match_engine, self->squad_index, self->team_side, -1, -1, 0);
@@ -17636,9 +17636,9 @@ void MatchPlayer::kick_toward_bottom_goal(float accuracy)
             shooter_index_address = (s32)&self->squad_index;
             shooter_engine_address = (s32)&self->match_engine;
             if (((T *)self->match_engine)->get_foul_beneficiary() > -1) {
-                ((MatchEng2 *)*(s32 *)(*(s32 *)shooter_engine_address + 0x8f7a))->add_match_event(0x2115, (MatchEng *)(*(s32 *)shooter_engine_address), *(s8 *)shooter_index_address, *(s8 *)shooter_side_address, -1, -1, 0);
+                ((MatchEng2 *)*(s32 *)(*(s32 *)shooter_engine_address + 0x8f7a))->add_match_event(0x2115, (MatchEng *)*(s32 *)shooter_engine_address, *(s8 *)shooter_index_address, *(s8 *)shooter_side_address, -1, -1, 0);
             } else {
-                ((MatchEng2 *)*(s32 *)(*(s32 *)shooter_engine_address + 0x8f7a))->add_match_event(0x2114, (MatchEng *)(*(s32 *)shooter_engine_address), *(s8 *)shooter_index_address, *(s8 *)shooter_side_address, -1, -1, 0);
+                ((MatchEng2 *)*(s32 *)(*(s32 *)shooter_engine_address + 0x8f7a))->add_match_event(0x2114, (MatchEng *)*(s32 *)shooter_engine_address, *(s8 *)shooter_index_address, *(s8 *)shooter_side_address, -1, -1, 0);
             }
             if (random_below(3) != 0 && ((T *)self->match_engine)->get_foul_beneficiary() > -1) {
                 self->match_engine->commentary->add_match_event(0x20ed, self->match_engine, -1, self->team_side, -1, -1, 0);
@@ -17668,9 +17668,9 @@ void MatchPlayer::kick_toward_bottom_goal(float accuracy)
                 third_goal_scorer = self->squad_index;
                 third_goal_engine_address = (s32)&self->match_engine;
                 if (self->is_debut != 0) {
-                    ((MatchEng2 *)*(s32 *)(*(s32 *)third_goal_engine_address + 0x8f7a))->add_match_event(0x2011, (MatchEng *)(*(s32 *)third_goal_engine_address), third_goal_scorer, third_goal_team, -1, -1, 0);
+                    ((MatchEng2 *)*(s32 *)(*(s32 *)third_goal_engine_address + 0x8f7a))->add_match_event(0x2011, (MatchEng *)*(s32 *)third_goal_engine_address, third_goal_scorer, third_goal_team, -1, -1, 0);
                 } else {
-                    ((MatchEng2 *)*(s32 *)(*(s32 *)third_goal_engine_address + 0x8f7a))->add_match_event(0x1fd5, (MatchEng *)(*(s32 *)third_goal_engine_address), third_goal_scorer, third_goal_team, -1, -1, 0);
+                    ((MatchEng2 *)*(s32 *)(*(s32 *)third_goal_engine_address + 0x8f7a))->add_match_event(0x1fd5, (MatchEng *)*(s32 *)third_goal_engine_address, third_goal_scorer, third_goal_team, -1, -1, 0);
                 }
             }
             if (((T *)self->match_engine)->get_foul_beneficiary() > -1) {
@@ -17695,9 +17695,9 @@ void MatchPlayer::kick_toward_bottom_goal(float accuracy)
                 if (self->is_debut != 0 && self->goals == 1) {
                     match_engine_address = (s32)&self->match_engine;
                     if (self->is_event_applicable(0x21b6) != 0) {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x21b6, (MatchEng *)(*(s32 *)match_engine_address), self->squad_index, self->team_side, -1, -1, self->club_goals);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x21b6, (MatchEng *)*(s32 *)match_engine_address, self->squad_index, self->team_side, -1, -1, self->club_goals);
                     } else {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x2010, (MatchEng *)(*(s32 *)match_engine_address), self->squad_index, self->team_side, -1, -1, self->club_goals);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x2010, (MatchEng *)*(s32 *)match_engine_address, self->squad_index, self->team_side, -1, -1, self->club_goals);
                     }
                 } else {
                     extra_2 = self->club_goals;
@@ -18124,9 +18124,9 @@ void MatchPlayer::kick_toward_top_goal(float accuracy)
                     parry_keeper_index = keeper->squad_index;
                     parry_engine_address = (s32)&self->match_engine;
                     if ((s8)is_fair_save != 0) {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)(*(s32 *)parry_engine_address), parry_keeper_index, parry_keeper_team, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)*(s32 *)parry_engine_address, parry_keeper_index, parry_keeper_team, -1, -1, 0);
                     } else {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x1fe6, (MatchEng *)(*(s32 *)parry_engine_address), parry_keeper_index, parry_keeper_team, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)parry_engine_address + 0x8f7a))->add_match_event(0x1fe6, (MatchEng *)*(s32 *)parry_engine_address, parry_keeper_index, parry_keeper_team, -1, -1, 0);
                     }
                 }
                 keeper->rating_points += 140;
@@ -18157,9 +18157,9 @@ void MatchPlayer::kick_toward_top_goal(float accuracy)
                     behind_keeper_index = keeper->squad_index;
                     behind_engine_address = (s32)&self->match_engine;
                     if ((s8)is_fair_save != 0) {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)behind_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)(*(s32 *)behind_engine_address), behind_keeper_index, behind_keeper_team, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)behind_engine_address + 0x8f7a))->add_match_event(0x210f, (MatchEng *)*(s32 *)behind_engine_address, behind_keeper_index, behind_keeper_team, -1, -1, 0);
                     } else {
-                        ((MatchEng2 *)*(s32 *)(*(s32 *)behind_engine_address + 0x8f7a))->add_match_event(0x1fe4, (MatchEng *)(*(s32 *)behind_engine_address), behind_keeper_index, behind_keeper_team, -1, -1, 0);
+                        ((MatchEng2 *)*(s32 *)(*(s32 *)behind_engine_address + 0x8f7a))->add_match_event(0x1fe4, (MatchEng *)*(s32 *)behind_engine_address, behind_keeper_index, behind_keeper_team, -1, -1, 0);
                     }
                 }
                 shooting_side = self->team_side;
@@ -18198,9 +18198,9 @@ void MatchPlayer::kick_toward_top_goal(float accuracy)
                 held_keeper_index = keeper->squad_index;
                 held_engine_address = (s32)&self->match_engine;
                 if ((s8)is_fair_save != 0) {
-                    ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x2110, (MatchEng *)(*(s32 *)held_engine_address), held_keeper_index, held_keeper_team, -1, -1, 0);
+                    ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x2110, (MatchEng *)*(s32 *)held_engine_address, held_keeper_index, held_keeper_team, -1, -1, 0);
                 } else {
-                    ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x1fe5, (MatchEng *)(*(s32 *)held_engine_address), held_keeper_index, held_keeper_team, -1, -1, 0);
+                    ((MatchEng2 *)*(s32 *)(*(s32 *)held_engine_address + 0x8f7a))->add_match_event(0x1fe5, (MatchEng *)*(s32 *)held_engine_address, held_keeper_index, held_keeper_team, -1, -1, 0);
                 }
             }
             self->match_engine->commentary->add_match_event(0x211b, self->match_engine, self->squad_index, self->team_side, -1, -1, 0);
@@ -18262,9 +18262,9 @@ void MatchPlayer::kick_toward_top_goal(float accuracy)
             squad_index_address = (s32)&self->squad_index;
             match_engine_address = (s32)&self->match_engine;
             if (((T *)self->match_engine)->get_foul_beneficiary() > -1) {
-                ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x20fa, (MatchEng *)(*(s32 *)match_engine_address), *(s8 *)squad_index_address, *(s8 *)team_side_address, -1, -1, 0);
+                ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x20fa, (MatchEng *)*(s32 *)match_engine_address, *(s8 *)squad_index_address, *(s8 *)team_side_address, -1, -1, 0);
             } else {
-                ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x1fcd, (MatchEng *)(*(s32 *)match_engine_address), *(s8 *)squad_index_address, *(s8 *)team_side_address, -1, -1, 0);
+                ((MatchEng2 *)*(s32 *)(*(s32 *)match_engine_address + 0x8f7a))->add_match_event(0x1fcd, (MatchEng *)*(s32 *)match_engine_address, *(s8 *)squad_index_address, *(s8 *)team_side_address, -1, -1, 0);
             }
             if (((T *)self->match_engine)->get_foul_beneficiary() > -1) {
                 self->match_engine->commentary->add_match_event(0x20ed, self->match_engine, -1, self->team_side, -1, -1, 0);
@@ -18475,7 +18475,7 @@ u32 T::attempt_catch_ball(s16 difficulty)
             s32 squad_index_ref = (s32)&self->squad_index;
             s32 engine_ref = (s32)&self->match_engine;
             if (handling > random_below(8)) {
-                ((MatchEng2 *)((MatchEng *)*(s32 *)engine_ref)->commentary)->add_match_event(0x1fe3, (MatchEng *)(*(s32 *)engine_ref), *(s8 *)squad_index_ref, *(s8 *)side_ref, -1, -1, 0);
+                ((MatchEng *)*(s32 *)engine_ref)->commentary->add_match_event(0x1fe3, (MatchEng *)*(s32 *)engine_ref, *(s8 *)squad_index_ref, *(s8 *)side_ref, -1, -1, 0);
                 self->busy_ticks += random_below(2);
                 if (random_below(10) != 0) {
                     self->match_engine->knock_ball_loose(self->pitch_column, self->pitch_row, 3, self->team_side, 1, 1, 0);
@@ -18488,7 +18488,7 @@ u32 T::attempt_catch_ball(s16 difficulty)
                 self->match_engine->knock_ball_loose(self->pitch_column, self->pitch_row, 3, self->team_side, 0, 1, self);
                 return 0;
             }
-            ((MatchEng2 *)((MatchEng *)*(s32 *)engine_ref)->commentary)->add_match_event(0x216f, (MatchEng *)(*(s32 *)engine_ref), *(s8 *)squad_index_ref, *(s8 *)side_ref, -1, -1, 0);
+            ((MatchEng *)*(s32 *)engine_ref)->commentary->add_match_event(0x216f, (MatchEng *)*(s32 *)engine_ref, *(s8 *)squad_index_ref, *(s8 *)side_ref, -1, -1, 0);
             self->busy_ticks += random_below(3);
             if (random_below(10) != 0) {
                 self->match_engine->knock_ball_loose(self->pitch_column, self->pitch_row, 1, self->team_side, 1, 1, 0);
@@ -19087,9 +19087,9 @@ u8 MatchPlayer::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assi
                                     }
                                     if (*(s32 *)(opposing_club_address + 83) != 0) {
                                         if (crowd_offender_side == 0) {
-                                            opposing_club_again = (Club *)((s32)crowd_engine->fixture->away_club);
+                                            opposing_club_again = crowd_engine->fixture->away_club;
                                         } else {
-                                            opposing_club_again = (Club *)((s32)crowd_engine->fixture->home_club);
+                                            opposing_club_again = crowd_engine->fixture->home_club;
                                         }
                                         if (opposing_club_again->nation->first_language == 8) {
                                             crowd_engine->commentary->add_match_event(0x20f5, crowd_engine, 0, 0, -1, -1, 0);
@@ -19114,9 +19114,9 @@ u8 MatchPlayer::attempt_aerial_challenge(s16 difficulty, float pressure, s8 assi
                                 announce_side = this->team_side;
                                 engine_pointer_address = (s32)&this->match_engine;
                                 if (*(s8 *)&frame.offence_code == 7) {
-                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_pointer_address + 0x8f7a))->add_match_event(0x21e2, (MatchEng *)(*(s32 *)engine_pointer_address), restart_taker->squad_index, (s8)(announce_side == 0), -1, -1, 0);
+                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_pointer_address + 0x8f7a))->add_match_event(0x21e2, (MatchEng *)*(s32 *)engine_pointer_address, restart_taker->squad_index, (s8)(announce_side == 0), -1, -1, 0);
                                 } else {
-                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_pointer_address + 0x8f7a))->add_match_event(restart_event_id, (MatchEng *)(*(s32 *)engine_pointer_address), -1, (s8)(announce_side == 0), -1, -1, 0);
+                                    ((MatchEng2 *)*(s32 *)(*(s32 *)engine_pointer_address + 0x8f7a))->add_match_event(restart_event_id, (MatchEng *)*(s32 *)engine_pointer_address, -1, (s8)(announce_side == 0), -1, -1, 0);
                                 }
                                 if ((s16)restart_event_id == 0x1f79) {
                                     if (*(s8 *)&frame.offence_code == 7) {
@@ -19537,9 +19537,9 @@ void MatchPlayer::dribble_ball(s8 is_burst)
                             player = self->squad_index;
                             foul_engine_address = (s32)&self->match_engine;
                             if (action_code_2 == 47) {
-                                ((MatchEng2 *)((MatchEng *)*(s32 *)foul_engine_address)->commentary)->add_match_event(0x21da, (MatchEng *)(*(s32 *)foul_engine_address), player, team_6, squad_index, team_side_3, 0);
+                                ((MatchEng *)*(s32 *)foul_engine_address)->commentary->add_match_event(0x21da, (MatchEng *)*(s32 *)foul_engine_address, player, team_6, squad_index, team_side_3, 0);
                             } else {
-                                ((MatchEng2 *)((MatchEng *)*(s32 *)foul_engine_address)->commentary)->add_match_event(0x21d9, (MatchEng *)(*(s32 *)foul_engine_address), player, team_6, squad_index, team_side_3, 0);
+                                ((MatchEng *)*(s32 *)foul_engine_address)->commentary->add_match_event(0x21d9, (MatchEng *)*(s32 *)foul_engine_address, player, team_6, squad_index, team_side_3, 0);
                             }
                             card_outcome = *(s8 *)&frame.foul_outcome;
                             if (card_outcome == 6 || card_outcome == 3 || card_outcome == 4 || card_outcome == 5 || (s16)event_id == 0x1f7a) {
@@ -19559,9 +19559,9 @@ void MatchPlayer::dribble_ball(s8 is_burst)
                                 }
                                 if (*(s32 *)(offended_club + 83) != 0) {
                                     if (team_side_4 != 0) {
-                                        favourite_staff = (Club *)((s32)match_eng_4->fixture->away_club);
+                                        favourite_staff = match_eng_4->fixture->away_club;
                                     } else {
-                                        favourite_staff = (Club *)((s32)match_eng_4->fixture->home_club);
+                                        favourite_staff = match_eng_4->fixture->home_club;
                                     }
                                     if (favourite_staff->nation->first_language == 8) {
                                         match_eng_4->commentary->add_match_event(0x20f5, match_eng_4, 0, 0, -1, -1, 0);
@@ -19585,9 +19585,9 @@ void MatchPlayer::dribble_ball(s8 is_burst)
                             team_5 = self->team_side;
                             set_piece_engine_address = (s32)&self->match_engine;
                             if (*(s8 *)&frame.foul_outcome == 7) {
-                                ((MatchEng2 *)((MatchEng *)*(s32 *)set_piece_engine_address)->commentary)->add_match_event(0x21e2, (MatchEng *)(*(s32 *)set_piece_engine_address), set_piece_taker->squad_index, team_5, -1, -1, 0);
+                                ((MatchEng *)*(s32 *)set_piece_engine_address)->commentary->add_match_event(0x21e2, (MatchEng *)*(s32 *)set_piece_engine_address, set_piece_taker->squad_index, team_5, -1, -1, 0);
                             } else {
-                                ((MatchEng2 *)((MatchEng *)*(s32 *)set_piece_engine_address)->commentary)->add_match_event(event_id, (MatchEng *)(*(s32 *)set_piece_engine_address), -1, team_5, -1, -1, 0);
+                                ((MatchEng *)*(s32 *)set_piece_engine_address)->commentary->add_match_event(event_id, (MatchEng *)*(s32 *)set_piece_engine_address, -1, team_5, -1, -1, 0);
                             }
                             if ((s16)event_id == 0x1f79 && *(s8 *)&frame.part_c == 0) {
                                 if (*(s8 *)&frame.foul_outcome == 7) {
@@ -19815,9 +19815,9 @@ void MatchPlayer::dribble_ball(s8 is_burst)
                     defender_index_address = (s32)&defender->squad_index;
                     header_engine_address = (s32)&self->match_engine;
                     if (((double)result_4 + defender->match_jumping) + 3.0 < self->match_jumping) {
-                        ((MatchEng2 *)((MatchEng *)*(s32 *)header_engine_address)->commentary)->add_match_event(0x2164, (MatchEng *)(*(s32 *)header_engine_address), *(s8 *)defender_index_address, *(s8 *)defender_side_address, *(s8 *)carrier_index_address, *(s8 *)carrier_side_address, 0);
+                        ((MatchEng *)*(s32 *)header_engine_address)->commentary->add_match_event(0x2164, (MatchEng *)*(s32 *)header_engine_address, *(s8 *)defender_index_address, *(s8 *)defender_side_address, *(s8 *)carrier_index_address, *(s8 *)carrier_side_address, 0);
                     } else {
-                        ((MatchEng2 *)((MatchEng *)*(s32 *)header_engine_address)->commentary)->add_match_event(0x1f5d, (MatchEng *)(*(s32 *)header_engine_address), *(s8 *)defender_index_address, *(s8 *)defender_side_address, *(s8 *)carrier_index_address, *(s8 *)carrier_side_address, 0);
+                        ((MatchEng *)*(s32 *)header_engine_address)->commentary->add_match_event(0x1f5d, (MatchEng *)*(s32 *)header_engine_address, *(s8 *)defender_index_address, *(s8 *)defender_side_address, *(s8 *)carrier_index_address, *(s8 *)carrier_side_address, 0);
                     }
                     break;
                 }

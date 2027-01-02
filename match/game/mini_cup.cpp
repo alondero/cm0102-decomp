@@ -388,20 +388,20 @@ s32 draw_continent_menu(s32 parent_box, s32 command, Continent *selected)
                         s16 selected_second_colour = yellow_colour;
                         s16 selected_third_colour = dark_green_colour;
                         selected_display = (Display *)page_displays[current_page].display;
-                        selected_display->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, selected_third_colour, selected_second_colour, 1, 1, selected_first_colour, (char *)padded_text, 0, command, (s32)continent, parent_box);
+                        selected_display->draw_text_box(0x2002, 0, 0, 0, 0, 0, 0, 16, selected_third_colour, selected_second_colour, 1, 1, selected_first_colour, padded_text, 0, command, (s32)continent, parent_box);
                     } else {
                         s16 black_colour_2 = black_colour;
                         s16 yellow_colour_2 = yellow_colour;
                         s16 dark_green_colour_2 = dark_green_colour;
                         plain_display = (Display *)page_displays[current_page].display;
-                        plain_display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_2, yellow_colour_2, 1, 1, black_colour_2, (char *)padded_text, 0, command, (s32)continent, parent_box);
+                        plain_display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_2, yellow_colour_2, 1, 1, black_colour_2, padded_text, 0, command, (s32)continent, parent_box);
                     }
                 } else {
                     s16 black_colour_3 = black_colour;
                     s16 yellow_colour_3 = yellow_colour;
                     s16 dark_green_colour_3 = dark_green_colour;
                     only_display = (Display *)page_displays[current_page].display;
-                    only_display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_3, yellow_colour_3, 1, 1, black_colour_3, (char *)name_text, 0, command, (s32)continent, parent_box);
+                    only_display->draw_text_box(2, 0, 0, 0, 0, 0, 0, 16, dark_green_colour_3, yellow_colour_3, 1, 1, black_colour_3, name_text, 0, command, (s32)continent, parent_box);
                 }
             }
             row_byte++;

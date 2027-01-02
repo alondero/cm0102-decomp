@@ -39,7 +39,7 @@ s32 ItalyRules::check_loan_deadline_uefa_cup(s32 unused_value, Person *person, c
         }
         return 0;
     }
-    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+    contract = contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract;
     return 1;
 }

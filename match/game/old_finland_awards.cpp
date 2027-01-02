@@ -31,7 +31,7 @@ s16 OfficialsManager::count_competition_officials(Competition *competition)
                 }
                 nation_officials = (char *)this->nation_officials;
                 nation_entry = (Row258 *)(nation_id * 258 + (s32)nation_officials);
-                nation_entry_alias = (Row258 *)((s32)nation_entry);
+                nation_entry_alias = nation_entry;
                 count_2 = nation_entry->field_10;
                 if (count_2 > 0) {
                     pointer = (s32 *)((s32)nation_entry_alias + 22);

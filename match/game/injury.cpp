@@ -361,7 +361,7 @@ s32 Injury::load_injuries(char *save_path)
 namespace here {
     s32 write_buffered(s32, s32, s32, s32);  // fn_00932e10
 }
-inline s32 put16(s16 v, s32 file) { return here::write_buffered((u32)(((((&v))))), 2, 1, file); }
+inline s32 put16(s16 v, s32 file) { return here::write_buffered((u32)((((((&v)))))), 2, 1, file); }
 
 void Injury::save_injuries(char *save_path)
 {
@@ -518,7 +518,7 @@ void Injury::update_injuries_daily()
             person_2 = persons;
             person_offset = index * 110;
             person = (Person *)(person_offset + (s32)person_2);
-            if ((s32)((Person *)(person_offset + (s32)person_2))->player == 0) {
+            if (((Person *)(person_offset + (s32)person_2))->player == 0) {
                 attempt--;
             } else {
                 club_job = person->club_job;
@@ -1593,7 +1593,7 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
     s8 *condition_entry;
     NationalTeams *national_teams;
     s32 injury_record_offset;
-    s32 player_match_club;
+    Club *player_match_club;
     s32 duration_days;
     s16 total_days;
     s16 injury_days;
@@ -1733,9 +1733,9 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
             if (match != 0) {
                 squad_slot = 0;
                 while (1) {
-                    player_match_club = (s32)match->home_club;
+                    player_match_club = match->home_club;
                     squad_byte_offset = squad_slot * 4;
-                    if (*(s32 *)(player_match_club + squad_byte_offset + 215) != (s32)player) {
+                    if (*(s32 *)((s32)player_match_club + squad_byte_offset + 215) != (s32)player) {
                         if (*(s32 *)((s32)match->away_club + squad_byte_offset + 215) != (s32)player) {
                             squad_slot++;
                             if (squad_slot >= 50) {
@@ -1743,7 +1743,7 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
                                 break;
                             }
                         } else {
-                            player_match_club = (s32)match->away_club;
+                            player_match_club = match->away_club;
                             break;
                         }
                     } else {
@@ -1754,7 +1754,7 @@ s32 Injury::injure_player(s8 type, s32 is_starting, Person *player, MatchFixture
                 player_match_club = 0;
             }
             if (player_match_club != 0) {
-                fill_match_record(match, (Club *)player_match_club, (MatchRecordSummary *)(self[1] + injury_record_offset + 1));
+                fill_match_record(match, player_match_club, (MatchRecordSummary *)(self[1] + injury_record_offset + 1));
             } else {
                 *(s8 *)(self[1] + injury_record_offset + 26) = -1;
             }
@@ -2036,14 +2036,14 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
                 result_2 = club_news_recipient;
                 if (club_news_recipient != 0) {
                     news_manager->send_to_club((char *)&news, player->club);
-                    contract_2 = (StaffContracts *)contract_manager_2->find_contract(player);
+                    contract_2 = contract_manager_2->find_contract(player);
                     result_2 = (s32)contract_2;
                     found_contract = (PersonContract *)contract_2;
                     if (contract_2 != 0) {
                         club_3 = &clubs[(s32)contract_2->club_index];
                         result_2 = (s32)club_3;
                         if (club_3 != 0) {
-                            contract = (StaffContracts *)contract_manager_2->find_contract(player);
+                            contract = contract_manager_2->find_contract(player);
                             found_contract = (PersonContract *)contract;
                             if (contract != 0) {
                                 club_2 = &clubs[(s32)contract->club_index];
@@ -2052,7 +2052,7 @@ s8 Injury::send_injury_news(Person *player, s32 injury, s32 extra)
                             }
                             result_2 = (s32)club_2;
                             if (club_2 != player->club) {
-                                contract_3 = (StaffContracts *)contract_manager_2->find_contract(player);
+                                contract_3 = contract_manager_2->find_contract(player);
                                 found_contract = (PersonContract *)contract_3;
                                 if (contract_3 != 0) {
                                     club_5 = &clubs[(s32)contract_3->club_index];
@@ -2129,7 +2129,7 @@ void Injury::process_injury_returns()
     s32 squad_slots_left;
     Person *player;
     Person **person_3;
-    s32 manager_club;
+    Club *manager_club;
     s32 person_total;
     s32 injury_record;
     s32 injury_slot;
@@ -2143,9 +2143,9 @@ void Injury::process_injury_returns()
     person_total = person_count;
     *(s32 *)&o_frame_28_plain = 0;
     do {
-        manager_club = (s32)persons[person_total - manager_index - 1].club;
+        manager_club = persons[person_total - manager_index - 1].club;
         if (manager_club != 0) {
-            person_3 = (Person **)(manager_club + 215);
+            person_3 = manager_club->squad;
             for (squad_slots_left = 50; squad_slots_left != 0; squad_slots_left--) {
                 player = *person_3;
                 if (player != 0) {
@@ -3572,7 +3572,7 @@ void Injury::send_recovery_news(Person *player, s8 is_return, s8 type, s32 force
             recovery_roll = random_below(0x7d00);
             if (type == 81) {
                 complaint_cleared = 0;
-                contract = (StaffContracts *)((s32)contract_manager_2->find_contract(player));
+                contract = contract_manager_2->find_contract(player);
                 if (!(contract != 0 && player->player != 0) || club == 0) {
                     news_reaction_code = 1;
                     outcome_code = 0;

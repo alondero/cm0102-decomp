@@ -674,7 +674,7 @@ s32 GerRegional::rank_entrants()
         s16 position = 0;
         if (league->team_count > 0) {
             do {
-                this->statistics->add_club_result((Club *)(((s32 *)teams)[position]), (s8)(position * 2 + 1));
+                this->statistics->add_club_result((Club *)((s32 *)teams)[position], (s8)(position * 2 + 1));
                 position++;
             } while (position < league->team_count);
         }

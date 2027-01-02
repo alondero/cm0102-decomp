@@ -1147,7 +1147,7 @@ void draw_search_screen()
                         *(s32 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 20) = row_height;
                         option_flags_2 = player_search_options_6->option_flags;
                         if ((s8)(option_flags_2 & 1) != 0) {
-                            table_9 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[152]), 1, 0, 1, 0, -1);
+                            table_9 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[152], 1, 0, 1, 0, -1);
                             search_kind_scaled_3 = (s8)search_session_2->search_kind * 688;
                             first_view_entry = search_kind_scaled_3 + (s32)search_session_2;
                             first_view_kind = search_session_2[search_kind_scaled_3 + 11].search_kind;
@@ -1191,7 +1191,7 @@ void draw_search_screen()
                             }
                             table_2 = ((T *)page_displays[current_page].display)->create_area(110, row_height + *(s32 *)&whole_frame[12] + 8, 780, *(s32 *)&whole_frame[40] - 8, 13, (u32)*(u8 (*)[13])(s32)&whole_frame[152], (s8)(*(s8 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 16) - 1), 0, 1, 0, -1);
                         } else if ((s8)(option_flags_2 & 64) != 0) {
-                            table_8 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[104]), 1, 0, 1, 0, -1);
+                            table_8 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[104], 1, 0, 1, 0, -1);
                             search_entry_3 = (s32)&search_session_2[(s8)search_session_2->search_kind * 688];
                             second_view_kind = *(s8 *)(search_entry_3 + 11);
                             if (second_view_kind != 1 && second_view_kind != 2) {
@@ -1225,7 +1225,7 @@ void draw_search_screen()
                             table_2 = ((T *)page_displays[current_page].display)->create_area(110, row_height + *(s32 *)&whole_frame[12] + 8, 780, *(s32 *)&whole_frame[40] - 8, 13, (u32)*(u8 (*)[13])(s32)&whole_frame[104], (s8)(*(s8 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 16) - 1), 0, 1, 0, -1);
                         } else if ((s8)(option_flags_2 & 6) == 0) {
                             if ((s8)(option_flags_2 & 8) != 0) {
-                                table_7 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[136]), 1, 0, 1, 0, -1);
+                                table_7 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[136], 1, 0, 1, 0, -1);
                                 search_kind_scaled_2 = (s8)search_session_2->search_kind * 688;
                                 attribute_view_entry = search_kind_scaled_2 + (s32)search_session_2;
                                 attribute_view_kind = search_session_2[search_kind_scaled_2 + 11].search_kind;
@@ -1376,7 +1376,7 @@ void draw_search_screen()
                                 search_session_2 = (SearchScreens2 *)*(s32 *)(*(u8 (*)[24])(s32)&whole_frame[16] + 12);
                             } else {
                                 if ((option_flags_2 & 0x2000) != 0) {
-                                    table_6 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[168]), 1, 0, 1, 0, -1);
+                                    table_6 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[168], 1, 0, 1, 0, -1);
                                     format_text(text_buffer, mat_column_heading);
                                     ((SearchEditSession *)&screens)->add_button(table_6, 0, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 30, 0x800000);
                                     format_text(text_buffer, info_label);
@@ -1399,7 +1399,7 @@ void draw_search_screen()
                                     goto go_on_9;
                                 }
                                 if ((s8)(option_flags_2 & 16) != 0) {
-                                    table_5 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 7, (char *)((u32)*(u8 (*)[7])(s32)&whole_frame[68]), 1, 0, 1, 0, -1);
+                                    table_5 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 7, (char *)(u32)*(u8 (*)[7])(s32)&whole_frame[68], 1, 0, 1, 0, -1);
                                     format_text(text_buffer, search_screen_text_60);
                                     ((SearchEditSession *)&screens)->add_button(table_5, 1, 0, 48, grey_colour, 1, 1, light_grey_colour, text_buffer, 30, 4);
                                     format_text(text_buffer, indented_name_label);
@@ -1412,7 +1412,7 @@ void draw_search_screen()
                                     goto go_on_9;
                                 }
                                 if ((s8)(option_flags_2 & 32) != 0) {
-                                    table_4 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[120]), 1, 0, 1, 0, -1);
+                                    table_4 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[120], 1, 0, 1, 0, -1);
                                     search_entry_2 = (s32)&search_session_2[(s8)search_session_2->search_kind * 688];
                                     fifth_view_kind = *(s8 *)(search_entry_2 + 11);
                                     if (fifth_view_kind != 1 && fifth_view_kind != 2) {
@@ -1458,7 +1458,7 @@ void draw_search_screen()
                                 }
                             }
                         } else {
-                            table_3 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[88]), 1, 0, 1, 0, -1);
+                            table_3 = ((Display *)page_displays[current_page].display)->create_area(110, whole_frame_4 + 8, 780, row_height + whole_frame_4 + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[88], 1, 0, 1, 0, -1);
                             search_entry = (s32)&search_session_2[(s8)search_session_2->search_kind * 688];
                             stats_view_kind = *(s8 *)(search_entry + 11);
                             if (stats_view_kind != 1 && stats_view_kind != 2) {

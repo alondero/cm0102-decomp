@@ -3678,7 +3678,7 @@ void draw_player_comparison()
                             if (*(s8 *)((u32)comparison_attribute_values + *(s32 *)&frame.text_18[4]) == -5) {
                                 ((Display *)page_displays[current_page].display)->draw_text_box(1, 558, 0, 780, 0, 0, table_row, 2, 0, 0, 12, 2, light_grey_colour, 0, 0, 0, 0, stats_table);
                                 if (contract_manager_2->find_second_contract(person_3) != 0) {
-                                    contract = (StaffContracts *)contract_manager_2->find_contract(person_3);
+                                    contract = contract_manager_2->find_contract(person_3);
                                     found_contract = (PersonContract *)contract;
                                     if (contract != 0) {
                                         club_2 = &clubs[(s32)contract->club_index];
@@ -4059,14 +4059,14 @@ void draw_profile_tab(s32 top, s32 bottom)
                     }
                 } else {
                     *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[4] + 11) = screens.get_page_value(19);
-                    ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 14, (char *)((u32)*(u8 (*)[14])(s32)&whole_frame[17]), 1, 0, 2, 0, -1);
+                    ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 14, (char *)(u32)*(u8 (*)[14])(s32)&whole_frame[17], 1, 0, 2, 0, -1);
                     inner_top = top + 4;
                     inner_bottom = bottom - 4;
                     line_height = here::get_font_height(2);
                     *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1] = 0;
                     *(s8 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4) = (inner_bottom - inner_top) / line_height;
                     rows = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4);
-                    table_2 = ((Display *)page_displays[current_page].display)->create_area(110, inner_top, 780, inner_bottom, 14, (char *)((u32)*(u8 (*)[14])(s32)&whole_frame[17]), rows, 0, 1, 0, -1);
+                    table_2 = ((Display *)page_displays[current_page].display)->create_area(110, inner_top, 780, inner_bottom, 14, (char *)(u32)*(u8 (*)[14])(s32)&whole_frame[17], rows, 0, 1, 0, -1);
                     ((SearchEditSession *)&screens)->add_label(table_2, 0, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1], 1, 0, 12, 1, light_grey_colour, 0);
                     ((SearchEditSession *)&screens)->add_label(table_2, 1, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1], 1, 0, 12, 1, light_grey_colour, 0);
                     ((SearchEditSession *)&screens)->add_label(table_2, 2, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1], 1, 0, 12, 1, light_grey_colour, 0);
@@ -4292,7 +4292,7 @@ void draw_profile_tab(s32 top, s32 bottom)
                 if (*(s8 *)*(s32 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4) == -5) {
                     ((Display *)page_displays[current_page].display)->draw_text_box(1, 558, 0, 780, 0, 0, row_4, 2, 0, 0, 12, 2, light_grey_colour, 0, 0, 0, 0, table_5);
                     if (contract_manager_2->find_second_contract(player) != 0) {
-                        contract = (StaffContracts *)contract_manager_2->find_contract(player);
+                        contract = contract_manager_2->find_contract(player);
                         found_contract = (PersonContract *)contract;
                         if (contract != 0) {
                             club = &clubs[(s32)contract->club_index];
@@ -4531,7 +4531,7 @@ void draw_profile_tab(s32 top, s32 bottom)
                     columns_2 = *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[1] + 4);
                     columns_4 = (u8)columns_2;
                     table_height = here::get_font_height(2) * columns_4;
-                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 3, (char *)((u32)*(u8 (*)[3])(s32)&whole_frame[13]), columns_2, 0, 1, 0, -1);
+                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, bottom, 3, (char *)(u32)*(u8 (*)[3])(s32)&whole_frame[13], columns_2, 0, 1, 0, -1);
                     *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1] = 0;
                     format_text(text_buffer, profile_tab_text_21);
                     ((SearchEditSession *)&screens)->add_label(table_3, 0, *(s32 *)*(u8 (*)[8])(s32)&whole_frame[1], 2, 0, 1, 2, light_grey_colour, text_buffer);
@@ -8835,12 +8835,12 @@ void draw_history_tab(s32 a1, s32 a2)
                 *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[16] + 8) = stats_row_limit;
                 if (*(s32 *)*(u8 (*)[16])(s32)&whole_frame[16] / 6 > stats_row_limit) {
                     row_bottom = row_height + top;
-                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, top, 760, row_bottom, 12, (char *)((u32)*(u8 (*)[12])(s32)&whole_frame[40]), 1, 0, 1, 0, -1);
+                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, top, 760, row_bottom, 12, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[40], 1, 0, 1, 0, -1);
                 } else {
                     row_bottom = row_height + top;
-                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, row_bottom, 12, (char *)((u32)*(u8 (*)[12])(s32)&whole_frame[40]), 1, 0, 1, 0, -1);
+                    table_3 = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, row_bottom, 12, (char *)(u32)*(u8 (*)[12])(s32)&whole_frame[40], 1, 0, 1, 0, -1);
                 }
-                table_2 = ((Display *)page_displays[current_page].display)->create_area(110, row_bottom, 780, a2, 14, (char *)((u32)*(u8 (*)[14])(s32)&whole_frame[52]), *(s32 *)&whole_frame[4], 0, 1, 0, -1);
+                table_2 = ((Display *)page_displays[current_page].display)->create_area(110, row_bottom, 780, a2, 14, (char *)(u32)*(u8 (*)[14])(s32)&whole_frame[52], *(s32 *)&whole_frame[4], 0, 1, 0, -1);
                 light_grey_colour_2 = light_grey_colour;
                 *(s32 *)whole_frame = 0;
                 ((SearchEditSession *)&screens)->add_label(table_3, 0, 0, 2, 0, 1, 2, light_grey_colour_2, 0);
@@ -8989,9 +8989,9 @@ void draw_history_tab(s32 a1, s32 a2)
                                 if (v41 < 0 && *(s32 *)(*(u8 (*)[16])(s32)&whole_frame[16] + 4) >= 2) {
                                     text_buffer[0] = 0;
                                 } else if (v41 < 0) {
-                                    player_stats->format_stat_value((PlayerStatTotals *)((s32)&((Block120 *)season_entry_address)->field_4), *season_columns, text_buffer, 2000, 1, 0, 0);
+                                    player_stats->format_stat_value((PlayerStatTotals *)&((Block120 *)season_entry_address)->field_4, *season_columns, text_buffer, 2000, 1, 0, 0);
                                 } else {
-                                    player_stats->format_stat_value((PlayerStatTotals *)((s32)&((Block120 *)season_entry_address)->field_4), *season_columns, text_buffer, 2000, 1, 0, 1);
+                                    player_stats->format_stat_value((PlayerStatTotals *)&((Block120 *)season_entry_address)->field_4, *season_columns, text_buffer, 2000, 1, 0, 1);
                                 }
                                 if (*season_columns == 17) {
                                     ((SearchEditSession *)&screens)->add_label(table_2, season_cell_base + (s32)season_columns, *(s32 *)whole_frame, 48, dark_purple_colour, 12, 1, yellow_colour, text_buffer);
@@ -9044,7 +9044,7 @@ void draw_history_tab(s32 a1, s32 a2)
                         if (*(s32 *)(*(u8 (*)[76])(s32)&whole_frame[72] + 56) < 0 && index >= 2) {
                             text_buffer[0] = 0;
                         } else {
-                            ((PlayerStats *)player_stats)->format_career_stat((CareerStatTotals *)((u32)*(u8 (*)[76])(s32)&whole_frame[72]), column, text_buffer, 2000, 0, 0, 0);
+                            ((PlayerStats *)player_stats)->format_career_stat((CareerStatTotals *)(u32)*(u8 (*)[76])(s32)&whole_frame[72], column, text_buffer, 2000, 0, 0, 0);
                         }
                         if (*total_columns == 17) {
                             ((SearchEditSession *)&screens)->add_label(table_2, total_cell_base + (s32)total_columns, *(s32 *)whole_frame, 48, dark_purple_colour, 12, 1, cyan_colour, text_buffer);
@@ -9152,7 +9152,7 @@ void draw_history_tab(s32 a1, s32 a2)
                 *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[16] + 1) = 17;
                 *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[16] + 2) = 6;
                 *(s8 *)&whole_frame[4] = (a2 - top) / here::get_font_height(2);
-                table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, a2, 3, (char *)((u32)*(u8 (*)[16])(s32)&whole_frame[16]), *(s32 *)&whole_frame[4], 0, 1, 0, -1);
+                table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, a2, 3, (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[16], *(s32 *)&whole_frame[4], 0, 1, 0, -1);
                 discipline_manager_2 = discipline_manager;
                 *(s32 *)whole_frame = 0;
                 ban_history = (s32)discipline_manager_2->get_ban_history(page_value_4->id);
@@ -9201,7 +9201,7 @@ void draw_history_tab(s32 a1, s32 a2)
                 *(s8 *)*(u8 (*)[16])(s32)&whole_frame[16] = 1;
                 *(s8 *)(*(u8 (*)[16])(s32)&whole_frame[16] + 1) = 3;
                 *(s8 *)&whole_frame[4] = (a2 - top) / here::get_font_height(2);
-                table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, a2, 2, (char *)((u32)*(u8 (*)[16])(s32)&whole_frame[16]), *(s32 *)&whole_frame[4], 0, 1, 0, -1);
+                table = ((Display *)page_displays[current_page].display)->create_area(110, top, 780, a2, 2, (char *)(u32)*(u8 (*)[16])(s32)&whole_frame[16], *(s32 *)&whole_frame[4], 0, 1, 0, -1);
                 staff_records_2 = staff_records;
                 *(s32 *)whole_frame = 0;
                 staff_record = (Block78 *)staff_records_2->get_staff_record(page_value_4, 1);

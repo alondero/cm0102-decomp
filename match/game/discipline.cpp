@@ -685,7 +685,7 @@ void Discipline::restore_parked_bans(Person *person)
             if (*(s32 *)parked_item == matched_person_id) {
                 slot_book_index = *(s8 *)(parked_item[4] * 5 + person_ban_record);
                 if (slot_book_index != -1) {
-                    player_record_2 = (SuspensionSlot *)((s32)((RuleBook *)((s32 *)self->rule_books)[slot_book_index])->get_player_record((char *)matched_person_id, 0));
+                    player_record_2 = (SuspensionSlot *)((RuleBook *)((s32 *)self->rule_books)[slot_book_index])->get_player_record((char *)matched_person_id, 0);
                     if (player_record_2 != 0) {
                         ban_index_2 = player_record_2->ban_index;
                         if (ban_index_2 > -1) {
@@ -739,7 +739,7 @@ void Discipline::restore_parked_bans(Person *person)
                         }
                     }
                 }
-                player_record = (SuspensionSlot *)((s32)rule_book->get_player_record((char *)person->id, 0));
+                player_record = (SuspensionSlot *)rule_book->get_player_record((char *)person->id, 0);
                 if (player_record != 0) {
                     ban_index = player_record->ban_index;
                     if (ban_index > -1) {
@@ -1306,7 +1306,7 @@ s8 Discipline::send_ban_news(Person *person, BanRecord *ban, MatchFixture *fixtu
         } else {
             Club *playing_club = person->club;
             result = (s32)playing_club;
-            if ((s32)playing_club != (s32)fixture->home_club && (s32)playing_club != (s32)fixture->away_club) {
+            if (playing_club != fixture->home_club && playing_club != fixture->away_club) {
                 return result;
             }
             fill_match_record(fixture, playing_club, (MatchRecordSummary *)&match_summary);
@@ -3327,7 +3327,7 @@ u32 Discipline::ban_for_misconduct(s32 person, MatchFixture *fixture, RuleBook *
             if (player_record != 0) {
                 s16 ban_index = *(s16 *)(player_record + 6);
                 if (ban_index > -1) {
-                    this->remove_ban((char *)(*(s32 *)person), ban_index);
+                    this->remove_ban((char *)*(s32 *)person, ban_index);
                 }
             }
         }

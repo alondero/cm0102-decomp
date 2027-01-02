@@ -630,7 +630,7 @@ void HostCountry::update_host_bids(Date *date)
             do {
                 s32 host_offset = count * 34;
                 HostedTournament *host_entry = (HostedTournament *)((s32)this->hosts + host_offset);
-                u16 host_year = *(u16 *)((s32)host_entry + 4);
+                u16 host_year = host_entry->year;
                 if (host_year < *(u16 *)&frame.text_2[4] && host_year != 0) {
                     host_entry->year = host_entry->team_count + host_year;
                     rolled_hosts_base = (char *)this->hosts;

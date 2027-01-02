@@ -264,17 +264,17 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
         viewer_club = viewer->club;
         if (viewer_club != 0) {
             same_nation_viewer = 0;
-            if ((s32)viewer_club->nation == (s32)((Club *)(club_offset + (s32)club_array))->nation) {
+            if (viewer_club->nation == ((Club *)(club_offset + (s32)club_array))->nation) {
                 same_nation_viewer = 1;
             }
         } else {
             same_nation_viewer = 0;
-            if ((s32)((Club *)(club_offset + (s32)club_array))->nation == (s32)viewer->nation) {
+            if (((Club *)(club_offset + (s32)club_array))->nation == viewer->nation) {
                 same_nation_viewer = 1;
             }
         }
     }
-    if (club_index != -1 && outlet_type != -1 && pundit_id != -1 && (s32)((Club *)(club_offset + (s32)club_array))->nation != 0 && same_nation_viewer != 0) {
+    if (club_index != -1 && outlet_type != -1 && pundit_id != -1 && ((Club *)(club_offset + (s32)club_array))->nation != 0 && same_nation_viewer != 0) {
         ((RbArgentina2 *)pundit_manager)->get_pundit_name(outlet_type, pundit_id, out, (u32)out_gender);
     } else {
         u32 outlet_case = outlet_type - 1;
@@ -283,7 +283,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             if (same_nation_viewer != 0) {
                 format_text(out, national_newspaper_outlet_name);
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 22);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 22);
                 format_text(out, nationality_national_paper_format, 100, out_2);
             }
             *(s8 *)out_gender = 0;
@@ -292,7 +292,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             if (same_nation_viewer != 0) {
                 format_text(out, local_newspaper_outlet_name);
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 23);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 23);
                 format_text(out, nationality_local_paper_format, 100, out_2);
             }
             *(s8 *)out_gender = 0;
@@ -301,7 +301,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             if (same_nation_viewer != 0) {
                 format_text(out, national_radio_outlet_name);
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 24);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 24);
                 format_text(out, nationality_radio_station_format, 100, out_2);
             }
             *(s8 *)out_gender = 0;
@@ -310,7 +310,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             if (same_nation_viewer != 0) {
                 format_text(out, local_radio_outlet_name);
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 24);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 24);
                 format_text(out, nationality_local_radio_format, 100, out_2);
             }
             *(s8 *)out_gender = 0;
@@ -321,7 +321,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
                 *(s8 *)out_gender = get_current_language() == 8;
                 break;
             }
-            get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 25);
+            get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 25);
             format_text(out, nationality_magazine_format, 100, out_2);
             *(s8 *)out_gender = get_current_language() == 8;
             break;
@@ -329,7 +329,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             if (same_nation_viewer != 0) {
                 format_text(out, sports_paper_outlet_name);
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 26);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 26);
                 format_text(out, nationality_sports_paper_format, 100, out_2);
             }
             *(s8 *)out_gender = 0;
@@ -338,7 +338,7 @@ void Media::format_signing_reaction_news(NewsObject *news, s32 full, CompText *c
             if (same_nation_viewer != 0) {
                 format_text(out, website_outlet_name);
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 26);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_array))->nation, out_2, 120, 26);
                 format_text(out, nationality_website_format, 100, out_2);
             }
             *(s8 *)out_gender = 0;
@@ -578,17 +578,17 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
         viewing_club = viewing_person->club;
         if (viewing_club != 0) {
             is_local_story = 0;
-            if ((s32)viewing_club->nation == (s32)((Club *)(club_offset + (s32)club_table_2))->nation) {
+            if (viewing_club->nation == ((Club *)(club_offset + (s32)club_table_2))->nation) {
                 is_local_story = 1;
             }
         } else {
             is_local_story = 0;
-            if ((s32)((Club *)(club_offset + (s32)club_table_2))->nation == (s32)viewing_person->nation) {
+            if (((Club *)(club_offset + (s32)club_table_2))->nation == viewing_person->nation) {
                 is_local_story = 1;
             }
         }
     }
-    if (club_index != -1 && media_source_2 != -1 && pundit_id != -1 && (s32)((Club *)(club_offset + (s32)club_table_2))->nation != 0 && is_local_story != 0) {
+    if (club_index != -1 && media_source_2 != -1 && pundit_id != -1 && ((Club *)(club_offset + (s32)club_table_2))->nation != 0 && is_local_story != 0) {
         {
             char pundit_name[500];
             ((RbArgentina2 *)pundit_manager)->get_pundit_name(media_source_2, pundit_id, pundit_name, (u32)&outlet_name_gender);
@@ -604,7 +604,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                 }
                 break;
             }
-            get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 22);
+            get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 22);
             {
                 char outlet_name[500];
                 format_text(outlet_name, nationality_national_paper_format, 100, nation_adjective);
@@ -614,14 +614,14 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                     format_text(outlet_name, local_newspaper_outlet_name);
                     break;
                 }
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 23);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 23);
                 format_text(outlet_name, nationality_local_paper_format, 100, nation_adjective);
                 break;
             case 2:
                 if (is_local_story != 0) {
                     format_text(outlet_name, national_radio_outlet_name);
                 } else {
-                    get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 24);
+                    get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 24);
                     format_text(outlet_name, nationality_radio_station_format, 100, nation_adjective);
                     break;
                 }
@@ -630,7 +630,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                 if (is_local_story != 0) {
                     format_text(outlet_name, local_radio_outlet_name);
                 } else {
-                    get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 24);
+                    get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 24);
                     format_text(outlet_name, nationality_local_radio_format, 100, nation_adjective);
                     break;
                 }
@@ -639,7 +639,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                 if (is_local_story != 0) {
                     format_text(outlet_name, magazine_outlet_name);
                 } else {
-                    get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 25);
+                    get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 25);
                     format_text(outlet_name, nationality_magazine_format, 100, nation_adjective);
                 }
                 outlet_name_gender = get_current_language() == 8;
@@ -649,7 +649,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                     format_text(outlet_name, sports_paper_outlet_name);
                     break;
                 }
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 26);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 26);
                 format_text(outlet_name, nationality_sports_paper_format, 100, nation_adjective);
             }
             break;
@@ -660,7 +660,7 @@ char *Media::format_trophy_win_news(NewsObject *news, s32 full, CompText *comp_t
                     format_text(website_name, website_outlet_name);
                 }
             } else {
-                get_nation_adjective((Nation *)(s32)((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 26);
+                get_nation_adjective(((Club *)(club_offset + (s32)club_table_2))->nation, nation_adjective, 120, 26);
                 {
                     char foreign_website_name[500];
                     format_text(foreign_website_name, nationality_website_format, 100, nation_adjective);

@@ -1364,7 +1364,7 @@ void League::seed_qualifiers()
     s32 holder_slot;
     s32 list_base;
     s32 list_start;
-    s32 holder_swap_club;
+    Club *holder_swap_club;
     s32 second_host_id;
     s32 first_host_id;
     s32 i;
@@ -1415,13 +1415,13 @@ void League::seed_qualifiers()
             list_base = (s32)this->qualified;
             holder_slot = offset + list_base;
             if (*(s32 *)(offset + list_base) == (s32)holder) {
-                holder_swap_club = *(s32 *)holder_slot;
+                holder_swap_club = (Club *)*(s32 *)holder_slot;
                 holder_swap_pot = *(s16 *)(holder_slot + 4);
                 *(s32 *)holder_slot = (s32)((Row18 *)list_base)->field_0;
                 fixed = fixed_count;
                 *(s16 *)(holder_slot + 4) = *(s16 *)(list_base + 4);
                 list_start = (s32)this->qualified;
-                *(s32 *)list_start = holder_swap_club;
+                *(s32 *)list_start = (s32)holder_swap_club;
                 *(s16 *)(list_start + 4) = holder_swap_pot;
                 if (fixed < 1) {
                     fixed = 1;

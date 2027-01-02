@@ -441,20 +441,20 @@ void SquadManager::assign_club_squad_numbers(Club *club, s32 reassign_clashes)
         player = (Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset);
         if (player != 0) {
             if (provisional_number < -21 && ((player_contract = (Club *)contract_manager_2->find_contract_with_club(player, club)) == 0 || (squad_status_bits = player_contract->short_name[23] & 240) == 96 || squad_status_bits == 112)) {
-                this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
+                this->set_squad_number((Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset), club, 0);
             } else {
                 preferred_number = abs(((T *)this)->get_club_squad_number(*(s32 *)((u32)frame.ordered_players + player_byte_offset), (s32)club));
                 if ((s8)preferred_number != 0) {
                     preferred_index = (s8)preferred_number;
                     number_slot_address = (s32)&(&frame.part_ec)[preferred_index];
                     if ((&frame.part_ec)[preferred_index] != 0) {
-                        this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
+                        this->set_squad_number((Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset), club, 0);
                     } else {
                         if (reassign_clashes == 0 && ((s8)preferred_number < 12 ? provisional_number < -11 : provisional_number > -12)) {
-                            this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, 0);
+                            this->set_squad_number((Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset), club, 0);
                         } else {
                             if (reassign_clashes != 0) {
-                                this->set_squad_number((Person *)(*(s32 *)((u32)frame.ordered_players + player_byte_offset)), club, (s8)-preferred_number);
+                                this->set_squad_number((Person *)*(s32 *)((u32)frame.ordered_players + player_byte_offset), club, (s8)-preferred_number);
                             }
                             if ((s8)preferred_number > 0) {
                                 *(s32 *)number_slot_address = *(s32 *)((u32)frame.ordered_players + player_byte_offset);

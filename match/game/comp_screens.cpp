@@ -3850,8 +3850,8 @@ void draw_winners_history_view(Comp *comp, s32 top, s32 bottom)
                     host_club = *(s32 *)(*(s32 *)&frame.text[8] + 22);
                     if (host_club != 0) {
                         print_to_text(text_buffer, text_format, host_club + 56);
-                        host_nation = (Nation *)((s32)((Club *)host_club)->nation);
-                        if (host_nation != 0 && (s32)host_nation->continent != 0) {
+                        host_nation = ((Club *)host_club)->nation;
+                        if (host_nation != 0 && host_nation->continent != 0) {
                             ((SearchEditSession *)&screens)->add_button(panel, column, row, 1, 0, 1, align, host_colour, text_buffer, 2005, host_club);
                         } else {
                             ((SearchEditSession *)&screens)->add_label(panel, column, row, 1, 0, 1, align, host_colour, text_buffer);

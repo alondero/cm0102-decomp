@@ -1404,7 +1404,7 @@ void ArgSecond::update_average_table(s32 keep_year)
         }
     }
     for (j = 0; j < self->current_stage; j++) {
-        stage = (Comp *)(((s32 *)self->stages)[j]);
+        stage = (Comp *)((s32 *)self->stages)[j];
         stage_row_index = 0;
         if (stage->team_count > 0) {
             do {
@@ -1455,7 +1455,7 @@ void ArgSecond::update_average_table(s32 keep_year)
                 *(s16 *)(roll_entry_offset + (s32)self->average_table + 8) += 1;
                 entry_year = *(s16 *)(roll_entry_offset + (s32)self->average_table + 8);
             }
-            averaged_entry = (AverageTableEntry *)((s32)&self->average_table[roll_index]);
+            averaged_entry = &self->average_table[roll_index];
             total_games = *(s8 *)((s32)averaged_entry + 18) + averaged_entry->second_season_games + averaged_entry->first_season_games;
             if (total_games > zero) {
                 *(float *)((s32)averaged_entry + 4) = (double)(*(s16 *)((s32)averaged_entry + 16) + averaged_entry->second_season_points + averaged_entry->first_season_points) / (double)total_games;
@@ -1474,9 +1474,9 @@ void ArgSecond::update_average_table(s32 keep_year)
             do {
                 checked_row_address = (TableEntry *)(table_row_index * 59 + self->table);
                 standing_status = checked_row_address->standing_status;
-                if (standing_status == 3 || (s32)((Club *)(*(s32 *)(s32)checked_row_address))->division != (s32)self->competition || standing_status == 0) {
+                if (standing_status == 3 || checked_row_address->club->division != self->competition || standing_status == 0) {
                     entry_count = self->average_count;
-                    removed_club_id = *(s32 *)(s32)checked_row_address->club;
+                    removed_club_id = checked_row_address->club->id;
                     for (i = 0; i < entry_count; i++) {
                         if (self->average_table[i].club_id == removed_club_id) {
                             cleared_entry_offset = i * 19;

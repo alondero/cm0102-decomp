@@ -1796,7 +1796,7 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
     s8 range_days;
     s8 range_bonus;
     Club *seeker_club;
-    s32 opponent_seeker_address;
+    Club *opponent_seeker_address;
     s32 friendly_club_id;
     s32 club_address_step;
     Club *club_array;
@@ -1874,9 +1874,9 @@ void Friendly::plan_friendly_round(char *clubs_2, char *entries, s32 count)
                                         if (club_array[match->club_id].euro_flag != INTER_TOTO_CUP) {
                                             friendly_club_id = match->club_id;
                                             club_address_step = (s32)club_array + friendly_club_id;
-                                            opponent_seeker_address = friendly_club_id * 580 + club_address_step;
-                                            seeker_division = (Competition *)(*(s32 *)(opponent_seeker_address + 87));
-                                            seeker_club = (Club *)opponent_seeker_address;
+                                            opponent_seeker_address = (Club *)(friendly_club_id * 580 + club_address_step);
+                                            seeker_division = opponent_seeker_address->division;
+                                            seeker_club = opponent_seeker_address;
                                             if (seeker_division != 0 && *(s32 *)((s32)competition_objects + seeker_division->id * 4) != 0) {
                                                 range_bonus = random_below(3) + 1;
                                                 if (range_bonus == 3 && random_below(4) == 0) {
@@ -2451,7 +2451,7 @@ void Friendly::schedule_friendly_clubs(FriendlyTournament *entry, s32 allowed, C
                                     if (stadium != 0) {
                                         city = stadium->city;
                                         if (city != 0) {
-                                            host_stadium = (Stadium *)(*(s32 *)(*(s32 *)frame.text + 105));
+                                            host_stadium = (Stadium *)*(s32 *)(*(s32 *)frame.text + 105);
                                             if (host_stadium != 0) {
                                                 host_city = (s32)host_stadium->city;
                                                 if (host_city != 0) {
@@ -4244,7 +4244,7 @@ u32 Friendly::remove_friendly_record(Date *date, s32 clear_matches)
     if (clear_matches != 0) {
         s16 year = date->year;
         s16 day = (*date).day;
-        s32 entry = this->find_friendly_entry(day, year, (Club *)(*(s32 *)((s32)date + 20)), (Club *)(*(s32 *)(date + 2)));
+        s32 entry = this->find_friendly_entry(day, year, (Club *)*(s32 *)((s32)date + 20), (Club *)*(s32 *)(date + 2));
         if (entry != 0) {
             *(s32 *)(entry + 16) = 0;
             *(s8 *)(entry + 24) = 0;
@@ -4395,7 +4395,7 @@ s32 Friendly::load_friendly_state(s32 flag)
                     for (s32 left = 4; left != 0; left--) {
                         s32 extra_club_index = (s32)*club_2;
                         if (extra_club_index != -1) {
-                            self = (Friendly *)(*(s32 *)&frame__0);
+                            self = (Friendly *)*(s32 *)&frame__0;
                             *club_2 = &clubs[extra_club_index];
                         } else {
                             *club_2 = 0;
@@ -4753,9 +4753,9 @@ void Friendly::save_friendly_state(s32 arg)
         close_file((s32)file);
         return;
     }
-    LinkedList *friendly_records = (LinkedList *)((s32)this->friendly_records);
+    LinkedList *friendly_records = this->friendly_records;
     if ((s32)friendly_records != (s32)null_value) {
-        *(s32 *)((s32)friendly_records + 10) = (s32)friendly_records->head_node;
+        friendly_records->current_node = friendly_records->head_node;
         friendly_record = (s32 *)this->friendly_records->next_item();
         if ((s32)friendly_record != (s32)null_value) {
             do {
@@ -4831,9 +4831,9 @@ void Friendly::save_friendly_state(s32 arg)
         close_file((s32)file);
         return;
     }
-    LinkedList *match_list = (LinkedList *)((s32)this->match_list);
+    LinkedList *match_list = this->match_list;
     if ((s32)match_list != (s32)null_value) {
-        *(s32 *)((s32)match_list + 10) = (s32)match_list->head_node;
+        match_list->current_node = match_list->head_node;
         match_item = (Club *)this->match_list->next_item();
         if (match_item != null_value) {
             do {
@@ -4872,9 +4872,9 @@ void Friendly::save_friendly_state(s32 arg)
         close_file((s32)file);
         return;
     }
-    LinkedList *friendly_list = (LinkedList *)((s32)this->friendly_list);
+    LinkedList *friendly_list = this->friendly_list;
     if ((s32)friendly_list != (s32)null_value) {
-        *(s32 *)((s32)friendly_list + 10) = (s32)friendly_list->head_node;
+        friendly_list->current_node = friendly_list->head_node;
         friendly_entry = (Club *)this->friendly_list->next_item();
         if (friendly_entry != null_value) {
             do {
@@ -4927,9 +4927,9 @@ void Friendly::save_friendly_state(s32 arg)
         close_file((s32)file);
         return;
     }
-    LinkedList *day_list = (LinkedList *)((s32)this->day_list);
+    LinkedList *day_list = this->day_list;
     if ((s32)day_list != (s32)null_value) {
-        *(s32 *)((s32)day_list + 10) = (s32)day_list->head_node;
+        day_list->current_node = day_list->head_node;
         FriendlyDay *day_record = (FriendlyDay *)this->day_list->next_item();
         if ((s32)day_record != (s32)null_value) {
             s32 no_id_marker = -1;
@@ -6183,7 +6183,7 @@ void Friendly::init_friendly_schedule_table()
         return;
     }
     this->schedule_count = 110;
-    this->friendly_schedule = (Row20_417 *)(char *)resize_memory_block((s32)this->friendly_schedule, 2200);
+    this->friendly_schedule = (Row20_417 *)resize_memory_block((s32)this->friendly_schedule, 2200);
     recalc_friendly_dates();
     this->last_update_day = 400;
 }

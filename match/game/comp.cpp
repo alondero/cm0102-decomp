@@ -1392,7 +1392,7 @@ void Comp::format_prize_money_news(NewsObject *news, s32 is_full_story, CompText
             Club *club_record = (Club *)(finisher_club_offset + (s32)clubs);
             s32 competition_name = (s32)finisher_competition->name;
             s8 club_name_gender = club_record->short_name_gender;
-            format_text(text_buffer, prize_money_news_text_1, club_name_gender, club_name_gender, competition_name_gender, competition_name_gender, (s32)club_record + 56, frame.money_text, format_ordinal(finish_position, -1), competition_name);
+            format_text(text_buffer, prize_money_news_text_1, club_name_gender, club_name_gender, competition_name_gender, competition_name_gender, (s32)club_record->short_name, frame.money_text, format_ordinal(finish_position, -1), competition_name);
             comp_text->set_text(text_buffer);
             comp_text->add_replacement(&clubs->short_name[finisher_club_offset], 2005, finisher_club_offset + (s32)clubs);
         } else {

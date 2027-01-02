@@ -1668,7 +1668,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
     Formation *formation_medium_rating;
     Formation *formation_low_rating;
     Person *marked_person;
-    s32 opponent_record;
+    PlayerMatchStats *opponent_record;
     s8 direct_opponent;
     Formation *marking_formation;
     Player *marker_player;
@@ -1748,7 +1748,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
             self->formation->set_tactic_flag(128);
         }
         if ((double)self->manager_attributes->offside > 19.0 - (double)self->club->reputation * 0.0003) {
-            own_formation = (Formation *)((s32)self->formation);
+            own_formation = self->formation;
             if ((s8)(*(s8 *)((s32)own_formation + 0x187b) & 8) == 0) {
                 own_formation->set_tactic_flag(1024);
             }
@@ -1845,7 +1845,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
                 }
                 if ((s8)(participant->get_player_flags() & 32) != 0 && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0) {
                     if ((u8)(((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 1) != 0) {
-                        formation_5 = (Formation *)((s32)self->formation);
+                        formation_5 = self->formation;
                         if ((s8)(*(s8 *)((s32)formation_5 + 1412) & 8) != 0) {
                             formation_5->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 2, 0);
                         } else {
@@ -1857,7 +1857,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
                 }
                 if (((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 7) < threshold * 16.0) {
                     if ((u8)(((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 1) != 0) {
-                        midfielder_formation = (Formation *)((s32)self->formation);
+                        midfielder_formation = self->formation;
                         if ((s8)(*(s8 *)((s32)midfielder_formation + 1412) & 8) != 0) {
                             midfielder_formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 2, 0);
                         } else {
@@ -1868,12 +1868,12 @@ NonPlayer *MatchMan::set_tactical_instructions()
                     }
                     direct_opponent = self->match_engine->find_direct_opponent(((MatchParticipant *)participant)->team_index, ((MatchParticipant *)participant)->formation_slot);
                     if (direct_opponent != -1) {
-                        opponent_record = (s32)self->match_engine + direct_opponent * 446 + (((MatchParticipant *)participant)->formation_slot == 0) * 0x22d8 + 0x4796;
-                        if (opponent_record != 0 && (s32)((MatchParticipant *)opponent_record)->person != 0) {
-                            if (((s8)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((PlayerMatchStats *)opponent_record)->get_secondary_player_flags() & 32) != 0) && ((s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 512) != 0 || (s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 256) != 0 || (s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 1024) != 0)) {
+                        opponent_record = (PlayerMatchStats *)((s32)self->match_engine + direct_opponent * 446 + (((MatchParticipant *)participant)->formation_slot == 0) * 0x22d8 + 0x4796);
+                        if (opponent_record != 0 && ((MatchParticipant *)opponent_record)->person != 0) {
+                            if (((s8)(opponent_record->get_player_flags() & 32) != 0 || (s8)(opponent_record->get_secondary_player_flags() & 32) != 0) && ((s16)(opponent_record->get_player_flags() & 512) != 0 || (s16)(opponent_record->get_player_flags() & 256) != 0 || (s16)(opponent_record->get_player_flags() & 1024) != 0)) {
                                 own_reputation_key_mark = self->club->reputation;
-                                if ((own_reputation_key_mark < (s16)(self->opponent_club->reputation + 250) || (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) > own_reputation_key_mark) && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 17) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && ((MatchParticipant *)participant)->player->defensive_midfielder == 20 && (s8)(participant->get_player_flags() & 16) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && here::get_staff_attribute((s32)self->manager, 11) > (s8)(((Person *)(s32)((MatchParticipant *)opponent_record)->person)->id % 5 + 10)) {
-                                    if ((s32)self->match_engine->fixture->home_club == (s32)self->club) {
+                                if ((own_reputation_key_mark < (s16)(self->opponent_club->reputation + 250) || (s16)(((MatchParticipant *)opponent_record)->player->current_reputation + 250) > own_reputation_key_mark) && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 17) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && ((MatchParticipant *)participant)->player->defensive_midfielder == 20 && (s8)(participant->get_player_flags() & 16) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && here::get_staff_attribute((s32)self->manager, 11) > (s8)(((MatchParticipant *)opponent_record)->person->id % 5 + 10)) {
+                                    if (self->match_engine->fixture->home_club == self->club) {
                                         if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 15) {
                                             self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 520, 1);
                                         }
@@ -1882,19 +1882,19 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                     }
                                     marking_formation = (Formation *)(((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine + 0x91e2);
                                     if (marking_formation != 0) {
-                                        marking_formation->set_slot_person(((MatchParticipant *)participant)->formation_slot, (Person *)(s32)((MatchParticipant *)opponent_record)->person);
+                                        marking_formation->set_slot_person(((MatchParticipant *)participant)->formation_slot, ((MatchParticipant *)opponent_record)->person);
                                     }
                                     goto go_on_5;
                                 }
                             }
-                            if ((s32)((MatchParticipant *)opponent_record)->person != 0) {
-                                if ((s8)(participant->get_player_flags() & 8) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && ((s8)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((PlayerMatchStats *)opponent_record)->get_secondary_player_flags() & 32) != 0) && (s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 512) != 0) {
+                            if (((MatchParticipant *)opponent_record)->person != 0) {
+                                if ((s8)(participant->get_player_flags() & 8) != 0 && ((s16)(participant->get_player_flags() & 512) != 0 || (s16)(participant->get_player_flags() & 256) != 0 || (s16)(participant->get_player_flags() & 1024) != 0) && ((s8)(opponent_record->get_player_flags() & 32) != 0 || (s8)(opponent_record->get_secondary_player_flags() & 32) != 0) && (s16)(opponent_record->get_player_flags() & 512) != 0) {
                                     reputation_3 = self->club->reputation;
-                                    if (reputation_3 < (s16)(self->opponent_club->reputation + 250) || (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) > reputation_3) {
+                                    if (reputation_3 < (s16)(self->opponent_club->reputation + 250) || (s16)(((MatchParticipant *)opponent_record)->player->current_reputation + 250) > reputation_3) {
                                         switch (((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine) {
                                         default:
                                             if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 15 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 10) {
-                                                marked_person = (Person *)(s32)((MatchParticipant *)opponent_record)->person;
+                                                marked_person = ((MatchParticipant *)opponent_record)->person;
                                                 if (here::get_staff_attribute((s32)self->manager, 11) > (s8)(marked_person->id % 5 + 7)) {
                                                     ((Formation *)(((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine + 0x91e2))->set_slot_person(((MatchParticipant *)participant)->formation_slot, marked_person);
                                                     goto go_on_5;
@@ -1906,17 +1906,17 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                         }
                                     }
                                 }
-                                if ((s32)((MatchParticipant *)opponent_record)->person != 0 && ((s8)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 16) != 0 || (s8)(((PlayerMatchStats *)opponent_record)->get_secondary_player_flags() & 16) != 0) && ((s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 512) != 0 || (s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 256) != 0 || (s16)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 1024) != 0)) {
+                                if (((MatchParticipant *)opponent_record)->person != 0 && ((s8)(opponent_record->get_player_flags() & 16) != 0 || (s8)(opponent_record->get_secondary_player_flags() & 16) != 0) && ((s16)(opponent_record->get_player_flags() & 512) != 0 || (s16)(opponent_record->get_player_flags() & 256) != 0 || (s16)(opponent_record->get_player_flags() & 1024) != 0)) {
                                     own_reputation_midfielder_mark = self->club->reputation;
-                                    if (own_reputation_midfielder_mark >= (s16)(self->opponent_club->reputation + 250) && (s16)(((Player *)(s32)((MatchParticipant *)opponent_record)->player)->current_reputation + 250) <= own_reputation_midfielder_mark) {
+                                    if (own_reputation_midfielder_mark >= (s16)(self->opponent_club->reputation + 250) && (s16)(((MatchParticipant *)opponent_record)->player->current_reputation + 250) <= own_reputation_midfielder_mark) {
                                         goto go_on_5;
                                     }
                                     switch (((MatchParticipant *)participant)->team_index * 0x18e3 + (s32)self->match_engine) {
                                     default:
-                                        if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 10 && here::get_staff_attribute((s32)self->manager, 11) > (s8)(((Person *)(s32)((MatchParticipant *)opponent_record)->person)->id % 5 + 8)) {
-                                            rate_base_stat = player_stats->get_weighted_stat((Player *)((s32)((MatchParticipant *)opponent_record)->player), 6, 1, 6.5);
-                                            first_rate_stat = player_stats->get_weighted_stat((Player *)((s32)((MatchParticipant *)opponent_record)->player), 6, 2, 6.5);
-                                            second_rate_stat = player_stats->get_weighted_stat((Player *)((s32)((MatchParticipant *)opponent_record)->player), 6, 5, 6.5);
+                                        if (here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 28) > 12 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 19) > 10 && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 10 && here::get_staff_attribute((s32)self->manager, 11) > (s8)(((MatchParticipant *)opponent_record)->person->id % 5 + 8)) {
+                                            rate_base_stat = player_stats->get_weighted_stat(((MatchParticipant *)opponent_record)->player, 6, 1, 6.5);
+                                            first_rate_stat = player_stats->get_weighted_stat(((MatchParticipant *)opponent_record)->player, 6, 2, 6.5);
+                                            second_rate_stat = player_stats->get_weighted_stat(((MatchParticipant *)opponent_record)->player, 6, 5, 6.5);
                                             first_stat_rate = 0.0;
                                             second_stat_rate = 0.0;
                                             if (rate_base_stat > 2.0) {
@@ -1926,13 +1926,13 @@ NonPlayer *MatchMan::set_tactical_instructions()
                                             if (first_stat_rate <= 0.35 && second_stat_rate <= 0.4) {
                                                 goto go_on_5;
                                             }
-                                            if ((s8)(((PlayerMatchStats *)opponent_record)->get_player_flags() & 32) != 0 || (s8)(((PlayerMatchStats *)opponent_record)->get_secondary_player_flags() & 32) != 0) {
+                                            if ((s8)(opponent_record->get_player_flags() & 32) != 0 || (s8)(opponent_record->get_secondary_player_flags() & 32) != 0) {
                                                 marker_player = ((MatchParticipant *)participant)->player;
                                                 if ((marker_player->defensive_midfielder == 20 || marker_player->midfielder == 20) && here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 26) > 14) {
                                                     self->formation->set_slot_position(((MatchParticipant *)participant)->formation_slot, 520, 1);
                                                 }
                                             }
-                                            marked_person = (Person *)(s32)((MatchParticipant *)opponent_record)->person;
+                                            marked_person = ((MatchParticipant *)opponent_record)->person;
                                         } else {
                                             goto go_on_5;
                                         }
@@ -1956,7 +1956,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
                 if (((s8)(participant->get_player_flags() & 8) != 0 || (s8)(participant->get_player_flags() & 16) != 0 || (s8)(participant->get_player_flags() & 32) != 0) && (s8)(participant->get_player_flags() & 128) == 0 && (s16)(participant->get_player_flags() & 2048) == 0 && (double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 2) < (double)(self->manager_attributes->pressing / 5) + threshold_times_ten) {
                     if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) < (double)(self->manager_attributes->pressing / 5) + threshold * 5.0) {
                         if ((((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 512) != 0) {
-                            formation_low_rating = (Formation *)((s32)self->formation);
+                            formation_low_rating = self->formation;
                             if ((s8)(*(s8 *)((s32)formation_low_rating + 1412) & 32) != 0) {
                                 formation_low_rating->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 1024, 0);
                                 self->formation->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 0x8000, 0);
@@ -1970,7 +1970,7 @@ NonPlayer *MatchMan::set_tactical_instructions()
                         }
                     } else if ((double)here::get_player_attribute((s32)((MatchParticipant *)participant)->person, 31) < (double)(self->manager_attributes->pressing / 5) + threshold_times_ten) {
                         if ((((T *)self->formation)->get_slot_instructions(((MatchParticipant *)participant)->formation_slot) & 512) != 0) {
-                            formation_medium_rating = (Formation *)((s32)self->formation);
+                            formation_medium_rating = self->formation;
                             if ((s8)(*(s8 *)((s32)formation_medium_rating + 1412) & 32) != 0) {
                                 formation_medium_rating->set_slot_flags(((MatchParticipant *)participant)->formation_slot, 1024, 0);
                             } else {
@@ -2869,7 +2869,7 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                         second_rating = -0x2710;
                         person_cursor = (s32 *)persons;
                         do {
-                            position_rating = rate_player_for_position((Person *)*person_cursor, (Player *)*(s32 *)(*person_cursor + 97), 0, (s16)(side_bit | position_bit), extra, self->club, self, self->manager, -1, 0, 0, 0, 0, 0, 0);
+                            position_rating = rate_player_for_position((Person *)*person_cursor, ((Person *)*person_cursor)->player, 0, (s16)(side_bit | position_bit), extra, self->club, self, self->manager, -1, 0, 0, 0, 0, 0, 0);
                             if (position_rating < -0x2710) {
                                 position_rating = -0x2710;
                             }
@@ -2991,7 +2991,7 @@ u32 MatchMan::choose_formation(s32 persons, s8 count, s32 extra, s8 mode)
                     }
                     slot = 0;
                     formation_strength = ((3000.0 - (double)games_played_capped) * 5.0 + points_rating * (double)games_played_capped) * 0.005;
-                    formation = tactics_owner->get_formation(*(s16 *)(s32)formation_results, 0);
+                    formation = tactics_owner->get_formation(*(s16 *)formation_results, 0);
                     manager_traits = (s8 *)self->manager_attributes;
                     formation_flags = formation->tactic_flags;
                     if (manager_traits != 0) {

@@ -1309,7 +1309,7 @@ void Cup::draw_first_group_stage()
                 group_number = group_number + 1;
             }
             free_memory(group_table);
-            uefa_cup = (Comp *)(*(s32 *)((s32)competition_objects + UEFA_CUP * 4));
+            uefa_cup = (Comp *)*(s32 *)((s32)competition_objects + UEFA_CUP * 4);
             if (uefa_cup == 0) {
                 REPORT_ERROR(european_cup_source, 1496);
             } else {
@@ -1329,12 +1329,12 @@ void Cup::draw_first_group_stage()
                             *(s32 *)((s32)uefa_cup->entry_records + uefa_cup->entrant_record_count * 6) = *(s32 *)cup_entry;
                             *(s8 *)((s32)uefa_cup->entry_records + uefa_cup->entrant_record_count * 6 + 4) = 5;
                             uefa_cup->entrant_record_count += 1;
-                            *(s32 *)(*(s32 *)cup_entry + 475) = UEFA_CUP;
+                            ((Club *)*(s32 *)cup_entry)->euro_flag = UEFA_CUP;
                         }
                         team_index = team_index + 1;
                     } while (team_index < self->team_count);
                 }
-                ((V5c_1 *)(s32)uefa_cup)->call();
+                ((V5c_1 *)uefa_cup)->call();
             }
         }
     }
@@ -2431,9 +2431,9 @@ void post_friction_news(Person *person, Person *other, s8 kind)
                     if (person->professionalism > 15) {
                         if (other->professionalism < 5) {
                             variant = 0;
-                        } else if (low_a((Man *)(s32)other)) {
+                        } else if (low_a((Man *)other)) {
                             variant = 1;
-                        } else if (low_b((Man *)(s32)other)) {
+                        } else if (low_b((Man *)other)) {
                             variant = 2;
                         } else {
                             variant = random_below(3) + 3;

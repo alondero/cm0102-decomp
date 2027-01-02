@@ -898,10 +898,10 @@ namespace here {
     void copy_text_padded(s32, s32, s32) throw();  // fn_009466d0
 }
 inline s32 get() {
-    s32 v = here::build_file_path((u32)((((((u8 *)&video_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
-    if (v == 0) v = here::build_file_path((u32)((((((u8 *)&extra_data_folder))))), (u32)((((((u8 *)&fonts_folder_name))))));
+    s32 v = here::build_file_path((u32)(((((((u8 *)&video_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
+    if (v == 0) v = here::build_file_path((u32)(((((((u8 *)&extra_data_folder)))))), (u32)(((((((u8 *)&fonts_folder_name)))))));
     if (v != 0) {
-        here::copy_text_padded((u32)((((((u8 *)&font_folder))))), v, 260);
+        here::copy_text_padded((u32)(((((((u8 *)&font_folder)))))), v, 260);
         *(s8 *)&font_folder_last_char = 0;
         return 1;
     }

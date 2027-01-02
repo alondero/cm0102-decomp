@@ -253,7 +253,7 @@ char *Coach::build_coach_news_text(NewsObject *news, s32 full_text, CompText *te
                                 format_text(text_buffer, coach_news_text_text_36, arguments_3, arguments_3, arguments, out_text, arguments_2);
                                 break;
                             case 2:
-                                format_text(text_buffer, coach_news_text_text_37, arguments_3, arguments_3, club_record->short_name_gender, club_record->short_name_gender, arguments, out_text, arguments_2, (s32)club_record + 56);
+                                format_text(text_buffer, coach_news_text_text_37, arguments_3, arguments_3, club_record->short_name_gender, club_record->short_name_gender, arguments, out_text, arguments_2, (s32)club_record->short_name);
                                 break;
                             case 1:
                                 format_text(text_buffer, coach_news_text_text_38, arguments_3, arguments_3, arguments, out_text, arguments_2);
@@ -1548,10 +1548,10 @@ void draw_coach_report_page()
             coach = (Person *)((s32 *)person)[index];
             format_person_name(coach, out, 150, 1);
             if (selected_mask & bit) {
-                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, (char *)out, 1, bit);
+                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, yellow_colour, out, 1, bit);
                 ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, yellow_colour, here::format_job_title(coach->club_job, 0, 1, 0), 1, bit);
             } else {
-                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, grey_colour, (char *)out, 1, bit);
+                ((SearchEditSession *)&screens)->add_button(table, 1, row, 1, 0, 1, 3, grey_colour, out, 1, bit);
                 ((T *)&screens)->add_button(table, 2, row, 1, 0, 1, 3, grey_colour, here::format_job_title(coach->club_job, 0, 1, 0), 1, bit);
             }
             row++;

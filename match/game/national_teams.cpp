@@ -855,11 +855,11 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                     full_side = 0;
                     do {
                         if (full_side == 0) {
-                            full_team = (Club *)((s32)fixture->home_club);
+                            full_team = fixture->home_club;
                         } else {
-                            full_team = (Club *)((s32)fixture->away_club);
+                            full_team = fixture->away_club;
                         }
-                        *(s16 *)(self[1] + ((Nation *)(s32)full_team->nation)->id * 110 + 2) += 1;
+                        *(s16 *)(self[1] + full_team->nation->id * 110 + 2) += 1;
                         full_slot = full_side * 1573 + (s32)match + 400;
                         k = 0;
                         do {
@@ -868,9 +868,9 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                                 full_person = &persons[full_person_id];
                                 if (full_person == 0 || full_person->id < person_count) {
                                     if (full_person->international_caps == 0) {
-                                        if ((s32)full_team->nation == (s32)full_person->second_nation) {
+                                        if (full_team->nation == full_person->second_nation) {
                                             full_person->second_nation = full_person->nation;
-                                            full_person->nation = (Nation *)(s32)full_team->nation;
+                                            full_person->nation = full_team->nation;
                                         }
                                         opponent = (Person *)fixture->home_club;
                                         if ((s32)full_team == (s32)opponent) {
@@ -881,7 +881,7 @@ u32 NationalTeams::record_international_match(MatchFixture *fixture, char *match
                                     goals_slot = (s32)&full_person->international_goals;
                                     full_person->international_caps += 1;
                                     full_person->international_goals += *(s8 *)(full_slot + 33);
-                                    all_transfers->record_nation_game(full_person, *(s16 *)(self[1] + ((Nation *)(s32)full_team->nation)->id * 110 + 2));
+                                    all_transfers->record_nation_game(full_person, *(s16 *)(self[1] + full_team->nation->id * 110 + 2));
                                 }
                             }
                             k = k + 1;
@@ -3118,7 +3118,7 @@ PersonContract *NationalTeams::add_dropped_player_news(Person *person, Nation *n
         if (contract == 0) {
             return contract;
         }
-        loan_contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        loan_contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)loan_contract;
         if (loan_contract != 0) {
             loan_club = &clubs[(s32)loan_contract->club_index];
@@ -3154,7 +3154,7 @@ PersonContract *NationalTeams::add_dropped_player_news(Person *person, Nation *n
     if (own_club != 0) {
         news_manager->send_to_club((char *)&news, own_club);
     }
-    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
+    contract_2 = contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract_2;
     if (contract_2 != 0) {
         contract = (PersonContract *)&clubs[(s32)contract_2->club_index];
@@ -3162,7 +3162,7 @@ PersonContract *NationalTeams::add_dropped_player_news(Person *person, Nation *n
         contract = 0;
     }
     if ((s32)contract != (s32)person->club) {
-        other_contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        other_contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)other_contract;
         if (other_contract != 0) {
             other_club = &clubs[(s32)other_contract->club_index];
@@ -3254,7 +3254,7 @@ PersonContract *NationalTeams::add_call_up_news(Person *person, Nation *nation, 
         if (contract == 0) {
             return contract;
         }
-        loan_contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        loan_contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)loan_contract;
         if (loan_contract != 0) {
             loan_club = &clubs[(s32)loan_contract->club_index];
@@ -3285,7 +3285,7 @@ PersonContract *NationalTeams::add_call_up_news(Person *person, Nation *nation, 
     if (own_club != 0) {
         news_manager->send_to_club((char *)&news, own_club);
     }
-    contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
+    contract_2 = contract_manager_2->find_contract(person);
     found_contract = (PersonContract *)contract_2;
     if (contract_2 != 0) {
         contract = (PersonContract *)&clubs[(s32)contract_2->club_index];
@@ -3293,7 +3293,7 @@ PersonContract *NationalTeams::add_call_up_news(Person *person, Nation *nation, 
         contract = 0;
     }
     if ((s32)contract != (s32)person->club) {
-        other_contract = (StaffContracts *)contract_manager_2->find_contract(person);
+        other_contract = contract_manager_2->find_contract(person);
         found_contract = (PersonContract *)other_contract;
         if (other_contract != 0) {
             other_club = &clubs[(s32)other_contract->club_index];

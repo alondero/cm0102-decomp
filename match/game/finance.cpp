@@ -3066,13 +3066,13 @@ __forceinline s32 row_of(s32 self, s32 a1)
     if (a1 == 0) {
         u8 file_name[256];
         u8 file_type[256];
-        here::split_path((u32)((((((u8 *)&finance_source))))), 0, 0, (s32)file_name, (s32)file_type);
-        here::print_to_text((u32)((((((u8 *)&message_text))))), (u32)((((((u8 *)&error_format))))), here::version_text(), file_name, file_type, 0x20b5);
-        here::show_message((u32)((((((u8 *)&error_title))))), (u32)((((((u8 *)&message_text))))), 0);
+        here::split_path((u32)(((((((u8 *)&finance_source)))))), 0, 0, (s32)file_name, (s32)file_type);
+        here::print_to_text((u32)(((((((u8 *)&message_text)))))), (u32)(((((((u8 *)&error_format)))))), here::version_text(), file_name, file_type, 0x20b5);
+        here::show_message((u32)(((((((u8 *)&error_title)))))), (u32)(((((((u8 *)&message_text)))))), 0);
         *(s32 *)&left_button_down = 0;
         return 0;
     }
-    v1 = here::get_linked_club(a1, (u32)(((((&local_204))))), 1);
+    v1 = here::get_linked_club(a1, (u32)((((((&local_204)))))), 1);
     if (v1 != 0 && local_204 == 0) {
         a1 = v1;
     }
@@ -3104,20 +3104,20 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         staff_row = row_of((s32)this, (s32)fixture->home_club);
     }
     if (fixture->is_neutral_venue != 0 && fixture->competition != 0) {
-        takings = (*(s16 *)&((Club *)fixture->competition)->stadium + 8) * ticket_price;
+        takings = (fixture->competition->reputation + 8) * ticket_price;
     } else {
         if (fixture->competition == 0) {
-            favourite_staff = (Club *)((s32)fixture->home_club);
+            favourite_staff = fixture->home_club;
             attendance_factor = (float)(favourite_staff->reputation / 500);
             takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
         } else {
             s32 is_friendly_club_valid_2 = friendly_manager->is_any_friendly_competition(fixture->competition);
-            favourite_staff = (Club *)((s32)fixture->home_club);
+            favourite_staff = fixture->home_club;
             if (is_friendly_club_valid_2 != 0) {
                 attendance_factor = (float)(favourite_staff->reputation / 500);
                 takings = (s32)((float)ticket_price * (attendance_factor * 0.5));
             } else {
-                if (favourite_staff->professional_status != 1 && ((Club *)(fixture->away_club))->professional_status != 1) {
+                if (favourite_staff->professional_status != 1 && fixture->away_club->professional_status != 1) {
                     ticket_units = favourite_staff->reputation / 500 + 3;
                 } else {
                     ticket_units = favourite_staff->reputation / 500 + 4;
@@ -3125,12 +3125,12 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
                 takings = ticket_units * ticket_price;
             }
         }
-        if (staff_row != 0 && (s32)favourite_staff->division == (s32)fixture->competition) {
+        if (staff_row != 0 && favourite_staff->division == fixture->competition) {
             takings = (s32)((double)takings - *(float *)(staff_row + 352) * (double)takings);
         }
     }
-    if ((s32)((Club *)(fixture->home_club))->nation != 0) {
-        development_level = ((Nation *)(s32)((Club *)(fixture->home_club))->nation)->state_of_development;
+    if (fixture->home_club->nation != 0) {
+        development_level = fixture->home_club->nation->state_of_development;
     } else {
         development_level = 3;
     }
@@ -3144,7 +3144,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
     case 1:
         ;
     }
-    if ((s32)fixture->home_club->division != 0 && fixture->home_club->division->id == ITALIAN_SERIE_A) {
+    if (fixture->home_club->division != 0 && fixture->home_club->division->id == ITALIAN_SERIE_A) {
         number = (float)takings * 1.25;
         takings = (s32)number;
     } else if (fixture->home_club->id == CHELSEA) {
@@ -3168,7 +3168,7 @@ u32 Finance::get_match_takings(MatchFixture *fixture, s32 ticket_price)
         }
     }
 
-    if ((s32)((Club *)(fixture->home_club))->nation != 0 && ((Nation *)(s32)((Club *)(fixture->home_club))->nation)->id == GERMANY) {
+    if (fixture->home_club->nation != 0 && fixture->home_club->nation->id == GERMANY) {
         takings = (s32)((float)takings * 1.2);
     }
     return takings;
@@ -4797,7 +4797,7 @@ void Finance::review_club_spending(Club *club)
                 } else {
                     chairman_person = club->chairman;
                     if (chairman_person != 0) {
-                        chairman_details = (NonPlayer *)((s32)chairman_person->non_player);
+                        chairman_details = chairman_person->non_player;
                         if (chairman_details != 0) {
                             wealth_base = club_reputation - chairman_person->loyalty * 15 - chairman_details->resources * 5 + 105;
                             if (wealth_base < 500) {

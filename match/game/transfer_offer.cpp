@@ -491,7 +491,7 @@ u32 TransferManager::pay_training_compensation(TransferOffer *offer)
             }
             contract_field += 5;
         }
-        Club *fee = (Club *)((s32)offer->fee);
+        Club *fee = offer->fee;
         if ((s16)total_years == 0) {
             total_years = 1;
         }
@@ -2804,7 +2804,7 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
     loan = (s8 *)contract_manager_2->find_second_contract(person);
     if (loan != 0 && is_national_team(offer->home_club) == 0) {
         Club *club = person->club;
-        if ((s32)club == (s32)offer->home_club || (s32)club == (s32)offer->away_club) {
+        if (club == offer->home_club || club == offer->away_club) {
             if (loan[28] == 0) {
                 disliked_club = (Club *)offer->competition;
                 if ((s32)disliked_club != (s32)club->division && (s32)disliked_club != (s32)club->last_division && friendly_manager->is_any_friendly_competition((Competition *)disliked_club) == 0 && ((T *)reserve_fixture_manager)->is_minor_competition((s32)offer->competition) == 0) {
@@ -2812,7 +2812,7 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
                 }
             }
             if (loan[29] == 0) {
-                contract_2 = (StaffContracts *)contract_manager_2->find_contract(person);
+                contract_2 = contract_manager_2->find_contract(person);
                 found_contract = (PersonContract *)contract_2;
                 if (contract_2 != 0) {
                     favourite_staff_2 = (Person *)&clubs[(s32)contract_2->club_index];
@@ -2820,7 +2820,7 @@ s8 BrazilRules::get_signing_block_reason(Person *person, MatchFixture *offer)
                     favourite_staff_2 = 0;
                 }
                 if ((Person *)offer->home_club != favourite_staff_2) {
-                    contract = (StaffContracts *)contract_manager_2->find_contract(person);
+                    contract = contract_manager_2->find_contract(person);
                     found_contract = (PersonContract *)contract;
                     if (contract != 0) {
                         favourite_staff = (s32)&clubs[(s32)contract->club_index];

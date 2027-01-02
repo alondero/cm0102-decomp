@@ -944,9 +944,9 @@ s8 League::update_for_date_conmebol_merc(Date *today, NewsObject2 *draw_news)
         char text_2[8];
         u8 unused[512];
     } frame;
-    Date *result = (Date *)((s32)((Date *)frame.text_2)->set_date(1, 5, today->year, -1));
+    Date *result = ((Date *)frame.text_2)->set_date(1, 5, today->year, -1);
     u16 year = today->year;
-    *(Words2 *)(s32)frame.text = *(Words2 *)(s32)result;
+    *(Words2 *)(s32)frame.text = *(Words2 *)result;
     s32 day = *(s32 *)frame.text;
     if (*(s16 *)&frame.text[2] == (s16)year && (s16)day == (*today).day && this->year != year) {
         ((V8_0 *)this)->call();

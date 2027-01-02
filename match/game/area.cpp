@@ -56,7 +56,7 @@ void Area::hide_and_restore()
     saved_200 = self->saved_image;
     free_image(saved_200);
     u32 bottom = self->bottom;
-    VirtualTable *right = (VirtualTable *)((u32)self->right);
+    VirtualTable *right = self->right;
     u32 top = self->top;
     VirtualTable *receiver = self->left;
     self->saved_image = 0u;

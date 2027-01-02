@@ -792,9 +792,9 @@ void FinFirst::create_playoff_groups()
         count_6 = (s32 *)((s32)this + 238);
         while (1) {
             if (count_8 < 2) {
-                Club *north_candidate = (Club *)(*count_5);
+                Club *north_candidate = (Club *)*count_5;
                 if (north_candidate != 0) {
-                    Stadium *player_record = (Stadium *)((s32)north_candidate->stadium);
+                    Stadium *player_record = north_candidate->stadium;
                     if (player_record != 0) {
                         s32 north_candidate_city = (s32)player_record->city;
                         if (north_candidate_city != 0 && *(double *)(north_candidate_city + 35) > 61.08) {
@@ -821,9 +821,9 @@ void FinFirst::create_playoff_groups()
         count_4 = (s32 *)((s32)this + count_8 * 4 + 238);
         while (1) {
             if (count_8 < 2) {
-                Club *south_candidate = (Club *)(*count_3);
+                Club *south_candidate = (Club *)*count_3;
                 if (south_candidate != 0) {
-                    Stadium *player_record_2 = (Stadium *)((s32)south_candidate->stadium);
+                    Stadium *player_record_2 = south_candidate->stadium;
                     if (player_record_2 != 0) {
                         s32 south_candidate_city = (s32)player_record_2->city;
                         if (south_candidate_city != 0 && *(double *)(south_candidate_city + 35) <= 61.08) {
@@ -888,9 +888,9 @@ void FinFirst::create_playoff_groups()
     allocate_2[3] = 0;
     allocate_2[1] = 0;
     for (s32 j = 0; j < found_2; j++) {
-        Club *first_north_candidate = (Club *)(((s32 *)club)[j]);
+        Club *first_north_candidate = (Club *)((s32 *)club)[j];
         if (first_north_candidate != 0) {
-            Stadium *player_record_3 = (Stadium *)((s32)first_north_candidate->stadium);
+            Stadium *player_record_3 = first_north_candidate->stadium;
             if (player_record_3 != 0) {
                 s32 first_north_city = (s32)player_record_3->city;
                 if (first_north_city != 0 && *(double *)(first_north_city + 35) > 61.08) {
@@ -902,9 +902,9 @@ void FinFirst::create_playoff_groups()
         }
     }
     for (s32 k = 0; k < found_2; k++) {
-        Club *first_south_candidate = (Club *)(((s32 *)club)[k]);
+        Club *first_south_candidate = (Club *)((s32 *)club)[k];
         if (first_south_candidate != 0) {
-            Stadium *player_record_4 = (Stadium *)((s32)first_south_candidate->stadium);
+            Stadium *player_record_4 = first_south_candidate->stadium;
             if (player_record_4 != 0) {
                 s32 first_south_city = (s32)player_record_4->city;
                 if (first_south_city != 0 && *(double *)(first_south_city + 35) <= 61.08) {
@@ -1286,7 +1286,7 @@ s32 FinFirst::rank_entrants()
         s16 count = 0;
         if (stage_league->team_count > 0) {
             do {
-                this->statistics->add_club_result((Club *)(((s32 *)clubs_list)[count]), (s8)(count * 2 + 1));
+                this->statistics->add_club_result((Club *)((s32 *)clubs_list)[count], (s8)(count * 2 + 1));
                 count++;
             } while (count < stage_league->team_count);
         }

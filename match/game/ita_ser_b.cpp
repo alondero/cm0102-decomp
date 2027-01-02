@@ -717,7 +717,7 @@ s32 League::award_club_outcome_ita_ser_b(Club *club, s32 outcome, s8 position, s
     if ((s8)outcome == 1) {
         for (j = 0; j < this->team_count; j++) {
             if (this->table_entries[j].club == club) {
-                if (j > 0 && ((s32)this->table_entries[j - 1].club == (s32)rivals->home_club || (s32)this->table_entries[j - 1].club == (s32)rivals->away_club)) {
+                if (j > 0 && (this->table_entries[j - 1].club == rivals->home_club || this->table_entries[j - 1].club == rivals->away_club)) {
                     memcpy((s32 *)text, (s32 *)&this->table_entries[j], 59);
                     memcpy((s32 *)&this->table_entries[j], (s32 *)&this->table_entries[j - 1], 59);
                     memcpy((s32 *)&this->table_entries[j - 1], (s32 *)text, 59);
@@ -727,7 +727,7 @@ s32 League::award_club_outcome_ita_ser_b(Club *club, s32 outcome, s8 position, s
                     this->table_entries[j - 1].outcome = -1;
                     break;
                 }
-                if (j < this->team_count && ((s32)this->table_entries[j + 1].club == (s32)rivals->home_club || (s32)this->table_entries[j + 1].club == (s32)rivals->away_club)) {
+                if (j < this->team_count && (this->table_entries[j + 1].club == rivals->home_club || this->table_entries[j + 1].club == rivals->away_club)) {
                     this->table_entries[j].table_position = j;
                     this->table_entries[j + 1].table_position = j + 1;
                     this->table_entries[j].outcome = -1;

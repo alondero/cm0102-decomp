@@ -1391,23 +1391,23 @@ void BelThird::create_final_round()
                 s32 table_offset = 0;
                 s32 rows_left = team_count;
                 outcome_pointer = &table_base->outcome;
-                s32 stage_table_club = 0;
-                s32 own_table_club = 0;
+                Club *stage_table_club = 0;
+                Club *own_table_club = 0;
                 do {
                     if (*outcome_pointer == 2) {
-                        own_table_club = (s32)((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
+                        own_table_club = ((LeagueTableEntry2 *)(table_offset + (s32)table_base))->club;
                     }
                     LeagueTableEntry2 *stage_row_address = (LeagueTableEntry2 *)(*(s32 *)(*(s32 *)(*(u8 (*)[20])(s32)&whole_frame[1] + 16) + 177) + table_offset);
                     if (stage_row_address->outcome == 2) {
-                        stage_table_club = (s32)stage_row_address->club;
+                        stage_table_club = stage_row_address->club;
                     }
                     table_offset += 59;
                     outcome_pointer += 59;
                     rows_left--;
                 } while (rows_left != 0);
                 if (own_table_club != 0 && stage_table_club != 0) {
-                    whole_frame[19] = own_table_club;
-                    whole_frame[20] = stage_table_club;
+                    whole_frame[19] = (s32)own_table_club;
+                    whole_frame[20] = (s32)stage_table_club;
                     zero_constant = 0;
                     s32 fixtures = ((V3c_0 *)this)->call(9, (u32)&whole_frame[6], (u32)whole_frame, 0);
                     Cup *final_cup = (Cup *)new CupStageObject((s32)this, 14, (u32)*(u8 (*)[48])(s32)&whole_frame[7], whole_frame[6], (s32)this->competition, fixtures, this->year, 9, 1, *whole_frame, 20, 0, 0, 0, (u32)*(u8 (*)[20])(s32)&whole_frame[1]);
@@ -1517,7 +1517,7 @@ s32 BelThird::record_final_placings()
         s16 count = 0;
         if (this->team_count > 0) {
             do {
-                this->statistics->add_club_result((Club *)(((s32 *)sorted_clubs)[count]), (s8)(count * 3 + 1));
+                this->statistics->add_club_result((Club *)((s32 *)sorted_clubs)[count], (s8)(count * 3 + 1));
                 count++;
             } while (count < this->team_count);
         }

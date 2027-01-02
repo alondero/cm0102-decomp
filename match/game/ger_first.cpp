@@ -1100,7 +1100,7 @@ void League::mark_reserve_side_relegations()
         LeagueTableEntry3 *table_row = (LeagueTableEntry3 *)league;
         do {
             s32 row_offset = index * 59;
-            parent_club = get_linked_club((Club *)(s32)((LeagueTableEntry4 *)((s32)second_league->table_entries + row_offset))->club, (Person *)&frame.out_info, 1);
+            parent_club = get_linked_club(((LeagueTableEntry4 *)((s32)second_league->table_entries + row_offset))->club, (Person *)&frame.out_info, 1);
             if (parent_club != 0 && frame.out_info != 0) {
                 division = parent_club->division;
                 if (division != 0 && division->id == GERMAN_REGIONAL) {

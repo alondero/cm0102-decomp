@@ -2244,7 +2244,7 @@ void League::add_historic_result(s8 group, s16 day, s8 month, u16 year, s32 home
     *(s16 *)&frame.fixture[42] = date.day;
     *(s16 *)&frame.fixture[40] = date.year;
     if (((T *)&date)->weekday() != 5) {
-        weekday_2 = ((Date *)&date)->weekday();
+        weekday_2 = (&date)->weekday();
         frame.fixture[63] = 2;
         if (weekday_2 == 6) {
             frame.fixture[63] = 1;

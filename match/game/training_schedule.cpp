@@ -707,7 +707,7 @@ void draw_training_screen()
         *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) = row_height;
         right = item_count_2 >= (s16)line_count ? 758 : 780;
         if ((s8)(training_schedule_4 & 1) != 0) {
-            table_4 = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)whole_frame + 8, right, row_height + *(s32 *)whole_frame + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[32]), 1, 0, 1, 0, -1);
+            table_4 = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)whole_frame + 8, right, row_height + *(s32 *)whole_frame + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[32], 1, 0, 1, 0, -1);
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(table_4, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 2048);
             format_text(text_buffer, indented_name_label);
@@ -724,9 +724,9 @@ void draw_training_screen()
             ((SearchEditSession *)&screens)->add_button(table_4, 7, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 0x2000000);
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(table_4, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 0x10000);
-            table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + *(s32 *)whole_frame + 8, 780, *(s32 *)&whole_frame[24] - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[32]), (s8)(line_count - 1), 0, 1, 0, -1);
+            table = ((Display *)page_displays[current_page].display)->create_area(110, row_height + *(s32 *)whole_frame + 8, 780, *(s32 *)&whole_frame[24] - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[32], (s8)(line_count - 1), 0, 1, 0, -1);
         } else if ((s8)(training_schedule_4 & 4) != 0) {
-            table_3 = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)whole_frame + 8, right, row_height + *(s32 *)whole_frame + 7, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[48]), 1, 0, 1, 0, -1);
+            table_3 = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)whole_frame + 8, right, row_height + *(s32 *)whole_frame + 7, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[48], 1, 0, 1, 0, -1);
             format_text(text_buffer, info_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 1, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 2048);
             format_text(text_buffer, indented_name_label);
@@ -779,7 +779,7 @@ void draw_training_screen()
             loop_done:;
             format_text(text_buffer, value_label);
             ((SearchEditSession *)&screens)->add_button(table_3, 12, 0, 48, grey_colour, 12, 1, light_grey_colour, text_buffer, 3, 0x10000);
-            table = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) + *(s32 *)whole_frame + 8, 780, *(s32 *)&whole_frame[24] - 8, 13, (char *)((u32)*(u8 (*)[13])(s32)&whole_frame[48]), (s8)(line_count - 1), 0, 1, 0, -1);
+            table = ((Display *)page_displays[current_page].display)->create_area(110, *(s32 *)(*(u8 (*)[8])(s32)&whole_frame[4] + 4) + *(s32 *)whole_frame + 8, 780, *(s32 *)&whole_frame[24] - 8, 13, (char *)(u32)*(u8 (*)[13])(s32)&whole_frame[48], (s8)(line_count - 1), 0, 1, 0, -1);
         }
         colour_b = 0;
         if (training_schedule->is_sort_reversed == 0) {

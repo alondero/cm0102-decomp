@@ -3635,9 +3635,9 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
     s8 invite_reply_state;
     s32 friendly_record;
     s32 visiting_club_address;
-    s32 home_club_index;
+    Club *home_club_index;
     Club *away_club_index;
-    s32 host_club_index;
+    Club *host_club_index;
     s8 match_reply_state;
     s16 match_year;
     s8 ultimatum_handled;
@@ -3685,9 +3685,9 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
         if (competition_news_type == 6) {
             match_year = *(s16 *)((s32)self + 21);
             match_reply_state = *(s8 *)((s32)self + 25);
-            home_club_index = (s32)self->field_5;
+            home_club_index = self->field_5;
             away_club_index = self->field_9;
-            host_club_index = *(s32 *)((s32)self + 13);
+            host_club_index = (Club *)*(s32 *)((s32)self + 13);
             values[4] = self->field_11;
             values[6] = match_year;
             Date &o_frame_5b = *(new (values) Date);
@@ -3695,12 +3695,12 @@ s8 NewsObject2::get_news_action(Person *reader, char *label, s32 label_size, s32
                 if (host_club_index == home_club_index) {
                     visiting_club_address = (s32)&clubs[(s32)away_club_index];
                 } else {
-                    visiting_club_address = (s32)&clubs[home_club_index];
+                    visiting_club_address = (s32)&clubs[(s32)home_club_index];
                 }
                 if (!((s32)reader->club != visiting_club_address && (s32)reader->national_job_nation != visiting_club_address)) {
                     ((ClubRecords2 *)(u8 *)&o_frame_5b)->copy_date((Date *)(u32)&Date(*(s32 *)(u8 (*)[12])(s32)&values[4], *(s32 *)((u8 *)(u8 (*)[12])(s32)&values[4] + 4)));
-                    friendly_record = friendly_manager->find_friendly_record((u32)(u8 *)&o_frame_5b, &clubs[host_club_index]);
-                    if (friendly_manager->check_friendly_match_date(&clubs[home_club_index], &clubs[(s32)away_club_index], (Club *)visiting_club_address, *(s32 *)(u8 (*)[12])(s32)&values[4], *(s32 *)((u8 *)(u8 (*)[12])(s32)&values[4] + 4), friendly_record, 0, 0) != 0) {
+                    friendly_record = friendly_manager->find_friendly_record((u32)(u8 *)&o_frame_5b, &clubs[(s32)host_club_index]);
+                    if (friendly_manager->check_friendly_match_date(&clubs[(s32)home_club_index], &clubs[(s32)away_club_index], (Club *)visiting_club_address, *(s32 *)(u8 (*)[12])(s32)&values[4], *(s32 *)((u8 *)(u8 (*)[12])(s32)&values[4] + 4), friendly_record, 0, 0) != 0) {
                         format_text(label, respond_action_label);
                         result = 2;
                         *(s32 *)action = (u32)open_friendly_invite;
@@ -4634,7 +4634,7 @@ void NewsObject2::answer_news_automatically(Person *reader, Club *team)
             transfer_news_type = self->news_type;
             if (transfer_news_type == 4000 && is_human_team == 0) {
                 decided_offer_slot = all_transfers->get_offer_slot(self->field_1d);
-                offer_details = (TransferOffer *)(decided_offer_slot->id);
+                offer_details = (TransferOffer *)decided_offer_slot->id;
                 if (offer_details->loan_flag == 1) {
                     bidding_club = &clubs[(s32)offer_details->buying_club_id];
                     person = &persons[(s32)offer_details->person_id];
